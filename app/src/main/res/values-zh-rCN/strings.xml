@@ -1,0 +1,237 @@
+<resources>
+    <!-- 品牌与应用 -->
+    <string name="app_name">Agent Mesh</string>
+
+    <!-- 常用操作 -->
+    <string name="action_cancel">取消</string>
+    <string name="action_save">保存</string>
+    <string name="action_delete">删除</string>
+    <string name="action_close">关闭</string>
+    <string name="action_back">返回</string>
+    <string name="action_retry">重试</string>
+    <string name="action_copy">复制</string>
+    <string name="action_share">分享</string>
+    <string name="action_refresh">刷新</string>
+    <string name="action_add">添加</string>
+    <string name="action_deny">拒绝</string>
+    <string name="action_view">查看</string>
+    <string name="status_auto">自动</string>
+
+    <!-- 导航与顶部栏 -->
+    <string name="nav_new_chat">新建对话</string>
+    <string name="nav_planned_tasks">定时任务</string>
+    <string name="nav_settings">设置</string>
+    <string name="nav_about">关于</string>
+    <string name="cd_open_drawer">打开导航菜单</string>
+    <string name="cd_close_drawer">关闭菜单</string>
+    <string name="cd_enable_incognito">开启无痕对话</string>
+    <string name="cd_disable_incognito">关闭无痕对话</string>
+    <string name="cd_new_chat">新建对话</string>
+
+    <!-- 历史抽屉 -->
+    <string name="drawer_tagline">BYOK · 本地 · MCP</string>
+    <string name="drawer_active_tasks">%1$d 个启用</string>
+    <string name="drawer_search_placeholder">搜索对话和消息…</string>
+    <string name="drawer_pinned">已置顶</string>
+    <string name="drawer_today">今天</string>
+    <string name="drawer_yesterday">昨天</string>
+    <string name="drawer_previous_7_days">过去 7 天</string>
+    <string name="drawer_no_chats">暂无已保存的对话</string>
+    <string name="drawer_no_matching_threads">未找到匹配的对话</string>
+    <string name="drawer_scheduled_badge">定时</string>
+    <string name="drawer_rename_thread">重命名对话</string>
+    <string name="drawer_pin">置顶</string>
+    <string name="drawer_unpin">取消置顶</string>
+    <string name="drawer_rename">重命名</string>
+    <string name="cd_thread_actions">对话操作</string>
+    <string name="cd_clear_search">清除搜索</string>
+    <plurals name="drawer_mcp_servers_ready">
+        <item quantity="other">%1$d 个 MCP 服务器就绪</item>
+    </plurals>
+
+    <!-- 空对话与引导 -->
+    <string name="empty_tagline">隐私优先的 BYOK 与端侧本地 AI，内置原生 MCP 工具与后台任务。</string>
+    <string name="empty_incognito_badge">无痕模式 · 不会保存到历史记录</string>
+    <string name="starter_github_label">通过 MCP 检查 GitHub PR</string>
+    <string name="starter_github_prompt">检查我未合并的 GitHub Pull Request 并总结失败的检查项。</string>
+    <string name="starter_briefing_label">设置每日晨间简报</string>
+    <string name="starter_briefing_prompt">创建一个每日晨间简报任务，汇总我的日历日程和重点资讯。</string>
+    <string name="starter_local_label">离线测试本地模型</string>
+    <string name="starter_local_prompt">用 3 个要点说明 LiteRT-LM 如何在 Android 设备上离线运行量化模型。</string>
+
+    <!-- 离线横幅与输入框 -->
+    <string name="offline_banner">已离线 · 正在设备本地运行</string>
+    <string name="composer_placeholder">向 Agent Mesh 发消息…</string>
+    <string name="composer_mcp_count">MCP · %1$d</string>
+    <string name="composer_mcp_off">MCP · 已关闭</string>
+    <string name="cd_attach">添加图片或文件</string>
+    <string name="cd_send">发送消息</string>
+    <string name="cd_stop_generation">停止生成</string>
+    <string name="context_budget_warning">上下文已使用 %1$d%%（约 %2$dk / %3$dk tokens）· 如回复截断请新建对话</string>
+
+    <!-- 附件弹窗 -->
+    <string name="attach_title">添加到消息</string>
+    <string name="attach_subtitle">图片会在本地压缩缩放；PDF 和文本文件会在发送前于设备端本地提取内容。</string>
+    <string name="attach_photos_title">相册图片</string>
+    <string name="attach_photos_subtitle">通过 Android 系统照片选择器选取 JPEG、PNG 或 WebP</string>
+    <string name="attach_camera_title">拍照</string>
+    <string name="attach_camera_subtitle">使用相机拍摄供视觉模型分析</string>
+    <string name="attach_doc_title">文档或代码文件</string>
+    <string name="attach_doc_subtitle">PDF、TXT、Markdown、CSV、JSON、Kotlin、Python…</string>
+
+    <!-- 对话与富文本块 -->
+    <string name="chat_jump_to_bottom">回到底部</string>
+    <string name="chat_generating">正在生成…</string>
+    <string name="chat_edit_message_title">编辑并创建分支</string>
+    <string name="chat_edit_message_subtitle">编辑此提示词将替换当前对话中后续的回复。</string>
+    <string name="chat_save_and_send">保存并发送</string>
+    <string name="chat_thinking_active">正在思考…（%1$d 秒）</string>
+    <string name="chat_thought_seconds">已思考 %1$d 秒</string>
+    <string name="chat_tool_approval_title">允许执行工具？</string>
+    <string name="chat_tool_approval_destructive">允许执行高风险操作？</string>
+    <string name="chat_approve_once">仅允许一次</string>
+    <string name="chat_always_allow_thread">本对话始终允许</string>
+    <string name="chat_tool_args">参数</string>
+    <string name="chat_tool_output">输出</string>
+    <string name="cd_edit_branch">编辑消息并创建分支</string>
+    <string name="cd_regenerate">重新生成回复</string>
+    <string name="cd_export_markdown">导出对话为 Markdown</string>
+    <string name="code_fullscreen_expand">全屏查看代码</string>
+
+    <!-- 模型选择器 -->
+    <string name="models_sheet_title">模型与运行时</string>
+    <string name="models_offline_mode">离线模式</string>
+    <string name="models_cloud_count">%1$d 个云端</string>
+    <string name="models_extended_thinking">深度思考</string>
+    <string name="models_mcp_tools">MCP 工具</string>
+    <string name="models_search_placeholder">搜索所有模型（如 claude、gemini、gpt、qwen）…</string>
+    <string name="models_section_local">端侧运行（本地）</string>
+    <string name="models_section_cloud">云端（BYOK · %1$d）</string>
+    <string name="models_no_results">未找到匹配的模型</string>
+    <string name="models_manage_providers">管理提供商与本地模型</string>
+
+    <!-- 定时任务 -->
+    <string name="tasks_header_workmanager">Android WorkManager · %1$d 个启用</string>
+    <string name="tasks_tap_for_log">点击卡片查看运行日志</string>
+    <string name="tasks_single_thread_badge">单对话复用</string>
+    <string name="tasks_last_run">上次运行：%1$s</string>
+    <string name="tasks_run_now">立即运行</string>
+    <string name="tasks_running">运行中…</string>
+    <string name="tasks_new_task">新建任务</string>
+    <string name="tasks_run_log_title">运行日志</string>
+    <string name="tasks_duration">耗时</string>
+    <string name="tasks_tokens">Token 数</string>
+    <string name="tasks_tool_trace">MCP 工具调用轨迹</string>
+    <string name="tasks_summary_output">结果摘要</string>
+    <string name="tasks_open_full_thread">打开完整对话</string>
+    <string name="tasks_create_title">创建定时任务</string>
+    <string name="tasks_field_title">任务名称</string>
+    <string name="tasks_field_prompt">独立执行提示词</string>
+    <string name="tasks_field_prompt_placeholder">希望智能体自动完成什么任务？</string>
+    <string name="tasks_section_cadence">执行频率</string>
+    <string name="tasks_section_model">模型</string>
+    <string name="tasks_section_mcp">MCP 工具</string>
+    <string name="tasks_section_delivery">结果写入方式</string>
+    <string name="tasks_delivery_new_thread">每次运行新建对话</string>
+    <string name="tasks_delivery_single_thread">复用同一对话</string>
+    <string name="tasks_delivery_single_hint">将每次运行结果追加到同一个周期对话中，保持历史记录整洁。</string>
+    <string name="tasks_delivery_auto_create">首次运行时自动创建</string>
+    <string name="tasks_require_charging">仅充电时运行</string>
+    <string name="tasks_require_wifi">仅不计流量 Wi-Fi</string>
+    <string name="tasks_schedule_button">保存定时任务</string>
+
+    <!-- 设置 -->
+    <string name="settings_group_models">模型与连接</string>
+    <string name="settings_byok_title">BYOK 提供商</string>
+    <string name="settings_byok_empty">尚未配置提供商 · 点击添加</string>
+    <string name="settings_byok_configured">已配置 %1$d 个 · %2$s</string>
+    <string name="settings_mcp_title">MCP 服务器</string>
+    <string name="settings_mcp_subtitle">%1$d 个启用 · 内置与远程 Streamable HTTP/SSE</string>
+    <string name="settings_local_models_title">端侧本地模型</string>
+    <string name="settings_local_models_subtitle">可用内存 %1$s / %2$s GB · 已安装 %3$d 个</string>
+    <string name="settings_system_prompt_title">默认系统提示词</string>
+    <string name="settings_system_prompt_subtitle">自定义助手的基础指令</string>
+
+    <string name="settings_group_appearance">外观与路由</string>
+    <string name="settings_theme_title">主题</string>
+    <string name="settings_theme_system">跟随系统</string>
+    <string name="settings_theme_light">浅色</string>
+    <string name="settings_theme_dark">深色</string>
+    <string name="settings_dynamic_color_title">动态取色（Material You）</string>
+    <string name="settings_dynamic_color_subtitle">默认关闭以保留 Alabaster &amp; Glacier 专属配色</string>
+    <string name="settings_prose_scale_title">对话正文字号</string>
+    <string name="settings_context_cap_title">单对话上下文上限</string>
+    <string name="settings_context_cap_subtitle">历史消息超过此上限时自动裁剪最早轮次</string>
+    <string name="settings_simulate_offline_title">模拟离线模式</string>
+    <string name="settings_offline_online_sub">设备在线 · 开启后可测试纯本地回退</string>
+    <string name="settings_offline_offline_sub">设备当前处于离线状态</string>
+
+    <string name="settings_group_privacy">隐私与数据</string>
+    <string name="settings_export_title">导出对话与任务</string>
+    <string name="settings_export_subtitle">将本地对话与任务导出为 JSON（不含 API 密钥）</string>
+    <string name="settings_autobackup_title">自动本地备份（.zip）</string>
+    <string name="settings_autobackup_empty_sub">通过 Android SAF 选择文件夹以保存每日滚动 .zip 快照</string>
+    <string name="settings_autobackup_folder_sub">文件夹：%1$s</string>
+    <string name="settings_autobackup_folder_last_sub">文件夹：%1$s · 上次：%2$s</string>
+    <string name="settings_autobackup_choose_folder">选择文件夹</string>
+    <string name="settings_autobackup_change_folder">更改文件夹</string>
+    <string name="settings_autobackup_now">立即备份</string>
+    <string name="settings_autobackup_keep_n">保留 %1$d 份</string>
+    <string name="settings_quarantine_title">已隔离的损坏记录（%1$d 条）</string>
+    <string name="settings_quarantine_subtitle">启动时已安全隔离异常 JSON 记录 · 点击清除日志</string>
+    <string name="settings_clear_cache_title">清除缓存</string>
+    <string name="settings_clear_cache_subtitle">清理临时导出文件与附件缓存</string>
+    <string name="settings_wipe_title">清除所有本地数据</string>
+    <string name="settings_wipe_subtitle">永久删除所有对话、密钥、任务与偏好设置</string>
+    <string name="settings_wipe_dialog_title">清除所有本地数据？</string>
+    <string name="settings_wipe_dialog_body">此操作将永久删除本设备上所有已保存的对话、定时任务、偏好设置和加密 API 密钥。</string>
+    <string name="settings_wipe_confirm">全部清除</string>
+    <string name="settings_footer">Agent Mesh Android · Roboto &amp; JetBrains Mono\n密钥经由 DataStore + Tink（Android Keystore）加密</string>
+
+    <!-- MCP 与本地浏览器 -->
+    <string name="mcp_sheet_title">MCP 服务器</string>
+    <plurals name="mcp_tools_count">
+        <item quantity="other">%1$d 个工具</item>
+    </plurals>
+    <string name="mcp_tap_to_configure">%1$s · 点击配置</string>
+    <string name="mcp_policy_title">工具审批策略</string>
+    <string name="mcp_policy_readonly">仅只读</string>
+    <string name="mcp_policy_always_ask">每次询问</string>
+    <string name="mcp_policy_full_auto">全自动</string>
+    <string name="mcp_save_policy">保存权限策略</string>
+    <string name="mcp_browser_guardrails_title">本地浏览器安全护栏</string>
+    <string name="mcp_browser_step_cap">单轮步数上限（%1$d 步）</string>
+    <string name="mcp_browser_keep_cookies_title">关闭时保留会话 Cookie</string>
+    <string name="mcp_browser_keep_cookies_sub">默认关闭：关闭浏览器面板时自动清理 Cookie 与 DOM 存储</string>
+    <string name="local_models_recommended_badge">最适合本设备</string>
+    <string name="local_models_cpu_fallback_title">已启用 CPU 回退模式</string>
+
+    <!-- 关于 -->
+    <string name="about_tagline">您的对话、API 密钥、MCP 服务器和定时任务均在设备本地加密保存。无开发者后端、无广告、无需注册账号。</string>
+    <string name="about_badge_local">本地优先</string>
+    <string name="about_badge_zero_telemetry">零遥测</string>
+    <string name="about_badge_keystore">Android Keystore</string>
+    <string name="about_section_tip">支持开发者</string>
+    <string name="about_tip_title">打赏开发者</string>
+    <string name="about_tip_subtitle">通过 Google Play 提供的 100% 自愿一次性打赏，所有功能均已免费开放。</string>
+    <string name="about_section_legal">法律信息与许可</string>
+    <string name="about_privacy_title">隐私政策</string>
+    <string name="about_contact_title">联系与支持</string>
+    <string name="about_licenses_title">开源许可证</string>
+    <string name="about_licenses_subtitle">包含 %1$d 个开源库与内置字体（Apache 2.0、BSD-2、SIL OFL）</string>
+    <string name="about_model_licenses_title">端侧模型许可证</string>
+    <string name="about_model_licenses_body">可选下载的 .litertlm 模型权重受各自上游协议约束（Qwen 2.5：Apache-2.0；Gemma 3：Gemma 使用条款；Llama 3.2：Llama 社区许可）。</string>
+
+    <!-- 本地浏览器 (mcp://device.browser) -->
+    <string name="browser_pill_action_needed">需要操作 · %1$s</string>
+    <string name="browser_pill_takeover">已由您接管 · %1$s</string>
+    <string name="browser_pill_browsing">智能体正在浏览 · %1$s</string>
+    <string name="browser_domain_approval_title">允许浏览器访问？</string>
+    <string name="browser_allow_once">仅一次</string>
+    <string name="browser_allow_session">本次会话</string>
+    <string name="browser_take_over">接管控制</string>
+    <string name="browser_resume_agent">恢复智能体</string>
+    <string name="browser_stop_and_close">停止并关闭</string>
+    <string name="browser_banner_needs_action">检测到登录或验证码 — 请点击「接管控制」手动完成。</string>
+    <string name="browser_banner_takeover">您当前可手动操作页面。完成后点击「恢复智能体」。</string>
+</resources>

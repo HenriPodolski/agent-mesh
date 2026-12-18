@@ -1,0 +1,866 @@
+package com.webjected.agentmesh.ui.components.markdown
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.ContentCopy
+import androidx.compose.material.icons.rounded.OpenInFull
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.LinkAnnotation
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextLinkStyles
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import com.webjected.agentmesh.ui.theme.AgentMeshMonoStyles
+import com.webjected.agentmesh.ui.theme.AgentMeshRadius
+import com.webjected.agentmesh.ui.theme.AgentMeshTheme
+import com.webjected.agentmesh.ui.theme.JetBrainsMonoFontFamily
+import kotlinx.coroutines.delay
+import org.commonmark.ext.gfm.strikethrough.Strikethrough
+import org.commonmark.ext.gfm.strikethrough.StrikethroughExtension
+import org.commonmark.ext.gfm.tables.TableBlock
+import org.commonmark.ext.gfm.tables.TableBody
+import org.commonmark.ext.gfm.tables.TableCell
+import org.commonmark.ext.gfm.tables.TableHead
+import org.commonmark.ext.gfm.tables.TableRow
+import org.commonmark.ext.gfm.tables.TablesExtension
+import org.commonmark.node.BlockQuote
+import org.commonmark.node.BulletList
+import org.commonmark.node.Code
+import org.commonmark.node.Emphasis
+import org.commonmark.node.FencedCodeBlock
+import org.commonmark.node.HardLineBreak
+import org.commonmark.node.Heading
+import org.commonmark.node.IndentedCodeBlock
+import org.commonmark.node.Link
+import org.commonmark.node.ListItem
+import org.commonmark.node.Node
+import org.commonmark.node.OrderedList
+import org.commonmark.node.Paragraph
+import org.commonmark.node.SoftLineBreak
+import org.commonmark.node.StrongEmphasis
+import org.commonmark.node.Text as MdText
+import org.commonmark.node.ThematicBreak
+import org.commonmark.parser.Parser
+
+/**
+ * Pure parsed representation of top-level Markdown blocks, decoupled from Compose
+ * so it can be unit-tested cleanly on the JVM.
+ */
+sealed interface MarkdownBlock {
+    data class HeadingBlock(val level: Int, val node: Node) : MarkdownBlock
+    data class ParagraphBlock(val node: Node) : MarkdownBlock
+    data class CodeBlock(val language: String, val code: String) : MarkdownBlock
+    data class TableData(
+        val headers: List<String>,
+        val rows: List<List<String>>,
+    ) : MarkdownBlock
+    data class BulletListBlock(val items: List<List<MarkdownBlock>>) : MarkdownBlock
+    data class OrderedListBlock(val startNumber: Int, val items: List<List<MarkdownBlock>>) : MarkdownBlock
+    data class BlockQuoteBlock(val children: List<MarkdownBlock>) : MarkdownBlock
+    data object HorizontalRule : MarkdownBlock
+}
+
+object MarkdownParser {
+    private val parser: Parser = Parser.builder()
+        .extensions(listOf(TablesExtension.create(), StrikethroughExtension.create()))
+        .build()
+
+    fun parse(markdown: String): List<MarkdownBlock> {
+        if (markdown.isBlank()) return emptyList()
+        val document = parser.parse(markdown)
+        return collectBlocks(document)
+    }
+
+    private fun collectBlocks(parent: Node): List<MarkdownBlock> {
+        val blocks = mutableListOf<MarkdownBlock>()
+        var child = parent.firstChild
+        while (child != null) {
+            when (child) {
+                is Heading -> blocks += MarkdownBlock.HeadingBlock(child.level, child)
+                is Paragraph -> blocks += MarkdownBlock.ParagraphBlock(child)
+                is FencedCodeBlock -> {
+                    val lang = child.info.orEmpty().trim().substringBefore(' ')
+                    blocks += MarkdownBlock.CodeBlock(
+                        language = lang.ifBlank { "code" },
+                        code = child.literal.orEmpty().trimEnd('\n'),
+                    )
+                }
+                is IndentedCodeBlock -> {
+                    blocks += MarkdownBlock.CodeBlock(
+                        language = "code",
+                        code = child.literal.orEmpty().trimEnd('\n'),
+                    )
+                }
+                is TableBlock -> blocks += extractTable(child)
+                is BulletList -> blocks += MarkdownBlock.BulletListBlock(extractListItems(child))
+                is OrderedList -> blocks += MarkdownBlock.OrderedListBlock(
+                    startNumber = child.markerStartNumber ?: 1,
+                    items = extractListItems(child),
+                )
+                is BlockQuote -> blocks += MarkdownBlock.BlockQuoteBlock(collectBlocks(child))
+                is ThematicBreak -> blocks += MarkdownBlock.HorizontalRule
+                else -> {
+                    val nested = collectBlocks(child)
+                    if (nested.isNotEmpty()) blocks += nested
+                }
+            }
+            child = child.next
+        }
+        return blocks
+    }
+
+    private fun extractListItems(listNode: Node): List<List<MarkdownBlock>> {
+        val items = mutableListOf<List<MarkdownBlock>>()
+        var child = listNode.firstChild
+        while (child != null) {
+            if (child is ListItem) {
+                items += collectBlocks(child)
+            }
+            child = child.next
+        }
+        return items
+    }
+
+    private fun extractTable(table: TableBlock): MarkdownBlock.TableData {
+        val headers = mutableListOf<String>()
+        val rows = mutableListOf<List<String>>()
+        var section = table.firstChild
+        while (section != null) {
+            when (section) {
+                is TableHead -> {
+                    var row = section.firstChild
+                    while (row != null) {
+                        if (row is TableRow) {
+                            headers += extractRowCells(row)
+                        }
+                        row = row.next
+                    }
+                }
+                is TableBody -> {
+                    var row = section.firstChild
+                    while (row != null) {
+                        if (row is TableRow) {
+                            rows += extractRowCells(row)
+                        }
+                        row = row.next
+                    }
+                }
+            }
+            section = section.next
+        }
+        return MarkdownBlock.TableData(headers = headers, rows = rows)
+    }
+
+    private fun extractRowCells(row: TableRow): List<String> {
+        val cells = mutableListOf<String>()
+        var cell = row.firstChild
+        while (cell != null) {
+            if (cell is TableCell) {
+                cells += extractPlainText(cell).trim()
+            }
+            cell = cell.next
+        }
+        return cells
+    }
+
+    fun extractPlainText(node: Node): String {
+        val sb = StringBuilder()
+        fun walk(n: Node) {
+            when (n) {
+                is MdText -> sb.append(n.literal)
+                is Code -> sb.append(n.literal)
+                is SoftLineBreak -> sb.append(' ')
+                is HardLineBreak -> sb.append('\n')
+                else -> {
+                    var c = n.firstChild
+                    while (c != null) {
+                        walk(c)
+                        c = c.next
+                    }
+                }
+            }
+        }
+        walk(node)
+        return sb.toString()
+    }
+}
+
+@Composable
+fun MarkdownRenderer(
+    markdown: String,
+    isStreaming: Boolean = false,
+    onCopyCode: (String) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val blocks = remember(markdown) { MarkdownParser.parse(markdown) }
+    val isDark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
+
+    SelectionContainer(modifier = modifier.fillMaxWidth()) {
+        Column(
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            blocks.forEachIndexed { index, block ->
+                val appendCursor = isStreaming && index == blocks.lastIndex
+                RenderMarkdownBlock(
+                    block = block,
+                    isDark = isDark,
+                    appendStreamingCursor = appendCursor,
+                    onCopyCode = onCopyCode,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun RenderMarkdownBlock(
+    block: MarkdownBlock,
+    isDark: Boolean,
+    appendStreamingCursor: Boolean,
+    onCopyCode: (String) -> Unit,
+) {
+    val primary = MaterialTheme.colorScheme.primary
+    val codeBg = MaterialTheme.colorScheme.surfaceContainer
+    val codeColor = MaterialTheme.colorScheme.onSurface
+
+    when (block) {
+        is MarkdownBlock.HeadingBlock -> {
+            val style = when (block.level) {
+                1 -> MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.SemiBold)
+                2 -> MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.SemiBold)
+                3 -> MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold)
+                else -> MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold)
+            }
+            Text(
+                text = buildInlineAnnotatedString(block.node, primary, codeBg, codeColor, appendStreamingCursor),
+                style = style,
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.padding(top = if (block.level <= 2) 4.dp else 2.dp),
+            )
+        }
+
+        is MarkdownBlock.ParagraphBlock -> {
+            Text(
+                text = buildInlineAnnotatedString(block.node, primary, codeBg, codeColor, appendStreamingCursor),
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+        }
+
+        is MarkdownBlock.CodeBlock -> {
+            RichCodeBlock(
+                language = block.language,
+                code = block.code,
+                isDark = isDark,
+                onCopy = { onCopyCode(block.code) },
+            )
+        }
+
+        is MarkdownBlock.TableData -> {
+            RichDataTable(table = block)
+        }
+
+        is MarkdownBlock.BulletListBlock -> {
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                block.items.forEachIndexed { idx, itemBlocks ->
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(start = 6.dp),
+                    ) {
+                        Text(
+                            text = "•",
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = MaterialTheme.colorScheme.primary,
+                            fontWeight = FontWeight.Bold,
+                        )
+                        Column(
+                            verticalArrangement = Arrangement.spacedBy(6.dp),
+                            modifier = Modifier.weight(1f),
+                        ) {
+                            itemBlocks.forEachIndexed { bIdx, child ->
+                                RenderMarkdownBlock(
+                                    block = child,
+                                    isDark = isDark,
+                                    appendStreamingCursor = appendStreamingCursor &&
+                                        idx == block.items.lastIndex &&
+                                        bIdx == itemBlocks.lastIndex,
+                                    onCopyCode = onCopyCode,
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        is MarkdownBlock.OrderedListBlock -> {
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                block.items.forEachIndexed { idx, itemBlocks ->
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(start = 4.dp),
+                    ) {
+                        Text(
+                            text = "${block.startNumber + idx}.",
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = MaterialTheme.colorScheme.primary,
+                            fontWeight = FontWeight.Medium,
+                        )
+                        Column(
+                            verticalArrangement = Arrangement.spacedBy(6.dp),
+                            modifier = Modifier.weight(1f),
+                        ) {
+                            itemBlocks.forEachIndexed { bIdx, child ->
+                                RenderMarkdownBlock(
+                                    block = child,
+                                    isDark = isDark,
+                                    appendStreamingCursor = appendStreamingCursor &&
+                                        idx == block.items.lastIndex &&
+                                        bIdx == itemBlocks.lastIndex,
+                                    onCopyCode = onCopyCode,
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        is MarkdownBlock.BlockQuoteBlock -> {
+            Surface(
+                shape = AgentMeshRadius.BadgeShape,
+                color = MaterialTheme.colorScheme.surfaceContainerLow,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Row(modifier = Modifier.height(IntrinsicSize.Min)) {
+                    Box(
+                        modifier = Modifier
+                            .width(3.dp)
+                            .fillMaxHeight()
+                            .background(AgentMeshTheme.extendedColors.glacierAccent),
+                    )
+                    Column(
+                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                        modifier = Modifier
+                            .weight(1f)
+                            .padding(horizontal = 12.dp, vertical = 10.dp),
+                    ) {
+                        block.children.forEach { child ->
+                            RenderMarkdownBlock(
+                                block = child,
+                                isDark = isDark,
+                                appendStreamingCursor = false,
+                                onCopyCode = onCopyCode,
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
+        is MarkdownBlock.HorizontalRule -> {
+            HorizontalDivider(
+                thickness = AgentMeshRadius.HairlineWidth,
+                color = MaterialTheme.colorScheme.outlineVariant,
+                modifier = Modifier.padding(vertical = 4.dp),
+            )
+        }
+    }
+}
+
+private fun buildInlineAnnotatedString(
+    container: Node,
+    linkColor: Color,
+    inlineCodeBg: Color,
+    inlineCodeColor: Color,
+    appendCursor: Boolean,
+): AnnotatedString = buildAnnotatedString {
+    fun visit(node: Node) {
+        when (node) {
+            is MdText -> append(node.literal)
+            is SoftLineBreak -> append(" ")
+            is HardLineBreak -> append("\n")
+            is Code -> {
+                pushStyle(
+                    SpanStyle(
+                        fontFamily = JetBrainsMonoFontFamily,
+                        fontSize = 13.sp,
+                        background = inlineCodeBg,
+                        color = inlineCodeColor,
+                    ),
+                )
+                append(" ${node.literal} ")
+                pop()
+            }
+            is StrongEmphasis -> {
+                pushStyle(SpanStyle(fontWeight = FontWeight.SemiBold))
+                var c = node.firstChild
+                while (c != null) {
+                    visit(c)
+                    c = c.next
+                }
+                pop()
+            }
+            is Emphasis -> {
+                pushStyle(SpanStyle(fontStyle = FontStyle.Italic))
+                var c = node.firstChild
+                while (c != null) {
+                    visit(c)
+                    c = c.next
+                }
+                pop()
+            }
+            is Strikethrough -> {
+                pushStyle(SpanStyle(textDecoration = TextDecoration.LineThrough))
+                var c = node.firstChild
+                while (c != null) {
+                    visit(c)
+                    c = c.next
+                }
+                pop()
+            }
+            is Link -> {
+                val url = node.destination.orEmpty()
+                if (url.isNotBlank()) {
+                    pushLink(
+                        LinkAnnotation.Url(
+                            url = url,
+                            styles = TextLinkStyles(
+                                style = SpanStyle(
+                                    color = linkColor,
+                                    textDecoration = TextDecoration.Underline,
+                                    fontWeight = FontWeight.Medium,
+                                ),
+                            ),
+                        ),
+                    )
+                }
+                var c = node.firstChild
+                while (c != null) {
+                    visit(c)
+                    c = c.next
+                }
+                if (url.isNotBlank()) pop()
+            }
+            else -> {
+                var c = node.firstChild
+                while (c != null) {
+                    visit(c)
+                    c = c.next
+                }
+            }
+        }
+    }
+
+    var child = container.firstChild
+    while (child != null) {
+        visit(child)
+        child = child.next
+    }
+    if (appendCursor) {
+        append(" ▍")
+    }
+}
+
+@Composable
+fun RichCodeBlock(
+    language: String,
+    code: String,
+    isDark: Boolean = isSystemInDarkTheme(),
+    onCopy: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    var copied by remember { mutableStateOf(false) }
+    var expandedFullscreen by remember { mutableStateOf(false) }
+    val highlighted = remember(code, language, isDark) {
+        CodeHighlighter.highlight(code, language, isDark)
+    }
+
+    LaunchedEffect(copied) {
+        if (copied) {
+            delay(2000)
+            copied = false
+        }
+    }
+
+    Surface(
+        shape = AgentMeshRadius.CodeBlockShape,
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        border = BorderStroke(
+            AgentMeshRadius.HairlineWidth,
+            MaterialTheme.colorScheme.outlineVariant,
+        ),
+        modifier = modifier.fillMaxWidth(),
+    ) {
+        Column {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(MaterialTheme.colorScheme.surfaceContainer)
+                    .padding(start = 12.dp, end = 4.dp, top = 2.dp, bottom = 2.dp),
+            ) {
+                Text(
+                    text = language.uppercase(),
+                    style = AgentMeshMonoStyles.badge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(2.dp),
+                ) {
+                    IconButton(
+                        onClick = { expandedFullscreen = true },
+                        modifier = Modifier.size(32.dp),
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.OpenInFull,
+                            contentDescription = "Expand code block fullscreen",
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(15.dp),
+                        )
+                    }
+                    TextButton(
+                        onClick = {
+                            copied = true
+                            onCopy()
+                        },
+                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
+                    ) {
+                        Icon(
+                            imageVector = if (copied) Icons.Rounded.Check else Icons.Rounded.ContentCopy,
+                            contentDescription = "Copy code",
+                            tint = if (copied) {
+                                AgentMeshTheme.extendedColors.success
+                            } else {
+                                MaterialTheme.colorScheme.onSurfaceVariant
+                            },
+                            modifier = Modifier.size(14.dp),
+                        )
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Text(
+                            text = if (copied) "Copied" else "Copy",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = if (copied) {
+                                AgentMeshTheme.extendedColors.success
+                            } else {
+                                MaterialTheme.colorScheme.onSurfaceVariant
+                            },
+                        )
+                    }
+                }
+            }
+
+            HorizontalDivider(
+                thickness = AgentMeshRadius.HairlineWidth,
+                color = MaterialTheme.colorScheme.outlineVariant,
+            )
+
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState())
+                    .padding(14.dp),
+            ) {
+                Text(
+                    text = highlighted,
+                    style = AgentMeshMonoStyles.codeBlock,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+            }
+        }
+    }
+
+    if (expandedFullscreen) {
+        Dialog(
+            onDismissRequest = { expandedFullscreen = false },
+            properties = DialogProperties(usePlatformDefaultWidth = false),
+        ) {
+            Surface(
+                color = MaterialTheme.colorScheme.surface,
+                modifier = Modifier.fillMaxSize(),
+            ) {
+                Column(modifier = Modifier.fillMaxSize()) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .background(MaterialTheme.colorScheme.surfaceContainer)
+                            .padding(horizontal = 16.dp, vertical = 8.dp),
+                    ) {
+                        Text(
+                            text = language.uppercase(),
+                            style = AgentMeshMonoStyles.badge,
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            TextButton(
+                                onClick = {
+                                    copied = true
+                                    onCopy()
+                                },
+                            ) {
+                                Icon(
+                                    imageVector = if (copied) Icons.Rounded.Check else Icons.Rounded.ContentCopy,
+                                    contentDescription = "Copy code",
+                                    tint = if (copied) {
+                                        AgentMeshTheme.extendedColors.success
+                                    } else {
+                                        MaterialTheme.colorScheme.primary
+                                    },
+                                    modifier = Modifier.size(15.dp),
+                                )
+                                Spacer(modifier = Modifier.width(4.dp))
+                                Text(if (copied) "Copied" else "Copy")
+                            }
+                            IconButton(onClick = { expandedFullscreen = false }) {
+                                Icon(Icons.Rounded.Close, contentDescription = "Close fullscreen code view")
+                            }
+                        }
+                    }
+                    HorizontalDivider(
+                        thickness = AgentMeshRadius.HairlineWidth,
+                        color = MaterialTheme.colorScheme.outlineVariant,
+                    )
+                    SelectionContainer(
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxWidth()
+                            .verticalScroll(rememberScrollState())
+                            .horizontalScroll(rememberScrollState())
+                            .padding(16.dp),
+                    ) {
+                        Text(
+                            text = highlighted,
+                            style = AgentMeshMonoStyles.codeBlock,
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun RichDataTable(
+    table: MarkdownBlock.TableData,
+    modifier: Modifier = Modifier,
+) {
+    var expandedFullscreen by remember { mutableStateOf(false) }
+
+    Surface(
+        shape = AgentMeshRadius.CodeBlockShape,
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        border = BorderStroke(
+            AgentMeshRadius.HairlineWidth,
+            MaterialTheme.colorScheme.outlineVariant,
+        ),
+        modifier = modifier.fillMaxWidth(),
+    ) {
+        Column {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(MaterialTheme.colorScheme.surfaceContainer)
+                    .padding(start = 12.dp, end = 4.dp, top = 2.dp, bottom = 2.dp),
+            ) {
+                Text(
+                    text = "TABLE · ${table.rows.size} ROWS",
+                    style = AgentMeshMonoStyles.badge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                TextButton(
+                    onClick = { expandedFullscreen = true },
+                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.OpenInFull,
+                        contentDescription = "Expand table",
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(14.dp),
+                    )
+                    Spacer(modifier = Modifier.width(4.dp))
+                    Text(
+                        text = "Expand",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+            HorizontalDivider(
+                thickness = AgentMeshRadius.HairlineWidth,
+                color = MaterialTheme.colorScheme.outlineVariant,
+            )
+            ScrollableTableGrid(table = table)
+        }
+    }
+
+    if (expandedFullscreen) {
+        Dialog(
+            onDismissRequest = { expandedFullscreen = false },
+            properties = DialogProperties(usePlatformDefaultWidth = false),
+        ) {
+            Surface(
+                color = MaterialTheme.colorScheme.surface,
+                modifier = Modifier.fillMaxSize(),
+            ) {
+                Column(modifier = Modifier.fillMaxSize()) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .background(MaterialTheme.colorScheme.surfaceContainer)
+                            .padding(horizontal = 16.dp, vertical = 10.dp),
+                    ) {
+                        Text(
+                            text = "Data Table (${table.rows.size} rows · ${table.headers.size} cols)",
+                            style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
+                        IconButton(onClick = { expandedFullscreen = false }) {
+                            Icon(Icons.Rounded.Close, contentDescription = "Close table view")
+                        }
+                    }
+                    HorizontalDivider(
+                        thickness = AgentMeshRadius.HairlineWidth,
+                        color = MaterialTheme.colorScheme.outlineVariant,
+                    )
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .verticalScroll(rememberScrollState())
+                            .padding(12.dp),
+                    ) {
+                        ScrollableTableGrid(table = table, wideColumns = true)
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ScrollableTableGrid(
+    table: MarkdownBlock.TableData,
+    wideColumns: Boolean = false,
+) {
+    val colCount = maxOf(
+        table.headers.size,
+        table.rows.maxOfOrNull { it.size } ?: 0,
+    )
+    if (colCount == 0) return
+
+    val minColWidth = if (wideColumns) 136.dp else 108.dp
+    val maxColWidth = if (wideColumns) 280.dp else 220.dp
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .horizontalScroll(rememberScrollState()),
+    ) {
+        if (table.headers.isNotEmpty()) {
+            Row(
+                modifier = Modifier.background(MaterialTheme.colorScheme.surfaceContainerHigh),
+            ) {
+                for (c in 0 until colCount) {
+                    Text(
+                        text = table.headers.getOrElse(c) { "" },
+                        style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
+                        color = MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier
+                            .widthIn(min = minColWidth, max = maxColWidth)
+                            .padding(horizontal = 12.dp, vertical = 9.dp),
+                    )
+                }
+            }
+            HorizontalDivider(
+                thickness = AgentMeshRadius.HairlineWidth,
+                color = MaterialTheme.colorScheme.outline,
+            )
+        }
+
+        table.rows.forEachIndexed { rowIdx, row ->
+            val bg = if (rowIdx % 2 == 1) {
+                MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.55f)
+            } else {
+                Color.Transparent
+            }
+            Row(modifier = Modifier.background(bg)) {
+                for (c in 0 until colCount) {
+                    Text(
+                        text = row.getOrElse(c) { "" },
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier
+                            .widthIn(min = minColWidth, max = maxColWidth)
+                            .padding(horizontal = 12.dp, vertical = 8.dp),
+                    )
+                }
+            }
+            if (rowIdx < table.rows.lastIndex) {
+                HorizontalDivider(
+                    thickness = AgentMeshRadius.HairlineWidth,
+                    color = MaterialTheme.colorScheme.outlineVariant,
+                )
+            }
+        }
+    }
+}

@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<!-- Play Store phone screenshots, 1080x1920 each. Render one frame: screenshots.html#3 or #3-de (see ../render.sh).
+     Locales: see copy.js keys (#3-ja). Real captures: drop captures/<lang>/03.png (any 9:19.5-ish phone capture) and frame 3 uses it instead of the recreated UI. -->
+<html><head><meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Sans+JP:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600&family=Noto+Sans+KR:wght@400;500;600&family=Noto+Sans+Devanagari:wght@400;500;600&display=block">
+<style>
+@font-face{font-family:JBM;src:url(../../../app/src/main/res/font/jetbrains_mono_regular.ttf)}
+@font-face{font-family:JBM;font-weight:600;src:url(../../../app/src/main/res/font/jetbrains_mono_medium.ttf)}
+:root{--canvas:#0E1114;--low:#151A1F;--surf:#1C2229;--high:#242C35;--pri:#7CC4FA;--onpri:#062642;--pc:#123A5C;--onpc:#D4ECFF;--acc:#9BD5FF;--on:#EDF2F7;--onv:#98A4B0;--out:#394450;--outv:#242C35;--ok:#6DD58C;--okc:#123022;--err:#F28B82;--warn:#F6AD55}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#06080A}
+body{font-family:"IBM Plex Sans","Noto Sans JP","Noto Sans SC","Noto Sans KR","Noto Sans Devanagari",sans-serif;color:var(--on)}
+.mono{font-family:JBM,monospace}
+.frame{display:none;position:relative;width:1080px;height:1920px;overflow:hidden;
+  background:radial-gradient(900px 700px at 50% 30%,rgba(46,143,224,.28),transparent 70%),linear-gradient(180deg,#0B1A28 0%,#06080A 70%)}
+.frame.on{display:block}
+.mesh{position:absolute;inset:0;opacity:.10;background-image:
+  linear-gradient(60deg,transparent 49.6%,#9BD5FF 50%,transparent 50.4%),linear-gradient(-60deg,transparent 49.6%,#9BD5FF 50%,transparent 50.4%);background-size:160px 277px;
+  -webkit-mask-image:linear-gradient(180deg,#000 0%,transparent 40%)}
+.copy{position:absolute;top:120px;left:90px;right:90px;text-align:center}
+.eyebrow{font-family:JBM;font-weight:600;font-size:30px;letter-spacing:.18em;color:var(--acc);text-transform:uppercase}
+:lang(ja) .eyebrow,:lang(zh) .eyebrow,:lang(ko) .eyebrow,:lang(hi) .eyebrow{font-family:inherit;letter-spacing:.06em}
+:lang(zh) body,:lang(zh) h1{font-family:"IBM Plex Sans","Noto Sans SC",sans-serif}
+h1{white-space:nowrap;margin-top:28px;font-size:86px;line-height:1.08;font-weight:600;letter-spacing:-.025em}
+h1 em{font-style:normal;color:var(--acc)}
+.sub{margin-top:26px;font-size:36px;line-height:1.35;color:#B7C3CF}
+/* phone */
+.phone{position:absolute;left:118px;top:500px;width:844px;height:1460px;border-radius:84px;background:#1E232A;padding:12px;
+  box-shadow:0 0 0 3px #39424E,0 60px 120px rgba(0,0,0,.6),0 0 160px rgba(46,143,224,.18)}
+.screen{width:820px;height:1436px;border-radius:74px;overflow:hidden;background:var(--canvas);position:relative}
+.screen>img{width:100%;display:block}
+.ui{width:410px;height:700px;transform:scale(2);transform-origin:0 0;position:relative;font-size:14px;font-family:"IBM Plex Sans",Roboto,sans-serif}
+/* in-app UI, 410dp wide */
+.status{height:34px;display:flex;align-items:center;justify-content:space-between;padding:6px 26px 0;font-size:13px;font-weight:500}
+.status b{font-weight:600}
+.top{height:56px;display:flex;align-items:center;gap:10px;padding:0 14px;border-bottom:1px solid var(--outv)}
+.ic{width:22px;height:22px;flex:none;color:var(--on)}
+.pill{flex:1;display:flex;align-items:center;gap:7px;height:38px;border-radius:19px;background:var(--low);border:1px solid var(--outv);padding:0 12px;font-size:13.5px;font-weight:500;white-space:nowrap;overflow:hidden}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--pri);flex:none}
+.tag{font-family:JBM;font-size:10px;font-weight:600;padding:2px 6px;border-radius:5px;background:var(--pc);color:var(--onpc);letter-spacing:.04em}
+.tag.g{background:var(--okc);color:var(--ok)}
+.tag{white-space:nowrap;flex:none}
+.row .t{min-width:0}.row .t span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.body{padding:14px 14px 0}
+.user{margin-left:auto;max-width:82%;background:var(--pc);color:var(--onpc);border-radius:18px;padding:11px 14px;font-size:14.5px;line-height:1.45;margin-bottom:14px}
+.tool{display:flex;align-items:center;gap:8px;background:var(--low);border:1px solid var(--outv);border-radius:14px;height:40px;padding:0 12px;margin-bottom:8px;font-size:11.5px}
+.tool .n{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:#C9D3DC}
+.tool .s{font-family:JBM;font-size:10.5px;padding:3px 7px;border-radius:7px;background:var(--okc);color:var(--ok)}
+.tool .s.run{background:var(--pc);color:var(--pri)}
+.gd{width:7px;height:7px;border-radius:50%;background:var(--ok);flex:none}
+.ai{font-size:14.5px;line-height:1.55;margin-top:10px}
+.ai p{margin-bottom:8px}.ai ul{padding-left:18px;margin-bottom:8px}.ai li{margin-bottom:3px}.ai li::marker{color:var(--pri)}
+.ai h3{font-size:15.5px;font-weight:600;margin:12px 0 6px}
+.hr{height:1px;background:var(--outv);margin:10px 0}
+.meta{display:flex;align-items:center;gap:14px;margin-top:10px;color:var(--onv)}
+.meta .chip{margin-left:auto;font-family:JBM;font-size:10.5px;background:var(--low);padding:5px 9px;border-radius:7px;color:var(--onv)}
+.composer{position:absolute;left:12px;right:12px;bottom:14px;height:52px;border-radius:26px;background:var(--surf);display:flex;align-items:center;padding:0 8px 0 16px;gap:10px;color:var(--onv);font-size:14px}
+.composer .send{margin-left:auto;width:38px;height:38px;border-radius:50%;background:var(--pri);color:var(--onpri);display:grid;place-items:center}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--surf);border-radius:28px 28px 0 0;padding:10px 18px 20px;box-shadow:0 -20px 60px rgba(0,0,0,.5)}
+.grab{width:34px;height:4px;border-radius:2px;background:var(--out);margin:0 auto 14px}
+.scrim{position:absolute;inset:0;background:rgba(0,0,0,.55)}
+.lbl{font-family:JBM;font-size:10.5px;letter-spacing:.12em;color:var(--onv);text-transform:uppercase;margin:12px 0 8px}
+.row{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:14px}
+.row.sel{background:var(--pc)}
+.row .t{flex:1}.row .t b{display:block;font-size:14px;font-weight:500}.row .t span{font-size:12px;color:var(--onv)}
+.av{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;font-family:JBM;font-weight:600;font-size:12px;flex:none}
+.sw{width:40px;height:24px;border-radius:12px;background:var(--pri);position:relative;flex:none}
+.sw::after{content:"";position:absolute;right:3px;top:3px;width:18px;height:18px;border-radius:50%;background:var(--onpri)}
+.sw.off{background:var(--high);border:1px solid var(--out)}.sw.off::after{left:3px;right:auto;background:var(--onv)}
+.card{background:var(--low);border:1px solid var(--outv);border-radius:18px;padding:14px;margin-bottom:10px}
+.h2{font-size:22px;font-weight:600;padding:16px 16px 6px}
+.btn{height:38px;border-radius:19px;display:inline-flex;align-items:center;justify-content:center;padding:0 16px;font-size:13.5px;font-weight:500;text-align:center;line-height:1.15}
+.btn.f{background:var(--pri);color:var(--onpri)}.btn.o{border:1px solid var(--out);color:var(--pri)}.btn.t{color:var(--pri)}
+pre{font-family:JBM;font-size:11px;line-height:1.6;background:var(--canvas);border-radius:10px;padding:10px;color:#C9D3DC;white-space:pre-wrap}
+.hl{color:var(--on)}
+.k{color:var(--acc)}.v{color:var(--ok)}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="menu" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+<symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+<symbol id="back" viewBox="0 0 24 24"><path d="M19 12H5m6-6-6 6 6 6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="chev" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></symbol>
+<symbol id="send" viewBox="0 0 24 24"><path d="M12 19V5m-6 6 6-6 6 6" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="clip" viewBox="0 0 24 24"><path d="M21 11.5 12.5 20a5 5 0 0 1-7-7L14 4.5a3.3 3.3 0 0 1 4.7 4.7L10 18a1.7 1.7 0 0 1-2.4-2.4L15.5 7.7" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/></symbol>
+<symbol id="plane" viewBox="0 0 24 24"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z" fill="currentColor"/></symbol>
+<symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3" stroke="currentColor" stroke-width="1.8" fill="none"/></symbol>
+<symbol id="redo" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/></symbol>
+<symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="M8 11V8a4 4 0 0 1 8 0v3" stroke="currentColor" stroke-width="1.8" fill="none"/></symbol>
+<symbol id="mesh" viewBox="18 18 72 72"><g transform="translate(0 4)"><path d="M54 32 34.9 65h38.2zM54 32v22M34.9 65 54 54l19.1 11" stroke="currentColor" stroke-width="4" fill="none" stroke-linejoin="round"/><circle cx="54" cy="32" r="6" fill="currentColor"/><circle cx="34.9" cy="65" r="6" fill="currentColor"/><circle cx="73.1" cy="65" r="6" fill="currentColor"/><circle cx="54" cy="54" r="7" fill="currentColor"/></g></symbol>
+</defs></svg>
+
+<!-- 1 HERO: chat with tool calls -->
+<section class="frame" id="f1"><div class="mesh"></div>
+<div class="copy"></div>
+<div class="phone"><div class="screen"><div class="ui">
+ <div class="status"><b>9:41</b><span>5G ▮▮▮ ▬</span></div>
+ <div class="top"><svg class="ic"><use href="#menu"/></svg><div class="pill"><span class="dot"></span>claude-sonnet-4-5<span class="tag">BYOK</span><svg class="ic" style="width:16px;margin-left:auto"><use href="#chev"/></svg></div><svg class="ic"><use href="#plus"/></svg></div>
+ <div class="body">
+  <div class="user" data-t="f1_user">Check the current price for NVDA on the internet and report it back to me</div>
+  <div class="tool"><span class="gd"></span><span class="n mono">mcp://android.builtin/web-fetch</span><span class="s"><span data-t="success">Success</span> · 244ms</span></div>
+  <div class="tool"><span class="gd"></span><span class="n mono">mcp://android.builtin/web-fetch</span><span class="s"><span data-t="success">Success</span> · 1325ms</span></div>
+  <div class="ai"><p data-t="f1_intro">Here is the latest trading data for <b>NVIDIA Corporation (NVDA)</b>:</p>
+   <ul data-t="f1_list1"><li><b>Last close:</b> $137.77 (+11.75%)</li><li><b>Pre-market:</b> $134.83 (−2.13%)</li></ul><div class="hr"></div>
+   <h3 data-t="f1_h">Additional details</h3><ul data-t="f1_list2"><li><b>Day's range:</b> $130.39 – $138.46</li><li><b>52-week range:</b> $118.25 – $243.37</li><li><b>Market cap:</b> $3.31 trillion</li></ul>
+   <div class="meta"><svg class="ic" style="width:18px"><use href="#copy"/></svg><svg class="ic" style="width:18px"><use href="#redo"/></svg><span class="chip">9.9s · claude-sonnet-4-5</span></div></div>
+ </div>
+ <div class="composer"><svg class="ic"><use href="#clip"/></svg><span data-t="ask">Ask anything…</span><span class="send"><svg class="ic" style="color:var(--onpri);width:20px"><use href="#send"/></svg></span></div>
+</div></div></div></section>
+
+<!-- 2 MODELS: picker sheet -->
+<section class="frame" id="f2"><div class="mesh"></div>
+<div class="copy"></div>
+<div class="phone"><div class="screen"><div class="ui">
+ <div class="status"><b>9:41</b><span>5G ▮▮▮ ▬</span></div>
+ <div class="top"><svg class="ic"><use href="#menu"/></svg><div class="pill"><span class="dot"></span>claude-sonnet-4-5<span class="tag">BYOK</span></div><svg class="ic"><use href="#plus"/></svg></div>
+ <div class="scrim"></div>
+ <div class="sheet"><div class="grab"></div>
+  <div class="lbl" data-t="cloud_keys">Cloud · your keys</div>
+  <div class="row sel"><span class="av" style="background:#3B2A1E;color:#F0B48A">An</span><span class="t"><b>claude-sonnet-4-5</b><span>Anthropic</span></span><span class="tag">BYOK</span></div>
+  <div class="row"><span class="av" style="background:#1B2E3D;color:#9BD5FF">Ge</span><span class="t"><b>gemini-3.6-flash</b><span>Google Gemini</span></span><span class="tag">BYOK</span></div>
+  <div class="row"><span class="av" style="background:#1D2A24;color:#8FD3B0">OA</span><span class="t"><b>gpt-5</b><span>OpenAI</span></span><span class="tag">BYOK</span></div>
+  <div class="row"><span class="av" style="background:#2A2440;color:#C3B5F5">OR</span><span class="t"><b>OpenRouter</b><span data-t="or_sub">Hundreds of models · sign in</span></span><span class="tag">OAUTH</span></div>
+  <div class="row"><span class="av" style="background:var(--high);color:var(--onv)">LL</span><span class="t"><b>llama-3.3-70b</b><span>LiteLLM · 192.168.1.10</span></span><span class="tag">LAN</span></div>
+  <div class="lbl" data-t="ondevice_offline">On-device · offline</div>
+  <div class="row"><span class="av" style="background:var(--okc);color:var(--ok)">◆</span><span class="t"><b>gemma-3n-E4B</b><span>LiteRT-LM · 4.4 GB</span></span><span class="tag g" data-t="local">LOCAL</span></div>
+  <div class="hr"></div>
+  <div class="row"><span class="t"><b data-t="thinking">Extended Thinking</b></span><span class="sw"></span></div>
+  <div class="row"><span class="t"><b data-t="mcp_tools">MCP Tools</b></span><span class="sw"></span></div>
+ </div>
+</div></div></div></section>
+
+<!-- 3 OFFLINE -->
+<section class="frame" id="f3"><div class="mesh"></div>
+<div class="copy"></div>
+<div class="phone"><div class="screen"><div class="ui">
+ <div class="status"><b>9:41</b><span style="display:flex;gap:6px;align-items:center"><svg class="ic" style="width:14px;height:14px"><use href="#plane"/></svg>▬</span></div>
+ <div class="top"><svg class="ic"><use href="#menu"/></svg><div class="pill"><span class="dot" style="background:var(--ok)"></span>gemma-3n-E4B<span class="tag g" data-t="local">LOCAL</span></div><svg class="ic"><use href="#plus"/></svg></div>
+ <div class="body">
+  <div class="user" data-t="f3_user">I'm on a flight. Help me outline a 5-minute toast for my sister's wedding — funny but warm.</div>
+  <div class="ai"><p data-t="f3_intro">Here's a structure that lands well in five minutes:</p>
+   <h3 data-t="f3_h1">1 · Open with a hook (30s)</h3><p data-t="f3_p1">A short, true story only you know — the time she "borrowed" your bike for a whole summer.</p>
+   <h3 data-t="f3_h2">2 · Who she is (90s)</h3><p data-t="f3_p2">Three qualities, each with one example. Keep it specific, not generic.</p>
+   <h3 data-t="f3_h3">3 · Welcome the partner (60s)</h3><p data-t="f3_p3">The moment you knew they were right for her.</p>
+   <h3 data-t="f3_h4">4 · Close with a toast (30s)</h3><p data-t="f3_p4">"To the bike thief and the person who finally caught her."</p>
+   <div class="meta"><svg class="ic" style="width:18px"><use href="#copy"/></svg><svg class="ic" style="width:18px"><use href="#redo"/></svg><span class="chip"><span data-t="ondevice">on-device</span> · 18.4 tok/s</span></div></div>
+ </div>
+</div></div></div></section>
+
+<!-- 4 MCP -->
+<section class="frame" id="f4"><div class="mesh"></div>
+<div class="copy"></div>
+<div class="phone"><div class="screen"><div class="ui">
+ <div class="status"><b>9:41</b><span>5G ▮▮▮ ▬</span></div>
+ <div class="top"><svg class="ic"><use href="#back"/></svg><span style="font-size:18px;font-weight:500" data-t="mcp_servers">MCP Servers</span><svg class="ic" style="margin-left:auto"><use href="#plus"/></svg></div>
+ <div class="body">
+  <div class="card"><div class="row" style="padding:0"><span class="av" style="background:var(--pc);color:var(--pri)"><svg style="width:18px;height:18px"><use href="#mesh"/></svg></span><span class="t"><b data-t="builtin">Built-in tools</b><span class="mono" style="font-size:11px">mcp://android.builtin</span></span><span class="tag g" data-t="on">ON</span></div>
+   <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:12px">
+    <span class="tag" style="font-size:10.5px">time</span><span class="tag" style="font-size:10.5px">web-fetch</span><span class="tag" style="font-size:10.5px">browser</span><span class="tag" style="font-size:10.5px">files</span><span class="tag" style="font-size:10.5px">calendar</span></div></div>
+  <div class="card"><div class="row" style="padding:0"><span class="av" style="background:#1F2328;color:#EDF2F7">GH</span><span class="t"><b>GitHub</b><span class="mono" style="font-size:11px">https://api.githubcopilot.com/mcp</span></span><span class="tag g" data-t="tools14">14 TOOLS</span></div></div>
+  <div class="card"><div class="row" style="padding:0"><span class="av" style="background:#123A5C;color:#9BD5FF">HA</span><span class="t"><b>Home Assistant</b><span class="mono" style="font-size:11px">http://192.168.1.42:8123/mcp</span></span><span class="tag g" data-t="tools9">9 TOOLS</span></div></div>
+  <div class="card"><div class="row" style="padding:0"><span class="av" style="background:#2A2440;color:#C3B5F5">NT</span><span class="t"><b data-t="notes_server">Notes server</b><span class="mono" style="font-size:11px">https://notes.example.com/sse</span></span><span class="tag g" data-t="tools6">6 TOOLS</span></div></div>
+  <div class="lbl" style="margin-top:18px" data-t="write_actions">Write actions</div>
+  <div class="card" style="padding:4px 0"><div class="row"><span class="t"><b data-t="auto_ro">Auto-approve read-only</b><span data-t="auto_ro_sub">Ask before anything that writes</span></span><span class="sw"></span></div></div>
+ </div>
+</div></div></div></section>
+
+<!-- 5 APPROVAL -->
+<section class="frame" id="f5"><div class="mesh"></div>
+<div class="copy"></div>
+<div class="phone"><div class="screen"><div class="ui">
+ <div class="status"><b>9:41</b><span>5G ▮▮▮ ▬</span></div>
+ <div class="top"><svg class="ic"><use href="#menu"/></svg><div class="pill"><span class="dot"></span>gemini-3.6-flash<span class="tag">BYOK</span></div><svg class="ic"><use href="#plus"/></svg></div>
+ <div class="body">
+  <div class="user" data-t="f5_user">Book 90 minutes of focus time tomorrow morning before my first meeting</div>
+  <div class="tool"><span class="gd"></span><span class="n mono">mcp://android.builtin/calendar.list_events</span><span class="s"><span data-t="success">Success</span> · 88ms</span></div>
+  <div class="ai"><p data-t="f5_ai">Your first meeting tomorrow is <b>Design review at 10:30</b>. I'll block 08:45 – 10:15.</p></div>
+  <div class="card" style="border-color:var(--pri);margin-top:6px">
+   <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px"><span class="dot" style="background:var(--warn)"></span><b style="font-size:14px" data-t="approve_q">Approve write action?</b></div>
+   <div class="mono" style="font-size:11.5px;color:var(--onv);margin-bottom:8px">calendar.create_event</div>
+<pre>{
+  <span class="k">"title"</span>: <span class="v">"<span data-t="focus">Focus time</span>"</span>,
+  <span class="k">"start"</span>: <span class="v">"2026-12-19T08:45"</span>,
+  <span class="k">"end"</span>:   <span class="v">"2026-12-19T10:15"</span>,
+  <span class="k">"calendar"</span>: <span class="v">"<span data-t="work">Work</span>"</span>
+}</pre>
+   <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><span class="btn o" data-t="deny">Deny</span><span class="btn f" data-t="approve">Approve</span></div>
+  </div>
+ </div>
+</div></div></div></section>
+
+<!-- 6 BROWSER -->
+<section class="frame" id="f6"><div class="mesh"></div>
+<div class="copy"></div>
+<div class="phone"><div class="screen"><div class="ui">
+ <div class="status"><b>9:41</b><span>5G ▮▮▮ ▬</span></div>
+ <div class="top" style="gap:8px"><svg class="ic"><use href="#back"/></svg><div class="pill" style="font-family:JBM;font-size:12px"><svg style="width:14px;height:14px;color:var(--ok)"><use href="#lock"/></svg><span data-t="wiki_url">en.wikipedia.org/wiki/Glacier</span></div></div>
+ <div style="background:#F6F7F9;color:#202122;height:340px;padding:16px 18px;font-family:Georgia,serif">
+  <div style="font-size:24px;border-bottom:1px solid #A2A9B1;padding-bottom:4px" data-t="wiki_title">Glacier</div>
+  <div style="font-family:sans-serif;font-size:11px;color:#54595D;margin:6px 0 12px" data-t="wiki_tag">From Wikipedia, the free encyclopedia</div>
+  <div style="font-family:sans-serif;font-size:13px;line-height:1.6" data-t="wiki_body">A <b>glacier</b> is a persistent body of dense ice that is constantly moving downhill under its own weight. A glacier forms where the accumulation of snow exceeds its ablation over many years, often centuries…</div>
+  <div style="margin-top:14px;height:120px;border-radius:6px;background:linear-gradient(160deg,#cfe6f6,#7fb2d6 55%,#e9f2f8)"></div>
+ </div>
+ <div style="display:flex;align-items:center;gap:8px;padding:10px 14px;background:var(--pc);color:var(--onpc);font-size:12.5px"><span class="dot" style="background:var(--pri)"></span><span data-t="reading">Agent is reading the page…</span><span class="btn t" style="margin-left:auto;height:28px;padding:0 10px;color:var(--acc)" data-t="take_over">Take Over</span></div>
+ <div class="sheet"><div class="grab"></div>
+  <b style="font-size:16px" data-t="new_domain">Open a new domain?</b>
+  <p style="font-size:13px;color:var(--onv);margin:6px 0 4px" data-t="wants_open">The agent wants to open</p>
+  <div class="mono" style="font-size:13px;color:var(--acc);margin-bottom:14px">www.nationalgeographic.com</div>
+  <div style="display:flex;gap:8px"><span class="btn o" style="flex:1;padding:0 8px" data-t="deny">Deny</span><span class="btn o" style="flex:1;padding:0 8px" data-t="always">Always Allow</span><span class="btn f" style="flex:1;padding:0 8px" data-t="once">Allow Once</span></div>
+ </div>
+</div></div></div></section>
+
+<!-- 7 SCHEDULED -->
+<section class="frame" id="f7"><div class="mesh"></div>
+<div class="copy"></div>
+<div class="phone"><div class="screen"><div class="ui">
+ <div class="status"><b>7:02</b><span>Wi-Fi ▬</span></div>
+ <div style="margin:4px 10px 6px;background:var(--high);border-radius:20px;padding:12px 14px;display:flex;gap:10px;box-shadow:0 10px 30px rgba(0,0,0,.5)">
+  <span class="av" style="background:#1565A8;color:#fff;width:28px;height:28px;border-radius:50%"><svg style="width:16px;height:16px"><use href="#mesh"/></svg></span>
+  <span style="flex:1"><b style="font-size:13px" data-t="n_title">Morning briefing · done</b><span style="display:block;font-size:12px;color:var(--onv);margin-top:2px" data-t="n_body">3 meetings, rain after 15:00, 2 PRs need your review.</span></span><span style="font-size:11px;color:var(--onv)" data-t="now">now</span></div>
+ <div class="h2" data-t="sched">Scheduled Tasks</div>
+ <div class="body" style="padding-top:6px">
+  <div class="card"><div class="row" style="padding:0"><span class="t"><b data-t="t1">Morning briefing</b><span><span data-t="daily">Daily</span> · 07:00 · gemini-3.6-flash</span></span><span class="sw"></span></div>
+   <div style="display:flex;gap:6px;margin-top:10px"><span class="tag g">✓ 7:02 · 14.2s</span><span class="tag">calendar</span><span class="tag">web-fetch</span></div></div>
+  <div class="card"><div class="row" style="padding:0"><span class="t"><b data-t="t2">Evening inbox digest</b><span><span data-t="weekdays">Weekdays</span> · 18:30 · claude-sonnet-4-5</span></span><span class="sw"></span></div>
+   <div style="display:flex;gap:6px;margin-top:10px"><span class="tag g">✓ <span data-t="yesterday">yesterday</span></span><span class="tag">notes</span></div></div>
+  <div class="card"><div class="row" style="padding:0"><span class="t"><b data-t="t3">Weekly portfolio review</b><span><span data-t="sundays">Sundays</span> · 10:00 · gpt-5</span></span><span class="sw"></span></div>
+   <div style="display:flex;gap:6px;margin-top:10px"><span class="tag" data-t="unmetered">Unmetered Wi-Fi</span><span class="tag">browser</span></div></div>
+  <div class="card"><div class="row" style="padding:0"><span class="t"><b data-t="t4">Summarise saved articles</b><span><span data-t="daily">Daily</span> · 23:00 · gemma-3n-E4B</span></span><span class="sw off"></span></div>
+   <div style="display:flex;gap:6px;margin-top:10px"><span class="tag g" data-t="local">LOCAL</span><span class="tag" data-t="charging">Charging only</span></div></div>
+ </div>
+</div></div></div></section>
+
+<!-- 8 PRIVACY -->
+<section class="frame" id="f8"><div class="mesh"></div>
+<div class="copy"></div>
+<div class="phone"><div class="screen"><div class="ui">
+ <div class="status"><b>9:41</b><span>5G ▮▮▮ ▬</span></div>
+ <div class="top"><svg class="ic"><use href="#back"/></svg><span style="font-size:18px;font-weight:500" data-t="privacy_data">Privacy &amp; Data</span></div>
+ <div class="body">
+  <div class="card" style="display:flex;gap:12px;align-items:center"><span class="av" style="background:var(--okc);color:var(--ok)"><svg style="width:18px;height:18px"><use href="#lock"/></svg></span><span style="font-size:13px;line-height:1.45"><b style="font-size:14px;font-weight:500" data-t="keys_enc">Keys encrypted on device</b><br><span style="color:var(--onv)">AES-256-GCM · Android Keystore</span></span></div>
+  <div class="card" style="font-size:13px;line-height:1.5;color:var(--onv)" data-t="direct">Requests go <b class="hl">directly</b> from your phone to the providers you add. Agent Mesh has no account and no developer server.</div>
+  <div class="lbl" data-t="backup">Backup</div>
+  <div class="card" style="padding:4px 0"><div class="row"><span class="t"><b data-t="daily_backup">Daily backup</b><span>Documents/AgentMesh</span></span><span class="sw"></span></div>
+   <div class="row"><span class="t"><b data-t="export_all">Export all data</b><span data-t="export_sub">Threads, tasks, settings · JSON</span></span><span class="btn o" style="height:32px" data-t="export">Export</span></div></div>
+  <div class="lbl" data-t="danger">Danger zone</div>
+  <div class="card" style="padding:4px 0"><div class="row"><span class="t"><b style="color:var(--err)" data-t="wipe_all">Wipe all local data</b><span data-t="wipe_sub">Keys, threads, models, tasks</span></span><span class="btn" style="height:32px;border:1px solid var(--err);color:var(--err)" data-t="wipe">Wipe</span></div></div>
+ </div>
+</div></div></div></section>
+
+<script src="copy.js"></script>
+<script src="ui.js"></script>
+<script>
+const [n, lang='en'] = (location.hash.slice(1) || '1').split('-');
+const f = document.getElementById('f' + n);
+f.classList.add('on');
+document.documentElement.lang = lang;
+const [eyebrow, l1, l2] = COPY[lang].shots[n - 1];
+if (lang !== 'en') for (const el of f.querySelectorAll('[data-t]')) {
+  const t = UI[lang]?.[el.dataset.t];
+  if (t == null) el.style.outline = '3px solid red'; // missing translation shows up in the render
+  else el.innerHTML = t;
+}
+const c = f.querySelector('.copy');
+c.innerHTML = `<div class="eyebrow">${eyebrow}</div><h1>${l1}<br><em>${l2}</em></h1>`;
+document.fonts.ready.then(() => { // shrink long languages until both lines fit
+  const h = c.querySelector('h1'); let px = 86;
+  while (h.scrollWidth > h.clientWidth && px > 48) h.style.fontSize = (px -= 2) + 'px';
+});
+const img = new Image();
+img.onload = () => { const s = f.querySelector('.screen'); s.innerHTML = ''; s.append(img); };
+img.src = `captures/${lang}/${n.padStart(2, '0')}.png`; // real capture of the localized app, if present
+</script>
+</body></html>

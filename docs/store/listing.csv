@@ -1,0 +1,317 @@
+field (limit),en-US,es-419,pt-BR,de-DE,fr-FR,it-IT,ja-JP,ko-KR,zh-CN,ru-RU,id,hi-IN
+title (30),Agent Mesh: AI Chat & MCP,Agent Mesh: Chat IA y MCP,Agent Mesh: Chat de IA e MCP,Agent Mesh: KI-Chat & MCP,Agent Mesh : Chat IA & MCP,Agent Mesh: Chat IA e MCP,Agent Mesh: AIチャット＆MCP,Agent Mesh: AI 채팅 & MCP,Agent Mesh：AI 聊天与 MCP,Agent Mesh: ИИ-чат и MCP,Agent Mesh: Chat AI & MCP,Agent Mesh: AI चैट और MCP
+short (80),"Bring your own key or run AI offline. MCP tools, web browsing, scheduled tasks.","Usa tu propia clave o IA sin conexión. Herramientas MCP, navegador y tareas.","Use sua própria chave ou IA offline. Ferramentas MCP, navegador e tarefas.","Eigener API-Key oder KI offline. MCP-Tools, Web-Browser, geplante Aufgaben.","Votre clé API ou une IA hors ligne. Outils MCP, navigateur, tâches planifiées.","La tua chiave API o IA offline. Strumenti MCP, browser e attività pianificate.",自分のAPIキーでも、端末内AIでも。MCPツール、ウェブ閲覧、定期タスクに対応。,"내 API 키 또는 오프라인 AI. MCP 도구, 웹 브라우징, 예약 작업까지.",使用自己的 API 密钥或离线 AI。支持 MCP 工具、网页浏览和定时任务。,"Свой API-ключ или ИИ офлайн. Инструменты MCP, браузер, задачи по расписанию.","Kunci API sendiri atau AI offline. Alat MCP, jelajah web, tugas terjadwal.","अपनी API key या ऑफ़लाइन AI. MCP टूल्स, वेब ब्राउज़िंग और शेड्यूल्ड टास्क।"
+full (4000),"Agent Mesh is an AI agent for Android that works with the AI providers you already use, or with models that run right on your phone. No account. No subscription. No server in between.
+
+★ BRING YOUR OWN KEY
+Connect OpenRouter (one-tap sign-in), Anthropic, Google Gemini, OpenAI, or any OpenAI- or Anthropic-compatible server such as LiteLLM, Ollama or vLLM. You pay your provider directly, at their prices.
+
+★ RUN AI ON YOUR PHONE
+Download or import LiteRT-LM models and chat with no internet connection at all. Ideal for flights, travel and private notes.
+
+★ GIVE YOUR AI REAL TOOLS (MCP)
+Connect remote MCP servers over Streamable HTTP or SSE, or use the built-in tools: time, web fetch, sandboxed files and your Android calendar. Write actions can require your approval, so nothing changes without your OK.
+
+★ A BROWSER YOUR AGENT CAN USE
+The agent opens and reads web pages in a visible in-app browser. It asks before visiting a new domain, never types into password fields, and you can take over at any moment.
+
+★ SCHEDULED TASKS
+Let prompts run in the background: a morning briefing, an evening digest, a weekly review. Results arrive as a notification and a full conversation. Limit runs to Wi-Fi or charging.
+
+★ YOUR DATA STAYS YOURS
+• Chats, settings and tasks are stored on your device
+• API keys are encrypted with AES-256-GCM (Android Keystore)
+• Requests go directly from your phone to the providers you choose
+• JSON export, daily backups to a folder you pick, one-step wipe
+
+★ BUILT FOR POWER USERS
+Markdown and code blocks, extended thinking, tool calls with full arguments and results, switching models mid-conversation, edit and regenerate, and incognito chats.
+
+Agent Mesh needs an API key from a supported provider or a downloaded on-device model. Usage of cloud models is billed by your provider.","Agent Mesh es un agente de IA para Android que funciona con los proveedores de IA que ya usas o con modelos que se ejecutan directamente en tu teléfono. Sin cuenta. Sin suscripción. Sin servidores intermedios.
+
+★ USA TU PROPIA CLAVE
+Conecta OpenRouter (inicio de sesión con un toque), Anthropic, Google Gemini, OpenAI o cualquier servidor compatible con OpenAI o Anthropic, como LiteLLM, Ollama o vLLM. Pagas directamente a tu proveedor, a sus precios.
+
+★ IA EN TU TELÉFONO
+Descarga o importa modelos LiteRT-LM y chatea sin ninguna conexión a internet. Ideal para vuelos, viajes y notas privadas.
+
+★ HERRAMIENTAS REALES PARA TU IA (MCP)
+Conecta servidores MCP remotos mediante Streamable HTTP o SSE, o usa las herramientas integradas: hora, descarga de páginas web, archivos en un espacio aislado y tu calendario de Android. Las acciones de escritura pueden requerir tu aprobación: nada cambia sin tu permiso.
+
+★ UN NAVEGADOR PARA TU AGENTE
+El agente abre y lee páginas web en un navegador visible dentro de la app. Pregunta antes de visitar un dominio nuevo, nunca escribe en campos de contraseña y puedes tomar el control en cualquier momento.
+
+★ TAREAS PROGRAMADAS
+Ejecuta prompts en segundo plano: un resumen matutino, un informe por la tarde, una revisión semanal. Los resultados llegan como notificación y como conversación completa. Limita las ejecuciones a Wi-Fi o a cuando el teléfono esté cargando.
+
+★ TUS DATOS SON TUYOS
+• Chats, ajustes y tareas se guardan en tu dispositivo
+• Las claves API se cifran con AES-256-GCM (Android Keystore)
+• Las solicitudes van directamente de tu teléfono a los proveedores que elijas
+• Exportación JSON, copias diarias en la carpeta que elijas y borrado en un paso
+
+★ PARA USUARIOS AVANZADOS
+Markdown y bloques de código, razonamiento extendido, llamadas a herramientas con argumentos y resultados completos, cambio de modelo en plena conversación, editar y regenerar, y chats de incógnito.
+
+Agent Mesh necesita una clave API de un proveedor compatible o un modelo descargado en el dispositivo. El uso de modelos en la nube lo factura tu proveedor.","Agent Mesh é um agente de IA para Android que funciona com os provedores de IA que você já usa ou com modelos que rodam direto no seu celular. Sem conta. Sem assinatura. Sem servidor no meio do caminho.
+
+★ USE SUA PRÓPRIA CHAVE
+Conecte OpenRouter (login com um toque), Anthropic, Google Gemini, OpenAI ou qualquer servidor compatível com OpenAI ou Anthropic, como LiteLLM, Ollama ou vLLM. Você paga direto ao provedor, pelos preços dele.
+
+★ IA NO SEU CELULAR
+Baixe ou importe modelos LiteRT-LM e converse sem nenhuma conexão com a internet. Perfeito para voos, viagens e anotações privadas.
+
+★ FERRAMENTAS DE VERDADE PARA SUA IA (MCP)
+Conecte servidores MCP remotos via Streamable HTTP ou SSE, ou use as ferramentas integradas: horário, busca de páginas web, arquivos em sandbox e sua agenda do Android. Ações de gravação podem exigir sua aprovação, então nada muda sem o seu OK.
+
+★ UM NAVEGADOR PARA O SEU AGENTE
+O agente abre e lê páginas web em um navegador visível dentro do app. Ele pergunta antes de visitar um novo domínio, nunca digita em campos de senha e você pode assumir o controle a qualquer momento.
+
+★ TAREFAS AGENDADAS
+Rode prompts em segundo plano: um resumo matinal, um relatório no fim do dia, uma revisão semanal. Os resultados chegam como notificação e como conversa completa. Limite as execuções ao Wi-Fi ou ao carregamento.
+
+★ SEUS DADOS SÃO SEUS
+• Conversas, configurações e tarefas ficam no seu aparelho
+• Chaves de API são criptografadas com AES-256-GCM (Android Keystore)
+• As solicitações vão direto do seu celular para os provedores que você escolher
+• Exportação em JSON, backups diários na pasta que você escolher e limpeza total em um passo
+
+★ FEITO PARA USUÁRIOS AVANÇADOS
+Markdown e blocos de código, raciocínio estendido, chamadas de ferramentas com argumentos e resultados completos, troca de modelo no meio da conversa, editar e regenerar, e conversas anônimas.
+
+O Agent Mesh precisa de uma chave de API de um provedor compatível ou de um modelo baixado no aparelho. O uso de modelos na nuvem é cobrado pelo seu provedor.","Agent Mesh ist ein KI-Agent für Android, der mit den KI-Anbietern arbeitet, die du schon nutzt, oder mit Modellen, die direkt auf deinem Handy laufen. Kein Konto. Kein Abo. Kein Server dazwischen.
+
+★ EIGENER API-KEY
+Verbinde OpenRouter (Anmeldung mit einem Tipp), Anthropic, Google Gemini, OpenAI oder jeden OpenAI- bzw. Anthropic-kompatiblen Server wie LiteLLM, Ollama oder vLLM. Du zahlst direkt beim Anbieter, zu dessen Preisen.
+
+★ KI AUF DEINEM HANDY
+Lade LiteRT-LM-Modelle herunter oder importiere sie und chatte ganz ohne Internetverbindung. Ideal für Flüge, Reisen und private Notizen.
+
+★ ECHTE WERKZEUGE FÜR DEINE KI (MCP)
+Verbinde entfernte MCP-Server über Streamable HTTP oder SSE oder nutze die eingebauten Tools: Uhrzeit, Web-Abruf, Dateien in einer Sandbox und deinen Android-Kalender. Schreibaktionen können deine Freigabe erfordern, damit sich nichts ohne dein OK ändert.
+
+★ EIN BROWSER FÜR DEINEN AGENTEN
+Der Agent öffnet und liest Webseiten in einem sichtbaren Browser in der App. Er fragt, bevor er eine neue Domain besucht, tippt nie in Passwortfelder, und du kannst jederzeit übernehmen.
+
+★ GEPLANTE AUFGABEN
+Lass Prompts im Hintergrund laufen: ein Morgen-Briefing, eine Abendzusammenfassung, ein Wochenrückblick. Ergebnisse kommen als Benachrichtigung und als vollständige Unterhaltung. Auf Wunsch nur im WLAN oder beim Laden.
+
+★ DEINE DATEN BLEIBEN DEINE
+• Chats, Einstellungen und Aufgaben werden auf deinem Gerät gespeichert
+• API-Keys sind mit AES-256-GCM verschlüsselt (Android Keystore)
+• Anfragen gehen direkt von deinem Handy an die Anbieter deiner Wahl
+• JSON-Export, tägliche Backups in einen Ordner deiner Wahl, Löschen aller Daten in einem Schritt
+
+★ FÜR POWER-USER GEBAUT
+Markdown und Codeblöcke, erweitertes Nachdenken, Tool-Aufrufe mit allen Argumenten und Ergebnissen, Modellwechsel mitten im Gespräch, Bearbeiten und Neu generieren sowie Inkognito-Chats.
+
+Agent Mesh benötigt einen API-Key eines unterstützten Anbieters oder ein heruntergeladenes On-Device-Modell. Die Nutzung von Cloud-Modellen rechnet dein Anbieter ab.","Agent Mesh est un agent IA pour Android qui fonctionne avec les fournisseurs d’IA que vous utilisez déjà, ou avec des modèles qui tournent directement sur votre téléphone. Sans compte. Sans abonnement. Sans serveur intermédiaire.
+
+★ VOTRE PROPRE CLÉ API
+Connectez OpenRouter (connexion en un geste), Anthropic, Google Gemini, OpenAI ou tout serveur compatible OpenAI ou Anthropic comme LiteLLM, Ollama ou vLLM. Vous payez directement votre fournisseur, à ses tarifs.
+
+★ L’IA SUR VOTRE TÉLÉPHONE
+Téléchargez ou importez des modèles LiteRT-LM et discutez sans aucune connexion internet. Idéal en avion, en voyage et pour vos notes privées.
+
+★ DE VRAIS OUTILS POUR VOTRE IA (MCP)
+Connectez des serveurs MCP distants via Streamable HTTP ou SSE, ou utilisez les outils intégrés : heure, récupération de pages web, fichiers dans un espace isolé et votre agenda Android. Les actions d’écriture peuvent exiger votre validation : rien ne change sans votre accord.
+
+★ UN NAVIGATEUR POUR VOTRE AGENT
+L’agent ouvre et lit des pages web dans un navigateur visible au sein de l’app. Il demande avant de visiter un nouveau domaine, ne saisit jamais rien dans un champ de mot de passe, et vous pouvez reprendre la main à tout moment.
+
+★ TÂCHES PLANIFIÉES
+Lancez des prompts en arrière-plan : un briefing matinal, un résumé du soir, un bilan hebdomadaire. Les résultats arrivent en notification et sous forme de conversation complète. Limitez l’exécution au Wi-Fi ou à la recharge.
+
+★ VOS DONNÉES RESTENT À VOUS
+• Conversations, réglages et tâches sont stockés sur votre appareil
+• Les clés API sont chiffrées en AES-256-GCM (Android Keystore)
+• Les requêtes partent directement de votre téléphone vers les fournisseurs de votre choix
+• Export JSON, sauvegardes quotidiennes dans le dossier de votre choix, effacement complet en une étape
+
+★ CONÇU POUR LES UTILISATEURS AVANCÉS
+Markdown et blocs de code, réflexion étendue, appels d’outils avec arguments et résultats complets, changement de modèle en cours de conversation, modifier et régénérer, et conversations privées.
+
+Agent Mesh nécessite une clé API d’un fournisseur compatible ou un modèle téléchargé sur l’appareil. L’utilisation des modèles cloud est facturée par votre fournisseur.","Agent Mesh è un agente IA per Android che funziona con i provider di IA che usi già, oppure con modelli che girano direttamente sul tuo telefono. Nessun account. Nessun abbonamento. Nessun server di mezzo.
+
+★ USA LA TUA CHIAVE API
+Collega OpenRouter (accesso con un tocco), Anthropic, Google Gemini, OpenAI o qualsiasi server compatibile con OpenAI o Anthropic come LiteLLM, Ollama o vLLM. Paghi direttamente il tuo provider, alle sue tariffe.
+
+★ IA SUL TUO TELEFONO
+Scarica o importa modelli LiteRT-LM e chatta senza alcuna connessione internet. Perfetto in aereo, in viaggio e per le note private.
+
+★ STRUMENTI VERI PER LA TUA IA (MCP)
+Collega server MCP remoti tramite Streamable HTTP o SSE, oppure usa gli strumenti integrati: ora, recupero di pagine web, file in sandbox e il tuo calendario Android. Le azioni di scrittura possono richiedere la tua approvazione: nulla cambia senza il tuo OK.
+
+★ UN BROWSER PER IL TUO AGENTE
+L’agente apre e legge pagine web in un browser visibile nell’app. Chiede prima di visitare un nuovo dominio, non scrive mai nei campi password e puoi prendere il controllo in qualsiasi momento.
+
+★ ATTIVITÀ PIANIFICATE
+Esegui prompt in background: un briefing mattutino, un riepilogo serale, una revisione settimanale. I risultati arrivano come notifica e come conversazione completa. Limita l’esecuzione al Wi-Fi o alla ricarica.
+
+★ I TUOI DATI RESTANO TUOI
+• Chat, impostazioni e attività sono salvate sul tuo dispositivo
+• Le chiavi API sono cifrate con AES-256-GCM (Android Keystore)
+• Le richieste vanno direttamente dal telefono ai provider che scegli
+• Esportazione JSON, backup giornalieri nella cartella che preferisci, cancellazione totale in un passaggio
+
+★ PENSATO PER UTENTI ESPERTI
+Markdown e blocchi di codice, ragionamento esteso, chiamate agli strumenti con argomenti e risultati completi, cambio di modello a metà conversazione, modifica e rigenera, e chat in incognito.
+
+Agent Mesh richiede una chiave API di un provider supportato o un modello scaricato sul dispositivo. L’uso dei modelli cloud è fatturato dal tuo provider.","Agent Mesh は、いつも使っているAIプロバイダー、またはスマートフォン上で動くモデルで使える Android 向けAIエージェントです。アカウント不要、サブスクリプション不要、間に入るサーバーもありません。
+
+★ 自分のAPIキーで使える
+OpenRouter（ワンタップでログイン）、Anthropic、Google Gemini、OpenAI、さらに LiteLLM、Ollama、vLLM など OpenAI／Anthropic 互換サーバーに接続できます。料金はプロバイダーに直接、プロバイダーの価格で支払います。
+
+★ スマートフォン上でAIを実行
+LiteRT-LM モデルをダウンロードまたはインポートすれば、インターネット接続なしでチャットできます。機内や旅行中、プライベートなメモに最適です。
+
+★ AIに本物のツールを（MCP）
+Streamable HTTP または SSE でリモートの MCP サーバーに接続、または内蔵ツール（時刻、ウェブ取得、サンドボックス内のファイル、Android カレンダー）を利用できます。書き込み操作には承認を必須にでき、あなたの許可なく何も変更されません。
+
+★ エージェントが使えるブラウザ
+エージェントはアプリ内の見えるブラウザでウェブページを開いて読み取ります。新しいドメインを開く前に確認し、パスワード欄には決して入力しません。いつでも操作を引き継げます。
+
+★ スケジュールタスク
+プロンプトをバックグラウンドで定期実行。朝のブリーフィング、夕方のまとめ、週次レビューなど。結果は通知と会話スレッドで届きます。Wi-Fi 接続時や充電中のみに制限することもできます。
+
+★ データはあなたのもの
+• チャット、設定、タスクは端末内に保存
+• APIキーは AES-256-GCM で暗号化（Android Keystore）
+• リクエストはスマートフォンから選んだプロバイダーへ直接送信
+• JSON エクスポート、指定フォルダへの毎日のバックアップ、ワンステップで全データ消去
+
+★ パワーユーザー向けの機能
+Markdown とコードブロック、拡張思考、引数と結果まで確認できるツール呼び出し、会話途中でのモデル切り替え、編集と再生成、シークレットチャット。
+
+Agent Mesh の利用には、対応プロバイダーのAPIキー、またはダウンロード済みの端末内モデルが必要です。クラウドモデルの利用料金はプロバイダーから請求されます。","Agent Mesh는 이미 사용 중인 AI 제공업체 또는 휴대폰에서 직접 실행되는 모델로 작동하는 Android용 AI 에이전트입니다. 계정도, 구독도, 중간 서버도 없습니다.
+
+★ 내 API 키 사용
+OpenRouter(탭 한 번으로 로그인), Anthropic, Google Gemini, OpenAI, 그리고 LiteLLM, Ollama, vLLM 같은 OpenAI 또는 Anthropic 호환 서버에 연결하세요. 요금은 제공업체에 직접, 제공업체의 가격으로 지불합니다.
+
+★ 휴대폰에서 AI 실행
+LiteRT-LM 모델을 다운로드하거나 가져와서 인터넷 연결 없이 대화하세요. 비행기, 여행, 개인 메모에 안성맞춤입니다.
+
+★ AI에게 진짜 도구를 (MCP)
+Streamable HTTP 또는 SSE로 원격 MCP 서버에 연결하거나 내장 도구(시간, 웹 가져오기, 샌드박스 파일, Android 캘린더)를 사용하세요. 쓰기 작업은 승인을 요구하도록 설정할 수 있어 허락 없이는 아무것도 바뀌지 않습니다.
+
+★ 에이전트가 쓰는 브라우저
+에이전트는 앱 안의 보이는 브라우저에서 웹페이지를 열고 읽습니다. 새 도메인에 접속하기 전에 묻고, 비밀번호 입력란에는 절대 입력하지 않으며, 언제든 직접 조작할 수 있습니다.
+
+★ 예약 작업
+프롬프트를 백그라운드에서 실행하세요. 아침 브리핑, 저녁 요약, 주간 리뷰까지. 결과는 알림과 전체 대화로 도착합니다. Wi-Fi 또는 충전 중일 때만 실행하도록 제한할 수 있습니다.
+
+★ 데이터는 당신의 것
+• 채팅, 설정, 작업은 기기에 저장됩니다
+• API 키는 AES-256-GCM으로 암호화됩니다 (Android Keystore)
+• 요청은 휴대폰에서 선택한 제공업체로 직접 전송됩니다
+• JSON 내보내기, 원하는 폴더로 매일 백업, 한 번에 전체 삭제
+
+★ 파워 유저를 위한 기능
+Markdown과 코드 블록, 확장 사고, 인수와 결과까지 보이는 도구 호출, 대화 중 모델 전환, 편집 및 재생성, 시크릿 채팅.
+
+Agent Mesh를 사용하려면 지원되는 제공업체의 API 키 또는 다운로드한 온디바이스 모델이 필요합니다. 클라우드 모델 사용료는 제공업체가 청구합니다.","Agent Mesh 是一款 Android AI 智能体，可搭配你已在使用的 AI 服务商，也可使用直接在手机上运行的模型。无需账号，无需订阅，中间没有任何服务器。
+
+★ 使用自己的密钥
+连接 OpenRouter（一键登录）、Anthropic、Google Gemini、OpenAI，或任何兼容 OpenAI / Anthropic 的服务器，如 LiteLLM、Ollama、vLLM。费用直接按服务商的价格支付给服务商。
+
+★ 在手机上运行 AI
+下载或导入 LiteRT-LM 模型，完全无需联网即可聊天。适合飞行、旅行和私密笔记。
+
+★ 为 AI 配备真正的工具（MCP）
+通过 Streamable HTTP 或 SSE 连接远程 MCP 服务器，或使用内置工具：时间、网页获取、沙盒文件和 Android 日历。写入操作可设置为需要你批准，未经你同意不会做任何更改。
+
+★ 智能体可用的浏览器
+智能体会在应用内可见的浏览器中打开并读取网页。访问新域名前会先询问，从不在密码框中输入，你也可以随时接管。
+
+★ 定时任务
+让提示词在后台自动运行：早间简报、晚间摘要、每周回顾。结果以通知和完整对话的形式送达。可限制为仅在 Wi-Fi 或充电时运行。
+
+★ 你的数据属于你
+• 聊天、设置和任务都保存在你的设备上
+• API 密钥使用 AES-256-GCM 加密（Android Keystore）
+• 请求直接从手机发送到你选择的服务商
+• JSON 导出、每日备份到你指定的文件夹、一键清除全部数据
+
+★ 为高级用户打造
+Markdown 和代码块、扩展思考、可查看完整参数与结果的工具调用、对话中切换模型、编辑并重新生成，以及无痕聊天。
+
+使用 Agent Mesh 需要受支持服务商的 API 密钥，或已下载的设备端模型。云端模型的使用费用由你的服务商收取。","Agent Mesh — ИИ-агент для Android, который работает с ИИ-провайдерами, которыми вы уже пользуетесь, или с моделями прямо на вашем телефоне. Без аккаунта. Без подписки. Без серверов-посредников.
+
+★ СВОЙ API-КЛЮЧ
+Подключайте OpenRouter (вход в одно касание), Anthropic, Google Gemini, OpenAI или любой сервер, совместимый с OpenAI или Anthropic, например LiteLLM, Ollama или vLLM. Вы платите провайдеру напрямую, по его тарифам.
+
+★ ИИ НА ВАШЕМ ТЕЛЕФОНЕ
+Скачивайте или импортируйте модели LiteRT-LM и общайтесь совсем без интернета. Идеально для перелётов, поездок и личных заметок.
+
+★ НАСТОЯЩИЕ ИНСТРУМЕНТЫ ДЛЯ ИИ (MCP)
+Подключайте удалённые MCP-серверы через Streamable HTTP или SSE или используйте встроенные инструменты: время, загрузка веб-страниц, файлы в песочнице и календарь Android. Для действий с записью можно требовать подтверждение — без вашего согласия ничего не изменится.
+
+★ БРАУЗЕР ДЛЯ ВАШЕГО АГЕНТА
+Агент открывает и читает веб-страницы во встроенном браузере, который вы видите. Он спрашивает перед переходом на новый домен, никогда не вводит текст в поля паролей, а вы можете перехватить управление в любой момент.
+
+★ ЗАДАЧИ ПО РАСПИСАНИЮ
+Запускайте промпты в фоне: утренний брифинг, вечерняя сводка, еженедельный обзор. Результаты приходят уведомлением и полноценным диалогом. Можно запускать только по Wi-Fi или во время зарядки.
+
+★ ВАШИ ДАННЫЕ — ВАШИ
+• Чаты, настройки и задачи хранятся на устройстве
+• API-ключи шифруются AES-256-GCM (Android Keystore)
+• Запросы идут напрямую с телефона к выбранным вами провайдерам
+• Экспорт в JSON, ежедневные резервные копии в выбранную папку, полное удаление данных в один шаг
+
+★ ДЛЯ ОПЫТНЫХ ПОЛЬЗОВАТЕЛЕЙ
+Markdown и блоки кода, расширенное мышление, вызовы инструментов с аргументами и результатами, смена модели посреди диалога, редактирование и повторная генерация, режим инкогнито.
+
+Для работы Agent Mesh нужен API-ключ поддерживаемого провайдера или скачанная модель для устройства. Использование облачных моделей оплачивается у вашего провайдера.","Agent Mesh adalah agen AI untuk Android yang bekerja dengan penyedia AI yang sudah kamu pakai, atau dengan model yang berjalan langsung di ponselmu. Tanpa akun. Tanpa langganan. Tanpa server perantara.
+
+★ PAKAI KUNCI API SENDIRI
+Hubungkan OpenRouter (masuk dengan sekali ketuk), Anthropic, Google Gemini, OpenAI, atau server apa pun yang kompatibel dengan OpenAI atau Anthropic seperti LiteLLM, Ollama, atau vLLM. Kamu membayar langsung ke penyedia, sesuai harga mereka.
+
+★ AI DI PONSELMU
+Unduh atau impor model LiteRT-LM dan mengobrol tanpa koneksi internet sama sekali. Cocok untuk penerbangan, perjalanan, dan catatan pribadi.
+
+★ ALAT SUNGGUHAN UNTUK AI-MU (MCP)
+Hubungkan server MCP jarak jauh lewat Streamable HTTP atau SSE, atau gunakan alat bawaan: waktu, ambil halaman web, file dalam sandbox, dan kalender Android. Tindakan tulis bisa diatur agar butuh persetujuanmu, jadi tak ada yang berubah tanpa izinmu.
+
+★ BROWSER UNTUK AGENMU
+Agen membuka dan membaca halaman web di browser dalam aplikasi yang bisa kamu lihat. Ia bertanya sebelum membuka domain baru, tidak pernah mengetik di kolom kata sandi, dan kamu bisa mengambil alih kapan saja.
+
+★ TUGAS TERJADWAL
+Jalankan prompt di latar belakang: ringkasan pagi, rangkuman sore, tinjauan mingguan. Hasilnya tiba sebagai notifikasi dan percakapan lengkap. Batasi agar hanya berjalan saat Wi-Fi atau mengisi daya.
+
+★ DATAMU TETAP MILIKMU
+• Chat, pengaturan, dan tugas disimpan di perangkatmu
+• Kunci API dienkripsi dengan AES-256-GCM (Android Keystore)
+• Permintaan dikirim langsung dari ponselmu ke penyedia pilihanmu
+• Ekspor JSON, cadangan harian ke folder pilihanmu, hapus semua data dalam satu langkah
+
+★ DIBUAT UNTUK PENGGUNA MAHIR
+Markdown dan blok kode, penalaran lanjutan, panggilan alat lengkap dengan argumen dan hasil, ganti model di tengah percakapan, edit dan buat ulang, serta chat penyamaran.
+
+Agent Mesh memerlukan kunci API dari penyedia yang didukung atau model yang sudah diunduh ke perangkat. Biaya model cloud ditagih oleh penyedia kamu.","Agent Mesh, Android के लिए एक AI एजेंट है जो उन AI प्रोवाइडर्स के साथ काम करता है जिन्हें आप पहले से इस्तेमाल करते हैं, या ऐसे मॉडल्स के साथ जो सीधे आपके फ़ोन पर चलते हैं। न अकाउंट, न सब्सक्रिप्शन, न बीच में कोई सर्वर।
+
+★ अपनी API KEY इस्तेमाल करें
+OpenRouter (एक टैप में साइन-इन), Anthropic, Google Gemini, OpenAI, या LiteLLM, Ollama, vLLM जैसे किसी भी OpenAI या Anthropic-compatible सर्वर से जुड़ें। आप सीधे अपने प्रोवाइडर को उसकी कीमत पर भुगतान करते हैं।
+
+★ अपने फ़ोन पर AI चलाएँ
+LiteRT-LM मॉडल डाउनलोड या इम्पोर्ट करें और बिना इंटरनेट के चैट करें। फ़्लाइट, यात्रा और निजी नोट्स के लिए बढ़िया।
+
+★ अपने AI को असली टूल्स दें (MCP)
+Streamable HTTP या SSE से रिमोट MCP सर्वर जोड़ें, या बिल्ट-इन टूल्स इस्तेमाल करें: समय, वेब फ़ेच, सैंडबॉक्स फ़ाइलें और आपका Android कैलेंडर। लिखने वाले एक्शन के लिए आपकी मंज़ूरी ज़रूरी की जा सकती है, यानी आपकी इजाज़त के बिना कुछ नहीं बदलता।
+
+★ आपके एजेंट के लिए ब्राउज़र
+एजेंट ऐप के अंदर दिखने वाले ब्राउज़र में वेब पेज खोलता और पढ़ता है। नए डोमेन पर जाने से पहले पूछता है, पासवर्ड फ़ील्ड में कभी कुछ टाइप नहीं करता, और आप कभी भी कंट्रोल ले सकते हैं।
+
+★ शेड्यूल्ड टास्क
+प्रॉम्प्ट को बैकग्राउंड में चलाएँ: सुबह की ब्रीफ़िंग, शाम का सारांश, साप्ताहिक रिव्यू। नतीजे नोटिफ़िकेशन और पूरी बातचीत के रूप में मिलते हैं। चाहें तो सिर्फ़ Wi-Fi या चार्जिंग के दौरान चलाएँ।
+
+★ आपका डेटा, सिर्फ़ आपका
+• चैट, सेटिंग्स और टास्क आपके डिवाइस पर सेव रहते हैं
+• API keys, AES-256-GCM से एन्क्रिप्ट होती हैं (Android Keystore)
+• रिक्वेस्ट सीधे आपके फ़ोन से आपके चुने प्रोवाइडर तक जाती हैं
+• JSON एक्सपोर्ट, आपके चुने फ़ोल्डर में रोज़ाना बैकअप, एक कदम में सारा डेटा मिटाएँ
+
+★ पावर यूज़र्स के लिए
+Markdown और कोड ब्लॉक, एक्सटेंडेड थिंकिंग, पूरे आर्ग्युमेंट और नतीजों के साथ टूल कॉल, बातचीत के बीच मॉडल बदलना, एडिट और रीजनरेट, और इनकॉग्निटो चैट।
+
+Agent Mesh के लिए किसी सपोर्टेड प्रोवाइडर की API key या डाउनलोड किया हुआ ऑन-डिवाइस मॉडल ज़रूरी है। क्लाउड मॉडल का बिल आपका प्रोवाइडर भेजता है।"
+notes (500),"First release: bring-your-own-key cloud models, on-device models, MCP tools, an in-app browser tool and scheduled tasks.","Primera versión: modelos en la nube con tu propia clave, modelos en el dispositivo, herramientas MCP, navegador integrado y tareas programadas.","Primeira versão: modelos na nuvem com sua própria chave, modelos no aparelho, ferramentas MCP, navegador integrado e tarefas agendadas.","Erste Version: Cloud-Modelle mit eigenem API-Key, On-Device-Modelle, MCP-Tools, ein In-App-Browser-Tool und geplante Aufgaben.","Première version : modèles cloud avec votre propre clé, modèles sur l’appareil, outils MCP, navigateur intégré et tâches planifiées.","Prima versione: modelli cloud con la tua chiave, modelli sul dispositivo, strumenti MCP, browser integrato e attività pianificate.",初回リリース：自分のAPIキーで使えるクラウドモデル、端末内モデル、MCPツール、アプリ内ブラウザツール、スケジュールタスク。,"첫 출시: 내 API 키로 쓰는 클라우드 모델, 온디바이스 모델, MCP 도구, 인앱 브라우저 도구, 예약 작업.",首个版本：自带密钥的云端模型、设备端模型、MCP 工具、应用内浏览器工具和定时任务。,"Первый выпуск: облачные модели со своим ключом, модели на устройстве, инструменты MCP, встроенный браузер и задачи по расписанию.","Rilis pertama: model cloud dengan kunci sendiri, model di perangkat, alat MCP, browser dalam aplikasi, dan tugas terjadwal.","पहला रिलीज़: अपनी key वाले क्लाउड मॉडल, ऑन-डिवाइस मॉडल, MCP टूल्स, इन-ऐप ब्राउज़र टूल और शेड्यूल्ड टास्क।"

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<full-backup-content>
+    <!-- Exclude Keystore-encrypted vault & Tink keyset so backups never restore undecryptable secrets -->
+    <exclude domain="sharedpref" path="agent_mesh_tink_keyset.xml" />
+    <exclude domain="file" path="datastore/agent_mesh_key_vault.preferences_pb" />
+</full-backup-content>

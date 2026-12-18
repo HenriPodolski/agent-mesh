@@ -1,0 +1,237 @@
+<resources>
+    <!-- Merek & Aplikasi -->
+    <string name="app_name">Agent Mesh</string>
+
+    <!-- Aksi Umum -->
+    <string name="action_cancel">Batal</string>
+    <string name="action_save">Simpan</string>
+    <string name="action_delete">Hapus</string>
+    <string name="action_close">Tutup</string>
+    <string name="action_back">Kembali</string>
+    <string name="action_retry">Coba lagi</string>
+    <string name="action_copy">Salin</string>
+    <string name="action_share">Bagikan</string>
+    <string name="action_refresh">Segarkan</string>
+    <string name="action_add">Tambah</string>
+    <string name="action_deny">Tolak</string>
+    <string name="action_view">Lihat</string>
+    <string name="status_auto">Otomatis</string>
+
+    <!-- Navigasi & Bilah Atas -->
+    <string name="nav_new_chat">Obrolan Baru</string>
+    <string name="nav_planned_tasks">Tugas Terjadwal</string>
+    <string name="nav_settings">Setelan</string>
+    <string name="nav_about">Tentang</string>
+    <string name="cd_open_drawer">Buka menu navigasi</string>
+    <string name="cd_close_drawer">Tutup menu</string>
+    <string name="cd_enable_incognito">Aktifkan obrolan samaran</string>
+    <string name="cd_disable_incognito">Nonaktifkan obrolan samaran</string>
+    <string name="cd_new_chat">Obrolan baru</string>
+
+    <!-- Panel Riwayat -->
+    <string name="drawer_tagline">BYOK · Lokal · MCP</string>
+    <string name="drawer_active_tasks">%1$d aktif</string>
+    <string name="drawer_search_placeholder">Cari obrolan &amp; pesan…</string>
+    <string name="drawer_pinned">DISEMATKAN</string>
+    <string name="drawer_today">HARI INI</string>
+    <string name="drawer_yesterday">KEMARIN</string>
+    <string name="drawer_previous_7_days">7 HARI TERAKHIR</string>
+    <string name="drawer_no_chats">Belum ada obrolan tersimpan</string>
+    <string name="drawer_no_matching_threads">Tidak ada percakapan cocok</string>
+    <string name="drawer_scheduled_badge">Terjadwal</string>
+    <string name="drawer_rename_thread">Ubah Nama Percakapan</string>
+    <string name="drawer_pin">Sematkan</string>
+    <string name="drawer_unpin">Lepas sematan</string>
+    <string name="drawer_rename">Ubah nama</string>
+    <string name="cd_thread_actions">Aksi percakapan</string>
+    <string name="cd_clear_search">Hapus pencarian</string>
+    <plurals name="drawer_mcp_servers_ready">
+        <item quantity="other">%1$d server MCP siap</item>
+    </plurals>
+
+    <!-- Obrolan Kosong & Prompt Awal -->
+    <string name="empty_tagline">AI privat BYOK &amp; lokal di perangkat dengan alat MCP bawaan dan tugas latar belakang.</string>
+    <string name="empty_incognito_badge">Samaran · Tidak disimpan di Riwayat</string>
+    <string name="starter_github_label">Cek PR GitHub via MCP</string>
+    <string name="starter_github_prompt">Periksa pull request GitHub saya yang terbuka dan ringkas pemeriksaan yang gagal.</string>
+    <string name="starter_briefing_label">Jadwalkan ringkasan harian</string>
+    <string name="starter_briefing_prompt">Buat ringkasan pagi harian yang menggabungkan jadwal kalender saya dan berita utama.</string>
+    <string name="starter_local_label">Uji model lokal secara offline</string>
+    <string name="starter_local_prompt">Jelaskan dalam 3 poin bagaimana LiteRT-LM menjalankan model terkuantisasi secara offline di Android.</string>
+
+    <!-- Banner Offline & Komposer -->
+    <string name="offline_banner">Offline · Berjalan lokal di perangkat</string>
+    <string name="composer_placeholder">Kirim pesan ke Agent Mesh…</string>
+    <string name="composer_mcp_count">MCP · %1$d</string>
+    <string name="composer_mcp_off">MCP · Nonaktif</string>
+    <string name="cd_attach">Lampirkan foto atau file</string>
+    <string name="cd_send">Kirim pesan</string>
+    <string name="cd_stop_generation">Hentikan pembuatan</string>
+    <string name="context_budget_warning">Konteks %1$d%% penuh (~%2$dk / %3$dk token) · Mulai obrolan baru jika respons terpotong</string>
+
+    <!-- Lampiran -->
+    <string name="attach_title">Lampirkan ke Pesan</string>
+    <string name="attach_subtitle">Gambar diperkecil di perangkat; PDF dan file teks diekstrak secara lokal sebelum dikirim.</string>
+    <string name="attach_photos_title">Galeri Foto</string>
+    <string name="attach_photos_subtitle">JPEG, PNG, atau WebP lewat Pemilih Foto Android</string>
+    <string name="attach_camera_title">Ambil Foto</string>
+    <string name="attach_camera_subtitle">Potret dengan kamera untuk model berkemampuan visi</string>
+    <string name="attach_doc_title">Dokumen atau File Kode</string>
+    <string name="attach_doc_subtitle">PDF, TXT, Markdown, CSV, JSON, Kotlin, Python…</string>
+
+    <!-- Obrolan Aktif & Blok Kaya -->
+    <string name="chat_jump_to_bottom">Ke paling bawah</string>
+    <string name="chat_generating">Membuat jawaban…</string>
+    <string name="chat_edit_message_title">Edit &amp; Cabangkan Pesan</string>
+    <string name="chat_edit_message_subtitle">Mengedit prompt ini akan mengganti balasan berikutnya pada percakapan ini.</string>
+    <string name="chat_save_and_send">Simpan &amp; Kirim</string>
+    <string name="chat_thinking_active">Berpikir… (%1$dd)</string>
+    <string name="chat_thought_seconds">Berpikir selama %1$dd</string>
+    <string name="chat_tool_approval_title">Setujui Eksekusi Alat?</string>
+    <string name="chat_tool_approval_destructive">Setujui Aksi Berisiko?</string>
+    <string name="chat_approve_once">Izinkan Sekali</string>
+    <string name="chat_always_allow_thread">Selalu Izinkan</string>
+    <string name="chat_tool_args">ARGUMEN</string>
+    <string name="chat_tool_output">KELUARAN</string>
+    <string name="cd_edit_branch">Edit pesan dan cabangkan</string>
+    <string name="cd_regenerate">Buat ulang jawaban</string>
+    <string name="cd_export_markdown">Ekspor percakapan ke Markdown</string>
+    <string name="code_fullscreen_expand">Perluas kode layar penuh</string>
+
+    <!-- Pemilih Model -->
+    <string name="models_sheet_title">Model &amp; Runtime</string>
+    <string name="models_offline_mode">Mode Offline</string>
+    <string name="models_cloud_count">%1$d Cloud</string>
+    <string name="models_extended_thinking">Penalaran Lanjutan</string>
+    <string name="models_mcp_tools">Alat MCP</string>
+    <string name="models_search_placeholder">Cari model (mis. claude, gemini, gpt, qwen)…</string>
+    <string name="models_section_local">DI PERANGKAT (LOKAL)</string>
+    <string name="models_section_cloud">CLOUD (BYOK · %1$d)</string>
+    <string name="models_no_results">Model yang cocok tidak ditemukan</string>
+    <string name="models_manage_providers">Kelola Penyedia &amp; Model Lokal</string>
+
+    <!-- Tugas Terjadwal -->
+    <string name="tasks_header_workmanager">Android WorkManager · %1$d aktif</string>
+    <string name="tasks_tap_for_log">Ketuk kartu untuk Log Eksekusi</string>
+    <string name="tasks_single_thread_badge">Satu percakapan</string>
+    <string name="tasks_last_run">Terakhir jalan: %1$s</string>
+    <string name="tasks_run_now">Jalankan</string>
+    <string name="tasks_running">Berjalan…</string>
+    <string name="tasks_new_task">Tugas Baru</string>
+    <string name="tasks_run_log_title">Log Eksekusi</string>
+    <string name="tasks_duration">DURASI</string>
+    <string name="tasks_tokens">TOKEN</string>
+    <string name="tasks_tool_trace">JEJAK ALAT MCP</string>
+    <string name="tasks_summary_output">RINGKASAN HASIL</string>
+    <string name="tasks_open_full_thread">Buka Percakapan Lengkap</string>
+    <string name="tasks_create_title">Buat Tugas Terjadwal</string>
+    <string name="tasks_field_title">Nama Tugas</string>
+    <string name="tasks_field_prompt">Prompt Mandiri</string>
+    <string name="tasks_field_prompt_placeholder">Apa yang harus dikerjakan agen secara mandiri?</string>
+    <string name="tasks_section_cadence">JADWAL</string>
+    <string name="tasks_section_model">MODEL</string>
+    <string name="tasks_section_mcp">ALAT MCP</string>
+    <string name="tasks_section_delivery">TARGET HASIL</string>
+    <string name="tasks_delivery_new_thread">Percakapan baru tiap eksekusi</string>
+    <string name="tasks_delivery_single_thread">Gunakan satu percakapan</string>
+    <string name="tasks_delivery_single_hint">Menambahkan setiap hasil ke satu percakapan berulang agar riwayat tetap rapi.</string>
+    <string name="tasks_delivery_auto_create">Buat otomatis saat pertama jalan</string>
+    <string name="tasks_require_charging">Hanya saat mengisi daya</string>
+    <string name="tasks_require_wifi">Wi-Fi tanpa batas</string>
+    <string name="tasks_schedule_button">Jadwalkan Tugas</string>
+
+    <!-- Setelan -->
+    <string name="settings_group_models">MODEL &amp; KONEKSI</string>
+    <string name="settings_byok_title">Penyedia BYOK</string>
+    <string name="settings_byok_empty">Belum ada penyedia · Ketuk untuk menambahkan</string>
+    <string name="settings_byok_configured">%1$d terpasang · %2$s</string>
+    <string name="settings_mcp_title">Server MCP</string>
+    <string name="settings_mcp_subtitle">%1$d aktif · Bawaan &amp; Jarak Jauh HTTP/SSE</string>
+    <string name="settings_local_models_title">Model Lokal di Perangkat</string>
+    <string name="settings_local_models_subtitle">RAM tersedia %1$s / %2$s GB · %3$d terpasang</string>
+    <string name="settings_system_prompt_title">Prompt Sistem Default</string>
+    <string name="settings_system_prompt_subtitle">Sesuaikan instruksi dasar asisten</string>
+
+    <string name="settings_group_appearance">TAMPILAN &amp; PERUTEAN</string>
+    <string name="settings_theme_title">Tema</string>
+    <string name="settings_theme_system">Sistem</string>
+    <string name="settings_theme_light">Terang</string>
+    <string name="settings_theme_dark">Gelap</string>
+    <string name="settings_dynamic_color_title">Warna Dinamis (Material You)</string>
+    <string name="settings_dynamic_color_subtitle">Nonaktif secara default demi menjaga palet Alabaster &amp; Glacier</string>
+    <string name="settings_prose_scale_title">Skala Font Obrolan</string>
+    <string name="settings_context_cap_title">Batas Konteks per Obrolan</string>
+    <string name="settings_context_cap_subtitle">Memangkas pesan terlama secara otomatis saat melebihi batas</string>
+    <string name="settings_simulate_offline_title">Simulasikan Mode Offline</string>
+    <string name="settings_offline_online_sub">Perangkat online · Aktifkan untuk uji mode lokal</string>
+    <string name="settings_offline_offline_sub">Jaringan perangkat sedang offline</string>
+
+    <string name="settings_group_privacy">PRIVASI &amp; DATA</string>
+    <string name="settings_export_title">Ekspor Obrolan &amp; Tugas</string>
+    <string name="settings_export_subtitle">Ekspor percakapan &amp; tugas lokal sebagai JSON (tanpa kunci API)</string>
+    <string name="settings_autobackup_title">Cadangan Lokal Otomatis (.zip)</string>
+    <string name="settings_autobackup_empty_sub">Pilih folder via Android SAF untuk menyimpan cadangan .zip harian</string>
+    <string name="settings_autobackup_folder_sub">Folder: %1$s</string>
+    <string name="settings_autobackup_folder_last_sub">Folder: %1$s · Terakhir: %2$s</string>
+    <string name="settings_autobackup_choose_folder">Pilih Folder</string>
+    <string name="settings_autobackup_change_folder">Ganti Folder</string>
+    <string name="settings_autobackup_now">Cadangkan Sekarang</string>
+    <string name="settings_autobackup_keep_n">Simpan %1$d</string>
+    <string name="settings_quarantine_title">Data Rusak Dikarantina (%1$d)</string>
+    <string name="settings_quarantine_subtitle">Baris JSON rusak diisolasi aman saat startup · Ketuk untuk hapus log</string>
+    <string name="settings_clear_cache_title">Hapus Cache</string>
+    <string name="settings_clear_cache_subtitle">Hapus ekspor sementara &amp; cache lampiran</string>
+    <string name="settings_wipe_title">Hapus Semua Data Lokal</string>
+    <string name="settings_wipe_subtitle">Hapus permanen semua obrolan, kunci, tugas, dan preferensi</string>
+    <string name="settings_wipe_dialog_title">Hapus Semua Data Lokal?</string>
+    <string name="settings_wipe_dialog_body">Tindakan ini akan menghapus permanen semua percakapan, tugas terjadwal, preferensi, dan kunci API terenkripsi dari perangkat ini.</string>
+    <string name="settings_wipe_confirm">Hapus Semua</string>
+    <string name="settings_footer">Agent Mesh Android · Roboto &amp; JetBrains Mono\nKunci terenkripsi via DataStore + Tink (Android Keystore)</string>
+
+    <!-- MCP & Browser Lokal -->
+    <string name="mcp_sheet_title">Server MCP</string>
+    <plurals name="mcp_tools_count">
+        <item quantity="other">%1$d alat</item>
+    </plurals>
+    <string name="mcp_tap_to_configure">%1$s · Ketuk untuk mengatur</string>
+    <string name="mcp_policy_title">KEBIJAKAN PERSETUJUAN</string>
+    <string name="mcp_policy_readonly">Baca Saja</string>
+    <string name="mcp_policy_always_ask">Selalu Tanya</string>
+    <string name="mcp_policy_full_auto">Otomatis</string>
+    <string name="mcp_save_policy">Simpan Kebijakan Izin</string>
+    <string name="mcp_browser_guardrails_title">PENGAMAN BROWSER LOKAL</string>
+    <string name="mcp_browser_step_cap">Batas Langkah per Giliran (%1$d langkah)</string>
+    <string name="mcp_browser_keep_cookies_title">Simpan Cookie Sesi saat Ditutup</string>
+    <string name="mcp_browser_keep_cookies_sub">Default nonaktif: menghapus cookie &amp; penyimpanan DOM saat lembar browser ditutup</string>
+    <string name="local_models_recommended_badge">Direkomendasikan untuk perangkat ini</string>
+    <string name="local_models_cpu_fallback_title">Mode Cadangan CPU Aktif</string>
+
+    <!-- Tentang -->
+    <string name="about_tagline">Obrolan, kunci API, server MCP, dan tugas terjadwal Anda tetap terenkripsi di perangkat. Tanpa server pengembang, tanpa iklan, tanpa akun.</string>
+    <string name="about_badge_local">Lokal-Utama</string>
+    <string name="about_badge_zero_telemetry">Tanpa Telemetri</string>
+    <string name="about_badge_keystore">Android Keystore</string>
+    <string name="about_section_tip">DUKUNG PENGEMBANG</string>
+    <string name="about_tip_title">Beri Tip untuk Pengembang</string>
+    <string name="about_tip_subtitle">Tip satu kali 100% opsional lewat Google Play. Semua fitur sudah terbuka penuh.</string>
+    <string name="about_section_legal">HUKUM &amp; LISENSI</string>
+    <string name="about_privacy_title">Kebijakan Privasi</string>
+    <string name="about_contact_title">Kontak &amp; Dukungan</string>
+    <string name="about_licenses_title">Lisensi Sumber Terbuka</string>
+    <string name="about_licenses_subtitle">%1$d pustaka &amp; font bawaan (Apache 2.0, BSD-2, SIL OFL)</string>
+    <string name="about_model_licenses_title">Lisensi Model Lokal</string>
+    <string name="about_model_licenses_body">Bobot .litertlm opsional tunduk pada lisensi masing-masing (Qwen 2.5: Apache-2.0; Gemma 3: Ketentuan Gemma; Llama 3.2: Lisensi Komunitas Llama).</string>
+
+    <!-- Browser Lokal (mcp://device.browser) -->
+    <string name="browser_pill_action_needed">Perlu tindakan · %1$s</string>
+    <string name="browser_pill_takeover">Kendali di tangan Anda · %1$s</string>
+    <string name="browser_pill_browsing">Agen menjelajah · %1$s</string>
+    <string name="browser_domain_approval_title">Izinkan Navigasi Browser?</string>
+    <string name="browser_allow_once">Sekali</string>
+    <string name="browser_allow_session">Sesi</string>
+    <string name="browser_take_over">Ambil Alih</string>
+    <string name="browser_resume_agent">Lanjutkan Agen</string>
+    <string name="browser_stop_and_close">Hentikan &amp; Tutup</string>
+    <string name="browser_banner_needs_action">Login atau CAPTCHA terdeteksi — ketuk Ambil Alih untuk menyelesaikan secara manual.</string>
+    <string name="browser_banner_takeover">Anda memegang kendali sentuh. Ketuk Lanjutkan Agen jika sudah selesai.</string>
+</resources>

@@ -1,0 +1,1691 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Agent Mesh — Android Material 3 Prototype</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Roboto:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* =========================================================================
+       AGENT MESH — "QUIET PRECISION" (ALABASTER & GLACIER) DESIGN TOKENS
+       Native Android Material 3 Expressive Mapping
+       ========================================================================= */
+    :root, [data-theme="light"] {
+      --canvas: #FBFBFD;
+      --surface-lowest: #FFFFFF;
+      --surface-low: #F3F6F9;
+      --surface: #EBF0F5;
+      --surface-high: #E1E8F0;
+      --primary: #1565A8;
+      --on-primary: #FFFFFF;
+      --primary-container: #DFF0FE;
+      --on-primary-container: #0B3559;
+      --glacier-accent: #5BB0F0;
+      --secondary: #526475;
+      --on-surface: #12161A;
+      --on-surface-variant: #5A6570;
+      --outline: #C5D0DB;
+      --outline-variant: #E3E9EF;
+      --error: #C93B3B;
+      --error-container: #FCE8E8;
+      --success: #1B8755;
+      --success-container: #E3F5EC;
+      --scrim: rgba(18, 22, 26, 0.36);
+      --composer-shadow: 0 4px 16px rgba(15, 98, 153, 0.08);
+      --studio-bg: #EEF2F6;
+      --bezel-bg: #1A1E24;
+      --bezel-ring: #323944;
+    }
+
+    [data-theme="dark"] {
+      --canvas: #0E1114;
+      --surface-lowest: #090B0D;
+      --surface-low: #151A1F;
+      --surface: #1C2229;
+      --surface-high: #242C35;
+      --primary: #7CC4FA;
+      --on-primary: #062642;
+      --primary-container: #123A5C;
+      --on-primary-container: #D4ECFF;
+      --glacier-accent: #9BD5FF;
+      --secondary: #9FB1C2;
+      --on-surface: #EDF2F7;
+      --on-surface-variant: #98A4B0;
+      --outline: #394450;
+      --outline-variant: #242C35;
+      --error: #F28B82;
+      --error-container: #3B1818;
+      --success: #6DD58C;
+      --success-container: #123022;
+      --scrim: rgba(0, 0, 0, 0.62);
+      --composer-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+      --studio-bg: #080A0D;
+      --bezel-bg: #1E232A;
+      --bezel-ring: #39424E;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Roboto', system-ui, -apple-system, sans-serif;
+      background-color: var(--studio-bg);
+      color: var(--on-surface);
+      transition: background-color 260ms ease, color 260ms ease;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow-x: hidden;
+    }
+
+    .font-mono-code {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    /* Studio Floating Toolbar */
+    .studio-toolbar {
+      background: var(--surface-lowest);
+      border: 0.5px solid var(--outline-variant);
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.08);
+      border-radius: 999px;
+      padding: 6px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      margin-bottom: 18px;
+      max-width: 100%;
+    }
+
+    .toolbar-btn {
+      font-size: 12.5px;
+      font-weight: 500;
+      padding: 7px 13px;
+      border-radius: 999px;
+      color: var(--on-surface-variant);
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 180ms cubic-bezier(0.2, 0, 0, 1);
+      white-space: nowrap;
+    }
+    .toolbar-btn:hover {
+      background: var(--surface-low);
+      color: var(--on-surface);
+    }
+    .toolbar-btn.active {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .toolbar-btn.offline-on {
+      background: var(--surface-high);
+      color: var(--primary);
+      border: 0.5px solid var(--glacier-accent);
+    }
+
+    /* Android Phone Bezel */
+    .phone-bezel {
+      width: 400px;
+      max-width: 100%;
+      height: 844px;
+      max-height: calc(100vh - 96px);
+      min-height: 640px;
+      background: var(--bezel-bg);
+      border-radius: 46px;
+      padding: 10px;
+      box-shadow:
+        0 0 0 1.5px var(--bezel-ring),
+        0 28px 70px rgba(0, 0, 0, 0.22),
+        0 8px 20px rgba(0, 0, 0, 0.12);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .phone-screen {
+      flex: 1;
+      width: 100%;
+      height: 100%;
+      background: var(--canvas);
+      border-radius: 36px;
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      transition: background-color 240ms ease;
+    }
+
+    /* Subtle Hairlines */
+    .hairline-b { border-bottom: 0.5px solid var(--outline-variant); }
+    .hairline-t { border-top: 0.5px solid var(--outline-variant); }
+    .hairline-all { border: 0.5px solid var(--outline-variant); }
+
+    /* Custom Scrollbar inside Phone */
+    .phone-scroll::-webkit-scrollbar {
+      width: 3px;
+      height: 3px;
+    }
+    .phone-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .phone-scroll::-webkit-scrollbar-thumb {
+      background: var(--outline);
+      border-radius: 99px;
+      opacity: 0.5;
+    }
+
+    /* Material 3 Expressive Switch */
+    .m3-switch {
+      width: 48px;
+      height: 28px;
+      border-radius: 999px;
+      background: var(--surface-high);
+      border: 1.5px solid var(--outline);
+      position: relative;
+      cursor: pointer;
+      transition: background-color 200ms cubic-bezier(0.2, 0, 0, 1), border-color 200ms ease;
+      flex-shrink: 0;
+    }
+    .m3-switch::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 5px;
+      transform: translateY(-50%);
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--on-surface-variant);
+      transition: all 220ms cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .m3-switch.checked {
+      background: var(--primary);
+      border-color: var(--primary);
+    }
+    .m3-switch.checked::after {
+      left: 23px;
+      width: 20px;
+      height: 20px;
+      background: var(--on-primary);
+    }
+
+    /* Breathing Glacier Mesh Mark */
+    @keyframes breatheMesh {
+      0%, 100% { transform: scale(1); opacity: 0.92; filter: drop-shadow(0 0 12px rgba(91, 176, 240, 0.25)); }
+      50% { transform: scale(1.045); opacity: 1; filter: drop-shadow(0 0 22px rgba(91, 176, 240, 0.45)); }
+    }
+    .mesh-breathe {
+      animation: breatheMesh 4.2s ease-in-out infinite;
+    }
+
+    /* Streaming Cursor */
+    @keyframes blinkPulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.25; }
+    }
+    .stream-cursor {
+      display: inline-block;
+      width: 7px;
+      height: 15px;
+      border-radius: 3px;
+      background: var(--glacier-accent);
+      vertical-align: -2px;
+      margin-left: 3px;
+      animation: blinkPulse 0.9s ease-in-out infinite;
+    }
+
+    /* Drawer & Sheet Transitions */
+    .scrim-overlay {
+      position: absolute;
+      inset: 0;
+      background: var(--scrim);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 220ms ease;
+      z-index: 40;
+    }
+    .scrim-overlay.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .nav-drawer {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      width: 82%;
+      max-width: 312px;
+      background: var(--surface-lowest);
+      border-right: 0.5px solid var(--outline-variant);
+      transform: translateX(-102%);
+      transition: transform 280ms cubic-bezier(0.2, 0, 0, 1);
+      z-index: 50;
+      display: flex;
+      flex-direction: column;
+      border-top-right-radius: 24px;
+      border-bottom-right-radius: 24px;
+    }
+    .nav-drawer.open {
+      transform: translateX(0);
+    }
+
+    .bottom-sheet {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      max-height: 86%;
+      background: var(--surface-lowest);
+      border-top: 0.5px solid var(--outline-variant);
+      border-top-left-radius: 28px;
+      border-top-right-radius: 28px;
+      transform: translateY(105%);
+      transition: transform 300ms cubic-bezier(0.2, 0, 0, 1);
+      z-index: 60;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .bottom-sheet.open {
+      transform: translateY(0);
+    }
+
+    /* Snackbar */
+    .m3-snackbar {
+      position: absolute;
+      left: 16px;
+      right: 16px;
+      bottom: 84px;
+      background: var(--on-surface);
+      color: var(--canvas);
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      opacity: 0;
+      transform: translateY(12px);
+      pointer-events: none;
+      transition: all 220ms cubic-bezier(0.2, 0, 0, 1);
+      z-index: 80;
+    }
+    .m3-snackbar.show {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    /* Accordion smooth expand */
+    .accordion-body {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 240ms cubic-bezier(0.2, 0, 0, 1);
+    }
+    .accordion-body.open {
+      grid-template-rows: 1fr;
+    }
+    .accordion-inner {
+      overflow: hidden;
+    }
+
+    /* Editorial prose styling */
+    .ai-prose {
+      font-size: 15.5px;
+      line-height: 1.56;
+      color: var(--on-surface);
+      letter-spacing: 0.005em;
+    }
+    .ai-prose p { margin-bottom: 10px; }
+    .ai-prose p:last-child { margin-bottom: 0; }
+    .ai-prose strong { font-weight: 600; }
+    .ai-prose code.inline-code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12.5px;
+      background: var(--surface);
+      color: var(--on-surface);
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+
+    /* Syntax highlighting subtle tokens */
+    .tok-kw { color: var(--primary); font-weight: 500; }
+    .tok-str { color: var(--success); }
+    .tok-num { color: var(--glacier-accent); }
+    .tok-com { color: var(--on-surface-variant); font-style: italic; }
+
+    /* Indeterminate / Determinate Task Progress Bar */
+    @keyframes progressSweep {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(250%); }
+    }
+    .progress-indeterminate {
+      width: 40%;
+      height: 100%;
+      background: var(--primary);
+      border-radius: 99px;
+      animation: progressSweep 1.1s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- =======================================================================
+       STUDIO REVIEWER TOOLBAR (OUTSIDE PHONE BEZEL)
+       ======================================================================= -->
+  <div class="studio-toolbar" role="toolbar" aria-label="Prototype Controls">
+    <button id="tb-chat" class="toolbar-btn active" onclick="navigateTo('chat')">
+      <span>Active Chat</span>
+    </button>
+    <button id="tb-empty" class="toolbar-btn" onclick="navigateTo('empty')">
+      <span>Empty Chat</span>
+    </button>
+    <button id="tb-tasks" class="toolbar-btn" onclick="navigateTo('tasks')">
+      <span>Planned Tasks</span>
+    </button>
+    <button id="tb-settings" class="toolbar-btn" onclick="navigateTo('settings')">
+      <span>Settings</span>
+    </button>
+    <div style="width: 1px; height: 18px; background: var(--outline-variant); margin: 0 4px;"></div>
+    <button id="tb-offline" class="toolbar-btn" onclick="toggleOfflineMode()" title="Simulate Offline Local Mode">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="2" y1="2" x2="22" y2="22"/><path d="M8.5 16.5a5 5 0 0 1 7 0"/><path d="M2 8.82a15 15 0 0 1 4.17-2.65"/><path d="M10.66 5c4.01-.36 8.14.9 11.34 3.76"/><path d="M16.85 11.25a10 10 0 0 1 2.22 1.68"/><path d="M5 13a10 10 0 0 1 5.24-2.76"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>
+      <span id="tb-offline-label">Offline Local: Off</span>
+    </button>
+    <button id="tb-theme" class="toolbar-btn" onclick="toggleTheme()" title="Toggle Light / Dark Theme">
+      <span id="tb-theme-icon">☀️</span>
+      <span id="tb-theme-label">Light</span>
+    </button>
+  </div>
+
+  <!-- =======================================================================
+       ANDROID PHONE BEZEL (400 x 844)
+       ======================================================================= -->
+  <div class="phone-bezel">
+    <div class="phone-screen" id="phone-screen">
+
+      <!-- Android Status Bar -->
+      <div class="flex items-center justify-between px-6 pt-3 pb-1.5 text-[12px] font-medium select-none shrink-0" style="color: var(--on-surface); background: var(--canvas);">
+        <span>9:41</span>
+        <!-- Camera Punch-Hole -->
+        <div class="w-3.5 h-3.5 rounded-full bg-black/85"></div>
+        <div class="flex items-center gap-1.5">
+          <span id="status-net-icon" class="text-[11px]" style="color: var(--on-surface-variant);">5G</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M2 22h20V2z"/></svg>
+          <svg width="16" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="18" height="10" rx="2"/><path d="M22 11v2"/><rect x="4" y="9" width="12" height="6" fill="currentColor" stroke="none"/></svg>
+        </div>
+      </div>
+
+      <!-- Offline Local Mode Banner (shown when Offline Mode is active) -->
+      <div id="offline-banner" class="hidden shrink-0 px-4 py-1.5 flex items-center justify-center gap-2 text-[12px] font-medium hairline-b" style="background: var(--primary-container); color: var(--on-primary-container);">
+        <span class="w-2 h-2 rounded-full" style="background: var(--primary);"></span>
+        <span>Offline · Running locally on-device</span>
+      </div>
+
+      <!-- =====================================================================
+           MAIN APP VIEWPORT (Dynamic Screen Container)
+           ===================================================================== -->
+      <div id="app-viewport" class="flex-1 flex flex-col min-h-0 relative overflow-hidden">
+        <!-- Rendered by JS based on currentScreen -->
+      </div>
+
+      <!-- Android Gesture Navigation Pill -->
+      <div class="h-5 flex items-center justify-center shrink-0" style="background: var(--canvas);">
+        <div class="w-28 h-1 rounded-full" style="background: var(--outline);"></div>
+      </div>
+
+      <!-- Scrim Overlay -->
+      <div id="scrim" class="scrim-overlay" onclick="closeAllOverlays()"></div>
+
+      <!-- =====================================================================
+           MODAL NAVIGATION DRAWER
+           ===================================================================== -->
+      <aside id="nav-drawer" class="nav-drawer" aria-label="Navigation Drawer">
+        <div class="px-5 pt-10 pb-4 flex items-center justify-between hairline-b">
+          <div class="flex items-center gap-2.5">
+            <!-- Agent Mesh Minimalist Logo -->
+            <svg width="26" height="26" viewBox="0 0 32 32" fill="none">
+              <circle cx="16" cy="7" r="3.2" fill="var(--primary)"/>
+              <circle cx="7.5" cy="22" r="3.2" fill="var(--glacier-accent)"/>
+              <circle cx="24.5" cy="22" r="3.2" fill="var(--primary)"/>
+              <circle cx="16" cy="16.5" r="2.5" fill="var(--on-primary-container)"/>
+              <path d="M16 10.2V14M10.2 20.5L13.8 18M21.8 20.5L18.2 18M14 9.5L9.2 19.2M18 9.5L22.8 19.2M10.7 22H21.3" stroke="var(--glacier-accent)" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+            <div>
+              <div class="text-[16px] font-semibold tracking-tight" style="color: var(--on-surface);">Agent Mesh</div>
+              <div class="text-[11px]" style="color: var(--on-surface-variant);">BYOK · Local · MCP</div>
+            </div>
+          </div>
+          <button onclick="closeAllOverlays()" class="w-9 h-9 rounded-full flex items-center justify-center" style="color: var(--on-surface-variant);">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+
+        <div class="p-3 space-y-1">
+          <button onclick="startNewChat(); closeAllOverlays();" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-full text-[14px] font-medium transition-colors" style="background: var(--primary-container); color: var(--on-primary-container);">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+            <span>New Chat</span>
+          </button>
+
+          <button onclick="navigateTo('tasks'); closeAllOverlays();" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-full text-[14px] font-medium hover:opacity-90" style="color: var(--on-surface);">
+            <span class="flex items-center gap-3">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+              <span>Planned Tasks</span>
+            </span>
+            <span id="drawer-task-badge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full" style="background: var(--primary-container); color: var(--on-primary-container);">2 active</span>
+          </button>
+
+          <button onclick="navigateTo('settings'); closeAllOverlays();" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-full text-[14px] font-medium hover:opacity-90" style="color: var(--on-surface);">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            <span>Settings</span>
+          </button>
+        </div>
+
+        <div class="px-5 pt-3 pb-1.5 text-[11px] font-semibold uppercase tracking-wider" style="color: var(--on-surface-variant);">
+          Recent Chats
+        </div>
+        <div id="drawer-threads" class="flex-1 overflow-y-auto phone-scroll px-3 space-y-0.5">
+          <!-- Populated dynamically -->
+        </div>
+
+        <div class="p-4 hairline-t flex items-center justify-between text-[12px]" style="color: var(--on-surface-variant);">
+          <span class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full" style="background: var(--success);"></span>
+            <span>4 MCP servers ready</span>
+          </span>
+          <span class="font-mono-code text-[11px]">v1.0-mvp</span>
+        </div>
+      </aside>
+
+      <!-- =====================================================================
+           DYNAMIC BOTTOM SHEET CONTAINER
+           ===================================================================== -->
+      <div id="bottom-sheet" class="bottom-sheet" role="dialog" aria-modal="true">
+        <div class="pt-3 pb-2 flex justify-center shrink-0">
+          <div class="w-9 h-1 rounded-full" style="background: var(--outline);"></div>
+        </div>
+        <div id="bottom-sheet-content" class="flex-1 overflow-y-auto phone-scroll px-5 pb-6">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <!-- Snackbar Toast -->
+      <div id="snackbar" class="m3-snackbar">
+        <span id="snackbar-text">Copied to clipboard</span>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       APPLICATION STATE & INTERACTIVE LOGIC
+       ======================================================================= -->
+  <script>
+    // -------------------------------------------------------------------------
+    // 1. STATE STORE
+    // -------------------------------------------------------------------------
+    const state = {
+      theme: 'light',
+      offlineMode: false,
+      currentScreen: 'chat', // 'chat' | 'empty' | 'tasks' | 'settings'
+      activeModelId: 'claude-3-7',
+      isStreaming: false,
+      streamTimer: null,
+      activeThreadId: 't1',
+
+      models: [
+        { id: 'qwen-2.5-3b', name: 'Qwen 2.5 3B', runtime: 'Local', provider: 'On-Device', quant: 'Q4_K_M', ram: '2.1 GB', speed: '28.4 tok/s', installed: true },
+        { id: 'gemma-3-4b', name: 'Gemma 3 4B', runtime: 'Local', provider: 'On-Device', quant: 'Q4_K_M', ram: '2.6 GB', speed: '22.1 tok/s', installed: true },
+        { id: 'claude-3-7', name: 'Claude 3.7 Sonnet', shortName: 'Claude 3.7', runtime: 'BYOK', provider: 'Anthropic', latency: '1.1s', installed: true },
+        { id: 'gpt-4o-mini', name: 'GPT-4o mini', shortName: 'GPT-4o mini', runtime: 'BYOK', provider: 'OpenAI', latency: '0.8s', installed: true },
+        { id: 'deepseek-r1', name: 'DeepSeek R1', shortName: 'DeepSeek R1', runtime: 'BYOK', provider: 'OpenRouter', latency: '1.6s', installed: true }
+      ],
+
+      downloadableModel: {
+        id: 'llama-3.2-3b',
+        name: 'Llama 3.2 3B Instruct',
+        quant: 'Q4_K_M',
+        size: '1.9 GB',
+        downloading: false,
+        progress: 0,
+        installed: false
+      },
+
+      byokProviders: [
+        { id: 'anthropic', name: 'Anthropic', key: 'sk-ant-api03-••••••••••••••••9x2A', status: 'Connected' },
+        { id: 'openai', name: 'OpenAI', key: 'sk-proj-••••••••••••••••••••4fK1', status: 'Connected' },
+        { id: 'gemini', name: 'Google Gemini', key: '', status: 'Not configured' },
+        { id: 'custom', name: 'Custom / OpenRouter', key: 'sk-or-v1-••••••••••••••••••8mQ0', status: 'Connected' }
+      ],
+
+      mcpServers: [
+        { id: 'github', name: 'GitHub', url: 'https://mcp.github.local/sse', tools: 12, enabled: true, status: 'online' },
+        { id: 'calendar', name: 'Calendar', url: 'mcp://android.calendar.provider', tools: 5, enabled: true, status: 'online' },
+        { id: 'filesystem', name: 'Local Filesystem', url: 'mcp://device.storage/documents', tools: 8, enabled: true, status: 'online' },
+        { id: 'fetch', name: 'Web Fetch', url: 'https://mcp.fetch.local/sse', tools: 3, enabled: true, status: 'online' }
+      ],
+
+      threads: [
+        {
+          id: 't1',
+          title: 'Open PRs & Android M3 Audit',
+          time: 'Just now',
+          messages: [
+            {
+              id: 'm1',
+              role: 'user',
+              text: 'Check our open GitHub PRs in agent-mesh-android and summarize what needs my review today.'
+            },
+            {
+              id: 'm2',
+              role: 'assistant',
+              telemetry: '1.2s · BYOK · Claude 3.7',
+              toolCall: {
+                uri: 'mcp://github · list_open_prs',
+                status: 'Success',
+                latency: '420ms',
+                expanded: false,
+                args: { repo: 'agent-mesh/android-client', state: 'open', limit: 5 },
+                result: {
+                  count: 2,
+                  pull_requests: [
+                    { number: 142, title: 'feat(workmanager): add MCP background runner', author: 'm-weber', checks: 'passing' },
+                    { number: 139, title: 'fix(llama): release Vulkan buffer on pause', author: 's-chen', checks: 'passing' }
+                  ]
+                }
+              },
+              text: `You have **2 open pull requests** ready for review in \`agent-mesh/android-client\`. Both pass CI checks:\n\n1. **#142 — MCP Background Runner** by \`m-weber\`: Adds a \`CoroutineWorker\` that executes scheduled MCP tool chains while respecting battery & network constraints.\n2. **#139 — Vulkan Buffer Fix** by \`s-chen\`: Prevents memory spikes when switching away from local Qwen 2.5 inference.`,
+              codeBlock: {
+                lang: 'kotlin',
+                code: `class McpTaskWorker(ctx: Context, params: WorkerParameters)
+  : CoroutineWorker(ctx, params) {
+  override suspend fun doWork(): Result {
+    val result = mcpClient.call("github", "list_open_prs")
+    return if (result.isSuccess) Result.success() else Result.retry()
+  }
+}`
+              }
+            }
+          ]
+        },
+        {
+          id: 't2',
+          title: 'Local Qwen 2.5 Quantization Notes',
+          time: 'Yesterday',
+          messages: [
+            { id: 'm21', role: 'user', text: 'How much RAM does Qwen 2.5 3B Q4_K_M need on Android?' },
+            {
+              id: 'm22',
+              role: 'assistant',
+              telemetry: '28.4 tok/s · Local · Qwen 2.5 3B',
+              text: 'With **Q4_K_M** quantization and a 4096-token KV cache, **Qwen 2.5 3B** requires roughly **2.1 GB of RAM**. It runs comfortably offline on 8 GB Android devices without triggering LMKD.'
+            }
+          ]
+        },
+        {
+          id: 't3',
+          title: 'Morning Briefing Prompt Draft',
+          time: 'Dec 12',
+          messages: [
+            { id: 'm31', role: 'user', text: 'Draft a concise prompt for my 07:30 GitHub + Calendar background task.' },
+            {
+              id: 'm32',
+              role: 'assistant',
+              telemetry: '0.9s · BYOK · Claude 3.7',
+              text: 'Use this structured prompt for reliable background execution:\n\n"Fetch today\'s calendar events and any assigned GitHub PRs. Output a 3-bullet priority summary under 120 words."'
+            }
+          ]
+        }
+      ],
+
+      tasks: [
+        {
+          id: 'task-1',
+          title: 'Morning GitHub & Calendar Briefing',
+          schedule: 'Daily · 07:30',
+          model: 'Claude 3.7 (BYOK)',
+          mcp: ['github', 'calendar'],
+          constraints: ['Wi-Fi preferred'],
+          enabled: true,
+          running: false,
+          lastRun: 'Today 07:30',
+          lastStatus: 'Success',
+          log: {
+            duration: '2.4s',
+            calls: [
+              { tool: 'mcp://calendar · get_agenda', latency: '180ms', status: 'Success' },
+              { tool: 'mcp://github · list_open_prs', latency: '410ms', status: 'Success' }
+            ],
+            summary: '3 meetings today (Design Sync at 10:00). 2 PRs awaiting review (#142, #139). Notification delivered.'
+          }
+        },
+        {
+          id: 'task-2',
+          title: 'Local Document Summarizer',
+          schedule: 'On Charging & Wi-Fi',
+          model: 'Qwen 2.5 3B (Local)',
+          mcp: ['filesystem'],
+          constraints: ['Charging', 'Wi-Fi'],
+          enabled: true,
+          running: false,
+          lastRun: 'Yesterday 23:15',
+          lastStatus: 'Success',
+          log: {
+            duration: '14.2s (On-Device)',
+            calls: [
+              { tool: 'mcp://filesystem · list_recent', latency: '45ms', status: 'Success' },
+              { tool: 'mcp://filesystem · write_summary', latency: '28ms', status: 'Success' }
+            ],
+            summary: 'Indexed 4 new PDFs in /Documents/Specs completely offline. Saved digest to local Room DB.'
+          }
+        },
+        {
+          id: 'task-3',
+          title: 'Competitor Price Watch',
+          schedule: 'Every 6 hours',
+          model: 'GPT-4o mini (BYOK)',
+          mcp: ['fetch', 'slack'],
+          constraints: ['Unmetered network'],
+          enabled: false,
+          running: false,
+          lastRun: 'Dec 11 18:00',
+          lastStatus: 'Paused',
+          log: {
+            duration: '1.9s',
+            calls: [
+              { tool: 'mcp://fetch · get_url', latency: '620ms', status: 'Success' }
+            ],
+            summary: 'No pricing tier changes detected across 3 monitored endpoints.'
+          }
+        }
+      ]
+    };
+
+    // -------------------------------------------------------------------------
+    // 2. HELPERS
+    // -------------------------------------------------------------------------
+    function getActiveModel() {
+      return state.models.find(m => m.id === state.activeModelId) || state.models[0];
+    }
+
+    function getActiveThread() {
+      return state.threads.find(t => t.id === state.activeThreadId) || state.threads[0];
+    }
+
+    function showSnackbar(message) {
+      const el = document.getElementById('snackbar');
+      document.getElementById('snackbar-text').textContent = message;
+      el.classList.add('show');
+      clearTimeout(window._snackTimer);
+      window._snackTimer = setTimeout(() => el.classList.remove('show'), 2600);
+    }
+
+    function copyText(text, btnEl) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+      if (btnEl) {
+        const orig = btnEl.innerHTML;
+        btnEl.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--success)" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg><span style="color:var(--success)">Copied</span>`;
+        setTimeout(() => { btnEl.innerHTML = orig; }, 1600);
+      }
+      showSnackbar('Copied to clipboard');
+    }
+
+    function formatInlineMarkdown(text) {
+      return text
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+        .replace(/`([^`]+)`/g, '<code class="inline-code">$1</code>')
+        .replace(/\n\n/g, '</p><p>')
+        .replace(/\n/g, '<br/>');
+    }
+
+    function highlightKotlin(code) {
+      return code
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/\b(class|override|suspend|fun|val|return|if|else)\b/g, '<span class="tok-kw">$1</span>')
+        .replace(/"([^"]+)"/g, '<span class="tok-str">"$1"</span>');
+    }
+
+    // -------------------------------------------------------------------------
+    // 3. STUDIO TOOLBAR & GLOBAL TOGGLES
+    // -------------------------------------------------------------------------
+    function toggleTheme() {
+      state.theme = state.theme === 'light' ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', state.theme);
+      document.getElementById('tb-theme-icon').textContent = state.theme === 'light' ? '☀️' : '🌙';
+      document.getElementById('tb-theme-label').textContent = state.theme === 'light' ? 'Light' : 'Dark';
+      if (state.currentScreen === 'settings') renderScreen();
+    }
+
+    function toggleOfflineMode() {
+      state.offlineMode = !state.offlineMode;
+      const btn = document.getElementById('tb-offline');
+      const label = document.getElementById('tb-offline-label');
+      const banner = document.getElementById('offline-banner');
+      const netIcon = document.getElementById('status-net-icon');
+
+      if (state.offlineMode) {
+        btn.classList.add('offline-on');
+        label.textContent = 'Offline Local: On';
+        banner.classList.remove('hidden');
+        netIcon.textContent = 'Offline';
+        // Auto-switch to local model if currently on cloud
+        const cur = getActiveModel();
+        if (cur.runtime === 'BYOK') {
+          state.activeModelId = 'qwen-2.5-3b';
+          showSnackbar('Switched to Qwen 2.5 3B (Local)');
+        }
+      } else {
+        btn.classList.remove('offline-on');
+        label.textContent = 'Offline Local: Off';
+        banner.classList.add('hidden');
+        netIcon.textContent = '5G';
+        showSnackbar('Back online · Cloud BYOK available');
+      }
+      renderScreen();
+    }
+
+    function navigateTo(screen) {
+      state.currentScreen = screen;
+      ['chat', 'empty', 'tasks', 'settings'].forEach(s => {
+        const el = document.getElementById('tb-' + s);
+        if (el) el.classList.toggle('active', s === screen);
+      });
+      renderScreen();
+    }
+
+    function startNewChat() {
+      navigateTo('empty');
+    }
+
+    // -------------------------------------------------------------------------
+    // 4. OVERLAYS (DRAWER & BOTTOM SHEETS)
+    // -------------------------------------------------------------------------
+    function openDrawer() {
+      renderDrawer();
+      document.getElementById('scrim').classList.add('open');
+      document.getElementById('nav-drawer').classList.add('open');
+    }
+
+    function openBottomSheet(htmlContent) {
+      document.getElementById('bottom-sheet-content').innerHTML = htmlContent;
+      document.getElementById('scrim').classList.add('open');
+      document.getElementById('bottom-sheet').classList.add('open');
+    }
+
+    function closeAllOverlays() {
+      document.getElementById('scrim').classList.remove('open');
+      document.getElementById('nav-drawer').classList.remove('open');
+      document.getElementById('bottom-sheet').classList.remove('open');
+    }
+
+    function renderDrawer() {
+      const activeCount = state.tasks.filter(t => t.enabled).length;
+      document.getElementById('drawer-task-badge').textContent = `${activeCount} active`;
+
+      const list = document.getElementById('drawer-threads');
+      list.innerHTML = state.threads.map(t => {
+        const isCurrent = t.id === state.activeThreadId && state.currentScreen === 'chat';
+        return `
+          <button onclick="selectThread('${t.id}')" class="w-full text-left px-3.5 py-2.5 rounded-xl flex items-center justify-between gap-2 transition-colors"
+            style="background: ${isCurrent ? 'var(--surface-low)' : 'transparent'}; color: var(--on-surface);">
+            <span class="text-[13.5px] truncate ${isCurrent ? 'font-medium' : ''}">${t.title}</span>
+            <span class="text-[11px] shrink-0" style="color: var(--on-surface-variant);">${t.time}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectThread(id) {
+      state.activeThreadId = id;
+      closeAllOverlays();
+      navigateTo('chat');
+    }
+
+    // -------------------------------------------------------------------------
+    // 5. TOP APP BAR BUILDER
+    // -------------------------------------------------------------------------
+    function renderTopBar(titleMode = 'model', customTitle = '') {
+      const model = getActiveModel();
+      const shortName = model.shortName || model.name;
+      const isLocal = model.runtime === 'Local';
+
+      return `
+        <header class="h-14 px-3 flex items-center justify-between shrink-0 hairline-b" style="background: var(--canvas);">
+          <button onclick="openDrawer()" class="w-10 h-10 rounded-full flex items-center justify-center hover:opacity-80" style="color: var(--on-surface);" aria-label="Open Navigation Drawer">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="15" y2="17"/></svg>
+          </button>
+
+          ${titleMode === 'model' ? `
+            <button onclick="openModelSheet()" class="h-9 px-3.5 rounded-full flex items-center gap-2 hairline-all transition-transform active:scale-95" style="background: var(--surface-low);">
+              <span class="w-2 h-2 rounded-full" style="background: ${isLocal ? 'var(--success)' : 'var(--primary)'};"></span>
+              <span class="text-[13.5px] font-medium" style="color: var(--on-surface);">${shortName}</span>
+              <span class="text-[11px] font-medium px-1.5 py-0.5 rounded-md" style="background: var(--primary-container); color: var(--on-primary-container);">${model.runtime}</span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--on-surface-variant)" stroke-width="2.2"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+          ` : `
+            <div class="text-[16px] font-semibold tracking-tight" style="color: var(--on-surface);">${customTitle}</div>
+          `}
+
+          ${titleMode === 'model' ? `
+            <button onclick="startNewChat()" class="w-10 h-10 rounded-full flex items-center justify-center hover:opacity-80" style="color: var(--on-surface);" aria-label="New Chat">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+            </button>
+          ` : `<div class="w-10"></div>`}
+        </header>
+      `;
+    }
+
+    // -------------------------------------------------------------------------
+    // 6. MODEL & RUNTIME BOTTOM SHEET
+    // -------------------------------------------------------------------------
+    function openModelSheet() {
+      const localModels = state.models.filter(m => m.runtime === 'Local');
+      const cloudModels = state.models.filter(m => m.runtime === 'BYOK');
+
+      const renderItem = (m) => {
+        const selected = m.id === state.activeModelId;
+        const disabled = state.offlineMode && m.runtime === 'BYOK';
+        return `
+          <button ${disabled ? 'disabled' : `onclick="selectModel('${m.id}')"`}
+            class="w-full text-left p-3.5 rounded-2xl flex items-center justify-between gap-3 transition-all ${disabled ? 'opacity-40 cursor-not-allowed' : 'active:scale-[0.99]'}"
+            style="background: ${selected ? 'var(--primary-container)' : 'var(--surface-low)'}; border: 0.5px solid ${selected ? 'var(--glacier-accent)' : 'var(--outline-variant)'};">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                <span class="text-[14.5px] font-semibold" style="color: ${selected ? 'var(--on-primary-container)' : 'var(--on-surface)'};">${m.name}</span>
+                ${m.quant ? `<span class="font-mono-code text-[10.5px] px-1.5 py-0.5 rounded" style="background: var(--surface-lowest); color: var(--on-surface-variant);">${m.quant}</span>` : ''}
+              </div>
+              <div class="text-[12px] mt-0.5 flex items-center gap-2" style="color: ${selected ? 'var(--on-primary-container)' : 'var(--on-surface-variant)'};">
+                ${m.runtime === 'Local'
+                  ? `<span class="inline-flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full" style="background: var(--success);"></span>Offline-ready</span><span>·</span><span>${m.ram} RAM</span><span>·</span><span>${m.speed}</span>`
+                  : `<span>${m.provider}</span><span>·</span><span>${disabled ? 'Unavailable offline' : 'Avg ' + m.latency}</span>`
+                }
+              </div>
+            </div>
+            <div class="w-5 h-5 rounded-full flex items-center justify-center shrink-0" style="border: 1.5px solid ${selected ? 'var(--primary)' : 'var(--outline)'}; background: ${selected ? 'var(--primary)' : 'transparent'};">
+              ${selected ? `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="var(--on-primary)" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>` : ''}
+            </div>
+          </button>
+        `;
+      };
+
+      openBottomSheet(`
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-[18px] font-semibold" style="color: var(--on-surface);">Model & Runtime</h2>
+          <span class="text-[12px] px-2.5 py-1 rounded-full" style="background: var(--surface-low); color: var(--on-surface-variant);">
+            ${state.offlineMode ? 'Offline Mode' : 'Hybrid Ready'}
+          </span>
+        </div>
+
+        <div class="text-[11.5px] font-semibold uppercase tracking-wider mb-2" style="color: var(--on-surface-variant);">On-Device (Local)</div>
+        <div class="space-y-2 mb-5">
+          ${localModels.map(renderItem).join('')}
+        </div>
+
+        <div class="text-[11.5px] font-semibold uppercase tracking-wider mb-2" style="color: var(--on-surface-variant);">Cloud (BYOK)</div>
+        <div class="space-y-2">
+          ${cloudModels.map(renderItem).join('')}
+        </div>
+      `);
+    }
+
+    function selectModel(id) {
+      state.activeModelId = id;
+      const m = getActiveModel();
+      closeAllOverlays();
+      renderScreen();
+      showSnackbar(`Active model: ${m.name} (${m.runtime})`);
+    }
+
+    // -------------------------------------------------------------------------
+    // 7. CHAT & EMPTY STATE SCREENS
+    // -------------------------------------------------------------------------
+    function renderComposer() {
+      const activeMcpCount = state.mcpServers.filter(s => s.enabled).length;
+      return `
+        <div class="px-3.5 pt-2 pb-2.5 shrink-0" style="background: var(--canvas);">
+          <div class="rounded-[24px] p-2.5 hairline-all transition-shadow" style="background: var(--surface-lowest); box-shadow: var(--composer-shadow);">
+            <textarea id="chat-input" rows="1" placeholder="Message Agent Mesh..."
+              oninput="autoGrowInput(this)"
+              onkeydown="if(event.key==='Enter' && !event.shiftKey){ event.preventDefault(); handleSendOrStop(); }"
+              class="w-full resize-none bg-transparent outline-none px-2 pt-0.5 pb-1.5 text-[15px] leading-relaxed"
+              style="color: var(--on-surface); max-height: 112px;"></textarea>
+            <div class="flex items-center justify-between pt-1">
+              <div class="flex items-center gap-1.5">
+                <button onclick="showSnackbar('Android Photo & File Picker ready')" class="w-8 h-8 rounded-full flex items-center justify-center transition-colors" style="background: var(--surface-low); color: var(--on-surface-variant);" aria-label="Attach file">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+                </button>
+                <button onclick="navigateTo('settings')" class="h-8 px-2.5 rounded-full flex items-center gap-1.5 text-[12px] font-medium" style="background: var(--primary-container); color: var(--on-primary-container);">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+                  <span>MCP · ${activeMcpCount}</span>
+                </button>
+              </div>
+              <button id="send-stop-btn" onclick="handleSendOrStop()" class="w-9 h-9 rounded-full flex items-center justify-center transition-transform active:scale-90"
+                style="background: var(--primary); color: var(--on-primary);" aria-label="${state.isStreaming ? 'Stop' : 'Send'}">
+                ${state.isStreaming
+                  ? `<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="4" width="16" height="16" rx="3"/></svg>`
+                  : `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>`
+                }
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function autoGrowInput(el) {
+      el.style.height = 'auto';
+      el.style.height = Math.min(el.scrollHeight, 112) + 'px';
+    }
+
+    function renderEmptyScreen() {
+      const starters = [
+        { label: 'Check GitHub PRs via MCP', prompt: 'Check our open GitHub PRs via MCP and summarize priorities.' },
+        { label: 'Schedule daily briefing', prompt: 'Create a daily 07:30 background task for my GitHub & Calendar briefing.' },
+        { label: 'Test local model offline', prompt: 'Run a quick local on-device reasoning test and report token speed.' }
+      ];
+
+      return `
+        ${renderTopBar('model')}
+        <div class="flex-1 flex flex-col items-center justify-center px-6 text-center overflow-y-auto phone-scroll">
+          <div class="mesh-breathe mb-5">
+            <svg width="64" height="64" viewBox="0 0 64 64" fill="none">
+              <circle cx="32" cy="13" r="6" fill="var(--primary)"/>
+              <circle cx="14" cy="45" r="6" fill="var(--glacier-accent)"/>
+              <circle cx="50" cy="45" r="6" fill="var(--primary)"/>
+              <circle cx="32" cy="33" r="4.5" fill="var(--on-primary-container)"/>
+              <path d="M32 19V28.5M19 42L27.5 36M45 42L36.5 36M28.5 18L17.5 39.5M35.5 18L46.5 39.5M20 45H44" stroke="var(--glacier-accent)" stroke-width="2.2" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <h1 class="text-[24px] font-semibold tracking-tight mb-1.5" style="color: var(--on-surface);">Agent Mesh</h1>
+          <p class="text-[14px] mb-7 max-w-[260px]" style="color: var(--on-surface-variant);">
+            Private BYOK & on-device AI with native MCP tools and background tasks.
+          </p>
+
+          <div class="w-full space-y-2.5 max-w-[320px]">
+            ${starters.map(s => `
+              <button onclick="sendMessage('${s.prompt.replace(/'/g, "\\'")}')"
+                class="w-full text-left px-4 py-3 rounded-2xl text-[13.5px] font-medium flex items-center justify-between hairline-all transition-transform active:scale-[0.98]"
+                style="background: var(--surface-low); color: var(--on-surface);">
+                <span>${s.label}</span>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+              </button>
+            `).join('')}
+          </div>
+        </div>
+        ${renderComposer()}
+      `;
+    }
+
+    function renderChatScreen() {
+      const thread = getActiveThread();
+      const messagesHtml = thread.messages.map((msg, idx) => {
+        if (msg.role === 'user') {
+          return `
+            <div class="flex justify-end mb-5">
+              <div class="max-w-[82%] px-4 py-3 rounded-[18px] rounded-br-[6px] text-[15px] leading-relaxed"
+                style="background: var(--primary-container); color: var(--on-primary-container);">
+                ${formatInlineMarkdown(msg.text)}
+              </div>
+            </div>
+          `;
+        }
+
+        // Assistant Message (Editorial Full-Bleed)
+        const tc = msg.toolCall;
+        const toolHtml = tc ? `
+          <div class="mb-3 rounded-[14px] overflow-hidden hairline-all" style="background: var(--surface-low);">
+            <button onclick="toggleToolAccordion('${msg.id}')" class="w-full px-3.5 py-2.5 flex items-center justify-between gap-2 text-left">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="w-2 h-2 rounded-full shrink-0" style="background: ${tc.status === 'Running' ? 'var(--glacier-accent)' : 'var(--success)'};"></span>
+                <span class="font-mono-code text-[12px] font-medium truncate" style="color: var(--on-surface);">${tc.uri}</span>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <span class="text-[11px] font-medium px-2 py-0.5 rounded-full" style="background: ${tc.status === 'Running' ? 'var(--primary-container)' : 'var(--success-container)'}; color: ${tc.status === 'Running' ? 'var(--on-primary-container)' : 'var(--success)'};">
+                  ${tc.status}${tc.latency ? ' · ' + tc.latency : ''}
+                </span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--on-surface-variant)" stroke-width="2" style="transform: rotate(${tc.expanded ? '180deg' : '0deg'}); transition: transform 200ms;">
+                  <polyline points="6 9 12 15 18 9"/>
+                </svg>
+              </div>
+            </button>
+            <div class="accordion-body ${tc.expanded ? 'open' : ''}">
+              <div class="accordion-inner">
+                <div class="px-3.5 pb-3 pt-1 hairline-t space-y-2">
+                  <div>
+                    <div class="text-[10.5px] font-semibold uppercase tracking-wider mb-1" style="color: var(--on-surface-variant);">Arguments</div>
+                    <pre class="font-mono-code text-[11px] p-2.5 rounded-lg overflow-x-auto" style="background: var(--surface-lowest); color: var(--on-surface);">${JSON.stringify(tc.args, null, 2)}</pre>
+                  </div>
+                  ${tc.result ? `
+                    <div>
+                      <div class="text-[10.5px] font-semibold uppercase tracking-wider mb-1" style="color: var(--on-surface-variant);">Result</div>
+                      <pre class="font-mono-code text-[11px] p-2.5 rounded-lg overflow-x-auto" style="background: var(--surface-lowest); color: var(--on-surface);">${JSON.stringify(tc.result, null, 2)}</pre>
+                    </div>
+                  ` : ''}
+                </div>
+              </div>
+            </div>
+          </div>
+        ` : '';
+
+        const codeHtml = msg.codeBlock ? `
+          <div class="mt-3 rounded-[12px] overflow-hidden hairline-all" style="background: var(--surface-lowest);">
+            <div class="px-3.5 py-2 flex items-center justify-between hairline-b" style="background: var(--surface);">
+              <span class="font-mono-code text-[11px] font-medium uppercase tracking-wide" style="color: var(--on-surface-variant);">${msg.codeBlock.lang}</span>
+              <button onclick="copyCodeBlock('${msg.id}', this)" class="flex items-center gap-1.5 text-[11.5px] font-medium" style="color: var(--on-surface-variant);">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                <span>Copy</span>
+              </button>
+            </div>
+            <pre class="font-mono-code text-[12px] leading-relaxed p-3.5 overflow-x-auto phone-scroll" style="color: var(--on-surface);">${highlightKotlin(msg.codeBlock.code)}</pre>
+          </div>
+        ` : '';
+
+        const isLastStreaming = state.isStreaming && idx === thread.messages.length - 1;
+
+        return `
+          <div class="mb-6">
+            ${toolHtml}
+            <div class="ai-prose">
+              <p>${formatInlineMarkdown(msg.text)}${isLastStreaming ? '<span class="stream-cursor"></span>' : ''}</p>
+            </div>
+            ${codeHtml}
+            ${!isLastStreaming ? `
+              <div class="mt-3 flex items-center justify-between">
+                <div class="flex items-center gap-1">
+                  <button onclick="copyText(getMessageText('${msg.id}'))" class="p-1.5 rounded-lg hover:opacity-80" style="color: var(--on-surface-variant);" title="Copy">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                  </button>
+                  <button onclick="regenerateLast()" class="p-1.5 rounded-lg hover:opacity-80" style="color: var(--on-surface-variant);" title="Regenerate">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+                  </button>
+                </div>
+                <span class="font-mono-code text-[11px] px-2 py-0.5 rounded-md" style="background: var(--surface-low); color: var(--on-surface-variant);">
+                  ${msg.telemetry || ''}
+                </span>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+
+      return `
+        ${renderTopBar('model')}
+        <div id="chat-scroll" class="flex-1 overflow-y-auto phone-scroll px-4 pt-4 pb-2">
+          ${messagesHtml}
+        </div>
+        ${renderComposer()}
+      `;
+    }
+
+    function toggleToolAccordion(msgId) {
+      const msg = getActiveThread().messages.find(m => m.id === msgId);
+      if (msg && msg.toolCall) {
+        msg.toolCall.expanded = !msg.toolCall.expanded;
+        renderScreen(false);
+      }
+    }
+
+    function getMessageText(msgId) {
+      const msg = getActiveThread().messages.find(m => m.id === msgId);
+      return msg ? msg.text : '';
+    }
+
+    function copyCodeBlock(msgId, btn) {
+      const msg = getActiveThread().messages.find(m => m.id === msgId);
+      if (msg && msg.codeBlock) copyText(msg.codeBlock.code, btn);
+    }
+
+    function handleSendOrStop() {
+      if (state.isStreaming) {
+        clearInterval(state.streamTimer);
+        state.isStreaming = false;
+        renderScreen(false);
+        showSnackbar('Generation stopped');
+        return;
+      }
+      const input = document.getElementById('chat-input');
+      const text = input ? input.value.trim() : '';
+      if (!text) return;
+      input.value = '';
+      sendMessage(text);
+    }
+
+    function sendMessage(text) {
+      if (state.currentScreen === 'empty') {
+        const newThread = {
+          id: 't-' + Date.now(),
+          title: text.slice(0, 32) + (text.length > 32 ? '…' : ''),
+          time: 'Just now',
+          messages: []
+        };
+        state.threads.unshift(newThread);
+        state.activeThreadId = newThread.id;
+        state.currentScreen = 'chat';
+        ['chat', 'empty', 'tasks', 'settings'].forEach(s => {
+          document.getElementById('tb-' + s).classList.toggle('active', s === 'chat');
+        });
+      }
+
+      const thread = getActiveThread();
+      thread.messages.push({ id: 'u-' + Date.now(), role: 'user', text });
+
+      const model = getActiveModel();
+      const isLocal = model.runtime === 'Local';
+      const replyId = 'a-' + Date.now();
+      const replyObj = {
+        id: replyId,
+        role: 'assistant',
+        telemetry: isLocal ? `${model.speed} · Local · ${model.name}` : `${model.latency || '1.1s'} · BYOK · ${model.shortName || model.name}`,
+        toolCall: {
+          uri: isLocal ? 'mcp://filesystem · query_local_index' : 'mcp://calendar · get_agenda',
+          status: 'Running',
+          latency: '',
+          expanded: false,
+          args: isLocal ? { query: text.slice(0, 40), offline: true } : { date: '2026-12-14', includeTasks: true },
+          result: null
+        },
+        text: ''
+      };
+
+      thread.messages.push(replyObj);
+      state.isStreaming = true;
+      renderScreen(true);
+
+      // Step 1: Simulate MCP tool completion
+      setTimeout(() => {
+        if (!state.isStreaming) return;
+        replyObj.toolCall.status = 'Success';
+        replyObj.toolCall.latency = isLocal ? '64ms' : '310ms';
+        replyObj.toolCall.result = isLocal
+          ? { matched_docs: 3, engine: 'llama.cpp-vulkan', offline: true }
+          : { events: ['10:00 Design Review', '14:30 Android Architecture Sync'], pending_tasks: 2 };
+        renderScreen(true);
+
+        // Step 2: Stream realistic response tokens
+        const fullText = isLocal
+          ? `Running **100% locally** on **${model.name}** (${model.quant}). I queried your on-device index via MCP in 64ms—no network requests were made. Everything is synced and ready for background execution.`
+          : `I checked your connected MCP servers using **${model.name}**. You have **2 key items** on your schedule today (Design Review at 10:00 and Android Architecture Sync at 14:30), and your background tasks are healthy.`;
+
+        const words = fullText.split(' ');
+        let i = 0;
+        state.streamTimer = setInterval(() => {
+          if (!state.isStreaming || i >= words.length) {
+            clearInterval(state.streamTimer);
+            state.isStreaming = false;
+            renderScreen(true);
+            return;
+          }
+          replyObj.text += (i === 0 ? '' : ' ') + words[i];
+          i++;
+          renderScreen(true);
+        }, 45);
+      }, 650);
+    }
+
+    function regenerateLast() {
+      const thread = getActiveThread();
+      const lastUser = [...thread.messages].reverse().find(m => m.role === 'user');
+      if (lastUser) {
+        if (thread.messages[thread.messages.length - 1].role === 'assistant') {
+          thread.messages.pop();
+        }
+        sendMessage(lastUser.text);
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // 8. PLANNED BACKGROUND TASKS SCREEN (MVP CORE FEATURE)
+    // -------------------------------------------------------------------------
+    function renderTasksScreen() {
+      const activeCount = state.tasks.filter(t => t.enabled).length;
+
+      const cardsHtml = state.tasks.map(t => `
+        <div class="rounded-[18px] p-4 hairline-all transition-colors" style="background: var(--surface-low);">
+          <div class="flex items-start justify-between gap-3">
+            <div onclick="openTaskLogSheet('${t.id}')" class="flex-1 min-w-0 cursor-pointer">
+              <div class="text-[15px] font-semibold leading-snug" style="color: var(--on-surface);">${t.title}</div>
+              <div class="text-[12.5px] mt-1 flex flex-wrap items-center gap-1.5" style="color: var(--on-surface-variant);">
+                <span>${t.schedule}</span>
+                <span>·</span>
+                <span>${t.model}</span>
+              </div>
+            </div>
+            <button onclick="toggleTask('${t.id}')" class="m3-switch ${t.enabled ? 'checked' : ''}" role="switch" aria-checked="${t.enabled}" aria-label="Toggle ${t.title}"></button>
+          </div>
+
+          <div onclick="openTaskLogSheet('${t.id}')" class="mt-3 flex flex-wrap gap-1.5 cursor-pointer">
+            ${t.mcp.map(m => `
+              <span class="font-mono-code text-[11px] px-2 py-0.5 rounded-md" style="background: var(--primary-container); color: var(--on-primary-container);">mcp://${m}</span>
+            `).join('')}
+          </div>
+
+          ${t.running ? `
+            <div class="mt-3 h-1.5 w-full rounded-full overflow-hidden" style="background: var(--surface-high);">
+              <div class="progress-indeterminate"></div>
+            </div>
+          ` : ''}
+
+          <div class="mt-3 pt-2.5 hairline-t flex items-center justify-between text-[12px]">
+            <button onclick="openTaskLogSheet('${t.id}')" class="flex items-center gap-1.5" style="color: var(--on-surface-variant);">
+              <span class="w-1.5 h-1.5 rounded-full" style="background: ${t.lastStatus === 'Success' ? 'var(--success)' : 'var(--outline)'};"></span>
+              <span>Last run: ${t.lastRun}</span>
+            </button>
+            <button onclick="runTaskNow('${t.id}')" ${t.running ? 'disabled' : ''}
+              class="px-3 py-1 rounded-full text-[12px] font-medium transition-transform active:scale-95"
+              style="background: var(--surface-lowest); color: var(--primary); border: 0.5px solid var(--outline-variant);">
+              ${t.running ? 'Running…' : 'Run Now'}
+            </button>
+          </div>
+        </div>
+      `).join('');
+
+      return `
+        ${renderTopBar('title', 'Planned Tasks')}
+        <div class="flex-1 overflow-y-auto phone-scroll px-4 pt-4 pb-24 space-y-3">
+          <div class="flex items-center justify-between px-1 mb-1">
+            <span class="text-[12px] font-medium" style="color: var(--on-surface-variant);">Android WorkManager · ${activeCount} active</span>
+            <span class="text-[11.5px]" style="color: var(--primary);">Tap card for Run Log</span>
+          </div>
+          ${cardsHtml}
+        </div>
+
+        <!-- M3 Extended FAB -->
+        <button onclick="openCreateTaskSheet()" class="absolute right-4 bottom-5 h-13 px-5 py-3.5 rounded-2xl flex items-center gap-2 text-[14px] font-semibold transition-transform active:scale-95"
+          style="background: var(--primary); color: var(--on-primary); box-shadow: 0 6px 20px rgba(21, 101, 168, 0.28);">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12h14"/></svg>
+          <span>New Task</span>
+        </button>
+      `;
+    }
+
+    function toggleTask(id) {
+      const task = state.tasks.find(t => t.id === id);
+      if (task) {
+        task.enabled = !task.enabled;
+        renderScreen(false);
+        showSnackbar(task.enabled ? `Scheduled: ${task.title}` : `Paused: ${task.title}`);
+      }
+    }
+
+    function runTaskNow(id) {
+      const task = state.tasks.find(t => t.id === id);
+      if (!task || task.running) return;
+      task.running = true;
+      renderScreen(false);
+      setTimeout(() => {
+        task.running = false;
+        task.lastRun = 'Just now';
+        task.lastStatus = 'Success';
+        renderScreen(false);
+        showSnackbar(`Completed: ${task.title}`);
+      }, 1500);
+    }
+
+    function openTaskLogSheet(id) {
+      const t = state.tasks.find(x => x.id === id);
+      if (!t) return;
+      openBottomSheet(`
+        <div class="flex items-center justify-between mb-1">
+          <span class="text-[11.5px] font-semibold uppercase tracking-wider" style="color: var(--primary);">Execution Run Log</span>
+          <span class="text-[11.5px] px-2 py-0.5 rounded-full" style="background: var(--success-container); color: var(--success);">${t.lastStatus}</span>
+        </div>
+        <h2 class="text-[18px] font-semibold mb-1" style="color: var(--on-surface);">${t.title}</h2>
+        <div class="text-[12.5px] mb-4" style="color: var(--on-surface-variant);">${t.lastRun} · Duration ${t.log.duration} · ${t.model}</div>
+
+        <div class="text-[11.5px] font-semibold uppercase tracking-wider mb-2" style="color: var(--on-surface-variant);">MCP Tool Trace</div>
+        <div class="space-y-2 mb-4">
+          ${t.log.calls.map(c => `
+            <div class="p-3 rounded-xl flex items-center justify-between hairline-all" style="background: var(--surface-low);">
+              <span class="font-mono-code text-[12px]" style="color: var(--on-surface);">${c.tool}</span>
+              <span class="text-[11px] font-medium" style="color: var(--success);">${c.latency}</span>
+            </div>
+          `).join('')}
+        </div>
+
+        <div class="text-[11.5px] font-semibold uppercase tracking-wider mb-2" style="color: var(--on-surface-variant);">Summary Output</div>
+        <div class="p-3.5 rounded-xl text-[13.5px] leading-relaxed hairline-all" style="background: var(--surface-low); color: var(--on-surface);">
+          ${t.log.summary}
+        </div>
+      `);
+    }
+
+    function openCreateTaskSheet() {
+      openBottomSheet(`
+        <h2 class="text-[18px] font-semibold mb-4" style="color: var(--on-surface);">New Background Task</h2>
+        <div class="space-y-3.5">
+          <div>
+            <label class="block text-[12px] font-medium mb-1" style="color: var(--on-surface-variant);">Task Title</label>
+            <input id="nt-title" type="text" placeholder="e.g., Evening Inbox Digest" class="w-full px-3.5 py-2.5 rounded-xl text-[14px] outline-none hairline-all" style="background: var(--surface-low); color: var(--on-surface);" />
+          </div>
+          <div>
+            <label class="block text-[12px] font-medium mb-1" style="color: var(--on-surface-variant);">Prompt</label>
+            <textarea id="nt-prompt" rows="2" placeholder="What should the agent do?" class="w-full px-3.5 py-2.5 rounded-xl text-[14px] outline-none hairline-all resize-none" style="background: var(--surface-low); color: var(--on-surface);"></textarea>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[12px] font-medium mb-1" style="color: var(--on-surface-variant);">Schedule</label>
+              <select id="nt-schedule" class="w-full px-3 py-2.5 rounded-xl text-[13.5px] outline-none hairline-all" style="background: var(--surface-low); color: var(--on-surface);">
+                <option>Daily · 08:00</option>
+                <option>Every 6 hours</option>
+                <option>On Charging & Wi-Fi</option>
+                <option>Weekly · Monday</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[12px] font-medium mb-1" style="color: var(--on-surface-variant);">Model</label>
+              <select id="nt-model" class="w-full px-3 py-2.5 rounded-xl text-[13.5px] outline-none hairline-all" style="background: var(--surface-low); color: var(--on-surface);">
+                <option>Claude 3.7 (BYOK)</option>
+                <option>Qwen 2.5 3B (Local)</option>
+                <option>GPT-4o mini (BYOK)</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-[12px] font-medium mb-1.5" style="color: var(--on-surface-variant);">MCP Tools</label>
+            <div class="flex flex-wrap gap-2">
+              ${['github', 'calendar', 'filesystem', 'fetch'].map(m => `
+                <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[12.5px] cursor-pointer hairline-all" style="background: var(--surface-low); color: var(--on-surface);">
+                  <input type="checkbox" class="nt-mcp" value="${m}" ${m === 'github' ? 'checked' : ''} />
+                  <span class="font-mono-code text-[11.5px]">${m}</span>
+                </label>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="flex items-center gap-4 pt-1">
+            <label class="inline-flex items-center gap-2 text-[13px]" style="color: var(--on-surface);">
+              <input id="nt-charging" type="checkbox" checked /> Only while charging
+            </label>
+            <label class="inline-flex items-center gap-2 text-[13px]" style="color: var(--on-surface);">
+              <input id="nt-wifi" type="checkbox" checked /> Wi-Fi only
+            </label>
+          </div>
+
+          <button onclick="saveNewTask()" class="w-full py-3 rounded-full text-[14.5px] font-semibold mt-2" style="background: var(--primary); color: var(--on-primary);">
+            Schedule Task
+          </button>
+        </div>
+      `);
+    }
+
+    function saveNewTask() {
+      const title = document.getElementById('nt-title').value.trim() || 'Custom MCP Task';
+      const schedule = document.getElementById('nt-schedule').value;
+      const model = document.getElementById('nt-model').value;
+      const mcp = [...document.querySelectorAll('.nt-mcp:checked')].map(el => el.value);
+
+      state.tasks.unshift({
+        id: 'task-' + Date.now(),
+        title,
+        schedule,
+        model,
+        mcp: mcp.length ? mcp : ['filesystem'],
+        enabled: true,
+        running: false,
+        lastRun: 'Scheduled',
+        lastStatus: 'Success',
+        log: {
+          duration: 'Pending first run',
+          calls: [{ tool: `mcp://${mcp[0] || 'filesystem'} · ready`, latency: '—', status: 'Ready' }],
+          summary: 'Registered with Android WorkManager. Waiting for next trigger window.'
+        }
+      });
+      closeAllOverlays();
+      renderScreen(false);
+      showSnackbar(`Task scheduled: ${title}`);
+    }
+
+    // -------------------------------------------------------------------------
+    // 9. SETTINGS HUB (GROUPED MATERIAL 3 SEGMENTED CARDS)
+    // -------------------------------------------------------------------------
+    function renderSettingsScreen() {
+      const activeMcp = state.mcpServers.filter(s => s.enabled).length;
+      const connectedKeys = state.byokProviders.filter(p => p.key).length;
+
+      return `
+        ${renderTopBar('title', 'Settings')}
+        <div class="flex-1 overflow-y-auto phone-scroll px-4 pt-4 pb-8 space-y-5">
+
+          <!-- Group 1: Intelligence & Keys -->
+          <div>
+            <div class="px-2 pb-2 text-[12px] font-semibold uppercase tracking-wider" style="color: var(--on-surface-variant);">Models & Connections</div>
+            <div class="rounded-[18px] overflow-hidden hairline-all" style="background: var(--surface-low);">
+              <button onclick="openByokSheet()" class="w-full px-4 py-3.5 flex items-center justify-between text-left hairline-b">
+                <div>
+                  <div class="text-[14.5px] font-medium" style="color: var(--on-surface);">BYOK Providers</div>
+                  <div class="text-[12.5px]" style="color: var(--on-surface-variant);">${connectedKeys} API keys configured (Anthropic, OpenAI…)</div>
+                </div>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--on-surface-variant)" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+              </button>
+
+              <button onclick="openMcpSheet()" class="w-full px-4 py-3.5 flex items-center justify-between text-left hairline-b">
+                <div>
+                  <div class="text-[14.5px] font-medium" style="color: var(--on-surface);">MCP Servers</div>
+                  <div class="text-[12.5px]" style="color: var(--on-surface-variant);">${activeMcp} active · GitHub, Calendar, Filesystem, Fetch</div>
+                </div>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--on-surface-variant)" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+              </button>
+
+              <button onclick="openLocalModelsSheet()" class="w-full px-4 py-3.5 flex items-center justify-between text-left">
+                <div>
+                  <div class="text-[14.5px] font-medium" style="color: var(--on-surface);">Local On-Device Models</div>
+                  <div class="text-[12.5px]" style="color: var(--on-surface-variant);">2.4 / 8 GB RAM available · 2 installed</div>
+                </div>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--on-surface-variant)" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Group 2: Appearance & Device -->
+          <div>
+            <div class="px-2 pb-2 text-[12px] font-semibold uppercase tracking-wider" style="color: var(--on-surface-variant);">Appearance</div>
+            <div class="rounded-[18px] overflow-hidden hairline-all" style="background: var(--surface-low);">
+              <div class="px-4 py-3.5 flex items-center justify-between hairline-b">
+                <div>
+                  <div class="text-[14.5px] font-medium" style="color: var(--on-surface);">Dark Mode</div>
+                  <div class="text-[12.5px]" style="color: var(--on-surface-variant);">Obsidian slate & Luminous Glacier palette</div>
+                </div>
+                <button onclick="toggleTheme()" class="m3-switch ${state.theme === 'dark' ? 'checked' : ''}" role="switch" aria-checked="${state.theme === 'dark'}"></button>
+              </div>
+              <div class="px-4 py-3.5 flex items-center justify-between">
+                <div>
+                  <div class="text-[14.5px] font-medium" style="color: var(--on-surface);">Offline-First Routing</div>
+                  <div class="text-[12.5px]" style="color: var(--on-surface-variant);">Auto-fallback to local models when offline</div>
+                </div>
+                <button onclick="toggleOfflineMode()" class="m3-switch ${state.offlineMode ? 'checked' : ''}" role="switch" aria-checked="${state.offlineMode}"></button>
+              </div>
+            </div>
+          </div>
+
+          <div class="text-center text-[12px] pt-2" style="color: var(--on-surface-variant);">
+            Agent Mesh Android MVP · Android System Font (Roboto)<br/>Keys stored in Android Keystore (Hardware-backed)
+          </div>
+        </div>
+      `;
+    }
+
+    function openByokSheet() {
+      openBottomSheet(`
+        <h2 class="text-[18px] font-semibold mb-1" style="color: var(--on-surface);">BYOK Providers</h2>
+        <p class="text-[12.5px] mb-4" style="color: var(--on-surface-variant);">Encrypted locally via Android Keystore.</p>
+        <div class="space-y-3">
+          ${state.byokProviders.map(p => `
+            <div class="p-3.5 rounded-2xl hairline-all" style="background: var(--surface-low);">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-[14px] font-semibold" style="color: var(--on-surface);">${p.name}</span>
+                <span class="text-[11px] font-medium px-2 py-0.5 rounded-full" style="background: ${p.key ? 'var(--success-container)' : 'var(--surface-high)'}; color: ${p.key ? 'var(--success)' : 'var(--on-surface-variant)'};">${p.status}</span>
+              </div>
+              <div class="flex gap-2">
+                <input type="text" value="${p.key}" placeholder="Paste API key..." class="flex-1 min-w-0 font-mono-code text-[12px] px-3 py-2 rounded-xl outline-none hairline-all" style="background: var(--surface-lowest); color: var(--on-surface);" />
+                <button onclick="showSnackbar('${p.name} connection verified (210ms)')" class="px-3 py-2 rounded-xl text-[12px] font-medium shrink-0" style="background: var(--primary-container); color: var(--on-primary-container);">Test</button>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `);
+    }
+
+    function openMcpSheet() {
+      openBottomSheet(`
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-[18px] font-semibold" style="color: var(--on-surface);">MCP Servers</h2>
+          <button onclick="showSnackbar('Add SSE / Local MCP Server dialog')" class="px-3 py-1.5 rounded-full text-[12px] font-medium" style="background: var(--primary); color: var(--on-primary);">+ Add Server</button>
+        </div>
+        <div class="space-y-2.5">
+          ${state.mcpServers.map(s => `
+            <div class="p-3.5 rounded-2xl flex items-center justify-between gap-3 hairline-all" style="background: var(--surface-low);">
+              <div class="min-w-0">
+                <div class="flex items-center gap-2">
+                  <span class="w-2 h-2 rounded-full" style="background: ${s.enabled ? 'var(--success)' : 'var(--outline)'};"></span>
+                  <span class="text-[14.5px] font-semibold" style="color: var(--on-surface);">${s.name}</span>
+                  <span class="text-[11px]" style="color: var(--on-surface-variant);">${s.tools} tools</span>
+                </div>
+                <div class="font-mono-code text-[11px] truncate mt-0.5" style="color: var(--on-surface-variant);">${s.url}</div>
+              </div>
+              <button onclick="toggleMcpServer('${s.id}')" class="m3-switch ${s.enabled ? 'checked' : ''}" role="switch" aria-checked="${s.enabled}"></button>
+            </div>
+          `).join('')}
+        </div>
+      `);
+    }
+
+    function toggleMcpServer(id) {
+      const s = state.mcpServers.find(x => x.id === id);
+      if (s) {
+        s.enabled = !s.enabled;
+        openMcpSheet();
+        renderScreen(false);
+      }
+    }
+
+    function openLocalModelsSheet() {
+      const dl = state.downloadableModel;
+      const localInstalled = state.models.filter(m => m.runtime === 'Local');
+
+      openBottomSheet(`
+        <h2 class="text-[18px] font-semibold mb-3" style="color: var(--on-surface);">Local On-Device Models</h2>
+
+        <!-- RAM Indicator -->
+        <div class="p-3.5 rounded-2xl mb-4 hairline-all" style="background: var(--surface-low);">
+          <div class="flex justify-between text-[12.5px] font-medium mb-1.5">
+            <span style="color: var(--on-surface);">Device Memory</span>
+            <span style="color: var(--primary);">2.4 / 8 GB RAM available</span>
+          </div>
+          <div class="h-2 w-full rounded-full overflow-hidden" style="background: var(--surface-high);">
+            <div class="h-full rounded-full" style="width: 70%; background: var(--primary);"></div>
+          </div>
+        </div>
+
+        <div class="text-[11.5px] font-semibold uppercase tracking-wider mb-2" style="color: var(--on-surface-variant);">Installed</div>
+        <div class="space-y-2 mb-4">
+          ${localInstalled.map(m => `
+            <div class="p-3.5 rounded-2xl flex items-center justify-between hairline-all" style="background: var(--surface-low);">
+              <div>
+                <div class="text-[14px] font-semibold" style="color: var(--on-surface);">${m.name}</div>
+                <div class="text-[12px]" style="color: var(--on-surface-variant);">${m.quant} · ${m.ram} · ${m.speed}</div>
+              </div>
+              <button onclick="selectModel('${m.id}')" class="px-3 py-1.5 rounded-full text-[12px] font-medium" style="background: var(--primary-container); color: var(--on-primary-container);">
+                ${state.activeModelId === m.id ? 'Loaded' : 'Load'}
+              </button>
+            </div>
+          `).join('')}
+        </div>
+
+        <div class="text-[11.5px] font-semibold uppercase tracking-wider mb-2" style="color: var(--on-surface-variant);">Available to Download</div>
+        <div class="p-3.5 rounded-2xl hairline-all" style="background: var(--surface-low);">
+          <div class="flex items-center justify-between">
+            <div>
+              <div class="text-[14px] font-semibold" style="color: var(--on-surface);">${dl.name}</div>
+              <div class="text-[12px]" style="color: var(--on-surface-variant);">${dl.quant} · ${dl.size}</div>
+            </div>
+            ${dl.installed
+              ? `<span class="text-[12px] font-medium" style="color: var(--success);">Installed</span>`
+              : `<button onclick="startModelDownload()" ${dl.downloading ? 'disabled' : ''} class="px-3.5 py-1.5 rounded-full text-[12px] font-medium" style="background: var(--primary); color: var(--on-primary);">
+                  ${dl.downloading ? dl.progress + '%' : 'Download'}
+                </button>`
+            }
+          </div>
+          ${dl.downloading ? `
+            <div class="mt-3 h-1.5 w-full rounded-full overflow-hidden" style="background: var(--surface-high);">
+              <div class="h-full rounded-full transition-all duration-150" style="width: ${dl.progress}%; background: var(--primary);"></div>
+            </div>
+          ` : ''}
+        </div>
+      `);
+    }
+
+    function startModelDownload() {
+      const dl = state.downloadableModel;
+      if (dl.downloading || dl.installed) return;
+      dl.downloading = true;
+      dl.progress = 8;
+      openLocalModelsSheet();
+
+      const timer = setInterval(() => {
+        dl.progress += 18;
+        if (dl.progress >= 100) {
+          clearInterval(timer);
+          dl.progress = 100;
+          dl.downloading = false;
+          dl.installed = true;
+          state.models.unshift({
+            id: dl.id, name: 'Llama 3.2 3B', runtime: 'Local', provider: 'On-Device',
+            quant: dl.quant, ram: '1.9 GB', speed: '31.2 tok/s', installed: true
+          });
+          showSnackbar('Llama 3.2 3B ready for offline use');
+        }
+        openLocalModelsSheet();
+      }, 240);
+    }
+
+    // -------------------------------------------------------------------------
+    // 10. MASTER RENDER LOOP
+    // -------------------------------------------------------------------------
+    function renderScreen(scrollToBottom = false) {
+      const viewport = document.getElementById('app-viewport');
+      if (state.currentScreen === 'chat') {
+        viewport.innerHTML = renderChatScreen();
+        if (scrollToBottom) {
+          const scroller = document.getElementById('chat-scroll');
+          if (scroller) scroller.scrollTop = scroller.scrollHeight;
+        }
+      } else if (state.currentScreen === 'empty') {
+        viewport.innerHTML = renderEmptyScreen();
+      } else if (state.currentScreen === 'tasks') {
+        viewport.innerHTML = renderTasksScreen();
+      } else if (state.currentScreen === 'settings') {
+        viewport.innerHTML = renderSettingsScreen();
+      }
+    }
+
+    // Initialize on load
+    window.onload = function () {
+      renderScreen(true);
+    };
+  </script>
+</body>
+</html>

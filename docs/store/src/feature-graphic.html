@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<!-- Play feature graphic 1024x500. Render: feature-graphic.html#de (see ../render.sh). -->
+<html><head><meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Sans+JP:wght@500;600&family=Noto+Sans+SC:wght@400;500;600&family=Noto+Sans+KR:wght@500;600&family=Noto+Sans+Devanagari:wght@500;600&display=block">
+<style>
+@font-face{font-family:JBM;src:url(../../../app/src/main/res/font/jetbrains_mono_regular.ttf)}
+@font-face{font-family:JBM;font-weight:600;src:url(../../../app/src/main/res/font/jetbrains_mono_medium.ttf)}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1024px;height:500px;overflow:hidden}
+body{font-family:"IBM Plex Sans","Noto Sans JP","Noto Sans SC","Noto Sans KR","Noto Sans Devanagari",sans-serif;color:#EDF2F7;position:relative;
+  background:radial-gradient(520px 420px at 78% 40%,rgba(46,143,224,.38),transparent 70%),radial-gradient(400px 300px at 0% 100%,rgba(21,101,168,.35),transparent 70%),#080C11}
+.mesh{position:absolute;inset:0;opacity:.09;background-image:linear-gradient(60deg,transparent 49.6%,#9BD5FF 50%,transparent 50.4%),linear-gradient(-60deg,transparent 49.6%,#9BD5FF 50%,transparent 50.4%);background-size:96px 166px}
+.left{position:absolute;left:64px;top:0;bottom:0;width:480px;display:flex;flex-direction:column;justify-content:center}
+.brand{display:flex;align-items:center;gap:16px}
+.brand img{width:64px;height:64px;border-radius:16px;box-shadow:0 10px 30px rgba(21,101,168,.5)}
+.brand b{font-size:34px;font-weight:600;letter-spacing:-.02em}
+:lang(zh) h1{font-family:"IBM Plex Sans","Noto Sans SC",sans-serif}
+h1{margin-top:30px;font-size:46px;line-height:1.12;font-weight:600;letter-spacing:-.02em;white-space:nowrap}
+h1 em{font-style:normal;color:#9BD5FF}
+.tags{margin-top:26px;font-family:JBM;font-size:14px;color:#98A4B0;letter-spacing:.04em}
+.ui{position:absolute;right:56px;top:70px;width:390px}
+.c{background:#151A1F;border:1px solid #2A333D;border-radius:16px;padding:12px 16px;display:flex;align-items:center;gap:10px;margin-bottom:14px;box-shadow:0 16px 40px rgba(0,0,0,.45);font-size:15px;white-space:nowrap}
+.d{width:9px;height:9px;border-radius:50%;flex:none}
+.m{font-family:JBM;font-size:13px;color:#C9D3DC;overflow:hidden;text-overflow:ellipsis}
+.t{font-family:JBM;font-size:11.5px;font-weight:600;padding:3px 8px;border-radius:6px;background:#123A5C;color:#D4ECFF;margin-left:auto}
+.ok{background:#123022;color:#6DD58C}
+</style></head><body><div class="mesh"></div>
+<div class="left">
+  <div class="brand"><img src="icon.svg" alt=""><b>Agent Mesh</b></div>
+  <h1 id="h"></h1>
+  <div class="tags">BYOK · ON-DEVICE · MCP · BROWSER · SCHEDULES</div>
+</div>
+<div class="ui">
+  <div class="c" style="margin-left:40px"><span class="d" style="background:#7CC4FA"></span><b style="font-weight:500">claude-sonnet-4-5</b><span class="t">BYOK</span></div>
+  <div class="c"><span class="d" style="background:#6DD58C"></span><span class="m">mcp://android.builtin/web-fetch</span><span class="t ok">244ms</span></div>
+  <div class="c" style="margin-left:24px"><span class="d" style="background:#6DD58C"></span><span class="m">calendar.create_event</span><span class="t" style="background:#3A2A12;color:#F6AD55">APPROVE?</span></div>
+  <div class="c" style="margin-left:60px"><span class="d" style="background:#6DD58C"></span><b style="font-weight:500">gemma-3n-E4B</b><span class="t ok">18 tok/s</span></div>
+  <div class="c" style="margin-left:16px"><span class="d" style="background:#9BD5FF"></span><span class="m">Morning briefing · daily 07:00</span><span class="t ok">✓</span></div>
+</div>
+<script src="copy.js"></script>
+<script>
+const lang = location.hash.slice(1) || 'en', [a, b] = COPY[lang].feature, h = document.getElementById('h');
+document.documentElement.lang = lang;
+h.innerHTML = `${a}<br><em>${b}</em>`;
+document.fonts.ready.then(() => { let px = 46; while (h.scrollWidth > 480 && px > 28) h.style.fontSize = (px -= 2) + 'px'; });
+</script>
+</body></html>

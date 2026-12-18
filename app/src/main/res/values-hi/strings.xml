@@ -1,0 +1,239 @@
+<resources>
+    <!-- ब्रांड और ऐप -->
+    <string name="app_name">Agent Mesh</string>
+
+    <!-- सामान्य क्रियाएँ -->
+    <string name="action_cancel">रद्द करें</string>
+    <string name="action_save">सहेजें</string>
+    <string name="action_delete">हटाएँ</string>
+    <string name="action_close">बंद करें</string>
+    <string name="action_back">वापस</string>
+    <string name="action_retry">पुनः प्रयास करें</string>
+    <string name="action_copy">कॉपी करें</string>
+    <string name="action_share">साझा करें</string>
+    <string name="action_refresh">रीफ़्रेश करें</string>
+    <string name="action_add">जोड़ें</string>
+    <string name="action_deny">अस्वीकार करें</string>
+    <string name="action_view">देखें</string>
+    <string name="status_auto">ऑटो</string>
+
+    <!-- नेविगेशन और टॉप बार -->
+    <string name="nav_new_chat">नई चैट</string>
+    <string name="nav_planned_tasks">नियोजित कार्य</string>
+    <string name="nav_settings">सेटिंग्स</string>
+    <string name="nav_about">ऐप के बारे में</string>
+    <string name="cd_open_drawer">नेविगेशन मेनू खोलें</string>
+    <string name="cd_close_drawer">मेनू बंद करें</string>
+    <string name="cd_enable_incognito">इनकॉग्निटो चैट चालू करें</string>
+    <string name="cd_disable_incognito">इनकॉग्निटो चैट बंद करें</string>
+    <string name="cd_new_chat">नई चैट</string>
+
+    <!-- हिस्ट्री ड्रॉअर -->
+    <string name="drawer_tagline">BYOK · लोकल · MCP</string>
+    <string name="drawer_active_tasks">%1$d सक्रिय</string>
+    <string name="drawer_search_placeholder">चैट और संदेश खोजें…</string>
+    <string name="drawer_pinned">पिन किए गए</string>
+    <string name="drawer_today">आज</string>
+    <string name="drawer_yesterday">कल</string>
+    <string name="drawer_previous_7_days">पिछले 7 दिन</string>
+    <string name="drawer_no_chats">अभी कोई सहेजी गई चैट नहीं है</string>
+    <string name="drawer_no_matching_threads">कोई मेल खाती बातचीत नहीं मिली</string>
+    <string name="drawer_scheduled_badge">निर्धारित</string>
+    <string name="drawer_rename_thread">चैट का नाम बदलें</string>
+    <string name="drawer_pin">पिन करें</string>
+    <string name="drawer_unpin">अनपिन करें</string>
+    <string name="drawer_rename">नाम बदलें</string>
+    <string name="cd_thread_actions">चैट विकल्प</string>
+    <string name="cd_clear_search">खोज साफ़ करें</string>
+    <plurals name="drawer_mcp_servers_ready">
+        <item quantity="one">%1$d MCP सर्वर तैयार</item>
+        <item quantity="other">%1$d MCP सर्वर तैयार</item>
+    </plurals>
+
+    <!-- खाली चैट और स्टार्टर -->
+    <string name="empty_tagline">नेटिव MCP टूल्स और बैकग्राउंड टास्क के साथ निजी BYOK और ऑन-डिवाइस AI।</string>
+    <string name="empty_incognito_badge">इनकॉग्निटो · हिस्ट्री में सहेजा नहीं जाएगा</string>
+    <string name="starter_github_label">MCP से GitHub PRs जाँचें</string>
+    <string name="starter_github_prompt">मेरे खुले GitHub पुल रिक्वेस्ट जाँचें और विफल हुए चेक का सारांश दें।</string>
+    <string name="starter_briefing_label">दैनिक ब्रीफ़िंग शेड्यूल करें</string>
+    <string name="starter_briefing_prompt">मेरे कैलेंडर ईवेंट और मुख्य समाचारों को मिलाकर रोज़ाना सुबह की ब्रीफ़िंग सेट करें।</string>
+    <string name="starter_local_label">लोकल मॉडल ऑफ़लाइन टेस्ट करें</string>
+    <string name="starter_local_prompt">3 बिंदुओं में बताएँ कि LiteRT-LM Android पर क्वांटाइज़्ड मॉडल को ऑफ़लाइन कैसे चलाता है।</string>
+
+    <!-- ऑफ़लाइन बैनर और कंपोज़र -->
+    <string name="offline_banner">ऑफ़लाइन · डिवाइस पर स्थानीय रूप से चल रहा है</string>
+    <string name="composer_placeholder">Agent Mesh को संदेश लिखें…</string>
+    <string name="composer_mcp_count">MCP · %1$d</string>
+    <string name="composer_mcp_off">MCP · बंद</string>
+    <string name="cd_attach">फ़ोटो या फ़ाइल संलग्न करें</string>
+    <string name="cd_send">संदेश भेजें</string>
+    <string name="cd_stop_generation">जनरेशन रोकें</string>
+    <string name="context_budget_warning">संदर्भ %1$d%% भरा है (~%2$dk / %3$dk टोकन) · उत्तर कटने पर नई चैट शुरू करें</string>
+
+    <!-- अटैचमेंट शीट -->
+    <string name="attach_title">संदेश में जोड़ें</string>
+    <string name="attach_subtitle">छवियों का आकार डिवाइस पर ही कम किया जाता है; PDF और टेक्स्ट फ़ाइलें भेजने से पहले स्थानीय रूप से पढ़ी जाती हैं।</string>
+    <string name="attach_photos_title">फ़ोटो लाइब्रेरी</string>
+    <string name="attach_photos_subtitle">Android फ़ोटो पिकर से JPEG, PNG या WebP चुनें</string>
+    <string name="attach_camera_title">फ़ोटो लें</string>
+    <string name="attach_camera_subtitle">विज़न-सक्षम मॉडल के लिए कैमरे से कैप्चर करें</string>
+    <string name="attach_doc_title">दस्तावेज़ या कोड फ़ाइल</string>
+    <string name="attach_doc_subtitle">PDF, TXT, Markdown, CSV, JSON, Kotlin, Python…</string>
+
+    <!-- सक्रिय चैट और रिच ब्लॉक -->
+    <string name="chat_jump_to_bottom">नीचे जाएँ</string>
+    <string name="chat_generating">उत्तर तैयार हो रहा है…</string>
+    <string name="chat_edit_message_title">संदेश संपादित करें और ब्रांच बनाएँ</string>
+    <string name="chat_edit_message_subtitle">इस प्रॉम्प्ट को संपादित करने से इस थ्रेड में आगे के उत्तर बदल जाएँगे।</string>
+    <string name="chat_save_and_send">सहेजें और भेजें</string>
+    <string name="chat_thinking_active">विचार कर रहा है… (%1$d से.)</string>
+    <string name="chat_thought_seconds">%1$d सेकंड तक विचार किया</string>
+    <string name="chat_tool_approval_title">टूल चलाने की अनुमति दें?</string>
+    <string name="chat_tool_approval_destructive">महत्वपूर्ण क्रिया की अनुमति दें?</string>
+    <string name="chat_approve_once">एक बार अनुमति दें</string>
+    <string name="chat_always_allow_thread">हमेशा अनुमति दें</string>
+    <string name="chat_tool_args">तर्क (ARGUMENTS)</string>
+    <string name="chat_tool_output">परिणाम (OUTPUT)</string>
+    <string name="cd_edit_branch">संदेश संपादित करें और ब्रांच बनाएँ</string>
+    <string name="cd_regenerate">उत्तर फिर से बनाएँ</string>
+    <string name="cd_export_markdown">चैट को Markdown में निर्यात करें</string>
+    <string name="code_fullscreen_expand">कोड फ़ुलस्क्रीन में देखें</string>
+
+    <!-- मॉडल चयनकर्ता -->
+    <string name="models_sheet_title">मॉडल और रनटाइम</string>
+    <string name="models_offline_mode">ऑफ़लाइन मोड</string>
+    <string name="models_cloud_count">%1$d क्लाउड</string>
+    <string name="models_extended_thinking">विस्तृत चिंतन</string>
+    <string name="models_mcp_tools">MCP टूल्स</string>
+    <string name="models_search_placeholder">मॉडल खोजें (जैसे claude, gemini, gpt, qwen)…</string>
+    <string name="models_section_local">ऑन-डिवाइस (लोकल)</string>
+    <string name="models_section_cloud">क्लाउड (BYOK · %1$d)</string>
+    <string name="models_no_results">कोई मेल खाता मॉडल नहीं मिला</string>
+    <string name="models_manage_providers">प्रदाता और लोकल मॉडल प्रबंधित करें</string>
+
+    <!-- नियोजित कार्य -->
+    <string name="tasks_header_workmanager">Android WorkManager · %1$d सक्रिय</string>
+    <string name="tasks_tap_for_log">रन लॉग देखने के लिए कार्ड पर टैप करें</string>
+    <string name="tasks_single_thread_badge">एकल चैट</string>
+    <string name="tasks_last_run">अंतिम रन: %1$s</string>
+    <string name="tasks_run_now">अभी चलाएँ</string>
+    <string name="tasks_running">चल रहा है…</string>
+    <string name="tasks_new_task">नया कार्य</string>
+    <string name="tasks_run_log_title">निष्पादन लॉग</string>
+    <string name="tasks_duration">अवधि</string>
+    <string name="tasks_tokens">टोकन</string>
+    <string name="tasks_tool_trace">MCP टूल ट्रेस</string>
+    <string name="tasks_summary_output">सारांश परिणाम</string>
+    <string name="tasks_open_full_thread">पूरी चैट खोलें</string>
+    <string name="tasks_create_title">नियोजित कार्य बनाएँ</string>
+    <string name="tasks_field_title">कार्य का नाम</string>
+    <string name="tasks_field_prompt">स्वतंत्र प्रॉम्प्ट</string>
+    <string name="tasks_field_prompt_placeholder">एजेंट को स्वतः क्या करना चाहिए?</string>
+    <string name="tasks_section_cadence">शेड्यूल आवृत्ति</string>
+    <string name="tasks_section_model">मॉडल</string>
+    <string name="tasks_section_mcp">MCP टूल्स</string>
+    <string name="tasks_section_delivery">डिलीवरी लक्ष्य</string>
+    <string name="tasks_delivery_new_thread">हर रन पर नई चैट</string>
+    <string name="tasks_delivery_single_thread">एक ही चैट का पुन: उपयोग</string>
+    <string name="tasks_delivery_single_hint">हिस्ट्री को साफ़ रखने के लिए हर रन का परिणाम एक ही चैट में जोड़ता है।</string>
+    <string name="tasks_delivery_auto_create">पहले रन पर स्वतः बनाएँ</string>
+    <string name="tasks_require_charging">केवल चार्जिंग पर</string>
+    <string name="tasks_require_wifi">अनमीटर्ड Wi-Fi</string>
+    <string name="tasks_schedule_button">कार्य शेड्यूल करें</string>
+
+    <!-- सेटिंग्स -->
+    <string name="settings_group_models">मॉडल और कनेक्शन</string>
+    <string name="settings_byok_title">BYOK प्रदाता</string>
+    <string name="settings_byok_empty">कोई प्रदाता सेट नहीं · जोड़ने के लिए टैप करें</string>
+    <string name="settings_byok_configured">%1$d कॉन्फ़िगर किए गए · %2$s</string>
+    <string name="settings_mcp_title">MCP सर्वर</string>
+    <string name="settings_mcp_subtitle">%1$d सक्रिय · अंतर्निहित और रिमोट HTTP/SSE</string>
+    <string name="settings_local_models_title">लोकल ऑन-डिवाइस मॉडल</string>
+    <string name="settings_local_models_subtitle">%1$s / %2$s GB RAM उपलब्ध · %3$d इंस्टॉल</string>
+    <string name="settings_system_prompt_title">डिफ़ॉल्ट सिस्टम प्रॉम्प्ट</string>
+    <string name="settings_system_prompt_subtitle">सहायक के मुख्य निर्देश अनुकूलित करें</string>
+
+    <string name="settings_group_appearance">दिखावट और रूटिंग</string>
+    <string name="settings_theme_title">थीम</string>
+    <string name="settings_theme_system">सिस्टम</string>
+    <string name="settings_theme_light">लाइट</string>
+    <string name="settings_theme_dark">डार्क</string>
+    <string name="settings_dynamic_color_title">डायनामिक कलर (Material You)</string>
+    <string name="settings_dynamic_color_subtitle">Alabaster &amp; Glacier पैलेट बनाए रखने के लिए डिफ़ॉल्ट रूप से बंद</string>
+    <string name="settings_prose_scale_title">चैट फ़ॉन्ट आकार</string>
+    <string name="settings_context_cap_title">प्रति-चैट संदर्भ सीमा</string>
+    <string name="settings_context_cap_subtitle">सीमा पार होने पर सबसे पुराने संदेश स्वतः हटाता है</string>
+    <string name="settings_simulate_offline_title">ऑफ़लाइन मोड सिम्युलेट करें</string>
+    <string name="settings_offline_online_sub">डिवाइस ऑनलाइन है · लोकल फ़ॉलबैक जाँचने के लिए चालू करें</string>
+    <string name="settings_offline_offline_sub">डिवाइस नेटवर्क अभी ऑफ़लाइन है</string>
+
+    <string name="settings_group_privacy">गोपनीयता और डेटा</string>
+    <string name="settings_export_title">चैट और कार्य निर्यात करें</string>
+    <string name="settings_export_subtitle">सभी लोकल बातचीत व कार्य JSON में निर्यात करें (API कुंजियों के बिना)</string>
+    <string name="settings_autobackup_title">स्वचालित लोकल बैकअप (.zip)</string>
+    <string name="settings_autobackup_empty_sub">दैनिक .zip बैकअप सहेजने के लिए Android SAF से फ़ोल्डर चुनें</string>
+    <string name="settings_autobackup_folder_sub">फ़ोल्डर: %1$s</string>
+    <string name="settings_autobackup_folder_last_sub">फ़ोल्डर: %1$s · अंतिम: %2$s</string>
+    <string name="settings_autobackup_choose_folder">फ़ोल्डर चुनें</string>
+    <string name="settings_autobackup_change_folder">फ़ोल्डर बदलें</string>
+    <string name="settings_autobackup_now">अभी बैकअप लें</string>
+    <string name="settings_autobackup_keep_n">%1$d रखें</string>
+    <string name="settings_quarantine_title">अलग किए गए दूषित रिकॉर्ड (%1$d)</string>
+    <string name="settings_quarantine_subtitle">अमान्य JSON पंक्तियाँ स्टार्टअप पर सुरक्षित रूप से अलग की गईं · साफ़ करने के लिए टैप करें</string>
+    <string name="settings_clear_cache_title">कैश साफ़ करें</string>
+    <string name="settings_clear_cache_subtitle">अस्थायी निर्यात और अटैचमेंट कैश हटाएँ</string>
+    <string name="settings_wipe_title">सभी लोकल डेटा मिटाएँ</string>
+    <string name="settings_wipe_subtitle">सभी चैट, कुंजियाँ, कार्य और प्राथमिकताएँ स्थायी रूप से हटाएँ</string>
+    <string name="settings_wipe_dialog_title">सभी लोकल डेटा मिटाएँ?</string>
+    <string name="settings_wipe_dialog_body">इससे इस डिवाइस पर सहेजी गई सभी बातचीत, नियोजित कार्य, प्राथमिकताएँ और एन्क्रिप्टेड API कुंजियाँ स्थायी रूप से हट जाएँगी।</string>
+    <string name="settings_wipe_confirm">सब मिटाएँ</string>
+    <string name="settings_footer">Agent Mesh Android · Roboto &amp; JetBrains Mono\nDataStore + Tink (Android Keystore) से एन्क्रिप्टेड कुंजियाँ</string>
+
+    <!-- MCP और लोकल ब्राउज़र -->
+    <string name="mcp_sheet_title">MCP सर्वर</string>
+    <plurals name="mcp_tools_count">
+        <item quantity="one">%1$d टूल</item>
+        <item quantity="other">%1$d टूल्स</item>
+    </plurals>
+    <string name="mcp_tap_to_configure">%1$s · सेट करने के लिए टैप करें</string>
+    <string name="mcp_policy_title">टूल अनुमति नीति</string>
+    <string name="mcp_policy_readonly">केवल पढ़ें</string>
+    <string name="mcp_policy_always_ask">हमेशा पूछें</string>
+    <string name="mcp_policy_full_auto">पूर्ण ऑटो</string>
+    <string name="mcp_save_policy">अनुमति नीति सहेजें</string>
+    <string name="mcp_browser_guardrails_title">लोकल ब्राउज़र सुरक्षा नियम</string>
+    <string name="mcp_browser_step_cap">प्रति-टर्न चरण सीमा (%1$d चरण)</string>
+    <string name="mcp_browser_keep_cookies_title">बंद करने पर सेशन कुकीज़ रखें</string>
+    <string name="mcp_browser_keep_cookies_sub">डिफ़ॉल्ट बंद: ब्राउज़र शीट बंद करने पर कुकीज़ और DOM स्टोरेज साफ़ हो जाता है</string>
+    <string name="local_models_recommended_badge">इस डिवाइस के लिए अनुशंसित</string>
+    <string name="local_models_cpu_fallback_title">CPU फ़ॉलबैक सक्रिय</string>
+
+    <!-- ऐप के बारे में -->
+    <string name="about_tagline">आपकी चैट, API कुंजियाँ, MCP सर्वर और नियोजित कार्य आपके डिवाइस पर एन्क्रिप्टेड रहते हैं। कोई डेवलपर सर्वर नहीं, कोई विज्ञापन नहीं, कोई खाता आवश्यक नहीं।</string>
+    <string name="about_badge_local">लोकल-फ़र्स्ट</string>
+    <string name="about_badge_zero_telemetry">शून्य टेलीमेट्री</string>
+    <string name="about_badge_keystore">Android Keystore</string>
+    <string name="about_section_tip">डेवलपर का समर्थन करें</string>
+    <string name="about_tip_title">डेवलपर को टिप दें</string>
+    <string name="about_tip_subtitle">Google Play के ज़रिए 100% वैकल्पिक एक-बार की टिप। सभी सुविधाएँ पहले से अनलॉक हैं।</string>
+    <string name="about_section_legal">कानूनी जानकारी और लाइसेंस</string>
+    <string name="about_privacy_title">गोपनीयता नीति</string>
+    <string name="about_contact_title">संपर्क और सहायता</string>
+    <string name="about_licenses_title">ओपन सोर्स लाइसेंस</string>
+    <string name="about_licenses_subtitle">%1$d लाइब्रेरी और शामिल फ़ॉन्ट (Apache 2.0, BSD-2, SIL OFL)</string>
+    <string name="about_model_licenses_title">ऑन-डिवाइस मॉडल लाइसेंस</string>
+    <string name="about_model_licenses_body">वैकल्पिक .litertlm मॉडल अपने मूल लाइसेंस के अधीन हैं (Qwen 2.5: Apache-2.0; Gemma 3: Gemma शर्तें; Llama 3.2: Llama कम्युनिटी लाइसेंस)।</string>
+
+    <!-- लोकल ब्राउज़र (mcp://device.browser) -->
+    <string name="browser_pill_action_needed">कार्रवाई आवश्यक · %1$s</string>
+    <string name="browser_pill_takeover">नियंत्रण आपके हाथ में · %1$s</string>
+    <string name="browser_pill_browsing">एजेंट ब्राउज़ कर रहा है · %1$s</string>
+    <string name="browser_domain_approval_title">ब्राउज़र नेविगेशन की अनुमति दें?</string>
+    <string name="browser_allow_once">एक बार</string>
+    <string name="browser_allow_session">सेशन</string>
+    <string name="browser_take_over">नियंत्रण लें</string>
+    <string name="browser_resume_agent">एजेंट जारी रखें</string>
+    <string name="browser_stop_and_close">रोकें और बंद करें</string>
+    <string name="browser_banner_needs_action">लॉगिन या CAPTCHA मिला — मैन्युअल रूप से पूरा करने के लिए नियंत्रण लें पर टैप करें।</string>
+    <string name="browser_banner_takeover">अब टच नियंत्रण आपके पास है। तैयार होने पर एजेंट जारी रखें पर टैप करें।</string>
+</resources>

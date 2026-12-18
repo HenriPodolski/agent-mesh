@@ -1,0 +1,1103 @@
+package com.webjected.agentmesh.data.chat
+
+import android.content.Context
+import com.webjected.agentmesh.data.attachments.AttachmentKind
+import com.webjected.agentmesh.data.attachments.AttachmentManager
+import com.webjected.agentmesh.data.attachments.ContextBudgetEstimator
+import com.webjected.agentmesh.data.attachments.PendingAttachment
+import com.webjected.agentmesh.data.browser.BrowserGuardrails
+import com.webjected.agentmesh.data.browser.DeviceBrowserController
+import com.webjected.agentmesh.data.browser.DomainApprovalDecision
+import com.webjected.agentmesh.data.local.db.ConversationDao
+import com.webjected.agentmesh.data.local.db.ConversationEntity
+import com.webjected.agentmesh.data.local.db.LocalModelDao
+import com.webjected.agentmesh.data.local.db.MessageDao
+import com.webjected.agentmesh.data.local.db.MessageEntity
+import com.webjected.agentmesh.data.local.db.ProviderConfigDao
+import com.webjected.agentmesh.data.local.llm.LiteRtLmClient
+import com.webjected.agentmesh.data.local.prefs.SettingsDataStore
+import com.webjected.agentmesh.data.local.resilience.TolerantJson
+import com.webjected.agentmesh.data.local.security.KeyVault
+import com.webjected.agentmesh.data.local.security.KeyVaultKeys
+import com.webjected.agentmesh.data.mcp.LocalMcpToolProvider
+import com.webjected.agentmesh.data.mcp.McpManager
+import com.webjected.agentmesh.data.mcp.McpServerPermissionMode
+import com.webjected.agentmesh.data.mcp.McpSessionDiscovery
+import com.webjected.agentmesh.data.mcp.PendingToolApproval
+import com.webjected.agentmesh.data.mcp.ToolApprovalDecision
+import com.webjected.agentmesh.data.worker.TaskNotificationManager
+import com.webjected.agentmesh.data.remote.llm.AnthropicLlmClient
+import com.webjected.agentmesh.data.remote.llm.LlmImageAttachment
+import com.webjected.agentmesh.data.remote.llm.LlmMessage
+import com.webjected.agentmesh.data.remote.llm.LlmRequest
+import com.webjected.agentmesh.data.remote.llm.LlmStreamEvent
+import com.webjected.agentmesh.data.remote.llm.LlmToolCall
+import com.webjected.agentmesh.data.remote.llm.LlmToolDefinition
+import com.webjected.agentmesh.data.remote.llm.LlmToolResult
+import com.webjected.agentmesh.data.remote.llm.OpenAiCompatibleLlmClient
+import com.webjected.agentmesh.data.remote.llm.ProviderNetworkOptions
+import com.webjected.agentmesh.ui.model.ErrorActionType
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
+import java.util.UUID
+import java.util.concurrent.ConcurrentHashMap
+
+@Serializable
+data class PersistedToolCall(
+    val id: String,
+    val serverId: String,
+    val serverUri: String,
+    val toolName: String,
+    val status: String, // "AWAITING_APPROVAL" | "RUNNING" | "SUCCESS" | "ERROR" | "DENIED"
+    val latencyMs: Long = 0L,
+    val argsJson: String = "{}",
+    val resultText: String? = null,
+)
+
+data class ActiveStreamState(
+    val conversationId: String,
+    val assistantMessageId: String,
+    val modelDisplayName: String = "",
+    val content: String = "",
+    val thinkingContent: String = "",
+    val thinkingSeconds: Int? = null,
+    val toolCalls: List<PersistedToolCall> = emptyList(),
+    val isStreaming: Boolean = true,
+)
+
+data class IncognitoMessage(
+    val id: String,
+    val role: String,
+    val content: String,
+    val attachments: List<PendingAttachment> = emptyList(),
+    val thinkingContent: String? = null,
+    val thinkingSeconds: Int? = null,
+    val toolCalls: List<PersistedToolCall> = emptyList(),
+    val telemetry: String = "",
+    val errorMessage: String? = null,
+    val errorActionType: String? = null,
+    val errorActionTarget: String? = null,
+    val createdAt: Long,
+)
+
+/**
+ * Application-scoped Agent Orchestrator & streaming coordinator:
+ * - Survives configuration changes and tab navigation while persisting to Room.
+ * - Executes multi-step MCP tool loops (built-in + remote Streamable HTTP / SSE).
+ * - Suspends safely on inline Tool Approval cards (Approve Once / Always Allow / Deny).
+ * - Sends multimodal image + extracted document attachments cleanly.
+ */
+class ChatSessionManager(
+    private val appContext: Context,
+    private val conversationDao: ConversationDao,
+    private val messageDao: MessageDao,
+    private val providerConfigDao: ProviderConfigDao,
+    private val localModelDao: LocalModelDao,
+    private val keyVault: KeyVault,
+    private val settingsDataStore: SettingsDataStore,
+    private val mcpManager: McpManager,
+    private val anthropicClient: AnthropicLlmClient,
+    private val openAiClient: OpenAiCompatibleLlmClient,
+    private val liteRtLmClient: LiteRtLmClient,
+    private val notificationManager: TaskNotificationManager,
+    private val browserController: DeviceBrowserController,
+    private val tolerantJson: TolerantJson,
+    private val json: Json,
+) {
+    private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
+    @Volatile
+    private var isAppInForeground: Boolean = true
+
+    private var activeJob: Job? = null
+    private var activeApprovalDeferred: CompletableDeferred<ToolApprovalDecision>? = null
+    private val threadAllowedServers = ConcurrentHashMap<String, MutableSet<String>>()
+
+    private val _activeStream = MutableStateFlow<ActiveStreamState?>(null)
+    val activeStream: StateFlow<ActiveStreamState?> = _activeStream.asStateFlow()
+
+    private val _pendingApproval = MutableStateFlow<PendingToolApproval?>(null)
+    val pendingApproval: StateFlow<PendingToolApproval?> = _pendingApproval.asStateFlow()
+
+    private val _incognitoMessages = MutableStateFlow<List<IncognitoMessage>>(emptyList())
+    val incognitoMessages: StateFlow<List<IncognitoMessage>> = _incognitoMessages.asStateFlow()
+
+    fun setAppInForeground(inForeground: Boolean) {
+        isAppInForeground = inForeground
+        val pending = _pendingApproval.value
+        if (inForeground) {
+            notificationManager.cancelToolApprovalNotification()
+        } else if (pending != null) {
+            notificationManager.showToolApprovalNotification(pending)
+        }
+    }
+
+    fun clearIncognito() {
+        stopStreaming()
+        threadAllowedServers.remove(INCOGNITO_THREAD_ID)
+        _incognitoMessages.value = emptyList()
+    }
+
+    fun stopStreaming() {
+        activeApprovalDeferred?.cancel()
+        activeApprovalDeferred = null
+        _pendingApproval.value = null
+        browserController.state.value.pendingDomainApproval?.let { pending ->
+            browserController.resolveDomainApproval(pending.requestId, DomainApprovalDecision.DENY)
+        }
+        notificationManager.cancelToolApprovalNotification()
+        activeJob?.cancel()
+        activeJob = null
+    }
+
+    fun resolveToolApproval(callId: String, decision: ToolApprovalDecision) {
+        val current = _pendingApproval.value
+        if (current != null && current.callId == callId) {
+            activeApprovalDeferred?.complete(decision)
+            activeApprovalDeferred = null
+            _pendingApproval.value = null
+            notificationManager.cancelToolApprovalNotification()
+        }
+    }
+
+    suspend fun sendMessage(
+        existingConversationId: String?,
+        prompt: String,
+        attachments: List<PendingAttachment>,
+        modelKey: String,
+        modelDisplayName: String,
+        systemPrompt: String,
+        extendedThinking: Boolean,
+        mcpToolsEnabled: Boolean,
+        isIncognito: Boolean,
+        isOnline: Boolean,
+    ): String {
+        stopStreaming()
+        val now = System.currentTimeMillis()
+        val trimmed = prompt.trim()
+        val displayPrompt = trimmed.ifBlank {
+            if (attachments.isNotEmpty()) "Attached ${attachments.joinToString(", ") { it.displayName }}" else ""
+        }
+        val latestImages = attachments
+            .filter { it.kind == AttachmentKind.IMAGE && !it.base64Image.isNullOrBlank() }
+            .map { LlmImageAttachment(mimeType = it.mimeType, base64Data = it.base64Image!!) }
+
+        if (isIncognito) {
+            val userMsg = IncognitoMessage(
+                id = UUID.randomUUID().toString(),
+                role = "user",
+                content = displayPrompt,
+                attachments = attachments,
+                createdAt = now,
+            )
+            val assistantId = UUID.randomUUID().toString()
+            val assistantStub = IncognitoMessage(
+                id = assistantId,
+                role = "assistant",
+                content = "",
+                createdAt = now + 1,
+            )
+            val historyBefore = _incognitoMessages.value
+            _incognitoMessages.value = historyBefore + userMsg + assistantStub
+            val llmMessages = (historyBefore + userMsg).mapIndexed { idx, msg ->
+                val isLatest = idx == historyBefore.size
+                val contentForLlm = if (msg.attachments.isNotEmpty()) {
+                    AttachmentManager.formatAttachmentsForPrompt(msg.content, msg.attachments)
+                } else {
+                    msg.content
+                }
+                LlmMessage(
+                    role = msg.role,
+                    content = contentForLlm,
+                    images = if (isLatest) latestImages else emptyList(),
+                )
+            }
+
+            launchStream(
+                conversationId = INCOGNITO_THREAD_ID,
+                assistantMessageId = assistantId,
+                llmMessages = llmMessages,
+                modelKey = modelKey,
+                modelDisplayName = modelDisplayName,
+                systemPrompt = systemPrompt,
+                extendedThinking = extendedThinking,
+                mcpToolsEnabled = mcpToolsEnabled,
+                isIncognito = true,
+                isOnline = isOnline,
+            )
+            return INCOGNITO_THREAD_ID
+        }
+
+        val conversationId = existingConversationId?.takeIf {
+            it.isNotBlank() && it != INCOGNITO_THREAD_ID && conversationDao.getById(it) != null
+        } ?: run {
+            val newId = UUID.randomUUID().toString()
+            conversationDao.upsert(
+                ConversationEntity(
+                    id = newId,
+                    title = deriveThreadTitle(displayPrompt),
+                    modelId = modelKey,
+                    isPinned = false,
+                    isIncognito = false,
+                    createdAt = now,
+                    updatedAt = now,
+                ),
+            )
+            newId
+        }
+
+        // Persist lightweight attachment metadata + extracted text (omit large base64 from Room)
+        val persistedAttachments = attachments.map { it.copy(base64Image = null) }
+        val attachmentsJson = if (persistedAttachments.isNotEmpty()) {
+            json.encodeToString(persistedAttachments)
+        } else {
+            null
+        }
+
+        val userMessage = MessageEntity(
+            id = UUID.randomUUID().toString(),
+            conversationId = conversationId,
+            role = "user",
+            content = displayPrompt,
+            attachmentsJson = attachmentsJson,
+            createdAt = now,
+        )
+        messageDao.upsert(userMessage)
+        conversationDao.updateModelAndTimestamp(conversationId, modelKey, now)
+
+        val dbMessages = messageDao.getByConversationSync(conversationId)
+            .filter { it.role == "user" || it.role == "assistant" }
+            .filter { it.content.isNotBlank() || !it.attachmentsJson.isNullOrBlank() }
+
+        val history = dbMessages.map { entity ->
+            val entityAttachments = decodeAttachments(entity.attachmentsJson)
+            val contentWithFiles = if (entityAttachments.isNotEmpty()) {
+                AttachmentManager.formatAttachmentsForPrompt(entity.content, entityAttachments)
+            } else {
+                entity.content
+            }
+            LlmMessage(
+                role = entity.role,
+                content = contentWithFiles,
+                images = if (entity.id == userMessage.id) latestImages else emptyList(),
+            )
+        }
+
+        val assistantId = UUID.randomUUID().toString()
+        messageDao.upsert(
+            MessageEntity(
+                id = assistantId,
+                conversationId = conversationId,
+                role = "assistant",
+                content = "",
+                status = "STREAMING",
+                createdAt = now + 1,
+            ),
+        )
+
+        launchStream(
+            conversationId = conversationId,
+            assistantMessageId = assistantId,
+            llmMessages = history,
+            modelKey = modelKey,
+            modelDisplayName = modelDisplayName,
+            systemPrompt = systemPrompt,
+            extendedThinking = extendedThinking,
+            mcpToolsEnabled = mcpToolsEnabled,
+            isIncognito = false,
+            isOnline = isOnline,
+        )
+        return conversationId
+    }
+
+    suspend fun regenerateLast(
+        conversationId: String,
+        modelKey: String,
+        modelDisplayName: String,
+        systemPrompt: String,
+        extendedThinking: Boolean,
+        mcpToolsEnabled: Boolean,
+        isIncognito: Boolean,
+        isOnline: Boolean,
+    ) {
+        stopStreaming()
+        val now = System.currentTimeMillis()
+
+        if (isIncognito) {
+            val current = _incognitoMessages.value
+            val trimmed = if (current.lastOrNull()?.role == "assistant") current.dropLast(1) else current
+            if (trimmed.none { it.role == "user" }) return
+            val assistantId = UUID.randomUUID().toString()
+            _incognitoMessages.value = trimmed + IncognitoMessage(
+                id = assistantId,
+                role = "assistant",
+                content = "",
+                createdAt = now,
+            )
+            val history = trimmed.map { msg ->
+                val text = if (msg.attachments.isNotEmpty()) {
+                    AttachmentManager.formatAttachmentsForPrompt(msg.content, msg.attachments)
+                } else {
+                    msg.content
+                }
+                LlmMessage(msg.role, text)
+            }
+            launchStream(
+                conversationId = INCOGNITO_THREAD_ID,
+                assistantMessageId = assistantId,
+                llmMessages = history,
+                modelKey = modelKey,
+                modelDisplayName = modelDisplayName,
+                systemPrompt = systemPrompt,
+                extendedThinking = extendedThinking,
+                mcpToolsEnabled = mcpToolsEnabled,
+                isIncognito = true,
+                isOnline = isOnline,
+            )
+            return
+        }
+
+        val existing = messageDao.getByConversationSync(conversationId)
+        val last = existing.lastOrNull() ?: return
+        if (last.role == "assistant") {
+            messageDao.deleteById(last.id)
+        }
+        val history = messageDao.getByConversationSync(conversationId)
+            .filter { it.role == "user" || it.role == "assistant" }
+            .filter { it.content.isNotBlank() }
+            .map { entity ->
+                val atts = decodeAttachments(entity.attachmentsJson)
+                val text = if (atts.isNotEmpty()) {
+                    AttachmentManager.formatAttachmentsForPrompt(entity.content, atts)
+                } else {
+                    entity.content
+                }
+                LlmMessage(entity.role, text)
+            }
+        if (history.isEmpty()) return
+
+        val assistantId = UUID.randomUUID().toString()
+        messageDao.upsert(
+            MessageEntity(
+                id = assistantId,
+                conversationId = conversationId,
+                role = "assistant",
+                content = "",
+                status = "STREAMING",
+                createdAt = now,
+            ),
+        )
+        conversationDao.updateModelAndTimestamp(conversationId, modelKey, now)
+
+        launchStream(
+            conversationId = conversationId,
+            assistantMessageId = assistantId,
+            llmMessages = history,
+            modelKey = modelKey,
+            modelDisplayName = modelDisplayName,
+            systemPrompt = systemPrompt,
+            extendedThinking = extendedThinking,
+            mcpToolsEnabled = mcpToolsEnabled,
+            isIncognito = false,
+            isOnline = isOnline,
+        )
+    }
+
+    suspend fun editAndBranch(
+        conversationId: String,
+        messageId: String,
+        newPrompt: String,
+        modelKey: String,
+        modelDisplayName: String,
+        systemPrompt: String,
+        extendedThinking: Boolean,
+        mcpToolsEnabled: Boolean,
+        isOnline: Boolean,
+    ) {
+        val target = messageDao.getById(messageId) ?: return
+        stopStreaming()
+        messageDao.deleteFromTimestamp(conversationId, target.createdAt)
+        sendMessage(
+            existingConversationId = conversationId,
+            prompt = newPrompt,
+            attachments = emptyList(),
+            modelKey = modelKey,
+            modelDisplayName = modelDisplayName,
+            systemPrompt = systemPrompt,
+            extendedThinking = extendedThinking,
+            mcpToolsEnabled = mcpToolsEnabled,
+            isIncognito = false,
+            isOnline = isOnline,
+        )
+    }
+
+    private fun launchStream(
+        conversationId: String,
+        assistantMessageId: String,
+        llmMessages: List<LlmMessage>,
+        modelKey: String,
+        modelDisplayName: String,
+        systemPrompt: String,
+        extendedThinking: Boolean,
+        mcpToolsEnabled: Boolean,
+        isIncognito: Boolean,
+        isOnline: Boolean,
+    ) {
+        activeJob = appScope.launch {
+            val startMs = System.currentTimeMillis()
+            var thinkingStartMs: Long? = null
+            var thinkingDurationSec: Int? = null
+            val contentBuilder = StringBuilder()
+            val thinkingBuilder = StringBuilder()
+            val executedToolCalls = mutableListOf<PersistedToolCall>()
+            var reportedOutputTokens = 0
+            var lastPersistMs = 0L
+
+            _activeStream.value = ActiveStreamState(
+                conversationId = conversationId,
+                assistantMessageId = assistantMessageId,
+                modelDisplayName = modelDisplayName,
+                isStreaming = true,
+            )
+            ChatStreamingService.start(appContext, conversationId, modelDisplayName)
+
+            if (modelKey.isBlank()) {
+                finalizeAssistantMessage(
+                    conversationId = conversationId,
+                    assistantMessageId = assistantMessageId,
+                    content = "",
+                    thinking = null,
+                    thinkingSeconds = null,
+                    toolCalls = emptyList(),
+                    telemetry = "Setup required",
+                    tokensPerSecond = null,
+                    errorMessage = "No AI provider connected yet. Add OpenRouter (1-tap), Anthropic, Gemini, OpenAI, or any LiteLLM/Ollama endpoint to start chatting.",
+                    errorActionType = ErrorActionType.OPEN_BYOK_PROVIDERS.name,
+                    errorActionTarget = null,
+                    isIncognito = isIncognito,
+                )
+                _activeStream.value = null
+                return@launch
+            }
+
+            val currentSettings = settingsDataStore.settingsFlow.first()
+            browserController.resetTurnStepCounter()
+            val trimmedInputMessages = ContextBudgetEstimator.trimHistoryToTokenCap(
+                messages = llmMessages,
+                systemPrompt = systemPrompt,
+                tokenCap = currentSettings.contextTokenCap,
+            )
+
+            val parsed = parseModelKey(modelKey)
+            if (parsed.providerId == "local") {
+                val localModel = localModelDao.getAllSync().firstOrNull { it.id == parsed.rawModelId }
+                val filePath = localModel?.localFilePath
+                if (localModel == null || !localModel.installed || filePath.isNullOrBlank()) {
+                    finalizeAssistantMessage(
+                        conversationId = conversationId,
+                        assistantMessageId = assistantMessageId,
+                        content = "",
+                        thinking = null,
+                        thinkingSeconds = null,
+                        toolCalls = emptyList(),
+                        telemetry = "Local · Not Installed",
+                        tokensPerSecond = null,
+                        errorMessage = "This on-device model is not downloaded yet. Download or import a .litertlm file in Local Models.",
+                        errorActionType = ErrorActionType.OPEN_LOCAL_MODELS.name,
+                        errorActionTarget = parsed.rawModelId,
+                        isIncognito = isIncognito,
+                    )
+                    _activeStream.value = null
+                    return@launch
+                }
+
+                var localError: String? = null
+                var localErrorActionType: String? = null
+                var localStopped = false
+
+                try {
+                    val localReq = LlmRequest(
+                        modelId = localModel.id,
+                        systemPrompt = systemPrompt,
+                        messages = trimmedInputMessages,
+                        extendedThinking = extendedThinking,
+                    )
+                    liteRtLmClient.streamChat(localReq, filePath).collect { event ->
+                        when (event) {
+                            is LlmStreamEvent.ThinkingDelta -> {
+                                val tStart = thinkingStartMs ?: System.currentTimeMillis().also { thinkingStartMs = it }
+                                thinkingBuilder.append(event.text)
+                                thinkingDurationSec = ((System.currentTimeMillis() - tStart) / 1000L).toInt().coerceAtLeast(1)
+                                _activeStream.value = ActiveStreamState(
+                                    conversationId = conversationId,
+                                    assistantMessageId = assistantMessageId,
+                                    modelDisplayName = modelDisplayName,
+                                    content = contentBuilder.toString(),
+                                    thinkingContent = thinkingBuilder.toString(),
+                                    thinkingSeconds = thinkingDurationSec,
+                                    isStreaming = true,
+                                )
+                            }
+                            is LlmStreamEvent.ContentDelta -> {
+                                contentBuilder.append(event.text)
+                                _activeStream.value = ActiveStreamState(
+                                    conversationId = conversationId,
+                                    assistantMessageId = assistantMessageId,
+                                    modelDisplayName = modelDisplayName,
+                                    content = contentBuilder.toString(),
+                                    thinkingContent = thinkingBuilder.toString(),
+                                    thinkingSeconds = thinkingDurationSec,
+                                    isStreaming = true,
+                                )
+                            }
+                            is LlmStreamEvent.Error -> {
+                                localError = event.message
+                                localErrorActionType = event.actionType?.name
+                            }
+                            else -> Unit
+                        }
+                    }
+                } catch (ce: CancellationException) {
+                    localStopped = true
+                } catch (e: Exception) {
+                    localError = e.message ?: "Unexpected local inference error."
+                } finally {
+                    val elapsedSec = ((System.currentTimeMillis() - startMs).coerceAtLeast(1L)) / 1000f
+                    val estTokens = (contentBuilder.length + thinkingBuilder.length) / 4
+                    val tokPerSec = if (estTokens > 0 && elapsedSec > 0.05f) estTokens / elapsedSec else null
+                    val telemetry = buildString {
+                        if (localStopped) append("Stopped · ")
+                        if (tokPerSec != null) append("${"%.1f".format(tokPerSec)} tok/s · ")
+                        val isCpuFallback = liteRtLmClient.runtimeStatus.value.backend ==
+                            com.webjected.agentmesh.data.local.llm.LocalBackendStatus.CPU_FALLBACK
+                        append(if (isCpuFallback) "Local (CPU fallback) · " else "Local · ")
+                        append(modelDisplayName)
+                    }
+                    finalizeAssistantMessage(
+                        conversationId = conversationId,
+                        assistantMessageId = assistantMessageId,
+                        content = contentBuilder.toString(),
+                        thinking = thinkingBuilder.toString().ifBlank { null },
+                        thinkingSeconds = thinkingDurationSec,
+                        toolCalls = emptyList(),
+                        telemetry = telemetry,
+                        tokensPerSecond = tokPerSec,
+                        errorMessage = localError,
+                        errorActionType = localErrorActionType,
+                        errorActionTarget = null,
+                        status = when {
+                            localStopped -> "ABORTED"
+                            localError != null -> "ERROR"
+                            else -> "COMPLETED"
+                        },
+                        isIncognito = isIncognito,
+                    )
+                    _activeStream.value = null
+                }
+                return@launch
+            }
+
+            if (!isOnline) {
+                finalizeAssistantMessage(
+                    conversationId = conversationId,
+                    assistantMessageId = assistantMessageId,
+                    content = "",
+                    thinking = null,
+                    thinkingSeconds = null,
+                    toolCalls = emptyList(),
+                    telemetry = "Offline",
+                    tokensPerSecond = null,
+                    errorMessage = "You're offline. Switch to an on-device local model or reconnect to use cloud providers.",
+                    errorActionType = ErrorActionType.OPEN_MODEL_SELECTOR.name,
+                    errorActionTarget = null,
+                    isIncognito = isIncognito,
+                )
+                _activeStream.value = null
+                return@launch
+            }
+
+            val provider = providerConfigDao.getById(parsed.providerId)
+            if (provider == null) {
+                finalizeAssistantMessage(
+                    conversationId = conversationId,
+                    assistantMessageId = assistantMessageId,
+                    content = "",
+                    thinking = null,
+                    thinkingSeconds = null,
+                    toolCalls = emptyList(),
+                    telemetry = "Setup required",
+                    tokensPerSecond = null,
+                    errorMessage = "No active AI provider is configured. Connect OpenRouter in 1 tap or add a provider key.",
+                    errorActionType = ErrorActionType.OPEN_BYOK_PROVIDERS.name,
+                    errorActionTarget = "openrouter",
+                    isIncognito = isIncognito,
+                )
+                _activeStream.value = null
+                return@launch
+            }
+
+            val apiKey = keyVault.getSecret(KeyVaultKeys.providerApiKey(provider.id)).orEmpty()
+            val host = runCatching { java.net.URI(provider.baseUrl).host.orEmpty() }.getOrDefault("")
+            val isLocalProxy = com.webjected.agentmesh.data.network.HttpsEnforcementInterceptor
+                .isAllowedCleartextHost(host)
+            if (apiKey.isBlank() && !provider.supportsCustomBaseUrl && !isLocalProxy) {
+                val configuredKeys = keyVault.observeConfiguredKeys().first()
+                val anyProviderConnected = configuredKeys.any { it.startsWith("provider_api_key_") }
+                val message = if (!anyProviderConnected) {
+                    "You need a connected AI provider to start chatting. Sign in with OpenRouter in 1 tap (supports Claude, Gemini & GPT) or add an API key."
+                } else {
+                    "${provider.name.substringBefore(" (")} isn't connected yet. Connect it now or switch to another model."
+                }
+                finalizeAssistantMessage(
+                    conversationId = conversationId,
+                    assistantMessageId = assistantMessageId,
+                    content = "",
+                    thinking = null,
+                    thinkingSeconds = null,
+                    toolCalls = emptyList(),
+                    telemetry = "Setup required",
+                    tokensPerSecond = null,
+                    errorMessage = message,
+                    errorActionType = ErrorActionType.OPEN_BYOK_PROVIDERS.name,
+                    errorActionTarget = if (!anyProviderConnected) "openrouter" else provider.id,
+                    isIncognito = isIncognito,
+                )
+                _activeStream.value = null
+                return@launch
+            }
+
+            val client = if (provider.providerType == "ANTHROPIC") anthropicClient else openAiClient
+            val maxSteps = currentSettings.maxMcpSteps.coerceIn(1, 20)
+
+            // Discover active MCP tools & server-provided instructions if enabled
+            val discovery = if (mcpToolsEnabled) {
+                runCatching { mcpManager.discoverActiveSession(allowRemote = isOnline) }
+                    .getOrDefault(McpSessionDiscovery(emptyList(), emptyMap()))
+            } else {
+                McpSessionDiscovery(emptyList(), emptyMap())
+            }
+            val activeTools = discovery.tools
+            val effectiveSystemPrompt = McpManager.appendServerInstructions(
+                baseSystemPrompt = systemPrompt,
+                instructionsByServer = discovery.serverInstructions,
+            )
+            val toolByQualifiedName = activeTools.associateBy { it.definition.qualifiedName }
+            val toolByRawName = activeTools.associateBy { it.definition.name }
+            val llmToolDefs = activeTools.map {
+                LlmToolDefinition(
+                    name = it.definition.qualifiedName,
+                    description = "[${it.server.name}] ${it.definition.description}",
+                    inputSchemaJson = it.definition.inputSchemaJson,
+                )
+            }
+
+            val workingMessages = trimmedInputMessages.toMutableList()
+            var streamError: String? = null
+            var streamErrorActionType: String? = null
+            var streamErrorActionTarget: String? = null
+            var wasStopped = false
+
+            fun pushLiveStreamUpdate() {
+                _activeStream.value = ActiveStreamState(
+                    conversationId = conversationId,
+                    assistantMessageId = assistantMessageId,
+                    modelDisplayName = modelDisplayName,
+                    content = contentBuilder.toString(),
+                    thinkingContent = thinkingBuilder.toString(),
+                    thinkingSeconds = thinkingDurationSec,
+                    toolCalls = executedToolCalls.toList(),
+                    isStreaming = true,
+                )
+            }
+
+            try {
+                for (step in 1..maxSteps) {
+                    val stepContent = StringBuilder()
+                    val stepToolCalls = mutableListOf<LlmToolCall>()
+                    var stepError = false
+
+                    val request = LlmRequest(
+                        modelId = parsed.rawModelId,
+                        systemPrompt = effectiveSystemPrompt,
+                        messages = workingMessages.toList(),
+                        tools = llmToolDefs,
+                        extendedThinking = extendedThinking,
+                    )
+
+                    val providerNetOpts = ProviderNetworkOptions(
+                        allowSelfSignedTls = provider.allowSelfSignedTls,
+                        forceHttp11 = provider.forceHttp11,
+                    )
+                    client.streamChat(
+                        request = request,
+                        baseUrl = provider.baseUrl,
+                        apiKey = apiKey,
+                        networkOptions = providerNetOpts,
+                    ).collect { event ->
+                        when (event) {
+                            is LlmStreamEvent.ThinkingDelta -> {
+                                val tStart = thinkingStartMs ?: System.currentTimeMillis().also { thinkingStartMs = it }
+                                thinkingBuilder.append(event.text)
+                                thinkingDurationSec = ((System.currentTimeMillis() - tStart) / 1000L).toInt().coerceAtLeast(1)
+                                pushLiveStreamUpdate()
+                            }
+
+                            is LlmStreamEvent.ContentDelta -> {
+                                if (thinkingStartMs != null && thinkingDurationSec == null) {
+                                    thinkingDurationSec = ((System.currentTimeMillis() - thinkingStartMs!!) / 1000L)
+                                        .toInt().coerceAtLeast(1)
+                                }
+                                if (step > 1 && stepContent.isEmpty() && contentBuilder.isNotEmpty() && !contentBuilder.endsWith("\n\n")) {
+                                    contentBuilder.append("\n\n")
+                                }
+                                stepContent.append(event.text)
+                                contentBuilder.append(event.text)
+                                pushLiveStreamUpdate()
+
+                                val nowMs = System.currentTimeMillis()
+                                if (!isIncognito && nowMs - lastPersistMs > 450L) {
+                                    lastPersistMs = nowMs
+                                    messageDao.updateContent(
+                                        id = assistantMessageId,
+                                        content = contentBuilder.toString(),
+                                        thinkingContent = thinkingBuilder.toString().ifBlank { null },
+                                        thinkingSeconds = thinkingDurationSec,
+                                        toolCallsJson = encodeToolCalls(executedToolCalls),
+                                        telemetry = "Streaming…",
+                                        tokensPerSecond = null,
+                                        errorMessage = null,
+                                        status = "STREAMING",
+                                    )
+                                }
+                            }
+
+                            is LlmStreamEvent.ToolCallRequested -> {
+                                stepToolCalls += LlmToolCall(
+                                    id = event.callId,
+                                    name = event.toolName,
+                                    argumentsJson = event.argumentsJson,
+                                )
+                            }
+
+                            is LlmStreamEvent.Usage -> {
+                                reportedOutputTokens += event.outputTokens
+                            }
+
+                            is LlmStreamEvent.Error -> {
+                                stepError = true
+                                streamError = event.message
+                                streamErrorActionType = event.actionType?.name
+                                streamErrorActionTarget = if (event.actionType == ErrorActionType.OPEN_BYOK_PROVIDERS) {
+                                    provider.id
+                                } else {
+                                    null
+                                }
+                            }
+
+                            is LlmStreamEvent.Completed -> Unit
+                        }
+                    }
+
+                    if (stepError || stepToolCalls.isEmpty()) {
+                        break
+                    }
+
+                    // Execute requested MCP tools for this step
+                    val stepResults = mutableListOf<LlmToolResult>()
+                    val threadAllowed = threadAllowedServers.getOrPut(conversationId) { mutableSetOf() }
+
+                    for (call in stepToolCalls) {
+                        val resolved = toolByQualifiedName[call.name] ?: toolByRawName[call.name]
+                        if (resolved == null) {
+                            val missingEntry = PersistedToolCall(
+                                id = call.id,
+                                serverId = "unknown",
+                                serverUri = "mcp://unknown · ${call.name}",
+                                toolName = call.name,
+                                status = "ERROR",
+                                argsJson = call.argumentsJson,
+                                resultText = "Tool '${call.name}' is not available on any enabled MCP server.",
+                            )
+                            executedToolCalls += missingEntry
+                            pushLiveStreamUpdate()
+                            stepResults += LlmToolResult(
+                                callId = call.id,
+                                toolName = call.name,
+                                content = missingEntry.resultText.orEmpty(),
+                                isError = true,
+                            )
+                            continue
+                        }
+
+                        val permMode = McpServerPermissionMode.fromStored(resolved.server.permissionMode)
+                        val needsApproval = McpManager.requiresApproval(
+                            permissionMode = permMode,
+                            tool = resolved.definition,
+                            threadAllowedServerIds = threadAllowed,
+                        )
+                        val uriLabel = "${resolved.definition.serverUri} · ${resolved.definition.name}"
+
+                        val entryIndex = executedToolCalls.size
+                        executedToolCalls += PersistedToolCall(
+                            id = call.id,
+                            serverId = resolved.server.id,
+                            serverUri = uriLabel,
+                            toolName = resolved.definition.name,
+                            status = if (needsApproval) "AWAITING_APPROVAL" else "RUNNING",
+                            argsJson = call.argumentsJson,
+                        )
+                        pushLiveStreamUpdate()
+
+                        if (needsApproval) {
+                            val deferred = CompletableDeferred<ToolApprovalDecision>()
+                            activeApprovalDeferred = deferred
+                            val pending = PendingToolApproval(
+                                callId = call.id,
+                                conversationId = conversationId,
+                                serverId = resolved.server.id,
+                                serverName = resolved.server.name,
+                                serverUri = uriLabel,
+                                toolName = resolved.definition.name,
+                                argumentsJson = call.argumentsJson,
+                                isReadOnly = resolved.definition.annotations.readOnlyHint,
+                                isDestructive = resolved.definition.annotations.destructiveHint,
+                            )
+                            _pendingApproval.value = pending
+                            if (!isAppInForeground) {
+                                notificationManager.showToolApprovalNotification(pending)
+                            }
+                            val decision = try {
+                                deferred.await()
+                            } finally {
+                                activeApprovalDeferred = null
+                                _pendingApproval.value = null
+                                notificationManager.cancelToolApprovalNotification()
+                            }
+
+                            when (decision) {
+                                ToolApprovalDecision.DENY -> {
+                                    val deniedMsg = "Tool execution was denied by the user."
+                                    executedToolCalls[entryIndex] = executedToolCalls[entryIndex].copy(
+                                        status = "DENIED",
+                                        resultText = deniedMsg,
+                                    )
+                                    pushLiveStreamUpdate()
+                                    stepResults += LlmToolResult(
+                                        callId = call.id,
+                                        toolName = call.name,
+                                        content = deniedMsg,
+                                        isError = true,
+                                    )
+                                    continue
+                                }
+                                ToolApprovalDecision.ALWAYS_ALLOW_THREAD -> {
+                                    threadAllowed += resolved.server.id
+                                }
+                                ToolApprovalDecision.APPROVE_ONCE -> Unit
+                            }
+
+                            executedToolCalls[entryIndex] = executedToolCalls[entryIndex].copy(status = "RUNNING")
+                            pushLiveStreamUpdate()
+                        }
+
+                        val toolResult = if (
+                            resolved.server.id == LocalMcpToolProvider.SERVER_DEVICE_BROWSER &&
+                            !isAppInForeground
+                        ) {
+                            com.webjected.agentmesh.data.mcp.McpToolCallResult(
+                                isError = true,
+                                contentText = BrowserGuardrails.buildRequiresForegroundJson(resolved.definition.name),
+                                durationMs = 0L,
+                            )
+                        } else {
+                            mcpManager.executeTool(resolved, call.argumentsJson)
+                        }
+                        executedToolCalls[entryIndex] = executedToolCalls[entryIndex].copy(
+                            status = if (toolResult.isError) "ERROR" else "SUCCESS",
+                            latencyMs = toolResult.durationMs,
+                            resultText = toolResult.contentText,
+                        )
+                        pushLiveStreamUpdate()
+
+                        stepResults += LlmToolResult(
+                            callId = call.id,
+                            toolName = call.name,
+                            content = toolResult.contentText,
+                            isError = toolResult.isError,
+                        )
+                    }
+
+                    // Append assistant tool-use turn + user tool-results turn for next model pass
+                    workingMessages += LlmMessage(
+                        role = "assistant",
+                        content = stepContent.toString(),
+                        toolCalls = stepToolCalls,
+                    )
+                    workingMessages += LlmMessage(
+                        role = "user",
+                        content = "",
+                        toolResults = stepResults,
+                    )
+
+                    if (step == maxSteps) {
+                        if (contentBuilder.isNotEmpty()) contentBuilder.append("\n\n")
+                        contentBuilder.append("*(Stopped after reaching the $maxSteps-step MCP tool limit.)*")
+                    }
+                }
+            } catch (ce: CancellationException) {
+                wasStopped = true
+            } catch (e: Exception) {
+                streamError = e.message ?: "Unexpected streaming error"
+            } finally {
+                _pendingApproval.value = null
+                activeApprovalDeferred = null
+                val elapsedMs = (System.currentTimeMillis() - startMs).coerceAtLeast(1L)
+                val elapsedSec = elapsedMs / 1000f
+                val estTokens = reportedOutputTokens.takeIf { it > 0 }
+                    ?: ((contentBuilder.length + thinkingBuilder.length) / 4)
+                val tokPerSec = if (estTokens > 0 && elapsedSec > 0.05f) estTokens / elapsedSec else null
+
+                val telemetry = buildString {
+                    if (wasStopped) append("Stopped · ")
+                    if (executedToolCalls.isNotEmpty()) {
+                        append("${executedToolCalls.size} MCP ")
+                        append(if (executedToolCalls.size == 1) "call · " else "calls · ")
+                    }
+                    if (tokPerSec != null) {
+                        append("${"%.1f".format(tokPerSec)} tok/s · ")
+                    } else {
+                        append("${"%.1f".format(elapsedSec)}s · ")
+                    }
+                    append("BYOK · ")
+                    append(modelDisplayName)
+                }
+
+                finalizeAssistantMessage(
+                    conversationId = conversationId,
+                    assistantMessageId = assistantMessageId,
+                    content = contentBuilder.toString(),
+                    thinking = thinkingBuilder.toString().ifBlank { null },
+                    thinkingSeconds = thinkingDurationSec,
+                    toolCalls = executedToolCalls.toList(),
+                    telemetry = telemetry,
+                    tokensPerSecond = tokPerSec,
+                    errorMessage = streamError,
+                    errorActionType = streamErrorActionType,
+                    errorActionTarget = streamErrorActionTarget,
+                    status = when {
+                        wasStopped -> "ABORTED"
+                        streamError != null -> "ERROR"
+                        else -> "COMPLETED"
+                    },
+                    isIncognito = isIncognito,
+                )
+                _activeStream.value = null
+            }
+        }
+    }
+
+    private suspend fun finalizeAssistantMessage(
+        conversationId: String,
+        assistantMessageId: String,
+        content: String,
+        thinking: String?,
+        thinkingSeconds: Int?,
+        toolCalls: List<PersistedToolCall>,
+        telemetry: String,
+        tokensPerSecond: Float?,
+        errorMessage: String?,
+        errorActionType: String?,
+        errorActionTarget: String?,
+        status: String = if (errorMessage != null) "ERROR" else "COMPLETED",
+        isIncognito: Boolean,
+    ) {
+        if (isIncognito) {
+            _incognitoMessages.update { list ->
+                list.map { msg ->
+                    if (msg.id == assistantMessageId) {
+                        msg.copy(
+                            content = content,
+                            thinkingContent = thinking,
+                            thinkingSeconds = thinkingSeconds,
+                            toolCalls = toolCalls,
+                            telemetry = telemetry,
+                            errorMessage = errorMessage,
+                            errorActionType = errorActionType,
+                            errorActionTarget = errorActionTarget,
+                        )
+                    } else {
+                        msg
+                    }
+                }
+            }
+        } else {
+            messageDao.updateContent(
+                id = assistantMessageId,
+                content = content,
+                thinkingContent = thinking,
+                thinkingSeconds = thinkingSeconds,
+                toolCallsJson = encodeToolCalls(toolCalls),
+                telemetry = telemetry,
+                tokensPerSecond = tokensPerSecond,
+                errorMessage = errorMessage,
+                errorActionType = errorActionType,
+                errorActionTarget = errorActionTarget,
+                status = status,
+            )
+            conversationDao.updateModelAndTimestamp(
+                id = conversationId,
+                modelId = conversationDao.getById(conversationId)?.modelId.orEmpty(),
+                updatedAt = System.currentTimeMillis(),
+            )
+        }
+    }
+
+    private fun encodeToolCalls(calls: List<PersistedToolCall>): String? =
+        if (calls.isEmpty()) null else json.encodeToString(calls)
+
+    private fun decodeAttachments(raw: String?): List<PendingAttachment> =
+        tolerantJson.decodeOrQuarantine(
+            raw = raw,
+            sourceTag = "messages.attachmentsJson",
+            fallback = emptyList(),
+        )
+
+    data class ParsedModelKey(val providerId: String, val rawModelId: String)
+
+    companion object {
+        const val INCOGNITO_THREAD_ID = "__incognito__"
+
+        fun parseModelKey(modelKey: String): ParsedModelKey {
+            val idx = modelKey.indexOf("::")
+            return if (idx > 0) {
+                ParsedModelKey(
+                    providerId = modelKey.substring(0, idx),
+                    rawModelId = modelKey.substring(idx + 2),
+                )
+            } else {
+                ParsedModelKey(providerId = "local", rawModelId = modelKey)
+            }
+        }
+
+        fun buildModelKey(providerId: String, rawModelId: String): String =
+            "$providerId::$rawModelId"
+
+        fun deriveThreadTitle(prompt: String): String {
+            val singleLine = prompt.replace(Regex("\\s+"), " ").trim()
+            return if (singleLine.length <= 42) singleLine else singleLine.take(42).trimEnd() + "…"
+        }
+    }
+}

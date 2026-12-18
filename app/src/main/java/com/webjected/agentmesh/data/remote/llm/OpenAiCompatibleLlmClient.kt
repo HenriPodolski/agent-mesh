@@ -1,0 +1,511 @@
+package com.webjected.agentmesh.data.remote.llm
+
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.withContext
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.buildJsonArray
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.intOrNull
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.put
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.OkHttpClient
+import okhttp3.Request
+import okhttp3.RequestBody.Companion.toRequestBody
+import java.io.IOException
+
+/**
+ * Pure, stateful SSE chunk parser for OpenAI-compatible Chat Completions streams
+ * (OpenAI, OpenRouter, Ollama, vLLM, DeepSeek, Gemini OpenAI-compat).
+ */
+class OpenAiSseParser(
+    private val json: Json,
+) {
+    private data class PendingToolCall(
+        var id: String = "",
+        var name: String = "",
+        val args: StringBuilder = StringBuilder(),
+    )
+
+    private val pendingToolCalls = linkedMapOf<Int, PendingToolCall>()
+
+    fun parseData(data: String): List<LlmStreamEvent> {
+        val trimmed = data.trim()
+        if (trimmed.isEmpty()) return emptyList()
+        if (trimmed == "[DONE]") {
+            val events = flushPendingToolCalls().toMutableList()
+            events.add(LlmStreamEvent.Completed())
+            return events
+        }
+
+        val root = runCatching { json.parseToJsonElement(trimmed).jsonObject }.getOrNull()
+            ?: return emptyList()
+
+        // Inline streaming error object
+        root["error"]?.jsonObject?.let { err ->
+            val msg = err["message"]?.jsonPrimitive?.contentOrNull ?: "Streaming API error"
+            return listOf(LlmStreamEvent.Error(message = msg))
+        }
+
+        val events = mutableListOf<LlmStreamEvent>()
+
+        // Usage chunk (OpenAI stream_options.include_usage)
+        root["usage"]?.jsonObject?.let { usage ->
+            val prompt = usage["prompt_tokens"]?.jsonPrimitive?.intOrNull
+            val completion = usage["completion_tokens"]?.jsonPrimitive?.intOrNull
+            if (prompt != null && completion != null) {
+                events.add(LlmStreamEvent.Usage(inputTokens = prompt, outputTokens = completion))
+            }
+        }
+
+        val choice = (root["choices"] as? JsonArray)?.firstOrNull()?.jsonObject ?: return events
+        val delta = choice["delta"]?.jsonObject
+
+        if (delta != null) {
+            // Reasoning tokens (DeepSeek R1 / OpenRouter reasoning)
+            val reasoning = delta["reasoning_content"]?.jsonPrimitive?.contentOrNull
+                ?: delta["reasoning"]?.jsonPrimitive?.contentOrNull
+            if (!reasoning.isNullOrEmpty()) {
+                events.add(LlmStreamEvent.ThinkingDelta(reasoning))
+            }
+
+            // Standard content tokens
+            val content = delta["content"]?.jsonPrimitive?.contentOrNull
+            if (!content.isNullOrEmpty()) {
+                events.add(LlmStreamEvent.ContentDelta(content))
+            }
+
+            // Incremental tool_calls deltas
+            val toolCalls = delta["tool_calls"] as? JsonArray
+            toolCalls?.forEach { elem ->
+                val tcObj = elem as? JsonObject ?: return@forEach
+                val idx = tcObj["index"]?.jsonPrimitive?.intOrNull ?: 0
+                val entry = pendingToolCalls.getOrPut(idx) { PendingToolCall() }
+                tcObj["id"]?.jsonPrimitive?.contentOrNull?.let { if (it.isNotEmpty()) entry.id = it }
+                val fn = tcObj["function"]?.jsonObject
+                fn?.get("name")?.jsonPrimitive?.contentOrNull?.let { if (it.isNotEmpty()) entry.name = it }
+                fn?.get("arguments")?.jsonPrimitive?.contentOrNull?.let { entry.args.append(it) }
+            }
+        }
+
+        val finishReason = choice["finish_reason"]?.jsonPrimitive?.contentOrNull
+        if (!finishReason.isNullOrBlank()) {
+            if (finishReason == "tool_calls") {
+                events.addAll(flushPendingToolCalls())
+            }
+        }
+
+        return events
+    }
+
+    private fun flushPendingToolCalls(): List<LlmStreamEvent> {
+        if (pendingToolCalls.isEmpty()) return emptyList()
+        val result = pendingToolCalls.values
+            .filter { it.name.isNotBlank() }
+            .map {
+                LlmStreamEvent.ToolCallRequested(
+                    callId = it.id.ifBlank { "call_${System.currentTimeMillis()}" },
+                    toolName = it.name,
+                    argumentsJson = it.args.toString().ifBlank { "{}" },
+                )
+            }
+        pendingToolCalls.clear()
+        return result
+    }
+}
+
+class OpenAiCompatibleLlmClient(
+    private val okHttpClient: OkHttpClient,
+    private val json: Json,
+) : LlmClient {
+
+    override fun streamChat(
+        request: LlmRequest,
+        baseUrl: String,
+        apiKey: String,
+        networkOptions: ProviderNetworkOptions,
+    ): Flow<LlmStreamEvent> = flow {
+        val normalizedUrl = sanitizeOpenAiBaseUrl(baseUrl)
+        if (normalizedUrl.isBlank()) {
+            emit(
+                LlmStreamEvent.Error(
+                    message = "Provider endpoint URL is not configured yet.",
+                    actionType = com.webjected.agentmesh.ui.model.ErrorActionType.OPEN_BYOK_PROVIDERS,
+                ),
+            )
+            return@flow
+        }
+
+        val url = "$normalizedUrl/chat/completions"
+        val bodyJson = buildJsonObject {
+            put("model", request.modelId)
+            put("stream", true)
+            put("max_tokens", request.maxTokens)
+            if (request.tools.isNotEmpty()) {
+                put(
+                    "tools",
+                    buildJsonArray {
+                        request.tools.forEach { tool ->
+                            val paramsObj = runCatching {
+                                json.parseToJsonElement(tool.inputSchemaJson).jsonObject
+                            }.getOrElse {
+                                buildJsonObject {
+                                    put("type", "object")
+                                    put("properties", buildJsonObject {})
+                                }
+                            }
+                            add(
+                                buildJsonObject {
+                                    put("type", "function")
+                                    put(
+                                        "function",
+                                        buildJsonObject {
+                                            put("name", tool.name)
+                                            if (tool.description.isNotBlank()) {
+                                                put("description", tool.description)
+                                            }
+                                            put("parameters", paramsObj)
+                                        },
+                                    )
+                                },
+                            )
+                        }
+                    },
+                )
+                put("tool_choice", "auto")
+            }
+            put(
+                "messages",
+                buildJsonArray {
+                    if (request.systemPrompt.isNotBlank()) {
+                        add(
+                            buildJsonObject {
+                                put("role", "system")
+                                put("content", request.systemPrompt)
+                            },
+                        )
+                    }
+                    request.messages.forEach { msg ->
+                        when {
+                            msg.toolResults.isNotEmpty() -> {
+                                msg.toolResults.forEach { res ->
+                                    add(
+                                        buildJsonObject {
+                                            put("role", "tool")
+                                            put("tool_call_id", res.callId)
+                                            put("content", res.content)
+                                        },
+                                    )
+                                }
+                            }
+
+                            msg.role == "assistant" && msg.toolCalls.isNotEmpty() -> {
+                                add(
+                                    buildJsonObject {
+                                        put("role", "assistant")
+                                        if (msg.content.isNotBlank()) {
+                                            put("content", msg.content)
+                                        }
+                                        put(
+                                            "tool_calls",
+                                            buildJsonArray {
+                                                msg.toolCalls.forEach { tc ->
+                                                    add(
+                                                        buildJsonObject {
+                                                            put("id", tc.id)
+                                                            put("type", "function")
+                                                            put(
+                                                                "function",
+                                                                buildJsonObject {
+                                                                    put("name", tc.name)
+                                                                    put("arguments", tc.argumentsJson.ifBlank { "{}" })
+                                                                },
+                                                            )
+                                                        },
+                                                    )
+                                                }
+                                            },
+                                        )
+                                    },
+                                )
+                            }
+
+                            msg.role == "user" && msg.images.isNotEmpty() -> {
+                                add(
+                                    buildJsonObject {
+                                        put("role", "user")
+                                        put(
+                                            "content",
+                                            buildJsonArray {
+                                                if (msg.content.isNotBlank()) {
+                                                    add(
+                                                        buildJsonObject {
+                                                            put("type", "text")
+                                                            put("text", msg.content)
+                                                        },
+                                                    )
+                                                }
+                                                msg.images.forEach { img ->
+                                                    add(
+                                                        buildJsonObject {
+                                                            put("type", "image_url")
+                                                            put(
+                                                                "image_url",
+                                                                buildJsonObject {
+                                                                    put(
+                                                                        "url",
+                                                                        "data:${img.mimeType};base64,${img.base64Data}",
+                                                                    )
+                                                                },
+                                                            )
+                                                        },
+                                                    )
+                                                }
+                                            },
+                                        )
+                                    },
+                                )
+                            }
+
+                            else -> {
+                                add(
+                                    buildJsonObject {
+                                        put("role", msg.role)
+                                        put("content", msg.content)
+                                    },
+                                )
+                            }
+                        }
+                    }
+                },
+            )
+        }.toString()
+
+        val reqBuilder = Request.Builder()
+            .url(url)
+            .header("Accept", "text/event-stream")
+            .post(bodyJson.toRequestBody(JSON_MEDIA_TYPE))
+
+        if (apiKey.isNotBlank()) {
+            reqBuilder.header("Authorization", "Bearer ${apiKey.trim()}")
+        }
+        if (normalizedUrl.contains("openrouter.ai", ignoreCase = true)) {
+            reqBuilder.header("HTTP-Referer", "https://agentmesh.webjected.com")
+            reqBuilder.header("X-Title", "Agent Mesh Android")
+        }
+
+        val effectiveClient = com.webjected.agentmesh.data.network.LlmHttpClientFactory
+            .resolveClient(okHttpClient, url, networkOptions)
+        val call = effectiveClient.newCall(reqBuilder.build())
+        val parser = OpenAiSseParser(json)
+
+        try {
+            call.execute().use { response ->
+                if (!response.isSuccessful) {
+                    val errorBody = response.body.string()
+                    emit(formatHttpError(response.code, extractOpenAiError(errorBody)))
+                    return@flow
+                }
+
+                val source = response.body.source()
+
+                val dataBuffer = StringBuilder()
+                var emittedCompleted = false
+
+                while (currentCoroutineContext().isActive && !source.exhausted()) {
+                    val line = source.readUtf8Line() ?: break
+                    when {
+                        line.startsWith("data:") -> {
+                            if (dataBuffer.isNotEmpty()) dataBuffer.append('\n')
+                            dataBuffer.append(line.removePrefix("data:").trimStart())
+                        }
+                        line.isEmpty() -> {
+                            if (dataBuffer.isNotEmpty()) {
+                                val events = parser.parseData(dataBuffer.toString())
+                                events.forEach { event ->
+                                    if (event is LlmStreamEvent.Completed) emittedCompleted = true
+                                    emit(event)
+                                }
+                                dataBuffer.clear()
+                            }
+                        }
+                    }
+                }
+
+                if (dataBuffer.isNotEmpty() && currentCoroutineContext().isActive) {
+                    parser.parseData(dataBuffer.toString()).forEach { event ->
+                        if (event is LlmStreamEvent.Completed) emittedCompleted = true
+                        emit(event)
+                    }
+                }
+
+                if (!emittedCompleted && currentCoroutineContext().isActive) {
+                    emit(LlmStreamEvent.Completed())
+                }
+            }
+        } catch (ce: CancellationException) {
+            call.cancel()
+            throw ce
+        } catch (ioe: IOException) {
+            if (!currentCoroutineContext().isActive) {
+                throw CancellationException("Stream cancelled", ioe)
+            }
+            emit(
+                LlmStreamEvent.Error(
+                    message = ioe.message ?: "Network error contacting $normalizedUrl.",
+                    retryable = true,
+                ),
+            )
+        }
+    }.flowOn(Dispatchers.IO)
+
+    override suspend fun testConnectionAndFetchModels(
+        baseUrl: String,
+        apiKey: String,
+        networkOptions: ProviderNetworkOptions,
+    ): ProviderTestResult = withContext(Dispatchers.IO) {
+        val normalizedUrl = sanitizeOpenAiBaseUrl(baseUrl)
+        if (normalizedUrl.isBlank()) {
+            return@withContext ProviderTestResult(
+                success = false,
+                latencyMs = 0L,
+                errorMessage = "Enter a valid Base URL first.",
+            )
+        }
+
+        val startMs = System.currentTimeMillis()
+        // Pair of (modelsEndpointUrl, resolvedBaseUrlForChat)
+        val candidates = buildList {
+            add("$normalizedUrl/models" to normalizedUrl)
+            if (!normalizedUrl.endsWith("/v1") && !normalizedUrl.contains("/v1beta")) {
+                add("$normalizedUrl/v1/models" to "$normalizedUrl/v1")
+                add("$normalizedUrl/api/tags" to "$normalizedUrl/v1")
+            }
+        }
+
+        var lastError: ProviderTestResult? = null
+        for ((candidateUrl, chatBaseUrl) in candidates) {
+            val reqBuilder = Request.Builder()
+                .url(candidateUrl)
+                .get()
+            if (apiKey.isNotBlank()) {
+                reqBuilder.header("Authorization", "Bearer ${apiKey.trim()}")
+            }
+            if (normalizedUrl.contains("openrouter.ai", ignoreCase = true)) {
+                reqBuilder.header("HTTP-Referer", "https://agentmesh.webjected.com")
+                reqBuilder.header("X-Title", "Agent Mesh Android")
+            }
+
+            try {
+                val effectiveClient = com.webjected.agentmesh.data.network.LlmHttpClientFactory
+                    .resolveClient(okHttpClient, candidateUrl, networkOptions)
+                effectiveClient.newCall(reqBuilder.build()).execute().use { response ->
+                    val latency = System.currentTimeMillis() - startMs
+                    val body = response.body.string()
+                    if (!response.isSuccessful) {
+                        val err = formatHttpError(response.code, extractOpenAiError(body))
+                        val failure = ProviderTestResult(
+                            success = false,
+                            latencyMs = latency,
+                            errorMessage = "${err.message} ($candidateUrl)",
+                        )
+                        lastError = failure
+                        // Try fallback paths on 404 or 405
+                        if (response.code != 404 && response.code != 405) {
+                            return@withContext failure
+                        }
+                    } else {
+                        val modelIds = extractModelIds(json, body)
+                        return@withContext ProviderTestResult(
+                            success = true,
+                            latencyMs = latency,
+                            modelIds = modelIds,
+                            resolvedBaseUrl = chatBaseUrl,
+                        )
+                    }
+                }
+            } catch (e: Exception) {
+                return@withContext ProviderTestResult(
+                    success = false,
+                    latencyMs = System.currentTimeMillis() - startMs,
+                    errorMessage = "${e.message ?: "Connection failed"} ($candidateUrl)",
+                )
+            }
+        }
+
+        lastError ?: ProviderTestResult(
+            success = false,
+            latencyMs = System.currentTimeMillis() - startMs,
+            errorMessage = "Could not fetch models from $normalizedUrl.",
+        )
+    }
+
+    private fun extractOpenAiError(raw: String?): String? {
+        if (raw.isNullOrBlank()) return null
+        return runCatching {
+            val root = json.parseToJsonElement(raw).jsonObject
+            root["error"]?.jsonObject?.get("message")?.jsonPrimitive?.contentOrNull
+        }.getOrNull() ?: raw
+    }
+
+    companion object {
+        private val JSON_MEDIA_TYPE = "application/json; charset=utf-8".toMediaType()
+
+        fun sanitizeOpenAiBaseUrl(raw: String): String {
+            var url = normalizeBaseUrl(raw)
+            listOf("/chat/completions", "/completions", "/models").forEach { suffix ->
+                if (url.endsWith(suffix, ignoreCase = true)) {
+                    url = url.dropLast(suffix.length).trimEnd('/')
+                }
+            }
+            return url
+        }
+
+        fun extractModelIds(json: Json, body: String): List<String> {
+            val element = runCatching { json.parseToJsonElement(body) }.getOrNull() ?: return emptyList()
+            val rawIds = when (element) {
+                is JsonArray -> element.mapNotNull { entry ->
+                    (entry as? JsonObject)?.let { obj ->
+                        obj["id"]?.jsonPrimitive?.contentOrNull
+                            ?: obj["name"]?.jsonPrimitive?.contentOrNull
+                    }
+                }
+                is JsonObject -> {
+                    val fromData = (element["data"] as? JsonArray)
+                        ?.mapNotNull { entry ->
+                            (entry as? JsonObject)?.let { obj ->
+                                obj["id"]?.jsonPrimitive?.contentOrNull
+                                    ?: obj["name"]?.jsonPrimitive?.contentOrNull
+                            }
+                        }
+                        .orEmpty()
+                    val fromModels = (element["models"] as? JsonArray)
+                        ?.mapNotNull { entry ->
+                            (entry as? JsonObject)?.let { obj ->
+                                obj["id"]?.jsonPrimitive?.contentOrNull
+                                    ?: obj["name"]?.jsonPrimitive?.contentOrNull
+                            }
+                        }
+                        .orEmpty()
+                    fromData + fromModels
+                }
+                else -> emptyList()
+            }
+            return rawIds
+                .map { it.trim().removePrefix("models/") }
+                .filter { it.isNotBlank() }
+                .distinct()
+        }
+    }
+}

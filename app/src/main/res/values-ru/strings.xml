@@ -1,0 +1,243 @@
+<resources>
+    <!-- Бренд и приложение -->
+    <string name="app_name">Agent Mesh</string>
+
+    <!-- Общие действия -->
+    <string name="action_cancel">Отмена</string>
+    <string name="action_save">Сохранить</string>
+    <string name="action_delete">Удалить</string>
+    <string name="action_close">Закрыть</string>
+    <string name="action_back">Назад</string>
+    <string name="action_retry">Повторить</string>
+    <string name="action_copy">Копировать</string>
+    <string name="action_share">Поделиться</string>
+    <string name="action_refresh">Обновить</string>
+    <string name="action_add">Добавить</string>
+    <string name="action_deny">Отклонить</string>
+    <string name="action_view">Открыть</string>
+    <string name="status_auto">Авто</string>
+
+    <!-- Навигация и верхняя панель -->
+    <string name="nav_new_chat">Новый чат</string>
+    <string name="nav_planned_tasks">Задачи по расписанию</string>
+    <string name="nav_settings">Настройки</string>
+    <string name="nav_about">О приложении</string>
+    <string name="cd_open_drawer">Открыть меню навигации</string>
+    <string name="cd_close_drawer">Закрыть меню</string>
+    <string name="cd_enable_incognito">Включить режим инкогнито</string>
+    <string name="cd_disable_incognito">Выключить режим инкогнито</string>
+    <string name="cd_new_chat">Новый чат</string>
+
+    <!-- Меню истории -->
+    <string name="drawer_tagline">BYOK · Локально · MCP</string>
+    <string name="drawer_active_tasks">Активно: %1$d</string>
+    <string name="drawer_search_placeholder">Поиск чатов и сообщений…</string>
+    <string name="drawer_pinned">ЗАКРЕПЛЁННЫЕ</string>
+    <string name="drawer_today">СЕГОДНЯ</string>
+    <string name="drawer_yesterday">ВЧЕРА</string>
+    <string name="drawer_previous_7_days">ЗА ПОСЛЕДНИЕ 7 ДНЕЙ</string>
+    <string name="drawer_no_chats">Сохранённых чатов пока нет</string>
+    <string name="drawer_no_matching_threads">Совпадений не найдено</string>
+    <string name="drawer_scheduled_badge">По расписанию</string>
+    <string name="drawer_rename_thread">Переименовать чат</string>
+    <string name="drawer_pin">Закрепить</string>
+    <string name="drawer_unpin">Открепить</string>
+    <string name="drawer_rename">Переименовать</string>
+    <string name="cd_thread_actions">Действия с чатом</string>
+    <string name="cd_clear_search">Очистить поиск</string>
+    <plurals name="drawer_mcp_servers_ready">
+        <item quantity="one">%1$d MCP-сервер готов</item>
+        <item quantity="few">%1$d MCP-сервера готовы</item>
+        <item quantity="many">%1$d MCP-серверов готовы</item>
+        <item quantity="other">%1$d MCP-серверов готовы</item>
+    </plurals>
+
+    <!-- Пустой чат и подсказки -->
+    <string name="empty_tagline">Приватный BYOK и локальный ИИ на устройстве с нативными MCP-инструментами и фоновыми задачами.</string>
+    <string name="empty_incognito_badge">Инкогнито · Не сохраняется в истории</string>
+    <string name="starter_github_label">Проверить PR на GitHub через MCP</string>
+    <string name="starter_github_prompt">Проверь мои открытые pull request на GitHub и кратко опиши неудачные проверки.</string>
+    <string name="starter_briefing_label">Настроить утреннюю сводку</string>
+    <string name="starter_briefing_prompt">Настрой ежедневную утреннюю сводку с моими событиями календаря и главными новостями.</string>
+    <string name="starter_local_label">Проверить локальную модель офлайн</string>
+    <string name="starter_local_prompt">Объясни в 3 пунктах, как LiteRT-LM запускает квантованные модели офлайн на Android.</string>
+
+    <!-- Баннер офлайн и ввод сообщения -->
+    <string name="offline_banner">Офлайн · Работает локально на устройстве</string>
+    <string name="composer_placeholder">Написать Agent Mesh…</string>
+    <string name="composer_mcp_count">MCP · %1$d</string>
+    <string name="composer_mcp_off">MCP · Выкл</string>
+    <string name="cd_attach">Прикрепить фото или файл</string>
+    <string name="cd_send">Отправить сообщение</string>
+    <string name="cd_stop_generation">Остановить генерацию</string>
+    <string name="context_budget_warning">Контекст заполнен на %1$d%% (~%2$dk / %3$dk токенов) · Начните новый чат при обрезке</string>
+
+    <!-- Вложения -->
+    <string name="attach_title">Прикрепить к сообщению</string>
+    <string name="attach_subtitle">Изображения сжимаются на устройстве; PDF и тексты извлекаются локально перед отправкой.</string>
+    <string name="attach_photos_title">Галерея фото</string>
+    <string name="attach_photos_subtitle">JPEG, PNG или WebP через выбор фото Android</string>
+    <string name="attach_camera_title">Сделать фото</string>
+    <string name="attach_camera_subtitle">Съёмка камерой для мультимодальных моделей</string>
+    <string name="attach_doc_title">Документ или файл кода</string>
+    <string name="attach_doc_subtitle">PDF, TXT, Markdown, CSV, JSON, Kotlin, Python…</string>
+
+    <!-- Активный чат и блоки -->
+    <string name="chat_jump_to_bottom">Вниз</string>
+    <string name="chat_generating">Генерация…</string>
+    <string name="chat_edit_message_title">Изменить и ответвить</string>
+    <string name="chat_edit_message_subtitle">Изменение этого запроса заменит последующие ответы в этой ветке.</string>
+    <string name="chat_save_and_send">Сохранить и отправить</string>
+    <string name="chat_thinking_active">Размышление… (%1$d с)</string>
+    <string name="chat_thought_seconds">Размышлял %1$d с</string>
+    <string name="chat_tool_approval_title">Разрешить вызов инструмента?</string>
+    <string name="chat_tool_approval_destructive">Разрешить критическое действие?</string>
+    <string name="chat_approve_once">Один раз</string>
+    <string name="chat_always_allow_thread">Всегда разрешать</string>
+    <string name="chat_tool_args">АРГУМЕНТЫ</string>
+    <string name="chat_tool_output">ВЫВОД</string>
+    <string name="cd_edit_branch">Изменить сообщение и ответвить</string>
+    <string name="cd_regenerate">Сгенерировать заново</string>
+    <string name="cd_export_markdown">Экспортировать чат в Markdown</string>
+    <string name="code_fullscreen_expand">Открыть код на весь экран</string>
+
+    <!-- Выбор модели -->
+    <string name="models_sheet_title">Модель и движок</string>
+    <string name="models_offline_mode">Офлайн-режим</string>
+    <string name="models_cloud_count">Облако: %1$d</string>
+    <string name="models_extended_thinking">Расширенное мышление</string>
+    <string name="models_mcp_tools">Инструменты MCP</string>
+    <string name="models_search_placeholder">Поиск моделей (claude, gemini, gpt, qwen)…</string>
+    <string name="models_section_local">НА УСТРОЙСТВЕ (ЛОКАЛЬНО)</string>
+    <string name="models_section_cloud">ОБЛАКО (BYOK · %1$d)</string>
+    <string name="models_no_results">Подходящие модели не найдены</string>
+    <string name="models_manage_providers">Управление провайдерами и моделями</string>
+
+    <!-- Задачи по расписанию -->
+    <string name="tasks_header_workmanager">Android WorkManager · активно: %1$d</string>
+    <string name="tasks_tap_for_log">Нажмите на карточку для журнала</string>
+    <string name="tasks_single_thread_badge">Один чат</string>
+    <string name="tasks_last_run">Последний запуск: %1$s</string>
+    <string name="tasks_run_now">Запустить</string>
+    <string name="tasks_running">Выполняется…</string>
+    <string name="tasks_new_task">Новая задача</string>
+    <string name="tasks_run_log_title">Журнал выполнения</string>
+    <string name="tasks_duration">ДЛИТЕЛЬНОСТЬ</string>
+    <string name="tasks_tokens">ТОКЕНЫ</string>
+    <string name="tasks_tool_trace">ТРАССИРОВКА MCP</string>
+    <string name="tasks_summary_output">ИТОГОВЫЙ ОТЧЁТ</string>
+    <string name="tasks_open_full_thread">Открыть весь чат</string>
+    <string name="tasks_create_title">Создать задачу</string>
+    <string name="tasks_field_title">Название задачи</string>
+    <string name="tasks_field_prompt">Автономный промпт</string>
+    <string name="tasks_field_prompt_placeholder">Что агент должен делать автономно?</string>
+    <string name="tasks_section_cadence">РАСПИСАНИЕ</string>
+    <string name="tasks_section_model">МОДЕЛЬ</string>
+    <string name="tasks_section_mcp">ИНСТРУМЕНТЫ MCP</string>
+    <string name="tasks_section_delivery">КУДА СОХРАНЯТЬ</string>
+    <string name="tasks_delivery_new_thread">Новый чат при каждом запуске</string>
+    <string name="tasks_delivery_single_thread">Один общий чат</string>
+    <string name="tasks_delivery_single_hint">Добавляет каждый запуск в один и тот же чат, не засоряя историю.</string>
+    <string name="tasks_delivery_auto_create">Создать при первом запуске</string>
+    <string name="tasks_require_charging">Только на зарядке</string>
+    <string name="tasks_require_wifi">Безлимитный Wi-Fi</string>
+    <string name="tasks_schedule_button">Запланировать</string>
+
+    <!-- Настройки -->
+    <string name="settings_group_models">МОДЕЛИ И ПОДКЛЮЧЕНИЯ</string>
+    <string name="settings_byok_title">Провайдеры BYOK</string>
+    <string name="settings_byok_empty">Провайдеры не настроены · Нажмите, чтобы добавить</string>
+    <string name="settings_byok_configured">Настроено: %1$d · %2$s</string>
+    <string name="settings_mcp_title">MCP-серверы</string>
+    <string name="settings_mcp_subtitle">Активно: %1$d · Встроенные и удалённые HTTP/SSE</string>
+    <string name="settings_local_models_title">Локальные модели на устройстве</string>
+    <string name="settings_local_models_subtitle">Свободно %1$s / %2$s ГБ ОЗУ · установлено: %3$d</string>
+    <string name="settings_system_prompt_title">Системный промпт по умолчанию</string>
+    <string name="settings_system_prompt_subtitle">Настройте базовые инструкции ассистента</string>
+
+    <string name="settings_group_appearance">ВНЕШНИЙ ВИД И МАРШРУТИЗАЦИЯ</string>
+    <string name="settings_theme_title">Тема</string>
+    <string name="settings_theme_system">Система</string>
+    <string name="settings_theme_light">Светлая</string>
+    <string name="settings_theme_dark">Тёмная</string>
+    <string name="settings_dynamic_color_title">Динамические цвета (Material You)</string>
+    <string name="settings_dynamic_color_subtitle">Отключено по умолчанию для сохранения палитры Alabaster &amp; Glacier</string>
+    <string name="settings_prose_scale_title">Масштаб шрифта в чате</string>
+    <string name="settings_context_cap_title">Лимит контекста на чат</string>
+    <string name="settings_context_cap_subtitle">Автоматически обрезает старые реплики при превышении лимита</string>
+    <string name="settings_simulate_offline_title">Симуляция офлайн-режима</string>
+    <string name="settings_offline_online_sub">Устройство в сети · Включите для теста локального режима</string>
+    <string name="settings_offline_offline_sub">Сеть устройства сейчас недоступна</string>
+
+    <string name="settings_group_privacy">КОНФИДЕНЦИАЛЬНОСТЬ И ДАННЫЕ</string>
+    <string name="settings_export_title">Экспорт чатов и задач</string>
+    <string name="settings_export_subtitle">Экспорт локальных диалогов и задач в JSON (без API-ключей)</string>
+    <string name="settings_autobackup_title">Автобэкапы локально (.zip)</string>
+    <string name="settings_autobackup_empty_sub">Выберите папку через Android SAF для ежедневных .zip-копий</string>
+    <string name="settings_autobackup_folder_sub">Папка: %1$s</string>
+    <string name="settings_autobackup_folder_last_sub">Папка: %1$s · Последний: %2$s</string>
+    <string name="settings_autobackup_choose_folder">Выбрать папку</string>
+    <string name="settings_autobackup_change_folder">Сменить папку</string>
+    <string name="settings_autobackup_now">Создать копию</string>
+    <string name="settings_autobackup_keep_n">Хранить %1$d</string>
+    <string name="settings_quarantine_title">Изолированные битые записи (%1$d)</string>
+    <string name="settings_quarantine_subtitle">Повреждённые JSON-строки изолированы при запуске · Нажмите для очистки</string>
+    <string name="settings_clear_cache_title">Очистить кэш</string>
+    <string name="settings_clear_cache_subtitle">Удалить временные экспорты и кэш вложений</string>
+    <string name="settings_wipe_title">Стереть все локальные данные</string>
+    <string name="settings_wipe_subtitle">Безвозвратно удалить чаты, ключи, задачи и настройки</string>
+    <string name="settings_wipe_dialog_title">Стереть все локальные данные?</string>
+    <string name="settings_wipe_dialog_body">Все сохранённые чаты, задачи по расписанию, настройки и зашифрованные API-ключи будут безвозвратно удалены с устройства.</string>
+    <string name="settings_wipe_confirm">Удалить всё</string>
+    <string name="settings_footer">Agent Mesh Android · Roboto &amp; JetBrains Mono\nКлючи зашифрованы через DataStore + Tink (Android Keystore)</string>
+
+    <!-- MCP и локальный браузер -->
+    <string name="mcp_sheet_title">MCP-серверы</string>
+    <plurals name="mcp_tools_count">
+        <item quantity="one">%1$d инструмент</item>
+        <item quantity="few">%1$d инструмента</item>
+        <item quantity="many">%1$d инструментов</item>
+        <item quantity="other">%1$d инструментов</item>
+    </plurals>
+    <string name="mcp_tap_to_configure">%1$s · Нажмите для настройки</string>
+    <string name="mcp_policy_title">ПОЛИТИКА ПОДТВЕРЖДЕНИЯ</string>
+    <string name="mcp_policy_readonly">Чтение</string>
+    <string name="mcp_policy_always_ask">Спрашивать</string>
+    <string name="mcp_policy_full_auto">Авто</string>
+    <string name="mcp_save_policy">Сохранить политику</string>
+    <string name="mcp_browser_guardrails_title">ЗАЩИТА ЛОКАЛЬНОГО БРАУЗЕРА</string>
+    <string name="mcp_browser_step_cap">Лимит шагов за ход (%1$d шагов)</string>
+    <string name="mcp_browser_keep_cookies_title">Сохранять cookie после закрытия</string>
+    <string name="mcp_browser_keep_cookies_sub">По умолчанию выкл.: очищает cookie и DOM-хранилище при закрытии браузера</string>
+    <string name="local_models_recommended_badge">Рекомендуется для устройства</string>
+    <string name="local_models_cpu_fallback_title">Активен резервный режим CPU</string>
+
+    <!-- О приложении -->
+    <string name="about_tagline">Ваши чаты, API-ключи, MCP-серверы и задачи хранятся в зашифрованном виде на устройстве. Без сервера разработчика, рекламы и регистрации.</string>
+    <string name="about_badge_local">Локально</string>
+    <string name="about_badge_zero_telemetry">Без телеметрии</string>
+    <string name="about_badge_keystore">Android Keystore</string>
+    <string name="about_section_tip">ПОДДЕРЖАТЬ РАЗРАБОТЧИКА</string>
+    <string name="about_tip_title">Чаевые разработчику</string>
+    <string name="about_tip_subtitle">Полностью добровольные разовые чаевые через Google Play. Все функции уже открыты.</string>
+    <string name="about_section_legal">ПРАВОВАЯ ИНФОРМАЦИЯ И ЛИЦЕНЗИИ</string>
+    <string name="about_privacy_title">Политика конфиденциальности</string>
+    <string name="about_contact_title">Контакты и поддержка</string>
+    <string name="about_licenses_title">Лицензии открытого ПО</string>
+    <string name="about_licenses_subtitle">%1$d библиотек и встроенных шрифтов (Apache 2.0, BSD-2, SIL OFL)</string>
+    <string name="about_model_licenses_title">Лицензии локальных моделей</string>
+    <string name="about_model_licenses_body">Загружаемые модели .litertlm регулируются лицензиями авторов (Qwen 2.5: Apache-2.0; Gemma 3: Условия Gemma; Llama 3.2: Llama Community License).</string>
+
+    <!-- Локальный браузер (mcp://device.browser) -->
+    <string name="browser_pill_action_needed">Требуется действие · %1$s</string>
+    <string name="browser_pill_takeover">Управление у вас · %1$s</string>
+    <string name="browser_pill_browsing">Агент в браузере · %1$s</string>
+    <string name="browser_domain_approval_title">Разрешить переход в браузере?</string>
+    <string name="browser_allow_once">Один раз</string>
+    <string name="browser_allow_session">На сессию</string>
+    <string name="browser_take_over">Перехватить</string>
+    <string name="browser_resume_agent">Продолжить агента</string>
+    <string name="browser_stop_and_close">Стоп и закрыть</string>
+    <string name="browser_banner_needs_action">Обнаружен вход или CAPTCHA — нажмите «Перехватить», чтобы завершить вручную.</string>
+    <string name="browser_banner_takeover">Вы управляете браузером. Нажмите «Продолжить агента», когда будете готовы.</string>
+</resources>

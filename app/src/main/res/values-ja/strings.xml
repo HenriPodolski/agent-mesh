@@ -1,0 +1,237 @@
+<resources>
+    <!-- ブランドとアプリ -->
+    <string name="app_name">Agent Mesh</string>
+
+    <!-- 共通アクション -->
+    <string name="action_cancel">キャンセル</string>
+    <string name="action_save">保存</string>
+    <string name="action_delete">削除</string>
+    <string name="action_close">閉じる</string>
+    <string name="action_back">戻る</string>
+    <string name="action_retry">再試行</string>
+    <string name="action_copy">コピー</string>
+    <string name="action_share">共有</string>
+    <string name="action_refresh">更新</string>
+    <string name="action_add">追加</string>
+    <string name="action_deny">拒否</string>
+    <string name="action_view">表示</string>
+    <string name="status_auto">自動</string>
+
+    <!-- ナビゲーションとトップバー -->
+    <string name="nav_new_chat">新しいチャット</string>
+    <string name="nav_planned_tasks">予定タスク</string>
+    <string name="nav_settings">設定</string>
+    <string name="nav_about">このアプリについて</string>
+    <string name="cd_open_drawer">ナビゲーションメニューを開く</string>
+    <string name="cd_close_drawer">メニューを閉じる</string>
+    <string name="cd_enable_incognito">シークレットチャットを有効にする</string>
+    <string name="cd_disable_incognito">シークレットチャットを無効にする</string>
+    <string name="cd_new_chat">新しいチャット</string>
+
+    <!-- 履歴ドロワー -->
+    <string name="drawer_tagline">BYOK · ローカル · MCP</string>
+    <string name="drawer_active_tasks">%1$d 件有効</string>
+    <string name="drawer_search_placeholder">チャットやメッセージを検索…</string>
+    <string name="drawer_pinned">ピン留め</string>
+    <string name="drawer_today">今日</string>
+    <string name="drawer_yesterday">昨日</string>
+    <string name="drawer_previous_7_days">過去7日間</string>
+    <string name="drawer_no_chats">保存されたチャットはありません</string>
+    <string name="drawer_no_matching_threads">一致するスレッドがありません</string>
+    <string name="drawer_scheduled_badge">定期実行</string>
+    <string name="drawer_rename_thread">スレッド名を変更</string>
+    <string name="drawer_pin">ピン留め</string>
+    <string name="drawer_unpin">ピン留めを解除</string>
+    <string name="drawer_rename">名前を変更</string>
+    <string name="cd_thread_actions">スレッド操作</string>
+    <string name="cd_clear_search">検索をクリア</string>
+    <plurals name="drawer_mcp_servers_ready">
+        <item quantity="other">%1$d 件のMCPサーバーが利用可能</item>
+    </plurals>
+
+    <!-- 空のチャットとスターター -->
+    <string name="empty_tagline">ネイティブMCPツールとバックグラウンドタスクを備えた、プライベートなBYOK＆オンデバイスAI。</string>
+    <string name="empty_incognito_badge">シークレット · 履歴に保存されません</string>
+    <string name="starter_github_label">MCPでGitHub PRを確認</string>
+    <string name="starter_github_prompt">オープン中のGitHubプルリクエストを確認し、失敗しているチェックを要約してください。</string>
+    <string name="starter_briefing_label">毎日のブリーフィングを予約</string>
+    <string name="starter_briefing_prompt">カレンダーの予定と主要ニュースをまとめた毎朝のブリーフィングを設定してください。</string>
+    <string name="starter_local_label">ローカルモデルをオフラインで試す</string>
+    <string name="starter_local_prompt">LiteRT-LMがAndroid上で量子化モデルをオフライン実行する仕組みを3点に要約してください。</string>
+
+    <!-- オフラインバナーと入力欄 -->
+    <string name="offline_banner">オフライン · デバイス上でローカル実行中</string>
+    <string name="composer_placeholder">Agent Mesh にメッセージ…</string>
+    <string name="composer_mcp_count">MCP · %1$d</string>
+    <string name="composer_mcp_off">MCP · オフ</string>
+    <string name="cd_attach">写真またはファイルを添付</string>
+    <string name="cd_send">メッセージを送信</string>
+    <string name="cd_stop_generation">生成を停止</string>
+    <string name="context_budget_warning">コンテキスト使用率 %1$d%%（約 %2$dk / %3$dk トークン）· 途中で切れる場合は新規スレッドを作成</string>
+
+    <!-- 添付シート -->
+    <string name="attach_title">メッセージに添付</string>
+    <string name="attach_subtitle">画像は端末内で縮小され、PDFやテキストは送信前にローカルで抽出されます。</string>
+    <string name="attach_photos_title">フォトライブラリ</string>
+    <string name="attach_photos_subtitle">AndroidフォトピッカーからJPEG、PNG、WebPを選択</string>
+    <string name="attach_camera_title">写真を撮る</string>
+    <string name="attach_camera_subtitle">ビジョン対応モデル用にカメラで撮影</string>
+    <string name="attach_doc_title">ドキュメントまたはコード</string>
+    <string name="attach_doc_subtitle">PDF、TXT、Markdown、CSV、JSON、Kotlin、Python…</string>
+
+    <!-- アクティブチャットとリッチブロック -->
+    <string name="chat_jump_to_bottom">最新へ移動</string>
+    <string name="chat_generating">生成中…</string>
+    <string name="chat_edit_message_title">メッセージを編集して分岐</string>
+    <string name="chat_edit_message_subtitle">編集すると、このスレッド内の以降の返信が置き換わります。</string>
+    <string name="chat_save_and_send">保存して送信</string>
+    <string name="chat_thinking_active">思考中…（%1$d秒）</string>
+    <string name="chat_thought_seconds">%1$d秒間思考しました</string>
+    <string name="chat_tool_approval_title">ツールの実行を許可しますか？</string>
+    <string name="chat_tool_approval_destructive">重要な操作を許可しますか？</string>
+    <string name="chat_approve_once">今回のみ許可</string>
+    <string name="chat_always_allow_thread">常に許可</string>
+    <string name="chat_tool_args">引数</string>
+    <string name="chat_tool_output">出力</string>
+    <string name="cd_edit_branch">メッセージを編集して分岐</string>
+    <string name="cd_regenerate">回答を再生成</string>
+    <string name="cd_export_markdown">スレッドをMarkdownでエクスポート</string>
+    <string name="code_fullscreen_expand">コードを全画面表示</string>
+
+    <!-- モデル選択 -->
+    <string name="models_sheet_title">モデルとランタイム</string>
+    <string name="models_offline_mode">オフラインモード</string>
+    <string name="models_cloud_count">クラウド %1$d 件</string>
+    <string name="models_extended_thinking">拡張思考</string>
+    <string name="models_mcp_tools">MCPツール</string>
+    <string name="models_search_placeholder">モデルを検索（例: claude, gemini, gpt, qwen）…</string>
+    <string name="models_section_local">オンデバイス（ローカル）</string>
+    <string name="models_section_cloud">クラウド（BYOK · %1$d）</string>
+    <string name="models_no_results">一致するモデルがありません</string>
+    <string name="models_manage_providers">プロバイダーとローカルモデルを管理</string>
+
+    <!-- 予定タスク -->
+    <string name="tasks_header_workmanager">Android WorkManager · %1$d 件有効</string>
+    <string name="tasks_tap_for_log">カードをタップして実行ログを表示</string>
+    <string name="tasks_single_thread_badge">単一スレッド</string>
+    <string name="tasks_last_run">最終実行: %1$s</string>
+    <string name="tasks_run_now">今すぐ実行</string>
+    <string name="tasks_running">実行中…</string>
+    <string name="tasks_new_task">新規タスク</string>
+    <string name="tasks_run_log_title">実行ログ</string>
+    <string name="tasks_duration">所要時間</string>
+    <string name="tasks_tokens">トークン数</string>
+    <string name="tasks_tool_trace">MCPツール履歴</string>
+    <string name="tasks_summary_output">出力サマリー</string>
+    <string name="tasks_open_full_thread">スレッド全体を開く</string>
+    <string name="tasks_create_title">予定タスクを作成</string>
+    <string name="tasks_field_title">タスク名</string>
+    <string name="tasks_field_prompt">自律実行プロンプト</string>
+    <string name="tasks_field_prompt_placeholder">エージェントに自律実行させたい内容を入力</string>
+    <string name="tasks_section_cadence">実行スケジュール</string>
+    <string name="tasks_section_model">モデル</string>
+    <string name="tasks_section_mcp">MCPツール</string>
+    <string name="tasks_section_delivery">出力先スレッド</string>
+    <string name="tasks_delivery_new_thread">実行ごとに新規スレッド</string>
+    <string name="tasks_delivery_single_thread">1つのスレッドに追記</string>
+    <string name="tasks_delivery_single_hint">毎回の結果を同じ定期スレッドに追記し、履歴をすっきり保ちます。</string>
+    <string name="tasks_delivery_auto_create">初回実行時に自動作成</string>
+    <string name="tasks_require_charging">充電中のみ</string>
+    <string name="tasks_require_wifi">無制限Wi-Fi</string>
+    <string name="tasks_schedule_button">タスクを予約</string>
+
+    <!-- 設定 -->
+    <string name="settings_group_models">モデルと接続</string>
+    <string name="settings_byok_title">BYOKプロバイダー</string>
+    <string name="settings_byok_empty">未設定 · タップして追加</string>
+    <string name="settings_byok_configured">%1$d 件設定済み · %2$s</string>
+    <string name="settings_mcp_title">MCPサーバー</string>
+    <string name="settings_mcp_subtitle">%1$d 件有効 · 内蔵およびリモート HTTP/SSE</string>
+    <string name="settings_local_models_title">ローカル・オンデバイスモデル</string>
+    <string name="settings_local_models_subtitle">空きRAM %1$s / %2$s GB · %3$d 件インストール済み</string>
+    <string name="settings_system_prompt_title">デフォルト・システムプロンプト</string>
+    <string name="settings_system_prompt_subtitle">アシスタントへの基本指示をカスタマイズ</string>
+
+    <string name="settings_group_appearance">外観とルーティング</string>
+    <string name="settings_theme_title">テーマ</string>
+    <string name="settings_theme_system">システム</string>
+    <string name="settings_theme_light">ライト</string>
+    <string name="settings_theme_dark">ダーク</string>
+    <string name="settings_dynamic_color_title">ダイナミックカラー（Material You）</string>
+    <string name="settings_dynamic_color_subtitle">Alabaster &amp; Glacier パレットを保つため初期設定はオフ</string>
+    <string name="settings_prose_scale_title">チャット本文の文字サイズ</string>
+    <string name="settings_context_cap_title">チャットごとのコンテキスト上限</string>
+    <string name="settings_context_cap_subtitle">上限を超えると古い履歴から自動的にトリミングします</string>
+    <string name="settings_simulate_offline_title">オフラインモードをシミュレート</string>
+    <string name="settings_offline_online_sub">オンライン中 · オンにしてローカル動作をテスト</string>
+    <string name="settings_offline_offline_sub">現在ネットワークはオフラインです</string>
+
+    <string name="settings_group_privacy">プライバシーとデータ</string>
+    <string name="settings_export_title">チャットとタスクをエクスポート</string>
+    <string name="settings_export_subtitle">ローカル会話とタスクをJSON出力（APIキーは除外）</string>
+    <string name="settings_autobackup_title">自動ローカルバックアップ（.zip）</string>
+    <string name="settings_autobackup_empty_sub">Android SAFで保存先フォルダを選ぶと毎日.zipバックアップを作成します</string>
+    <string name="settings_autobackup_folder_sub">フォルダ: %1$s</string>
+    <string name="settings_autobackup_folder_last_sub">フォルダ: %1$s · 最終: %2$s</string>
+    <string name="settings_autobackup_choose_folder">フォルダを選択</string>
+    <string name="settings_autobackup_change_folder">フォルダを変更</string>
+    <string name="settings_autobackup_now">今すぐバックアップ</string>
+    <string name="settings_autobackup_keep_n">最新 %1$d 件保持</string>
+    <string name="settings_quarantine_title">隔離された破損レコード（%1$d件）</string>
+    <string name="settings_quarantine_subtitle">不正なJSON行を起動時に安全に隔離しました · タップして消去</string>
+    <string name="settings_clear_cache_title">キャッシュを消去</string>
+    <string name="settings_clear_cache_subtitle">一時エクスポートと添付ファイルキャッシュを削除</string>
+    <string name="settings_wipe_title">すべてのローカルデータを消去</string>
+    <string name="settings_wipe_subtitle">スレッド、キー、タスク、設定を完全に削除します</string>
+    <string name="settings_wipe_dialog_title">すべてのローカルデータを消去しますか？</string>
+    <string name="settings_wipe_dialog_body">保存された会話、予定タスク、設定、暗号化されたAPIキーがこの端末から完全に削除されます。</string>
+    <string name="settings_wipe_confirm">すべて消去</string>
+    <string name="settings_footer">Agent Mesh Android · Roboto &amp; JetBrains Mono\nキーは DataStore + Tink（Android Keystore）で暗号化</string>
+
+    <!-- MCPとローカルブラウザ -->
+    <string name="mcp_sheet_title">MCPサーバー</string>
+    <plurals name="mcp_tools_count">
+        <item quantity="other">%1$d ツール</item>
+    </plurals>
+    <string name="mcp_tap_to_configure">%1$s · タップして設定</string>
+    <string name="mcp_policy_title">ツール承認ポリシー</string>
+    <string name="mcp_policy_readonly">読取のみ</string>
+    <string name="mcp_policy_always_ask">毎回確認</string>
+    <string name="mcp_policy_full_auto">全自動</string>
+    <string name="mcp_save_policy">承認ポリシーを保存</string>
+    <string name="mcp_browser_guardrails_title">ローカルブラウザの安全制限</string>
+    <string name="mcp_browser_step_cap">1ターンあたりのステップ上限（%1$d ステップ）</string>
+    <string name="mcp_browser_keep_cookies_title">終了時にセッションCookieを保持</string>
+    <string name="mcp_browser_keep_cookies_sub">初期設定はオフ：シートを閉じるとCookieとDOMストレージを消去します</string>
+    <string name="local_models_recommended_badge">この端末におすすめ</string>
+    <string name="local_models_cpu_fallback_title">CPUフォールバック動作中</string>
+
+    <!-- このアプリについて -->
+    <string name="about_tagline">チャット履歴、APIキー、MCPサーバー、予定タスクはすべて端末内で暗号化保存されます。開発者サーバー・広告・アカウント登録は不要です。</string>
+    <string name="about_badge_local">ローカル優先</string>
+    <string name="about_badge_zero_telemetry">テレメトリなし</string>
+    <string name="about_badge_keystore">Android Keystore</string>
+    <string name="about_section_tip">開発者を応援</string>
+    <string name="about_tip_title">開発者にチップを送る</string>
+    <string name="about_tip_subtitle">Google Play経由の100%任意の一回限りのチップです。すべての機能は最初から利用できます。</string>
+    <string name="about_section_legal">法的情報・ライセンス</string>
+    <string name="about_privacy_title">プライバシーポリシー</string>
+    <string name="about_contact_title">お問い合わせ・サポート</string>
+    <string name="about_licenses_title">オープンソースライセンス</string>
+    <string name="about_licenses_subtitle">%1$d 件のライブラリおよび同梱フォント（Apache 2.0、BSD-2、SIL OFL）</string>
+    <string name="about_model_licenses_title">オンデバイスモデルのライセンス</string>
+    <string name="about_model_licenses_body">ダウンロード可能な .litertlm モデルには各提供元のライセンスが適用されます（Qwen 2.5: Apache-2.0、Gemma 3: Gemma利用規約、Llama 3.2: Llamaコミュニティライセンス）。</string>
+
+    <!-- ローカルブラウザ (mcp://device.browser) -->
+    <string name="browser_pill_action_needed">操作が必要です · %1$s</string>
+    <string name="browser_pill_takeover">手動操作中 · %1$s</string>
+    <string name="browser_pill_browsing">エージェントが閲覧中 · %1$s</string>
+    <string name="browser_domain_approval_title">ブラウザでの移動を許可しますか？</string>
+    <string name="browser_allow_once">今回のみ</string>
+    <string name="browser_allow_session">セッション中</string>
+    <string name="browser_take_over">手動で操作</string>
+    <string name="browser_resume_agent">エージェントを再開</string>
+    <string name="browser_stop_and_close">停止して閉じる</string>
+    <string name="browser_banner_needs_action">ログインまたはCAPTCHAを検出しました。「手動で操作」をタップして完了してください。</string>
+    <string name="browser_banner_takeover">手動で操作できます。完了したら「エージェントを再開」をタップしてください。</string>
+</resources>

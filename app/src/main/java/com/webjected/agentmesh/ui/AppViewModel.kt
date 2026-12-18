@@ -1,0 +1,1879 @@
+package com.webjected.agentmesh.ui
+
+import android.app.Activity
+import android.content.Context
+import android.net.Uri
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import androidx.work.WorkInfo
+import androidx.work.WorkManager
+import com.webjected.agentmesh.data.attachments.AttachmentManager
+import com.webjected.agentmesh.data.attachments.ContextBudgetEstimator
+import com.webjected.agentmesh.data.attachments.PendingAttachment
+import com.webjected.agentmesh.data.billing.TipJarBillingManager
+import com.webjected.agentmesh.data.billing.TipJarState
+import com.webjected.agentmesh.data.browser.BrowserSessionState
+import com.webjected.agentmesh.data.browser.DeviceBrowserController
+import com.webjected.agentmesh.data.browser.DomainApprovalDecision
+import com.webjected.agentmesh.data.chat.ActiveStreamState
+import com.webjected.agentmesh.data.chat.ChatSessionManager
+import com.webjected.agentmesh.data.chat.IncognitoMessage
+import com.webjected.agentmesh.data.chat.PersistedToolCall
+import com.webjected.agentmesh.data.export.AutoBackupScheduler
+import com.webjected.agentmesh.data.export.DataExportManager
+import com.webjected.agentmesh.data.local.db.AgentMeshDatabase
+import com.webjected.agentmesh.data.local.db.ConversationEntity
+import com.webjected.agentmesh.data.local.db.DatabaseSeeder
+import com.webjected.agentmesh.data.local.db.LocalModelEntity
+import com.webjected.agentmesh.data.local.db.McpServerEntity
+import com.webjected.agentmesh.data.local.db.MessageEntity
+import com.webjected.agentmesh.data.local.db.ProviderConfigEntity
+import com.webjected.agentmesh.data.local.db.ScheduledTaskEntity
+import com.webjected.agentmesh.data.local.db.TaskRunLogEntity
+import com.webjected.agentmesh.data.local.llm.DeviceMemoryMonitor
+import com.webjected.agentmesh.data.local.llm.LiteRtLmClient
+import com.webjected.agentmesh.data.local.llm.LocalModelManager
+import com.webjected.agentmesh.data.local.llm.ModelDownloadWorker
+import com.webjected.agentmesh.data.local.prefs.SettingsDataStore
+import com.webjected.agentmesh.data.local.resilience.TolerantJson
+import com.webjected.agentmesh.data.local.prefs.UserSettings
+import com.webjected.agentmesh.data.local.security.KeyVault
+import com.webjected.agentmesh.data.local.security.KeyVaultKeys
+import com.webjected.agentmesh.data.mcp.McpManager
+import com.webjected.agentmesh.data.mcp.PendingToolApproval
+import com.webjected.agentmesh.data.mcp.StreamableHttpMcpTransport
+import com.webjected.agentmesh.data.mcp.ToolApprovalDecision
+import com.webjected.agentmesh.data.network.NetworkMonitor
+import com.webjected.agentmesh.data.remote.auth.OpenRouterAuthResult
+import com.webjected.agentmesh.data.remote.auth.OpenRouterOAuthManager
+import com.webjected.agentmesh.data.remote.llm.EndpointAutoDetector
+import com.webjected.agentmesh.data.remote.llm.LlmProviderType
+import com.webjected.agentmesh.data.remote.llm.OpenAiCompatibleLlmClient
+import com.webjected.agentmesh.data.remote.llm.ProviderNetworkOptions
+import com.webjected.agentmesh.data.worker.TaskScheduler
+import com.webjected.agentmesh.data.worker.TaskToolTraceRecord
+import dagger.hilt.android.qualifiers.ApplicationContext
+import com.webjected.agentmesh.ui.model.AppDestination
+import com.webjected.agentmesh.ui.model.AppUiState
+import com.webjected.agentmesh.ui.model.AttachmentChipUi
+import com.webjected.agentmesh.ui.model.ByokPreset
+import com.webjected.agentmesh.ui.model.ByokProviderUi
+import com.webjected.agentmesh.ui.model.ChatMessageUi
+import com.webjected.agentmesh.ui.model.ChatThreadUi
+import com.webjected.agentmesh.ui.model.ErrorAction
+import com.webjected.agentmesh.ui.model.ErrorActionType
+import com.webjected.agentmesh.ui.model.McpFormFeedback
+import com.webjected.agentmesh.ui.model.McpPermissionMode
+import com.webjected.agentmesh.ui.model.McpServerUi
+import com.webjected.agentmesh.ui.model.MessageRole
+import com.webjected.agentmesh.ui.model.MockSeedData
+import com.webjected.agentmesh.ui.model.ModelOptionUi
+import com.webjected.agentmesh.ui.model.ModelRuntime
+import com.webjected.agentmesh.ui.model.ProviderFormFeedback
+import com.webjected.agentmesh.ui.model.ScheduledTaskUi
+import com.webjected.agentmesh.ui.model.TaskRunLogUi
+import com.webjected.agentmesh.ui.model.TaskToolTraceUi
+import com.webjected.agentmesh.ui.model.ThreadGroup
+import com.webjected.agentmesh.ui.model.ToolCallStatus
+import com.webjected.agentmesh.ui.model.ToolCallUi
+import com.webjected.agentmesh.ui.theme.ThemeMode
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
+import java.text.SimpleDateFormat
+import java.util.Calendar
+import java.util.Date
+import java.util.Locale
+import java.util.UUID
+import javax.inject.Inject
+
+sealed interface AppUiEvent {
+    data class Snackbar(val message: String) : AppUiEvent
+    data class ShareText(val text: String, val subject: String = "Agent Mesh") : AppUiEvent
+    data class ShareFile(val uri: Uri, val mimeType: String, val title: String) : AppUiEvent
+    data class OpenUrl(val url: String) : AppUiEvent
+}
+
+private data class LocalUiOverrides(
+    val destination: AppDestination = AppDestination.EMPTY_CHAT,
+    val activeThreadId: String = "",
+    val isIncognito: Boolean = false,
+    val composerText: String = "",
+    val pendingAttachments: List<PendingAttachment> = emptyList(),
+    val drawerSearchQuery: String = "",
+    val expandedThinkingIds: Set<String> = emptySet(),
+    val expandedToolIds: Set<String> = emptySet(),
+    val providerStatusNotes: Map<String, String> = emptyMap(),
+    val providerFormFeedback: ProviderFormFeedback = ProviderFormFeedback(),
+    val mcpFormFeedback: McpFormFeedback = McpFormFeedback(),
+    val runningTaskIds: Set<String> = emptySet(),
+    val downloadingProgress: Map<String, Float> = emptyMap(),
+    val huggingFaceTokenDraft: String = "",
+    val pendingSettingsSheet: String? = null,
+    val highlightedProviderId: String? = null,
+    val showModelSelectorSheet: Boolean = false,
+)
+
+@OptIn(ExperimentalCoroutinesApi::class)
+@HiltViewModel
+class AppViewModel @Inject constructor(
+    @param:ApplicationContext private val appContext: Context,
+    private val database: AgentMeshDatabase,
+    private val keyVault: KeyVault,
+    private val settingsDataStore: SettingsDataStore,
+    private val networkMonitor: NetworkMonitor,
+    private val openAiClient: OpenAiCompatibleLlmClient,
+    private val endpointAutoDetector: EndpointAutoDetector,
+    private val openRouterOAuthManager: OpenRouterOAuthManager,
+    private val mcpManager: McpManager,
+    private val attachmentManager: AttachmentManager,
+    private val taskScheduler: TaskScheduler,
+    private val localModelManager: LocalModelManager,
+    private val deviceMemoryMonitor: DeviceMemoryMonitor,
+    private val liteRtLmClient: LiteRtLmClient,
+    private val tipJarBillingManager: TipJarBillingManager,
+    private val chatSessionManager: ChatSessionManager,
+    val browserController: DeviceBrowserController,
+    private val dataExportManager: DataExportManager,
+    private val autoBackupScheduler: AutoBackupScheduler,
+    private val tolerantJson: TolerantJson,
+    private val json: Json,
+) : ViewModel() {
+
+    private val localState = MutableStateFlow(LocalUiOverrides())
+
+    private val _events = MutableSharedFlow<AppUiEvent>(extraBufferCapacity = 8)
+    val events: SharedFlow<AppUiEvent> = _events.asSharedFlow()
+
+    private val searchQueryFlow = MutableStateFlow("")
+    private val activeThreadIdFlow = MutableStateFlow("")
+
+    private val conversationsFlow = searchQueryFlow.flatMapLatest { raw ->
+        val q = raw.trim()
+        if (q.isEmpty()) {
+            database.conversationDao().observeAll()
+        } else {
+            val ftsToken = q.replace(Regex("[^\\p{L}\\p{N}_ ]"), " ")
+                .trim()
+                .split(Regex("\\s+"))
+                .filter { it.isNotBlank() }
+                .joinToString(" ") { "$it*" }
+            if (ftsToken.isBlank()) {
+                database.conversationDao().observeAll()
+            } else {
+                database.conversationDao().search(likeQuery = q, ftsQuery = ftsToken)
+            }
+        }
+    }
+
+    private val activeRoomMessagesFlow = activeThreadIdFlow.flatMapLatest { threadId ->
+        if (threadId.isBlank() || threadId == ChatSessionManager.INCOGNITO_THREAD_ID) {
+            flowOf(emptyList())
+        } else {
+            database.messageDao().observeByConversation(threadId)
+        }
+    }
+
+    private val persistedConfigsFlow = combine(
+        database.providerConfigDao().observeAll(),
+        keyVault.observeConfiguredKeys(),
+        database.mcpServerDao().observeAll(),
+        database.localModelDao().observeAll(),
+    ) { providers, configuredKeys, mcpServers, localModels ->
+        PersistedConfigs(providers, configuredKeys, mcpServers, localModels)
+    }
+
+    private val tasksFlow = combine(
+        database.scheduledTaskDao().observeAllTasks(),
+        database.scheduledTaskDao().observeAllLogs(),
+    ) { tasks, logs -> tasks to logs }
+
+    private val liveChatFlow = combine(
+        conversationsFlow,
+        activeRoomMessagesFlow,
+        chatSessionManager.activeStream,
+        chatSessionManager.incognitoMessages,
+        chatSessionManager.pendingApproval,
+    ) { conversations, roomMessages, activeStream, incognitoMessages, pendingApproval ->
+        LiveChatSnapshot(conversations, roomMessages, activeStream, incognitoMessages, pendingApproval)
+    }
+
+    val uiState: StateFlow<AppUiState> = combine(
+        localState,
+        settingsDataStore.settingsFlow,
+        networkMonitor.isOnline,
+        persistedConfigsFlow,
+        combine(
+            tasksFlow,
+            liveChatFlow,
+            tipJarBillingManager.state,
+            liteRtLmClient.runtimeStatus,
+            combine(tolerantJson.quarantinedCountFlow, browserController.state) { q, b -> q to b },
+        ) { tasksPair, chat, tipJar, localRuntime, extra ->
+            RuntimeBundle(tasksPair, chat, tipJar, localRuntime, extra.first, extra.second)
+        },
+    ) { local, settings, deviceOnline, configs, runtime ->
+        val tasksPair = runtime.tasksPair
+        val chat = runtime.chat
+        val tipJar = runtime.tipJar
+        val localRuntime = runtime.localRuntime
+        val quarantinedCount = runtime.quarantinedCount
+        val browserState = runtime.browserState
+        val effectiveOffline = !deviceOnline || settings.simulateOfflineMode
+
+        // Only surface providers that the user actually set up
+        val configuredProviders = configs.providers.filter { entity ->
+            val hasKey = configs.configuredKeys.contains(KeyVaultKeys.providerApiKey(entity.id))
+            hasKey || entity.isVerified || entity.id.startsWith("custom_")
+        }
+
+        val memSnapshot = deviceMemoryMonitor.snapshot()
+        val models = buildModelOptions(
+            providers = configuredProviders,
+            configuredKeys = configs.configuredKeys,
+            localModels = configs.localModels,
+            downloadingProgress = local.downloadingProgress,
+            availableRamGb = memSnapshot.availableRamGb,
+            totalRamGb = memSnapshot.totalRamGb,
+        )
+
+        val resolvedModelId = resolveActiveModelId(
+            requestedId = settings.activeModelId,
+            models = models,
+            effectiveOffline = effectiveOffline,
+        )
+
+        val byokProviders = configuredProviders.map { entity ->
+            val hasKey = configs.configuredKeys.contains(KeyVaultKeys.providerApiKey(entity.id))
+            val modelCount = tolerantJson.decodeOrQuarantine<List<String>>(
+                raw = entity.availableModelsJson,
+                sourceTag = "provider_configs.availableModelsJson(${entity.id})",
+                fallback = emptyList(),
+            ).size
+            ByokProviderUi(
+                id = entity.id,
+                name = entity.name,
+                providerType = entity.providerType,
+                baseUrl = entity.baseUrl,
+                defaultBaseUrl = DatabaseSeeder.defaultBaseUrlFor(entity.id).ifBlank { entity.baseUrl },
+                apiKey = if (hasKey) "••••••••••••••••" else "",
+                isConnected = entity.isVerified,
+                supportsCustomBaseUrl = entity.supportsCustomBaseUrl,
+                hasStoredKey = hasKey,
+                isTesting = local.providerFormFeedback.isBusy && local.highlightedProviderId == entity.id,
+                modelCount = modelCount,
+                statusDetail = local.providerStatusNotes[entity.id]
+                    ?: entity.lastLatencyMs?.let { "${it}ms" },
+                supportsOAuthSignIn = entity.id == "openrouter",
+                consoleKeyUrl = consoleKeyUrlFor(entity.id),
+                allowSelfSignedTls = entity.allowSelfSignedTls,
+                forceHttp11 = entity.forceHttp11,
+            )
+        }
+
+        val mcpServers = configs.mcpServers.map { entity ->
+            McpServerUi(
+                id = entity.id,
+                name = entity.name,
+                url = entity.url,
+                toolCount = entity.toolCount,
+                enabled = entity.enabled,
+                isBuiltIn = entity.isBuiltIn,
+                hasStoredToken = configs.configuredKeys.contains(KeyVaultKeys.mcpBearerToken(entity.id)),
+                permissionMode = runCatching { McpPermissionMode.valueOf(entity.permissionMode) }
+                    .getOrDefault(McpPermissionMode.AUTO_READ_ONLY),
+            )
+        }
+
+        val threads = chat.conversations.map { conv ->
+            ChatThreadUi(
+                id = conv.id,
+                title = conv.title,
+                timeLabel = formatRelativeTime(conv.updatedAt),
+                group = classifyThreadGroup(conv.updatedAt),
+                isPinned = conv.isPinned,
+                isScheduled = conv.sourceTaskId != null,
+                messages = emptyList(),
+            )
+        }
+
+        val activeMessages = if (local.isIncognito) {
+            mapIncognitoMessages(
+                messages = chat.incognitoMessages,
+                stream = chat.activeStream,
+                expandedThinkingIds = local.expandedThinkingIds,
+                expandedToolIds = local.expandedToolIds,
+            )
+        } else {
+            mapRoomMessages(
+                messages = chat.roomMessages,
+                stream = chat.activeStream,
+                expandedThinkingIds = local.expandedThinkingIds,
+                expandedToolIds = local.expandedToolIds,
+            )
+        }
+
+        val logsByTask = tasksPair.second.groupBy { it.taskId }
+        val tasks = tasksPair.first.map { task ->
+            val latestLog = logsByTask[task.id]?.firstOrNull()
+            mapTaskEntity(
+                entity = task,
+                latestLog = latestLog,
+                isRunning = local.runningTaskIds.contains(task.id),
+            )
+        }
+
+        val isStreamingCurrent = chat.activeStream?.isStreaming == true &&
+            (
+                (local.isIncognito && chat.activeStream.conversationId == ChatSessionManager.INCOGNITO_THREAD_ID) ||
+                    (!local.isIncognito && chat.activeStream.conversationId == local.activeThreadId)
+                )
+
+        val currentPendingApproval = chat.pendingApproval?.takeIf { approval ->
+            (local.isIncognito && approval.conversationId == ChatSessionManager.INCOGNITO_THREAD_ID) ||
+                (!local.isIncognito && approval.conversationId == local.activeThreadId)
+        }
+
+        val attachmentChips = local.pendingAttachments.map { att ->
+            AttachmentChipUi(
+                id = att.id,
+                name = att.displayName,
+                mimeLabel = att.shortBadge,
+                previewUri = att.previewUri,
+            )
+        }
+
+        val contextBudget = ContextBudgetEstimator.estimate(
+            systemPrompt = settings.defaultSystemPrompt,
+            historyTexts = activeMessages.map { it.text },
+            draftText = local.composerText,
+            pendingAttachments = local.pendingAttachments,
+            toolSchemaChars = if (settings.mcpToolsEnabled) mcpServers.filter { it.enabled }.sumOf { it.toolCount * 240 } else 0,
+            modelId = resolvedModelId,
+            configuredTokenCap = settings.contextTokenCap,
+        )
+
+        AppUiState(
+            destination = local.destination,
+            themeMode = settings.themeMode,
+            dynamicColor = settings.dynamicColor,
+            proseFontScale = settings.proseFontScale,
+            offlineMode = effectiveOffline,
+            simulateOfflineMode = settings.simulateOfflineMode,
+            isDeviceOnline = deviceOnline,
+            isIncognito = local.isIncognito,
+            extendedThinkingEnabled = settings.extendedThinkingEnabled,
+            mcpToolsEnabled = settings.mcpToolsEnabled,
+            systemPrompt = settings.defaultSystemPrompt,
+            contextTokenCap = settings.contextTokenCap,
+            autoBackupEnabled = settings.autoBackupEnabled,
+            autoBackupFolderLabel = settings.autoBackupFolderLabel,
+            autoBackupMaxSnapshots = settings.autoBackupMaxSnapshots,
+            lastAutoBackupLabel = settings.lastAutoBackupAt
+                .takeIf { it > 0L }
+                ?.let(::formatRelativeTime)
+                .orEmpty(),
+            quarantinedRecordsCount = quarantinedCount,
+            browserMaxSteps = settings.browserMaxSteps,
+            browserPersistSessionCookies = settings.browserPersistSessionCookies,
+            browserSessionState = browserState,
+            activeModelId = resolvedModelId,
+            activeThreadId = local.activeThreadId,
+            isStreaming = isStreamingCurrent,
+            composerText = local.composerText,
+            pendingAttachments = attachmentChips,
+            drawerSearchQuery = local.drawerSearchQuery,
+            huggingFaceToken = local.huggingFaceTokenDraft,
+            availableRamGb = memSnapshot.availableRamGb,
+            totalRamGb = memSnapshot.totalRamGb,
+            localRuntimeStatus = localRuntime,
+            models = models,
+            byokProviders = byokProviders,
+            providerFormFeedback = local.providerFormFeedback,
+            mcpServers = mcpServers,
+            mcpFormFeedback = local.mcpFormFeedback,
+            pendingApproval = currentPendingApproval,
+            contextBudget = contextBudget,
+            tipJarState = tipJar,
+            threads = threads,
+            activeMessages = activeMessages,
+            tasks = tasks,
+            starterPrompts = MockSeedData.starterPrompts,
+            pendingSettingsSheet = local.pendingSettingsSheet,
+            highlightedProviderId = local.highlightedProviderId,
+            showModelSelectorSheet = local.showModelSelectorSheet,
+        )
+    }.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5_000),
+        initialValue = AppUiState(
+            destination = AppDestination.EMPTY_CHAT,
+            themeMode = ThemeMode.SYSTEM,
+            models = emptyList(),
+            byokProviders = emptyList(),
+            threads = emptyList(),
+            tasks = emptyList(),
+        ),
+    )
+
+    init {
+        viewModelScope.launch {
+            DatabaseSeeder.ensureSeeded(database, json)
+            database.messageDao().markInterruptedStreamsAborted()
+            backfillCatalogDownloadUrls()
+            cleanupUnconfiguredSeededProviders()
+            val savedHf = keyVault.getSecret(KeyVaultKeys.HF_ACCESS_TOKEN).orEmpty()
+            if (savedHf.isNotBlank()) {
+                localState.update { it.copy(huggingFaceTokenDraft = savedHf) }
+            }
+        }
+        viewModelScope.launch {
+            openRouterOAuthManager.authCodes.collect { code ->
+                completeOpenRouterOAuth(code)
+            }
+        }
+        observeWorkManagerProgress()
+    }
+
+    private suspend fun backfillCatalogDownloadUrls() {
+        val defaultsById = DatabaseSeeder.defaultLocalModels().associateBy { it.id }
+        database.localModelDao().getAllSync().forEach { existing ->
+            val defaultUrl = defaultsById[existing.id]?.downloadUrl
+            if (existing.downloadUrl.isNullOrBlank() && !defaultUrl.isNullOrBlank()) {
+                database.localModelDao().upsert(existing.copy(downloadUrl = defaultUrl))
+            }
+        }
+    }
+
+    private fun observeWorkManagerProgress() {
+        val wm = WorkManager.getInstance(appContext)
+        viewModelScope.launch {
+            wm.getWorkInfosByTagFlow(ModelDownloadWorker.TAG_MODEL_DOWNLOAD).collect { infos ->
+                val progressMap = mutableMapOf<String, Float>()
+                infos.forEach { info ->
+                    val modelTag = info.tags.firstOrNull { it.startsWith("model_id_") }
+                        ?.removePrefix("model_id_") ?: return@forEach
+                    when (info.state) {
+                        WorkInfo.State.ENQUEUED, WorkInfo.State.RUNNING -> {
+                            val p = info.progress.getFloat(ModelDownloadWorker.KEY_PROGRESS, 0.02f)
+                            progressMap[modelTag] = p.coerceIn(0f, 0.99f)
+                        }
+                        WorkInfo.State.FAILED -> {
+                            val err = info.outputData.getString(ModelDownloadWorker.KEY_ERROR)
+                            if (!err.isNullOrBlank()) {
+                                emitSnackbar(err)
+                            }
+                        }
+                        else -> Unit
+                    }
+                }
+                localState.update { it.copy(downloadingProgress = progressMap) }
+            }
+        }
+        viewModelScope.launch {
+            wm.getWorkInfosByTagFlow(TaskScheduler.TAG_MANUAL_TASK).collect { infos ->
+                val running = infos
+                    .filter { it.state == WorkInfo.State.ENQUEUED || it.state == WorkInfo.State.RUNNING }
+                    .mapNotNull { info ->
+                        info.tags.firstOrNull { it.startsWith("task_id_") }?.removePrefix("task_id_")
+                    }
+                    .toSet()
+                localState.update { it.copy(runningTaskIds = running) }
+            }
+        }
+    }
+
+    private suspend fun cleanupUnconfiguredSeededProviders() {
+        val keys = keyVault.observeConfiguredKeys().first()
+        val legacyIds = setOf("openrouter", "anthropic", "gemini", "openai", "custom")
+        database.providerConfigDao().getAllSync().forEach { provider ->
+            val hasKey = keys.contains(KeyVaultKeys.providerApiKey(provider.id))
+            if (provider.id in legacyIds && !hasKey && !provider.isVerified) {
+                database.providerConfigDao().deleteById(provider.id)
+            }
+        }
+    }
+
+    // Actionable Error Recovery Pattern
+    fun handleErrorAction(action: ErrorAction) {
+        when (action.type) {
+            ErrorActionType.OPEN_BYOK_PROVIDERS -> {
+                localState.update {
+                    it.copy(
+                        destination = AppDestination.SETTINGS,
+                        pendingSettingsSheet = "BYOK",
+                        highlightedProviderId = action.targetId,
+                    )
+                }
+            }
+            ErrorActionType.OPEN_MODEL_SELECTOR -> {
+                localState.update { it.copy(showModelSelectorSheet = true) }
+            }
+            ErrorActionType.OPEN_LOCAL_MODELS -> {
+                localState.update {
+                    it.copy(
+                        destination = AppDestination.SETTINGS,
+                        pendingSettingsSheet = "LOCAL_MODELS",
+                    )
+                }
+            }
+            ErrorActionType.OPEN_MCP_SERVERS -> {
+                localState.update {
+                    it.copy(
+                        destination = AppDestination.SETTINGS,
+                        pendingSettingsSheet = "MCP",
+                    )
+                }
+            }
+        }
+    }
+
+    fun consumePendingSettingsSheet() {
+        localState.update { it.copy(pendingSettingsSheet = null) }
+    }
+
+    fun setModelSelectorVisible(visible: Boolean) {
+        if (visible && uiState.value.byokProviders.isEmpty() && uiState.value.models.none { it.installed }) {
+            // Direct shortcut straight to BYOK setup if no provider or local model exists yet
+            localState.update {
+                it.copy(
+                    destination = AppDestination.SETTINGS,
+                    pendingSettingsSheet = "BYOK",
+                )
+            }
+            return
+        }
+        localState.update { it.copy(showModelSelectorSheet = visible) }
+    }
+
+    fun clearProviderFormFeedback() {
+        localState.update {
+            it.copy(
+                providerFormFeedback = ProviderFormFeedback(
+                    closeFormNonce = it.providerFormFeedback.closeFormNonce,
+                ),
+            )
+        }
+    }
+
+    // Unified Add / Edit Provider with Auto-Detection
+    fun connectAndSaveProvider(
+        existingId: String?,
+        preset: ByokPreset,
+        displayName: String,
+        rawBaseUrl: String,
+        newApiKey: String?,
+        forcedProviderType: String?,
+        customModelId: String?,
+        allowSelfSignedTls: Boolean = false,
+        forceHttp11: Boolean = false,
+    ) {
+        viewModelScope.launch {
+            localState.update {
+                it.copy(
+                    providerFormFeedback = it.providerFormFeedback.copy(
+                        isBusy = true,
+                        errorMessage = null,
+                    ),
+                )
+            }
+            try {
+                val targetId = existingId ?: if (preset.allowMultiple) {
+                    "custom_${UUID.randomUUID().toString().take(8)}"
+                } else {
+                    preset.idPrefix
+                }
+
+                val existingEntity = database.providerConfigDao().getById(targetId)
+                val effectiveBaseUrl = rawBaseUrl.trim().ifBlank { preset.defaultBaseUrl }
+                val effectiveKey = when {
+                    !newApiKey.isNullOrBlank() -> newApiKey.trim()
+                    existingId != null -> keyVault.getSecret(KeyVaultKeys.providerApiKey(existingId)).orEmpty()
+                    else -> ""
+                }
+
+                val forcedEnum = forcedProviderType
+                    ?.takeIf { it.isNotBlank() }
+                    ?.let { runCatching { LlmProviderType.valueOf(it) }.getOrNull() }
+                    ?: preset.fixedProtocol?.let { LlmProviderType.valueOf(it) }
+
+                val netOptions = ProviderNetworkOptions(
+                    allowSelfSignedTls = allowSelfSignedTls,
+                    forceHttp11 = forceHttp11,
+                )
+                val detection = endpointAutoDetector.detectAndFetchModels(
+                    rawBaseUrl = effectiveBaseUrl,
+                    apiKey = effectiveKey,
+                    forcedType = forcedEnum,
+                    networkOptions = netOptions,
+                )
+
+                val cleanManualModel = customModelId?.trim().orEmpty()
+
+                if (detection.success || cleanManualModel.isNotEmpty()) {
+                    val existingModels = existingEntity?.availableModelsJson
+                        ?.let { raw -> runCatching { json.decodeFromString<List<String>>(raw) }.getOrNull() }
+                        .orEmpty()
+
+                    val combinedModels = buildList {
+                        if (cleanManualModel.isNotEmpty()) add(cleanManualModel)
+                        addAll(detection.modelIds)
+                        if (isEmpty()) addAll(existingModels)
+                    }.distinct()
+
+                    val finalBaseUrl = detection.resolvedBaseUrl.ifBlank {
+                        EndpointAutoDetector.normalizeInputUrl(effectiveBaseUrl)
+                    }
+                    val finalType = (forcedEnum ?: detection.providerType).name
+                    val finalName = displayName.trim().ifBlank {
+                        existingEntity?.name ?: if (preset == ByokPreset.CUSTOM) {
+                            EndpointAutoDetector.suggestDisplayName(finalBaseUrl, detection.detectedLabel)
+                        } else {
+                            preset.title
+                        }
+                    }
+
+                    if (!newApiKey.isNullOrBlank()) {
+                        keyVault.setSecret(KeyVaultKeys.providerApiKey(targetId), newApiKey.trim())
+                    }
+
+                    database.providerConfigDao().upsert(
+                        ProviderConfigEntity(
+                            id = targetId,
+                            name = finalName,
+                            providerType = finalType,
+                            baseUrl = finalBaseUrl,
+                            availableModelsJson = json.encodeToString(combinedModels),
+                            supportsCustomBaseUrl = preset == ByokPreset.CUSTOM || targetId.startsWith("custom_"),
+                            isVerified = true,
+                            lastLatencyMs = detection.latencyMs.takeIf { it > 0L },
+                            sortOrder = existingEntity?.sortOrder ?: (database.providerConfigDao().getAllSync().size),
+                            allowSelfSignedTls = allowSelfSignedTls,
+                            forceHttp11 = forceHttp11,
+                        ),
+                    )
+
+                    // Auto-activate if user had no active connected model or just added a manual model
+                    val currentActive = uiState.value.activeModel
+                    val currentParsed = ChatSessionManager.parseModelKey(currentActive.id)
+                    val shouldActivate = combinedModels.isNotEmpty() && (
+                        !currentActive.isConfigured ||
+                            cleanManualModel.isNotEmpty() ||
+                            (currentParsed.providerId == targetId && currentParsed.rawModelId !in combinedModels)
+                        )
+                    if (shouldActivate) {
+                        settingsDataStore.setActiveModelId(
+                            ChatSessionManager.buildModelKey(targetId, combinedModels.first()),
+                        )
+                    }
+
+                    val note = if (detection.success) {
+                        "${detection.detectedLabel} · ${detection.latencyMs}ms · ${combinedModels.size} models"
+                    } else {
+                        "Manual override · ${combinedModels.size} models"
+                    }
+                    localState.update {
+                        it.copy(
+                            providerStatusNotes = it.providerStatusNotes + (targetId to note),
+                            providerFormFeedback = ProviderFormFeedback(
+                                isBusy = false,
+                                errorMessage = null,
+                                showManualFallback = false,
+                                closeFormNonce = it.providerFormFeedback.closeFormNonce + 1,
+                            ),
+                        )
+                    }
+                    emitSnackbar("$finalName ready ($note)")
+                } else {
+                    // Detection failed: keep form open, display exact error inline, reveal manual fallback
+                    localState.update {
+                        it.copy(
+                            providerFormFeedback = it.providerFormFeedback.copy(
+                                isBusy = false,
+                                errorMessage = detection.errorMessage ?: "Could not connect to endpoint.",
+                                showManualFallback = true,
+                            ),
+                        )
+                    }
+                }
+            } finally {
+                localState.update {
+                    it.copy(providerFormFeedback = it.providerFormFeedback.copy(isBusy = false))
+                }
+            }
+        }
+    }
+
+    fun deleteByokProvider(providerId: String) {
+        viewModelScope.launch {
+            keyVault.deleteSecret(KeyVaultKeys.providerApiKey(providerId))
+            database.providerConfigDao().deleteById(providerId)
+            localState.update {
+                it.copy(
+                    providerStatusNotes = it.providerStatusNotes - providerId,
+                    providerFormFeedback = ProviderFormFeedback(
+                        closeFormNonce = it.providerFormFeedback.closeFormNonce + 1,
+                    ),
+                )
+            }
+            emitSnackbar("Provider removed")
+        }
+    }
+
+    // One-Tap OpenRouter OAuth PKCE Sign-In
+    fun startOpenRouterSignIn() {
+        val url = openRouterOAuthManager.createAuthorizationUrl()
+        _events.tryEmit(AppUiEvent.OpenUrl(url))
+    }
+
+    private fun completeOpenRouterOAuth(code: String) {
+        viewModelScope.launch {
+            localState.update {
+                it.copy(providerFormFeedback = it.providerFormFeedback.copy(isBusy = true, errorMessage = null))
+            }
+            try {
+                when (val result = openRouterOAuthManager.exchangeCodeForApiKey(code)) {
+                    is OpenRouterAuthResult.Success -> {
+                        keyVault.setSecret(KeyVaultKeys.providerApiKey("openrouter"), result.apiKey)
+                        val baseUrl = ByokPreset.OPENROUTER.defaultBaseUrl
+                        val testResult = openAiClient.testConnectionAndFetchModels(baseUrl, result.apiKey)
+                        val fetchedModels = if (testResult.success && testResult.modelIds.isNotEmpty()) {
+                            testResult.modelIds
+                        } else {
+                            listOf("anthropic/claude-sonnet-4", "google/gemini-2.5-flash", "openai/gpt-4o-mini")
+                        }
+                        database.providerConfigDao().upsert(
+                            ProviderConfigEntity(
+                                id = "openrouter",
+                                name = "OpenRouter",
+                                providerType = "OPENAI_COMPATIBLE",
+                                baseUrl = baseUrl,
+                                availableModelsJson = json.encodeToString(fetchedModels),
+                                supportsCustomBaseUrl = false,
+                                isVerified = true,
+                                lastLatencyMs = testResult.latencyMs,
+                                sortOrder = 0,
+                            ),
+                        )
+                        val preferred = fetchedModels.firstOrNull { it.contains("claude", true) }
+                            ?: fetchedModels.first()
+                        settingsDataStore.setActiveModelId(
+                            ChatSessionManager.buildModelKey("openrouter", preferred),
+                        )
+                        localState.update {
+                            it.copy(
+                                providerStatusNotes = it.providerStatusNotes + (
+                                    "openrouter" to "OpenRouter · ${testResult.latencyMs}ms · ${fetchedModels.size} models"
+                                    ),
+                                providerFormFeedback = ProviderFormFeedback(
+                                    isBusy = false,
+                                    closeFormNonce = it.providerFormFeedback.closeFormNonce + 1,
+                                ),
+                            )
+                        }
+                        emitSnackbar("Signed in with OpenRouter · ${fetchedModels.size} models ready")
+                    }
+                    is OpenRouterAuthResult.Failure -> {
+                        localState.update {
+                            it.copy(
+                                providerFormFeedback = it.providerFormFeedback.copy(
+                                    isBusy = false,
+                                    errorMessage = result.message,
+                                ),
+                            )
+                        }
+                        emitSnackbar(result.message)
+                    }
+                }
+            } finally {
+                localState.update {
+                    it.copy(providerFormFeedback = it.providerFormFeedback.copy(isBusy = false))
+                }
+            }
+        }
+    }
+
+    fun openExternalUrl(url: String) {
+        _events.tryEmit(AppUiEvent.OpenUrl(url))
+    }
+
+    fun navigateTo(destination: AppDestination) {
+        localState.update { it.copy(destination = destination) }
+    }
+
+    fun startNewChat() {
+        chatSessionManager.stopStreaming()
+        if (localState.value.isIncognito) {
+            chatSessionManager.clearIncognito()
+        }
+        activeThreadIdFlow.value = ""
+        localState.update {
+            it.copy(
+                destination = AppDestination.EMPTY_CHAT,
+                activeThreadId = "",
+                composerText = "",
+                pendingAttachments = emptyList(),
+            )
+        }
+    }
+
+    fun selectThread(threadId: String) {
+        activeThreadIdFlow.value = threadId
+        localState.update {
+            it.copy(
+                isIncognito = false,
+                activeThreadId = threadId,
+                destination = AppDestination.ACTIVE_CHAT,
+            )
+        }
+    }
+
+    fun togglePinThread(threadId: String) {
+        viewModelScope.launch {
+            val current = database.conversationDao().getById(threadId) ?: return@launch
+            database.conversationDao().setPinned(threadId, !current.isPinned)
+        }
+    }
+
+    fun renameThread(threadId: String, newTitle: String) {
+        val clean = newTitle.trim()
+        if (clean.isEmpty()) return
+        viewModelScope.launch {
+            database.conversationDao().updateTitle(threadId, clean, System.currentTimeMillis())
+            emitSnackbar("Thread renamed")
+        }
+    }
+
+    fun deleteThread(threadId: String) {
+        viewModelScope.launch {
+            if (chatSessionManager.activeStream.value?.conversationId == threadId) {
+                chatSessionManager.stopStreaming()
+            }
+            database.conversationDao().deleteById(threadId)
+            if (localState.value.activeThreadId == threadId) {
+                activeThreadIdFlow.value = ""
+                localState.update {
+                    it.copy(
+                        activeThreadId = "",
+                        destination = AppDestination.EMPTY_CHAT,
+                    )
+                }
+            }
+            emitSnackbar("Thread deleted")
+        }
+    }
+
+    fun updateDrawerSearch(query: String) {
+        searchQueryFlow.value = query
+        localState.update { it.copy(drawerSearchQuery = query) }
+    }
+
+    fun updateComposerText(text: String) {
+        localState.update { it.copy(composerText = text) }
+    }
+
+    fun openMcpSettings() {
+        localState.update {
+            it.copy(
+                destination = AppDestination.SETTINGS,
+                pendingSettingsSheet = "MCP",
+            )
+        }
+    }
+
+    fun resolveToolApproval(callId: String, decision: ToolApprovalDecision) {
+        chatSessionManager.resolveToolApproval(callId, decision)
+    }
+
+    fun createTempCameraUri(): Uri = attachmentManager.createTempCameraUri()
+
+    fun addImageAttachment(uri: Uri) {
+        viewModelScope.launch {
+            attachmentManager.processImageUri(uri)
+                .onSuccess { attachment ->
+                    localState.update { it.copy(pendingAttachments = it.pendingAttachments + attachment) }
+                }
+                .onFailure { err ->
+                    emitSnackbar(err.message ?: "Could not attach image")
+                }
+        }
+    }
+
+    fun addDocumentAttachment(uri: Uri) {
+        viewModelScope.launch {
+            attachmentManager.processDocumentUri(uri)
+                .onSuccess { attachment ->
+                    localState.update { it.copy(pendingAttachments = it.pendingAttachments + attachment) }
+                    emitSnackbar("Attached ${attachment.displayName}")
+                }
+                .onFailure { err ->
+                    emitSnackbar(err.message ?: "Could not extract document text")
+                }
+        }
+    }
+
+    fun removeAttachment(attachmentId: String) {
+        localState.update { state ->
+            state.copy(pendingAttachments = state.pendingAttachments.filterNot { it.id == attachmentId })
+        }
+    }
+
+    fun selectModel(modelId: String) {
+        val state = uiState.value
+        val model = state.models.firstOrNull { it.id == modelId } ?: return
+        if (state.offlineMode && model.runtime == ModelRuntime.BYOK) {
+            emitSnackbar("Cloud models are unavailable offline")
+            return
+        }
+        viewModelScope.launch {
+            settingsDataStore.setActiveModelId(modelId)
+            emitSnackbar("Active model: ${model.name} (${model.runtime.label})")
+        }
+    }
+
+    fun toggleExtendedThinking() {
+        viewModelScope.launch {
+            settingsDataStore.setExtendedThinking(!uiState.value.extendedThinkingEnabled)
+        }
+    }
+
+    fun toggleMcpTools() {
+        viewModelScope.launch {
+            settingsDataStore.setMcpToolsEnabled(!uiState.value.mcpToolsEnabled)
+        }
+    }
+
+    fun toggleIncognito() {
+        val next = !localState.value.isIncognito
+        chatSessionManager.clearIncognito()
+        activeThreadIdFlow.value = if (next) ChatSessionManager.INCOGNITO_THREAD_ID else ""
+        localState.update {
+            it.copy(
+                isIncognito = next,
+                activeThreadId = if (next) ChatSessionManager.INCOGNITO_THREAD_ID else "",
+                destination = AppDestination.EMPTY_CHAT,
+            )
+        }
+        emitSnackbar(if (next) "Incognito chat enabled (not saved)" else "Incognito chat disabled")
+    }
+
+    fun setThemeMode(mode: ThemeMode) {
+        viewModelScope.launch { settingsDataStore.setThemeMode(mode) }
+    }
+
+    fun toggleDynamicColor() {
+        viewModelScope.launch { settingsDataStore.setDynamicColor(!uiState.value.dynamicColor) }
+    }
+
+    fun setProseFontScale(scale: Float) {
+        viewModelScope.launch { settingsDataStore.setProseFontScale(scale) }
+    }
+
+    fun toggleSimulateOfflineMode() {
+        val next = !uiState.value.simulateOfflineMode
+        viewModelScope.launch {
+            settingsDataStore.setSimulateOffline(next)
+            emitSnackbar(if (next) "Offline simulation enabled" else "Offline simulation disabled")
+        }
+    }
+
+    fun updateSystemPrompt(prompt: String) {
+        viewModelScope.launch {
+            settingsDataStore.setDefaultSystemPrompt(prompt)
+            emitSnackbar("System prompt saved")
+        }
+    }
+
+    fun setContextTokenCap(tokenCap: Int) {
+        viewModelScope.launch {
+            settingsDataStore.setContextTokenCap(tokenCap)
+            val label = if (tokenCap == 0) "Auto (model limit)" else "${tokenCap / 1024}K tokens"
+            emitSnackbar("Per-chat context cap: $label")
+        }
+    }
+
+    fun toggleToolAccordion(messageId: String) {
+        localState.update { state ->
+            val next = if (messageId in state.expandedToolIds) {
+                state.expandedToolIds - messageId
+            } else {
+                state.expandedToolIds + messageId
+            }
+            state.copy(expandedToolIds = next)
+        }
+    }
+
+    fun toggleThinkingAccordion(messageId: String) {
+        localState.update { state ->
+            val next = if (messageId in state.expandedThinkingIds) {
+                state.expandedThinkingIds - messageId
+            } else {
+                state.expandedThinkingIds + messageId
+            }
+            state.copy(expandedThinkingIds = next)
+        }
+    }
+
+    fun handleSendOrStop() {
+        if (uiState.value.isStreaming) {
+            chatSessionManager.stopStreaming()
+            emitSnackbar("Generation stopped")
+            return
+        }
+        val text = localState.value.composerText.trim()
+        if (text.isEmpty() && localState.value.pendingAttachments.isEmpty()) return
+        sendMessage(text)
+    }
+
+    fun sendMessage(rawText: String) {
+        val text = rawText.trim()
+        val attachments = localState.value.pendingAttachments
+        if (text.isEmpty() && attachments.isEmpty()) return
+        val currentUi = uiState.value
+        val model = currentUi.activeModel
+
+        localState.update { it.copy(composerText = "", pendingAttachments = emptyList()) }
+
+        viewModelScope.launch {
+            val threadId = chatSessionManager.sendMessage(
+                existingConversationId = if (currentUi.destination == AppDestination.EMPTY_CHAT) null else currentUi.activeThreadId,
+                prompt = text,
+                attachments = attachments,
+                modelKey = model.id,
+                modelDisplayName = model.shortName,
+                systemPrompt = currentUi.systemPrompt.ifBlank { UserSettings.DEFAULT_SYSTEM_PROMPT },
+                extendedThinking = currentUi.extendedThinkingEnabled,
+                mcpToolsEnabled = currentUi.mcpToolsEnabled,
+                isIncognito = currentUi.isIncognito,
+                isOnline = !currentUi.offlineMode,
+            )
+            activeThreadIdFlow.value = threadId
+            localState.update {
+                it.copy(
+                    activeThreadId = threadId,
+                    destination = AppDestination.ACTIVE_CHAT,
+                )
+            }
+        }
+    }
+
+    fun regenerateLastResponse() {
+        val currentUi = uiState.value
+        val threadId = currentUi.activeThreadId
+        if (threadId.isBlank()) return
+        viewModelScope.launch {
+            chatSessionManager.regenerateLast(
+                conversationId = threadId,
+                modelKey = currentUi.activeModel.id,
+                modelDisplayName = currentUi.activeModel.shortName,
+                systemPrompt = currentUi.systemPrompt.ifBlank { UserSettings.DEFAULT_SYSTEM_PROMPT },
+                extendedThinking = currentUi.extendedThinkingEnabled,
+                mcpToolsEnabled = currentUi.mcpToolsEnabled,
+                isIncognito = currentUi.isIncognito,
+                isOnline = !currentUi.offlineMode,
+            )
+        }
+    }
+
+    fun editUserMessage(messageId: String, newPrompt: String) {
+        val clean = newPrompt.trim()
+        val currentUi = uiState.value
+        if (clean.isEmpty() || currentUi.isIncognito || currentUi.activeThreadId.isBlank()) return
+        viewModelScope.launch {
+            chatSessionManager.editAndBranch(
+                conversationId = currentUi.activeThreadId,
+                messageId = messageId,
+                newPrompt = clean,
+                modelKey = currentUi.activeModel.id,
+                modelDisplayName = currentUi.activeModel.shortName,
+                systemPrompt = currentUi.systemPrompt.ifBlank { UserSettings.DEFAULT_SYSTEM_PROMPT },
+                extendedThinking = currentUi.extendedThinkingEnabled,
+                mcpToolsEnabled = currentUi.mcpToolsEnabled,
+                isOnline = !currentUi.offlineMode,
+            )
+        }
+    }
+
+    fun toggleMcpServer(serverId: String) {
+        viewModelScope.launch {
+            val current = database.mcpServerDao().getAllSync().firstOrNull { it.id == serverId } ?: return@launch
+            database.mcpServerDao().setEnabled(serverId, !current.enabled)
+        }
+    }
+
+    fun setMcpServerEnabled(serverId: String, enabled: Boolean) {
+        viewModelScope.launch {
+            database.mcpServerDao().setEnabled(serverId, enabled)
+        }
+    }
+
+    fun clearMcpFormFeedback() {
+        localState.update {
+            it.copy(mcpFormFeedback = it.mcpFormFeedback.copy(isBusy = false, errorMessage = null))
+        }
+    }
+
+    fun updateMcpPermissionMode(serverId: String, mode: McpPermissionMode) {
+        viewModelScope.launch {
+            val existing = database.mcpServerDao().getAllSync().firstOrNull { it.id == serverId } ?: return@launch
+            database.mcpServerDao().upsert(existing.copy(permissionMode = mode.name))
+            emitSnackbar("${existing.name}: ${mode.label}")
+        }
+    }
+
+    fun saveRemoteMcpServer(
+        existingId: String?,
+        displayName: String,
+        rawUrl: String,
+        bearerToken: String?,
+        permissionMode: McpPermissionMode,
+    ) {
+        viewModelScope.launch {
+            localState.update {
+                it.copy(mcpFormFeedback = it.mcpFormFeedback.copy(isBusy = true, errorMessage = null))
+            }
+            try {
+                val targetId = existingId ?: "mcp_${UUID.randomUUID().toString().take(8)}"
+                val normalizedUrl = StreamableHttpMcpTransport.normalizeMcpUrl(rawUrl)
+                val effectiveToken = when {
+                    !bearerToken.isNullOrBlank() -> bearerToken.trim()
+                    existingId != null -> keyVault.getSecret(KeyVaultKeys.mcpBearerToken(existingId))
+                    else -> null
+                }
+                val hostLabel = runCatching { java.net.URI(normalizedUrl).host.orEmpty() }
+                    .getOrDefault("")
+                    .ifBlank { "MCP Server" }
+                val finalName = displayName.trim().ifBlank { hostLabel }
+
+                val result = mcpManager.testRemoteServer(
+                    serverId = targetId,
+                    serverName = finalName,
+                    rawUrl = normalizedUrl,
+                    bearerToken = effectiveToken,
+                )
+
+                if (result.success) {
+                    if (!bearerToken.isNullOrBlank()) {
+                        keyVault.setSecret(KeyVaultKeys.mcpBearerToken(targetId), bearerToken.trim())
+                    }
+                    database.mcpServerDao().upsert(
+                        McpServerEntity(
+                            id = targetId,
+                            name = finalName,
+                            url = normalizedUrl,
+                            toolCount = result.tools.size,
+                            enabled = true,
+                            isBuiltIn = false,
+                            permissionMode = permissionMode.name,
+                            cachedToolsJson = json.encodeToString(result.tools),
+                            serverInstructions = result.instructions,
+                        ),
+                    )
+                    localState.update {
+                        it.copy(
+                            mcpFormFeedback = McpFormFeedback(
+                                isBusy = false,
+                                errorMessage = null,
+                                closeFormNonce = it.mcpFormFeedback.closeFormNonce + 1,
+                            ),
+                        )
+                    }
+                    emitSnackbar("$finalName connected (${result.protocolLabel} · ${result.tools.size} tools)")
+                } else {
+                    localState.update {
+                        it.copy(
+                            mcpFormFeedback = it.mcpFormFeedback.copy(
+                                isBusy = false,
+                                errorMessage = result.errorMessage ?: "Could not connect to MCP server.",
+                            ),
+                        )
+                    }
+                }
+            } finally {
+                localState.update {
+                    it.copy(mcpFormFeedback = it.mcpFormFeedback.copy(isBusy = false))
+                }
+            }
+        }
+    }
+
+    fun deleteMcpServer(serverId: String) {
+        viewModelScope.launch {
+            keyVault.deleteSecret(KeyVaultKeys.mcpBearerToken(serverId))
+            database.mcpServerDao().deleteById(serverId)
+            localState.update {
+                it.copy(
+                    mcpFormFeedback = McpFormFeedback(
+                        closeFormNonce = it.mcpFormFeedback.closeFormNonce + 1,
+                    ),
+                )
+            }
+            emitSnackbar("MCP server removed")
+        }
+    }
+
+    fun updateHuggingFaceToken(token: String) {
+        localState.update { it.copy(huggingFaceTokenDraft = token) }
+        viewModelScope.launch {
+            keyVault.setSecret(KeyVaultKeys.HF_ACCESS_TOKEN, token)
+        }
+    }
+
+    fun startLocalModelDownload(modelId: String) {
+        val rawId = ChatSessionManager.parseModelKey(modelId).rawModelId
+        if (localState.value.downloadingProgress.containsKey(rawId)) return
+        localModelManager.enqueueDownload(rawId)
+        emitSnackbar("Started background download (see notification for progress)")
+    }
+
+    fun cancelLocalModelDownload(modelId: String) {
+        val rawId = ChatSessionManager.parseModelKey(modelId).rawModelId
+        localModelManager.cancelDownload(rawId)
+        emitSnackbar("Download cancelled")
+    }
+
+    fun importLocalModel(uri: Uri) {
+        viewModelScope.launch {
+            emitSnackbar("Importing local LiteRT-LM model…")
+            localModelManager.importLocalModelUri(uri)
+                .onSuccess { model ->
+                    settingsDataStore.setActiveModelId(ChatSessionManager.buildModelKey("local", model.id))
+                    emitSnackbar("Imported ${model.name} (${model.sizeLabel})")
+                }
+                .onFailure { err ->
+                    emitSnackbar(err.message ?: "Could not import local model file")
+                }
+        }
+    }
+
+    fun deleteLocalModel(modelId: String) {
+        val rawId = ChatSessionManager.parseModelKey(modelId).rawModelId
+        viewModelScope.launch {
+            localModelManager.deleteInstalledModel(rawId)
+            emitSnackbar("Removed local model files from device")
+        }
+    }
+
+    fun toggleTask(taskId: String) {
+        viewModelScope.launch {
+            val task = database.scheduledTaskDao().getTaskById(taskId) ?: return@launch
+            val next = !task.isActive
+            val updated = task.copy(isActive = next, lastRunStatus = if (next) "READY" else "PAUSED")
+            database.scheduledTaskDao().upsertTask(updated)
+            if (next) {
+                taskScheduler.scheduleTask(updated)
+                emitSnackbar("Scheduled: ${task.name}")
+            } else {
+                taskScheduler.cancelScheduled(taskId)
+                emitSnackbar("Paused: ${task.name}")
+            }
+        }
+    }
+
+    fun runTaskNow(taskId: String) {
+        if (taskId in localState.value.runningTaskIds) return
+        viewModelScope.launch {
+            val task = database.scheduledTaskDao().getTaskById(taskId) ?: return@launch
+            taskScheduler.runNow(task)
+            emitSnackbar("Running '${task.name}' in background…")
+        }
+    }
+
+    fun createTask(
+        title: String,
+        prompt: String,
+        scheduleLabel: String,
+        modelLabel: String,
+        mcpServerIds: List<String>,
+        requireCharging: Boolean,
+        requireWifi: Boolean,
+        deliveryMode: String = "NEW_THREAD",
+        targetConversationId: String? = null,
+    ) {
+        viewModelScope.launch {
+            val cadenceType = when {
+                scheduleLabel.startsWith("Hourly", true) -> "HOURLY"
+                scheduleLabel.startsWith("Weekdays", true) -> "WEEKDAYS"
+                scheduleLabel.startsWith("Weekly", true) -> "WEEKLY"
+                scheduleLabel.startsWith("Manual", true) -> "MANUAL"
+                else -> "DAILY"
+            }
+            val resolvedModelKey = uiState.value.models
+                .firstOrNull { it.name.equals(modelLabel, true) || it.shortName.equals(modelLabel, true) || it.id == modelLabel }
+                ?.id
+                ?: uiState.value.activeModelId.ifBlank { modelLabel }
+            val normalizedDelivery = if (deliveryMode.equals("EXISTING_THREAD", ignoreCase = true)) {
+                "EXISTING_THREAD"
+            } else {
+                "NEW_THREAD"
+            }
+            val entity = ScheduledTaskEntity(
+                id = UUID.randomUUID().toString(),
+                name = title,
+                prompt = prompt,
+                modelId = resolvedModelKey,
+                enabledMcpServerIdsJson = json.encodeToString(mcpServerIds),
+                cadenceType = cadenceType,
+                scheduleLabel = scheduleLabel,
+                triggerHour = 8,
+                triggerMinute = 0,
+                requireUnmeteredWifi = requireWifi,
+                requireCharging = requireCharging || resolvedModelKey.startsWith("local::"),
+                deliveryMode = normalizedDelivery,
+                targetConversationId = if (normalizedDelivery == "EXISTING_THREAD") targetConversationId else null,
+                isActive = true,
+                lastRunStatus = "READY",
+            )
+            database.scheduledTaskDao().upsertTask(entity)
+            taskScheduler.scheduleTask(entity)
+            emitSnackbar("Scheduled task saved: $title")
+        }
+    }
+
+    fun shareText(text: String) {
+        _events.tryEmit(AppUiEvent.ShareText(text))
+    }
+
+    fun exportCurrentThreadMarkdown() {
+        val threadId = localState.value.activeThreadId
+        if (threadId.isBlank() || localState.value.isIncognito) {
+            emitSnackbar("Save a conversation first to export as Markdown")
+            return
+        }
+        viewModelScope.launch {
+            val uri = dataExportManager.exportThreadAsMarkdown(threadId)
+            if (uri != null) {
+                _events.tryEmit(AppUiEvent.ShareFile(uri, "text/markdown", "Export Thread (.md)"))
+            } else {
+                emitSnackbar("Could not export thread")
+            }
+        }
+    }
+
+    fun exportAllDataJson() {
+        viewModelScope.launch {
+            val uri = dataExportManager.exportAllAsJson()
+            _events.tryEmit(AppUiEvent.ShareFile(uri, "application/json", "Export Agent Mesh Backup"))
+        }
+    }
+
+    fun setAutoBackupEnabled(enabled: Boolean) {
+        viewModelScope.launch {
+            val current = settingsDataStore.settingsFlow.first()
+            if (enabled && current.autoBackupTreeUri.isBlank()) {
+                emitSnackbar("Choose a backup folder first")
+                return@launch
+            }
+            settingsDataStore.setAutoBackupEnabled(enabled)
+            autoBackupScheduler.syncSchedule(
+                enabled = enabled,
+                hasFolder = current.autoBackupTreeUri.isNotBlank(),
+            )
+            emitSnackbar(
+                if (enabled) "Daily automatic .zip backups enabled"
+                else "Automatic backups paused",
+            )
+        }
+    }
+
+    fun setAutoBackupFolder(treeUri: String, folderLabel: String) {
+        viewModelScope.launch {
+            settingsDataStore.setAutoBackupTree(treeUri, folderLabel)
+            settingsDataStore.setAutoBackupEnabled(true)
+            autoBackupScheduler.syncSchedule(enabled = true, hasFolder = true)
+            emitSnackbar("Auto-backup folder set to $folderLabel")
+        }
+    }
+
+    fun setAutoBackupMaxSnapshots(maxSnapshots: Int) {
+        viewModelScope.launch {
+            settingsDataStore.setAutoBackupMaxSnapshots(maxSnapshots)
+            emitSnackbar("Keeping last $maxSnapshots backup snapshots")
+        }
+    }
+
+    fun runAutoBackupNow() {
+        viewModelScope.launch {
+            val current = settingsDataStore.settingsFlow.first()
+            if (current.autoBackupTreeUri.isBlank()) {
+                emitSnackbar("Choose a backup folder first")
+                return@launch
+            }
+            val result = dataExportManager.createSafZipSnapshot(
+                treeUri = Uri.parse(current.autoBackupTreeUri),
+                maxSnapshots = current.autoBackupMaxSnapshots,
+            )
+            result.fold(
+                onSuccess = { info ->
+                    val prunedSuffix = if (info.prunedCount > 0) " · pruned ${info.prunedCount} old" else ""
+                    emitSnackbar("Saved ${info.fileName}$prunedSuffix")
+                },
+                onFailure = { err ->
+                    emitSnackbar(err.message ?: "Backup failed — try re-selecting the backup folder")
+                },
+            )
+        }
+    }
+
+    fun clearQuarantine() {
+        tolerantJson.clearQuarantine()
+        emitSnackbar("Quarantined corrupt-record log cleared")
+    }
+
+    fun openBrowserSheet() {
+        browserController.openSheet()
+    }
+
+    fun hideBrowserSheet() {
+        browserController.hideSheet()
+    }
+
+    fun takeOverBrowser() {
+        browserController.takeOver()
+    }
+
+    fun resumeBrowserAgent() {
+        browserController.resumeAgent()
+    }
+
+    fun stopAndCloseBrowser() {
+        viewModelScope.launch {
+            browserController.stopAndClose()
+            emitSnackbar("Local browser closed & temporary session cleared")
+        }
+    }
+
+    fun resolveBrowserDomainApproval(requestId: String, decision: DomainApprovalDecision) {
+        browserController.resolveDomainApproval(requestId, decision)
+    }
+
+    fun setBrowserMaxSteps(maxSteps: Int) {
+        viewModelScope.launch {
+            settingsDataStore.setBrowserMaxSteps(maxSteps)
+            emitSnackbar("Local Browser step cap: $maxSteps per turn")
+        }
+    }
+
+    fun setBrowserPersistSessionCookies(persist: Boolean) {
+        viewModelScope.launch {
+            settingsDataStore.setBrowserPersistSessionCookies(persist)
+            emitSnackbar(
+                if (persist) "Session cookies kept when browser closes"
+                else "Cookies & DOM storage cleared on browser close",
+            )
+        }
+    }
+
+    fun clearCache() {
+        viewModelScope.launch {
+            dataExportManager.clearCache()
+            emitSnackbar("Temporary cache cleared")
+        }
+    }
+
+    fun wipeAllLocalData() {
+        viewModelScope.launch {
+            chatSessionManager.clearIncognito()
+            dataExportManager.wipeAllLocalData()
+            activeThreadIdFlow.value = ""
+            localState.value = LocalUiOverrides(destination = AppDestination.EMPTY_CHAT)
+            emitSnackbar("All local chats, tasks, and keys wiped")
+        }
+    }
+
+    fun emitSnackbar(message: String) {
+        _events.tryEmit(AppUiEvent.Snackbar(message))
+    }
+
+    fun refreshTipProducts() {
+        tipJarBillingManager.refreshStoreProducts()
+    }
+
+    fun purchaseTip(activity: Activity?, productId: String) {
+        if (activity == null) {
+            emitSnackbar("Unable to launch Google Play Billing right now.")
+            return
+        }
+        val immediateMsg = tipJarBillingManager.launchTipPurchase(activity, productId)
+        if (!immediateMsg.isNullOrBlank()) {
+            emitSnackbar(immediateMsg)
+        }
+    }
+
+    fun dismissTipThankYou() {
+        tipJarBillingManager.clearThankYouBanner()
+    }
+
+    private fun consoleKeyUrlFor(providerId: String): String? = when (providerId) {
+        "anthropic" -> ByokPreset.ANTHROPIC.consoleKeyUrl
+        "gemini" -> ByokPreset.GEMINI.consoleKeyUrl
+        "openai" -> ByokPreset.OPENAI.consoleKeyUrl
+        "openrouter" -> ByokPreset.OPENROUTER.consoleKeyUrl
+        else -> null
+    }
+
+    private fun buildModelOptions(
+        providers: List<ProviderConfigEntity>,
+        configuredKeys: Set<String>,
+        localModels: List<LocalModelEntity>,
+        downloadingProgress: Map<String, Float>,
+        availableRamGb: Float,
+        totalRamGb: Float,
+    ): List<ModelOptionUi> {
+        val localItems = localModels.map { lm ->
+            val progress = downloadingProgress[lm.id]
+            val reqRam = DeviceMemoryMonitor.parseRamGbFromLabel(lm.ramLabel)
+            val compat = DeviceMemoryMonitor.classifyCompatibility(reqRam, availableRamGb, totalRamGb)
+            ModelOptionUi(
+                id = ChatSessionManager.buildModelKey("local", lm.id),
+                name = lm.name,
+                shortName = lm.shortName,
+                runtime = ModelRuntime.LOCAL,
+                provider = lm.provider,
+                quantization = lm.quantization,
+                ramLabel = lm.ramLabel,
+                speedOrLatency = lm.speedLabel,
+                sizeLabel = lm.sizeLabel,
+                installed = lm.installed,
+                isConfigured = lm.installed,
+                isDownloading = progress != null,
+                downloadProgress = progress ?: 0f,
+                requiresAuth = lm.requiresAuth,
+                authSourceLabel = lm.authSourceLabel,
+                compatibilityLabel = compat,
+            )
+        }
+
+        val cloudItems = providers.flatMap { provider ->
+            val hasKey = configuredKeys.contains(KeyVaultKeys.providerApiKey(provider.id))
+            val isProviderReady = provider.isVerified || hasKey
+            val modelIds = tolerantJson.decodeOrQuarantine<List<String>>(
+                raw = provider.availableModelsJson,
+                sourceTag = "provider_configs.availableModelsJson(${provider.id})",
+                fallback = emptyList(),
+            )
+            val latencyText = provider.lastLatencyMs?.let { "${it}ms" } ?: "Ready"
+            modelIds.map { rawModelId ->
+                val short = formatShortModelName(rawModelId)
+                ModelOptionUi(
+                    id = ChatSessionManager.buildModelKey(provider.id, rawModelId),
+                    name = rawModelId,
+                    shortName = short,
+                    runtime = ModelRuntime.BYOK,
+                    provider = provider.name,
+                    speedOrLatency = latencyText,
+                    installed = true,
+                    isConfigured = isProviderReady,
+                )
+            }
+        }
+
+        return localItems + cloudItems
+    }
+
+    private fun mapRoomMessages(
+        messages: List<MessageEntity>,
+        stream: ActiveStreamState?,
+        expandedThinkingIds: Set<String>,
+        expandedToolIds: Set<String>,
+    ): List<ChatMessageUi> = messages.map { entity ->
+        val isLive = stream != null && stream.assistantMessageId == entity.id
+        val attachments = decodeAttachmentChips(entity.id, entity.attachmentsJson)
+        val persistedTools = if (isLive && stream.toolCalls.isNotEmpty()) {
+            stream.toolCalls
+        } else {
+            decodeToolCalls(entity.toolCallsJson)
+        }
+        val mappedTools = persistedTools.map { tc ->
+            toToolCallUi(tc, expanded = entity.id in expandedToolIds)
+        }
+        ChatMessageUi(
+            id = entity.id,
+            role = if (entity.role == "user") MessageRole.USER else MessageRole.ASSISTANT,
+            text = if (isLive && stream.content.isNotEmpty()) stream.content else entity.content,
+            attachments = attachments,
+            thinkingText = if (isLive && stream.thinkingContent.isNotEmpty()) {
+                stream.thinkingContent
+            } else {
+                entity.thinkingContent
+            },
+            thinkingSeconds = if (isLive && stream.thinkingSeconds != null) {
+                stream.thinkingSeconds
+            } else {
+                entity.thinkingSeconds
+            },
+            thinkingExpanded = entity.id in expandedThinkingIds,
+            toolCalls = mappedTools,
+            telemetry = entity.telemetry,
+            errorMessage = entity.errorMessage,
+            errorAction = ErrorAction.fromStored(entity.errorActionType, entity.errorActionTarget),
+        )
+    }
+
+    private fun mapIncognitoMessages(
+        messages: List<IncognitoMessage>,
+        stream: ActiveStreamState?,
+        expandedThinkingIds: Set<String>,
+        expandedToolIds: Set<String>,
+    ): List<ChatMessageUi> = messages.map { msg ->
+        val isLive = stream != null && stream.assistantMessageId == msg.id
+        val persistedTools = if (isLive && stream.toolCalls.isNotEmpty()) stream.toolCalls else msg.toolCalls
+        ChatMessageUi(
+            id = msg.id,
+            role = if (msg.role == "user") MessageRole.USER else MessageRole.ASSISTANT,
+            text = if (isLive && stream.content.isNotEmpty()) stream.content else msg.content,
+            attachments = msg.attachments.map { att ->
+                AttachmentChipUi(
+                    id = att.id,
+                    name = att.displayName,
+                    mimeLabel = att.shortBadge,
+                    previewUri = att.previewUri,
+                )
+            },
+            thinkingText = if (isLive && stream.thinkingContent.isNotEmpty()) {
+                stream.thinkingContent
+            } else {
+                msg.thinkingContent
+            },
+            thinkingSeconds = if (isLive && stream.thinkingSeconds != null) {
+                stream.thinkingSeconds
+            } else {
+                msg.thinkingSeconds
+            },
+            thinkingExpanded = msg.id in expandedThinkingIds,
+            toolCalls = persistedTools.map { toToolCallUi(it, expanded = msg.id in expandedToolIds) },
+            telemetry = msg.telemetry,
+            errorMessage = msg.errorMessage,
+            errorAction = ErrorAction.fromStored(msg.errorActionType, msg.errorActionTarget),
+        )
+    }
+
+    private fun decodeAttachmentChips(messageId: String, raw: String?): List<AttachmentChipUi> {
+        if (raw.isNullOrBlank()) return emptyList()
+        val rich = runCatching { json.decodeFromString<List<PendingAttachment>>(raw) }.getOrNull()
+        if (rich != null) {
+            return rich.map { att ->
+                AttachmentChipUi(
+                    id = att.id,
+                    name = att.displayName,
+                    mimeLabel = att.shortBadge,
+                    previewUri = att.previewUri,
+                )
+            }
+        }
+        return runCatching { json.decodeFromString<List<String>>(raw) }
+            .getOrDefault(emptyList())
+            .mapIndexed { idx, encoded ->
+                val parts = encoded.split("|")
+                AttachmentChipUi(
+                    id = "${messageId}_att_$idx",
+                    name = parts.getOrElse(0) { encoded },
+                    mimeLabel = parts.getOrElse(1) { "FILE" },
+                )
+            }
+    }
+
+    private fun decodeToolCalls(raw: String?): List<PersistedToolCall> =
+        tolerantJson.decodeOrQuarantine(
+            raw = raw,
+            sourceTag = "messages.toolCallsJson",
+            fallback = emptyList(),
+        )
+
+    private fun toToolCallUi(tc: PersistedToolCall, expanded: Boolean): ToolCallUi {
+        val status = when (tc.status) {
+            "AWAITING_APPROVAL" -> ToolCallStatus.AWAITING_APPROVAL
+            "RUNNING" -> ToolCallStatus.RUNNING
+            "SUCCESS" -> ToolCallStatus.SUCCESS
+            "DENIED" -> ToolCallStatus.DENIED
+            else -> ToolCallStatus.ERROR
+        }
+        return ToolCallUi(
+            uri = tc.serverUri,
+            status = status,
+            latencyLabel = if (tc.latencyMs > 0L) "${tc.latencyMs}ms" else "",
+            expanded = expanded,
+            argsJson = tc.argsJson,
+            resultJson = tc.resultText,
+        )
+    }
+
+    private fun mapTaskEntity(
+        entity: ScheduledTaskEntity,
+        latestLog: TaskRunLogEntity?,
+        isRunning: Boolean,
+    ): ScheduledTaskUi {
+        val mcpIds = tolerantJson.decodeOrQuarantine<List<String>>(
+            raw = entity.enabledMcpServerIdsJson,
+            sourceTag = "scheduled_tasks.enabledMcpServerIdsJson(${entity.id})",
+            fallback = emptyList(),
+        )
+        val parsedTraces = latestLog?.toolTraceJson
+            ?.let { raw ->
+                tolerantJson.decodeOrQuarantine<List<TaskToolTraceRecord>>(
+                    raw = raw,
+                    sourceTag = "task_run_logs.toolTraceJson(${latestLog.id})",
+                    fallback = emptyList(),
+                )
+            }
+            .orEmpty()
+            .map { rec ->
+                TaskToolTraceUi(
+                    toolUri = rec.toolUri,
+                    latencyLabel = if (rec.latencyMs > 0L) "${rec.latencyMs}ms" else "—",
+                    status = rec.status,
+                )
+            }
+        val traceCalls = parsedTraces.ifEmpty {
+            listOf(
+                TaskToolTraceUi(
+                    toolUri = "mcp://${mcpIds.firstOrNull() ?: "builtin"} · ready",
+                    latencyLabel = latestLog?.let { "${it.durationMs}ms" } ?: "—",
+                    status = latestLog?.status ?: "Ready",
+                ),
+            )
+        }
+        return ScheduledTaskUi(
+            id = entity.id,
+            title = entity.name,
+            prompt = entity.prompt,
+            scheduleLabel = entity.scheduleLabel,
+            modelLabel = entity.modelId.substringAfter("::"),
+            mcpServerIds = mcpIds,
+            requireWifi = entity.requireUnmeteredWifi,
+            requireCharging = entity.requireCharging,
+            deliveryMode = entity.deliveryMode,
+            targetConversationId = entity.targetConversationId,
+            isEnabled = entity.isActive,
+            isRunning = isRunning || entity.lastRunStatus == "RUNNING",
+            lastRunLabel = entity.lastRunAt?.let(::formatRelativeTime) ?: "Scheduled",
+            lastStatus = when (entity.lastRunStatus) {
+                "SUCCESS" -> "Success"
+                "FAILED" -> "Failed"
+                "RUNNING" -> "Running"
+                "PAUSED" -> "Paused"
+                else -> "Ready"
+            },
+            runLog = TaskRunLogUi(
+                durationLabel = latestLog?.let { "${"%.1f".format(it.durationMs / 1000f)}s" } ?: "Pending first run",
+                tokenCountLabel = latestLog?.takeIf { it.tokenCount > 0 }?.let { "${it.tokenCount} tokens" } ?: "—",
+                calls = traceCalls,
+                summary = latestLog?.summary?.ifBlank { "Waiting for next WorkManager trigger window." }
+                    ?: "Scheduled via WorkManager. Tap Run Now to execute immediately.",
+                conversationId = latestLog?.conversationId,
+            ),
+        )
+    }
+
+    private fun formatShortModelName(rawModelId: String): String {
+        val cleaned = rawModelId.substringAfterLast('/')
+        return when {
+            cleaned.startsWith("claude-sonnet-4") -> "Claude Sonnet 4"
+            cleaned.startsWith("claude-3-7-sonnet") -> "Claude 3.7"
+            cleaned.startsWith("claude-3-5-haiku") -> "Claude 3.5 Haiku"
+            cleaned.startsWith("gemini-2.5-flash") -> "Gemini 2.5 Flash"
+            cleaned.startsWith("gemini-2.5-pro") -> "Gemini 2.5 Pro"
+            cleaned.length > 20 -> cleaned.take(19) + "…"
+            else -> cleaned
+        }
+    }
+
+    private fun classifyThreadGroup(epochMs: Long): ThreadGroup {
+        val nowCal = Calendar.getInstance()
+        val msgCal = Calendar.getInstance().apply { timeInMillis = epochMs }
+        val sameYear = nowCal.get(Calendar.YEAR) == msgCal.get(Calendar.YEAR)
+        val dayDiff = nowCal.get(Calendar.DAY_OF_YEAR) - msgCal.get(Calendar.DAY_OF_YEAR)
+        return when {
+            sameYear && dayDiff <= 0 -> ThreadGroup.TODAY
+            sameYear && dayDiff == 1 -> ThreadGroup.YESTERDAY
+            else -> ThreadGroup.PREVIOUS_7_DAYS
+        }
+    }
+
+    private fun formatRelativeTime(epochMs: Long): String {
+        val diffMs = System.currentTimeMillis() - epochMs
+        return when {
+            diffMs < 60_000L -> "Just now"
+            diffMs < 3_600_000L -> "${diffMs / 60_000L}m ago"
+            diffMs < 86_400_000L -> SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date(epochMs))
+            else -> SimpleDateFormat("MMM d", Locale.getDefault()).format(Date(epochMs))
+        }
+    }
+
+    private data class PersistedConfigs(
+        val providers: List<ProviderConfigEntity>,
+        val configuredKeys: Set<String>,
+        val mcpServers: List<McpServerEntity>,
+        val localModels: List<LocalModelEntity>,
+    )
+
+    private data class RuntimeBundle(
+        val tasksPair: Pair<List<ScheduledTaskEntity>, List<TaskRunLogEntity>>,
+        val chat: LiveChatSnapshot,
+        val tipJar: TipJarState,
+        val localRuntime: com.webjected.agentmesh.data.local.llm.LocalRuntimeStatus,
+        val quarantinedCount: Int,
+        val browserState: BrowserSessionState,
+    )
+
+    private data class LiveChatSnapshot(
+        val conversations: List<ConversationEntity>,
+        val roomMessages: List<MessageEntity>,
+        val activeStream: ActiveStreamState?,
+        val incognitoMessages: List<IncognitoMessage>,
+        val pendingApproval: PendingToolApproval?,
+    )
+
+    internal companion object {
+        fun resolveActiveModelId(
+            requestedId: String,
+            models: List<ModelOptionUi>,
+            effectiveOffline: Boolean,
+        ): String {
+            if (models.isEmpty()) return ""
+            val requested = models.firstOrNull { it.id == requestedId }
+            if (effectiveOffline) {
+                if (requested != null && requested.runtime == ModelRuntime.LOCAL && requested.installed) {
+                    return requested.id
+                }
+                val firstInstalledLocal = models.firstOrNull { it.runtime == ModelRuntime.LOCAL && it.installed }
+                if (firstInstalledLocal != null) return firstInstalledLocal.id
+            }
+
+            val anyConfiguredByok = models.any { it.runtime == ModelRuntime.BYOK && it.isConfigured }
+            if (requested != null) {
+                if (!anyConfiguredByok || requested.isConfigured || (requested.runtime == ModelRuntime.LOCAL && requested.installed)) {
+                    return requested.id
+                }
+            }
+
+            val requestedProvider = ChatSessionManager.parseModelKey(requestedId).providerId
+            val sameProviderConfigured = models.firstOrNull {
+                it.runtime == ModelRuntime.BYOK &&
+                    it.isConfigured &&
+                    ChatSessionManager.parseModelKey(it.id).providerId == requestedProvider
+            }
+            if (sameProviderConfigured != null) return sameProviderConfigured.id
+
+            val anyConfiguredModel = models.firstOrNull { it.runtime == ModelRuntime.BYOK && it.isConfigured }
+            if (anyConfiguredModel != null) return anyConfiguredModel.id
+
+            return models.firstOrNull { it.runtime == ModelRuntime.LOCAL && it.installed }?.id ?: ""
+        }
+    }
+}

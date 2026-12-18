@@ -1,0 +1,241 @@
+<resources>
+    <!-- Brand e app -->
+    <string name="app_name">Agent Mesh</string>
+
+    <!-- Azioni comuni -->
+    <string name="action_cancel">Annulla</string>
+    <string name="action_save">Salva</string>
+    <string name="action_delete">Elimina</string>
+    <string name="action_close">Chiudi</string>
+    <string name="action_back">Indietro</string>
+    <string name="action_retry">Riprova</string>
+    <string name="action_copy">Copia</string>
+    <string name="action_share">Condividi</string>
+    <string name="action_refresh">Aggiorna</string>
+    <string name="action_add">Aggiungi</string>
+    <string name="action_deny">Rifiuta</string>
+    <string name="action_view">Apri</string>
+    <string name="status_auto">Auto</string>
+
+    <!-- Navigazione e barra superiore -->
+    <string name="nav_new_chat">Nuova chat</string>
+    <string name="nav_planned_tasks">Attività pianificate</string>
+    <string name="nav_settings">Impostazioni</string>
+    <string name="nav_about">Informazioni</string>
+    <string name="cd_open_drawer">Apri menu di navigazione</string>
+    <string name="cd_close_drawer">Chiudi menu</string>
+    <string name="cd_enable_incognito">Attiva chat in incognito</string>
+    <string name="cd_disable_incognito">Disattiva chat in incognito</string>
+    <string name="cd_new_chat">Nuova chat</string>
+
+    <!-- Menu cronologia -->
+    <string name="drawer_tagline">BYOK · Locale · MCP</string>
+    <string name="drawer_active_tasks">%1$d attive</string>
+    <string name="drawer_search_placeholder">Cerca chat e messaggi…</string>
+    <string name="drawer_pinned">IN EVIDENZA</string>
+    <string name="drawer_today">OGGI</string>
+    <string name="drawer_yesterday">IERI</string>
+    <string name="drawer_previous_7_days">ULTIMI 7 GIORNI</string>
+    <string name="drawer_no_chats">Nessuna chat salvata</string>
+    <string name="drawer_no_matching_threads">Nessuna conversazione trovata</string>
+    <string name="drawer_scheduled_badge">Pianificata</string>
+    <string name="drawer_rename_thread">Rinomina conversazione</string>
+    <string name="drawer_pin">Fissa in alto</string>
+    <string name="drawer_unpin">Rimuovi da in alto</string>
+    <string name="drawer_rename">Rinomina</string>
+    <string name="cd_thread_actions">Azioni conversazione</string>
+    <string name="cd_clear_search">Cancella ricerca</string>
+    <plurals name="drawer_mcp_servers_ready">
+        <item quantity="one">%1$d server MCP pronto</item>
+        <item quantity="many">%1$d server MCP pronti</item>
+        <item quantity="other">%1$d server MCP pronti</item>
+    </plurals>
+
+    <!-- Chat vuota e suggerimenti -->
+    <string name="empty_tagline">IA privata BYOK e locale sul dispositivo con strumenti MCP nativi e attività in background.</string>
+    <string name="empty_incognito_badge">Incognito · Non salvata nella cronologia</string>
+    <string name="starter_github_label">Controlla PR GitHub via MCP</string>
+    <string name="starter_github_prompt">Controlla le mie pull request aperte su GitHub e riassumi eventuali check falliti.</string>
+    <string name="starter_briefing_label">Pianifica riepilogo quotidiano</string>
+    <string name="starter_briefing_prompt">Imposta un briefing mattutino giornaliero combinando i miei eventi del calendario e le notizie principali.</string>
+    <string name="starter_local_label">Prova un modello locale offline</string>
+    <string name="starter_local_prompt">Spiega in 3 punti come LiteRT-LM esegue modelli quantizzati offline su Android.</string>
+
+    <!-- Banner offline e compositore -->
+    <string name="offline_banner">Offline · In esecuzione locale sul dispositivo</string>
+    <string name="composer_placeholder">Scrivi ad Agent Mesh…</string>
+    <string name="composer_mcp_count">MCP · %1$d</string>
+    <string name="composer_mcp_off">MCP · Off</string>
+    <string name="cd_attach">Allega foto o file</string>
+    <string name="cd_send">Invia messaggio</string>
+    <string name="cd_stop_generation">Ferma generazione</string>
+    <string name="context_budget_warning">Contesto al %1$d%% (~%2$dk / %3$dk token) · Avvia una nuova chat se le risposte vengono troncate</string>
+
+    <!-- Allegati -->
+    <string name="attach_title">Allega al messaggio</string>
+    <string name="attach_subtitle">Le immagini vengono ridimensionate sul dispositivo; PDF e testi vengono estratti localmente prima dell\'invio.</string>
+    <string name="attach_photos_title">Galleria foto</string>
+    <string name="attach_photos_subtitle">JPEG, PNG o WebP tramite Android Photo Picker</string>
+    <string name="attach_camera_title">Scatta foto</string>
+    <string name="attach_camera_subtitle">Acquisisci con la fotocamera per modelli vision</string>
+    <string name="attach_doc_title">Documento o file di codice</string>
+    <string name="attach_doc_subtitle">PDF, TXT, Markdown, CSV, JSON, Kotlin, Python…</string>
+
+    <!-- Chat attiva e blocchi avanzati -->
+    <string name="chat_jump_to_bottom">Vai in fondo</string>
+    <string name="chat_generating">Generazione…</string>
+    <string name="chat_edit_message_title">Modifica e ramifica messaggio</string>
+    <string name="chat_edit_message_subtitle">La modifica di questo prompt sostituisce le risposte successive in questa chat.</string>
+    <string name="chat_save_and_send">Salva e invia</string>
+    <string name="chat_thinking_active">Ragionamento… (%1$ds)</string>
+    <string name="chat_thought_seconds">Ragionato per %1$ds</string>
+    <string name="chat_tool_approval_title">Approvare l\'esecuzione dello strumento?</string>
+    <string name="chat_tool_approval_destructive">Approvare l\'azione distruttiva?</string>
+    <string name="chat_approve_once">Approva una volta</string>
+    <string name="chat_always_allow_thread">Consenti sempre</string>
+    <string name="chat_tool_args">ARGOMENTI</string>
+    <string name="chat_tool_output">OUTPUT</string>
+    <string name="cd_edit_branch">Modifica messaggio e ramifica</string>
+    <string name="cd_regenerate">Rigenera risposta</string>
+    <string name="cd_export_markdown">Esporta chat in Markdown</string>
+    <string name="code_fullscreen_expand">Apri codice a schermo intero</string>
+
+    <!-- Selettore modelli -->
+    <string name="models_sheet_title">Modello e runtime</string>
+    <string name="models_offline_mode">Modalità offline</string>
+    <string name="models_cloud_count">%1$d Cloud</string>
+    <string name="models_extended_thinking">Ragionamento esteso</string>
+    <string name="models_mcp_tools">Strumenti MCP</string>
+    <string name="models_search_placeholder">Cerca modelli (es. claude, gemini, gpt, qwen)…</string>
+    <string name="models_section_local">SUL DISPOSITIVO (LOCALE)</string>
+    <string name="models_section_cloud">CLOUD (BYOK · %1$d)</string>
+    <string name="models_no_results">Nessun modello trovato</string>
+    <string name="models_manage_providers">Gestisci provider e modelli locali</string>
+
+    <!-- Attività pianificate -->
+    <string name="tasks_header_workmanager">Android WorkManager · %1$d attive</string>
+    <string name="tasks_tap_for_log">Tocca la scheda per il registro</string>
+    <string name="tasks_single_thread_badge">Chat unica</string>
+    <string name="tasks_last_run">Ultima esecuzione: %1$s</string>
+    <string name="tasks_run_now">Esegui ora</string>
+    <string name="tasks_running">In corso…</string>
+    <string name="tasks_new_task">Nuova attività</string>
+    <string name="tasks_run_log_title">Registro esecuzione</string>
+    <string name="tasks_duration">DURATA</string>
+    <string name="tasks_tokens">TOKEN</string>
+    <string name="tasks_tool_trace">TRACCIA STRUMENTI MCP</string>
+    <string name="tasks_summary_output">RIEPILOGO OUTPUT</string>
+    <string name="tasks_open_full_thread">Apri conversazione completa</string>
+    <string name="tasks_create_title">Crea attività pianificata</string>
+    <string name="tasks_field_title">Nome attività</string>
+    <string name="tasks_field_prompt">Prompt autonomo</string>
+    <string name="tasks_field_prompt_placeholder">Cosa deve fare l\'agente in autonomia?</string>
+    <string name="tasks_section_cadence">FREQUENZA</string>
+    <string name="tasks_section_model">MODELLO</string>
+    <string name="tasks_section_mcp">STRUMENTI MCP</string>
+    <string name="tasks_section_delivery">DESTINAZIONE</string>
+    <string name="tasks_delivery_new_thread">Nuova chat per esecuzione</string>
+    <string name="tasks_delivery_single_thread">Riutilizza una sola chat</string>
+    <string name="tasks_delivery_single_hint">Aggiunge ogni esecuzione alla stessa chat ricorrente per mantenere ordinata la cronologia.</string>
+    <string name="tasks_delivery_auto_create">Crea automaticamente al 1° avvio</string>
+    <string name="tasks_require_charging">Solo in carica</string>
+    <string name="tasks_require_wifi">Wi-Fi illimitato</string>
+    <string name="tasks_schedule_button">Pianifica attività</string>
+
+    <!-- Impostazioni -->
+    <string name="settings_group_models">MODELLI E CONNESSIONI</string>
+    <string name="settings_byok_title">Provider BYOK</string>
+    <string name="settings_byok_empty">Nessun provider configurato · Tocca per aggiungere</string>
+    <string name="settings_byok_configured">%1$d configurati · %2$s</string>
+    <string name="settings_mcp_title">Server MCP</string>
+    <string name="settings_mcp_subtitle">%1$d attivi · Integrati e remoti HTTP/SSE</string>
+    <string name="settings_local_models_title">Modelli locali sul dispositivo</string>
+    <string name="settings_local_models_subtitle">%1$s / %2$s GB di RAM disponibili · %3$d installati</string>
+    <string name="settings_system_prompt_title">Prompt di sistema predefinito</string>
+    <string name="settings_system_prompt_subtitle">Personalizza le istruzioni dell\'assistente</string>
+
+    <string name="settings_group_appearance">ASPETTO E ROUTING</string>
+    <string name="settings_theme_title">Tema</string>
+    <string name="settings_theme_system">Sistema</string>
+    <string name="settings_theme_light">Chiaro</string>
+    <string name="settings_theme_dark">Scuro</string>
+    <string name="settings_dynamic_color_title">Colore dinamico (Material You)</string>
+    <string name="settings_dynamic_color_subtitle">Disattivato di default per preservare la palette Alabaster &amp; Glacier</string>
+    <string name="settings_prose_scale_title">Dimensione testo chat</string>
+    <string name="settings_context_cap_title">Limite contesto per chat</string>
+    <string name="settings_context_cap_subtitle">Taglia automaticamente i turni più vecchi al superamento del limite</string>
+    <string name="settings_simulate_offline_title">Simula modalità offline</string>
+    <string name="settings_offline_online_sub">Dispositivo online · Attiva per testare il fallback locale</string>
+    <string name="settings_offline_offline_sub">La rete del dispositivo è attualmente offline</string>
+
+    <string name="settings_group_privacy">PRIVACY E DATI</string>
+    <string name="settings_export_title">Esporta chat e attività</string>
+    <string name="settings_export_subtitle">Esporta conversazioni e attività locali in JSON (escluse le chiavi API)</string>
+    <string name="settings_autobackup_title">Backup locali automatici (.zip)</string>
+    <string name="settings_autobackup_empty_sub">Scegli una cartella tramite Android SAF per salvare snapshot .zip giornalieri</string>
+    <string name="settings_autobackup_folder_sub">Cartella: %1$s</string>
+    <string name="settings_autobackup_folder_last_sub">Cartella: %1$s · Ultimo: %2$s</string>
+    <string name="settings_autobackup_choose_folder">Scegli cartella</string>
+    <string name="settings_autobackup_change_folder">Cambia cartella</string>
+    <string name="settings_autobackup_now">Esegui backup ora</string>
+    <string name="settings_autobackup_keep_n">Mantieni %1$d</string>
+    <string name="settings_quarantine_title">Record danneggiati isolati (%1$d)</string>
+    <string name="settings_quarantine_subtitle">Le righe JSON non valide sono state isolate all\'avvio · Tocca per svuotare</string>
+    <string name="settings_clear_cache_title">Svuota cache</string>
+    <string name="settings_clear_cache_subtitle">Rimuove esportazioni temporanee e cache degli allegati</string>
+    <string name="settings_wipe_title">Cancella tutti i dati locali</string>
+    <string name="settings_wipe_subtitle">Elimina definitivamente chat, chiavi, attività e preferenze</string>
+    <string name="settings_wipe_dialog_title">Cancellare tutti i dati locali?</string>
+    <string name="settings_wipe_dialog_body">Questa azione elimina definitivamente tutte le conversazioni, le attività pianificate, le preferenze e le chiavi API crittografate da questo dispositivo.</string>
+    <string name="settings_wipe_confirm">Cancella tutto</string>
+    <string name="settings_footer">Agent Mesh Android · Roboto &amp; JetBrains Mono\nChiavi crittografate con DataStore + Tink (Android Keystore)</string>
+
+    <!-- MCP e Browser locale -->
+    <string name="mcp_sheet_title">Server MCP</string>
+    <plurals name="mcp_tools_count">
+        <item quantity="one">%1$d strumento</item>
+        <item quantity="many">%1$d strumenti</item>
+        <item quantity="other">%1$d strumenti</item>
+    </plurals>
+    <string name="mcp_tap_to_configure">%1$s · Tocca per configurare</string>
+    <string name="mcp_policy_title">CRITERIO DI APPROVAZIONE</string>
+    <string name="mcp_policy_readonly">Sola lettura</string>
+    <string name="mcp_policy_always_ask">Chiedi sempre</string>
+    <string name="mcp_policy_full_auto">Auto</string>
+    <string name="mcp_save_policy">Salva criteri permessi</string>
+    <string name="mcp_browser_guardrails_title">PROTEZIONI BROWSER LOCALE</string>
+    <string name="mcp_browser_step_cap">Limite passaggi per turno (%1$d passaggi)</string>
+    <string name="mcp_browser_keep_cookies_title">Mantieni i cookie di sessione alla chiusura</string>
+    <string name="mcp_browser_keep_cookies_sub">Disattivato di default: cancella cookie e storage DOM alla chiusura del browser</string>
+    <string name="local_models_recommended_badge">Consigliato per questo dispositivo</string>
+    <string name="local_models_cpu_fallback_title">Fallback CPU attivo</string>
+
+    <!-- Informazioni -->
+    <string name="about_tagline">Le tue chat, chiavi API, server MCP e attività pianificate restano crittografati sul dispositivo. Nessun server proprietario, nessuna pubblicità e nessun account richiesto.</string>
+    <string name="about_badge_local">Local-First</string>
+    <string name="about_badge_zero_telemetry">Zero telemetria</string>
+    <string name="about_badge_keystore">Android Keystore</string>
+    <string name="about_section_tip">SUPPORTA LO SVILUPPATORE</string>
+    <string name="about_tip_title">Offri una mancia</string>
+    <string name="about_tip_subtitle">Mance una tantum 100% opzionali tramite Google Play. Tutte le funzioni sono già sbloccate.</string>
+    <string name="about_section_legal">NOTE LEGALI E LICENZE</string>
+    <string name="about_privacy_title">Informativa sulla privacy</string>
+    <string name="about_contact_title">Contatti e supporto</string>
+    <string name="about_licenses_title">Licenze open source</string>
+    <string name="about_licenses_subtitle">%1$d librerie e font inclusi (Apache 2.0, BSD-2, SIL OFL)</string>
+    <string name="about_model_licenses_title">Licenze dei modelli locali</string>
+    <string name="about_model_licenses_body">I pesi scaricabili .litertlm sono regolati dalle rispettive licenze originali (Qwen 2.5: Apache-2.0; Gemma 3: Termini Gemma; Llama 3.2: Llama Community License).</string>
+
+    <!-- Browser locale (mcp://device.browser) -->
+    <string name="browser_pill_action_needed">Azione richiesta · %1$s</string>
+    <string name="browser_pill_takeover">Hai il controllo · %1$s</string>
+    <string name="browser_pill_browsing">L\'agente sta navigando · %1$s</string>
+    <string name="browser_domain_approval_title">Consentire la navigazione?</string>
+    <string name="browser_allow_once">Una volta</string>
+    <string name="browser_allow_session">Sessione</string>
+    <string name="browser_take_over">Prendi il controllo</string>
+    <string name="browser_resume_agent">Riprendi agente</string>
+    <string name="browser_stop_and_close">Ferma e chiudi</string>
+    <string name="browser_banner_needs_action">Login o CAPTCHA rilevato — tocca Prendi il controllo per completare manualmente.</string>
+    <string name="browser_banner_takeover">Hai il controllo touch. Tocca Riprendi agente quando hai terminato.</string>
+</resources>

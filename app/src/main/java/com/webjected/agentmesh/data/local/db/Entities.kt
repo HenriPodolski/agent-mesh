@@ -1,0 +1,160 @@
+package com.webjected.agentmesh.data.local.db
+
+import androidx.room.ColumnInfo
+import androidx.room.Entity
+import androidx.room.ForeignKey
+import androidx.room.Fts4
+import androidx.room.Index
+import androidx.room.PrimaryKey
+
+@Entity(
+    tableName = "conversations",
+    indices = [
+        Index(value = ["isPinned", "updatedAt"]),
+        Index(value = ["sourceTaskId"]),
+    ],
+)
+data class ConversationEntity(
+    @PrimaryKey val id: String,
+    val title: String,
+    val modelId: String,
+    val isPinned: Boolean = false,
+    val isIncognito: Boolean = false,
+    val sourceTaskId: String? = null,
+    val createdAt: Long,
+    val updatedAt: Long,
+)
+
+@Entity(
+    tableName = "messages",
+    foreignKeys = [
+        ForeignKey(
+            entity = ConversationEntity::class,
+            parentColumns = ["id"],
+            childColumns = ["conversationId"],
+            onDelete = ForeignKey.CASCADE,
+        ),
+    ],
+    indices = [
+        Index(value = ["conversationId", "createdAt"]),
+    ],
+)
+data class MessageEntity(
+    @PrimaryKey val id: String,
+    val conversationId: String,
+    val role: String, // "user" | "assistant" | "tool"
+    val content: String,
+    val thinkingContent: String? = null,
+    val thinkingSeconds: Int? = null,
+    val toolCallsJson: String? = null,
+    val attachmentsJson: String? = null,
+    val telemetry: String = "",
+    val tokensPerSecond: Float? = null,
+    val errorMessage: String? = null,
+    val errorActionType: String? = null,
+    val errorActionTarget: String? = null,
+    val status: String = "COMPLETED", // "STREAMING" | "COMPLETED" | "ABORTED" | "ERROR"
+    val createdAt: Long,
+)
+
+@Fts4(contentEntity = MessageEntity::class)
+@Entity(tableName = "messages_fts")
+data class MessageFtsEntity(
+    @ColumnInfo(name = "content")
+    val content: String,
+)
+
+@Entity(tableName = "scheduled_tasks")
+data class ScheduledTaskEntity(
+    @PrimaryKey val id: String,
+    val name: String,
+    val prompt: String,
+    val modelId: String,
+    val enabledMcpServerIdsJson: String,
+    val cadenceType: String, // "HOURLY" | "DAILY" | "WEEKDAYS" | "WEEKLY" | "MANUAL"
+    val scheduleLabel: String,
+    val triggerHour: Int,
+    val triggerMinute: Int,
+    val triggerDayOfWeek: Int? = null,
+    val requireUnmeteredWifi: Boolean = true,
+    val requireCharging: Boolean = false,
+    val isActive: Boolean = true,
+    val deliveryMode: String = "NEW_THREAD", // "NEW_THREAD" | "EXISTING_THREAD"
+    val targetConversationId: String? = null,
+    val lastRunAt: Long? = null,
+    val lastRunStatus: String? = null, // "SUCCESS" | "FAILED" | "RUNNING" | "PAUSED"
+)
+
+@Entity(
+    tableName = "task_run_logs",
+    foreignKeys = [
+        ForeignKey(
+            entity = ScheduledTaskEntity::class,
+            parentColumns = ["id"],
+            childColumns = ["taskId"],
+            onDelete = ForeignKey.CASCADE,
+        ),
+    ],
+    indices = [
+        Index(value = ["taskId", "executedAt"]),
+    ],
+)
+data class TaskRunLogEntity(
+    @PrimaryKey val id: String,
+    val taskId: String,
+    val conversationId: String?,
+    val triggerType: String, // "SCHEDULED" | "MANUAL"
+    val status: String, // "SUCCESS" | "FAILED"
+    val durationMs: Long,
+    val tokenCount: Int = 0,
+    val toolTraceJson: String? = null,
+    val summary: String = "",
+    val errorMessage: String? = null,
+    val executedAt: Long,
+)
+
+@Entity(tableName = "provider_configs")
+data class ProviderConfigEntity(
+    @PrimaryKey val id: String,
+    val name: String,
+    val providerType: String, // "ANTHROPIC" | "OPENAI_COMPATIBLE"
+    val baseUrl: String,
+    val availableModelsJson: String = "[]",
+    val supportsCustomBaseUrl: Boolean = false,
+    val isVerified: Boolean = false,
+    val lastLatencyMs: Long? = null,
+    val sortOrder: Int = 0,
+    val allowSelfSignedTls: Boolean = false,
+    val forceHttp11: Boolean = false,
+)
+
+@Entity(tableName = "mcp_servers")
+data class McpServerEntity(
+    @PrimaryKey val id: String,
+    val name: String,
+    val url: String,
+    val toolCount: Int = 0,
+    val enabled: Boolean = true,
+    val isBuiltIn: Boolean = false,
+    val permissionMode: String = "AUTO_READ_ONLY", // "AUTO_READ_ONLY" | "ALWAYS_ASK" | "FULL_AUTO"
+    val cachedToolsJson: String = "[]",
+    val serverInstructions: String? = null,
+)
+
+@Entity(tableName = "local_models")
+data class LocalModelEntity(
+    @PrimaryKey val id: String,
+    val name: String,
+    val shortName: String,
+    val provider: String,
+    val quantization: String,
+    val ramLabel: String,
+    val speedLabel: String,
+    val sizeLabel: String,
+    val installed: Boolean = false,
+    val localFilePath: String? = null,
+    val downloadUrl: String? = null,
+    val requiresAuth: Boolean = false,
+    val authSourceLabel: String? = null,
+    val compatibilityLabel: String = "Compatible",
+)
