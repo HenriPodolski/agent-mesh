@@ -69,20 +69,23 @@ fun AgentMeshLogo(
         val bottomRight = Offset(w * 0.781f, h * 0.703f)
         val center = Offset(w * 0.50f, h * 0.516f)
 
-        val strokeWidth = w * 0.042f
+        val strokeWidth = w * 0.044f
+        val depthStrokeWidth = strokeWidth * 0.72f
+        val depthEdgeColor = glacier.copy(alpha = 0.58f)
 
-        // Connecting edges
-        drawLine(glacier, top, center, strokeWidth = strokeWidth, cap = StrokeCap.Round)
-        drawLine(glacier, bottomLeft, center, strokeWidth = strokeWidth, cap = StrokeCap.Round)
-        drawLine(glacier, bottomRight, center, strokeWidth = strokeWidth, cap = StrokeCap.Round)
+        // Receding interior edges & solid recessed background node
+        drawLine(depthEdgeColor, top, center, strokeWidth = depthStrokeWidth, cap = StrokeCap.Round)
+        drawLine(depthEdgeColor, bottomLeft, center, strokeWidth = depthStrokeWidth, cap = StrokeCap.Round)
+        drawLine(depthEdgeColor, bottomRight, center, strokeWidth = depthStrokeWidth, cap = StrokeCap.Round)
+        drawCircle(centerNode, radius = w * 0.065f, center = center)
+
+        // Foreground triangle edges & primary vertices
         drawLine(glacier, top, bottomLeft, strokeWidth = strokeWidth, cap = StrokeCap.Round)
         drawLine(glacier, top, bottomRight, strokeWidth = strokeWidth, cap = StrokeCap.Round)
         drawLine(glacier, bottomLeft, bottomRight, strokeWidth = strokeWidth, cap = StrokeCap.Round)
 
-        // Nodes
-        drawCircle(primary, radius = w * 0.095f, center = top)
-        drawCircle(glacier, radius = w * 0.095f, center = bottomLeft)
-        drawCircle(primary, radius = w * 0.095f, center = bottomRight)
-        drawCircle(centerNode, radius = w * 0.072f, center = center)
+        drawCircle(primary, radius = w * 0.096f, center = top)
+        drawCircle(glacier, radius = w * 0.096f, center = bottomLeft)
+        drawCircle(primary, radius = w * 0.096f, center = bottomRight)
     }
 }

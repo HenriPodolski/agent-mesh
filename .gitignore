@@ -21,3 +21,4 @@ keystore.properties
 *.p12
 release-keys/
 .kotlin/
+/docs/store/videos

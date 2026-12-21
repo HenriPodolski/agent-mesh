@@ -5,8 +5,8 @@ Everything for the Agent Mesh store listing, in 12 locales. Regenerate the graph
 | Play Console field | File | Spec |
 |---|---|---|
 | App icon | `out/icon-512.png` | 512×512, 32-bit PNG, opaque |
-| Feature graphic | `out/<locale>/feature-graphic.png` | 1024×500 |
-| Phone screenshots | `out/<locale>/phone-01…08.png` | 1080×1920 (9:16), 8 of 8 slots |
+| Feature graphic | `out/<locale>/<locale>-feature-graphic.png` | 1024×500 |
+| Phone screenshots | `out/<locale>/<locale>-phone-01…08.png` | 1080×1920 (9:16), 8 of 8 slots |
 | App name, short and full description, release notes | `listing.csv` | 30 / 80 / 4000 / 500 characters, all checked |
 | Launcher icon (in app) | `icon-res/*.xml` | copy to `app/src/main/res/drawable/` |
 

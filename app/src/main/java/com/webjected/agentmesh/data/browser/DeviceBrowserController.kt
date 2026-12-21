@@ -121,6 +121,9 @@ class DeviceBrowserController(
     @Volatile
     private var isStoppedByUser: Boolean = false
 
+    @Volatile
+    private var needsUserActionThisTurn: Boolean = false
+
     private val _state = MutableStateFlow(BrowserSessionState())
     val state: StateFlow<BrowserSessionState> = _state.asStateFlow()
 
@@ -131,6 +134,7 @@ class DeviceBrowserController(
         val maxSteps = settingsDataStore.settingsFlow.first().browserMaxSteps
             .coerceIn(1, 30)
         isStoppedByUser = false
+        needsUserActionThisTurn = false
         _state.update {
             it.copy(
                 stepCountThisTurn = 0,
@@ -187,11 +191,28 @@ class DeviceBrowserController(
     }
 
     /**
+     * Automatically closes the browser session when an assistant turn finishes unless the user
+     * explicitly took over control or this turn paused on a CAPTCHA/login gate awaiting user action.
+     */
+    suspend fun finishTurnIfIdle() {
+        val current = _state.value
+        if (!shouldAutoCloseAfterTurn(current, needsUserActionThisTurn)) return
+        closeSessionInternal(stoppedByUser = false)
+    }
+
+    /**
      * Aborts active tool work, destroys the WebView instance, and clears temporary session cache/cookies
      * (unless the user opted into keeping session cookies in Settings).
      */
     suspend fun stopAndClose() {
-        isStoppedByUser = true
+        closeSessionInternal(stoppedByUser = true)
+    }
+
+    private suspend fun closeSessionInternal(stoppedByUser: Boolean) {
+        if (stoppedByUser) {
+            isStoppedByUser = true
+        }
+        needsUserActionThisTurn = false
         domainApprovalDeferred?.complete(DomainApprovalDecision.DENY)
         domainApprovalDeferred = null
         resumeAgentDeferred?.cancel()
@@ -371,7 +392,11 @@ class DeviceBrowserController(
             when (decision) {
                 DomainApprovalDecision.DENY -> {
                     _state.update {
-                        it.copy(statusDetail = "Navigation denied for ${validated.domain}")
+                        if (webView == null) {
+                            BrowserSessionState(maxStepsThisTurn = it.maxStepsThisTurn)
+                        } else {
+                            it.copy(statusDetail = "Navigation denied for ${validated.domain}")
+                        }
                     }
                     return true to buildJsonObject {
                         put("status", "denied")
@@ -781,6 +806,7 @@ class DeviceBrowserController(
     }
 
     private fun triggerNeedsUserAction(reason: String) {
+        needsUserActionThisTurn = true
         _state.update {
             it.copy(
                 isActive = true,
@@ -963,8 +989,20 @@ class DeviceBrowserController(
         """.trimIndent()
     }
 
-    private companion object {
-        val REF_PATTERN = Regex("^e\\d{1,4}$")
+    companion object {
+        internal fun shouldAutoCloseAfterTurn(
+            state: BrowserSessionState,
+            needsUserActionThisTurn: Boolean,
+        ): Boolean {
+            if (!state.isActive) return false
+            if (state.controlMode == BrowserControlMode.USER_TAKEOVER) return false
+            if (state.controlMode == BrowserControlMode.NEEDS_USER_ACTION && needsUserActionThisTurn) {
+                return false
+            }
+            return true
+        }
+
+        private val REF_PATTERN = Regex("^e\\d{1,4}$")
 
         val GATE_CHECK_JS = """
             (function() {

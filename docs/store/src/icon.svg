@@ -15,16 +15,20 @@
   <rect x="0" y="0" width="108" height="108" fill="url(#bg)"/>
   <rect x="0" y="0" width="108" height="108" fill="url(#glow)"/>
   <g transform="translate(0 4)">
-  <g stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" fill="none">
-    <path d="M54 32 L34.9 65 L73.1 65 Z"/>
+  <!-- Receding depth struts (drawn behind solid nodes for clean depth hierarchy) -->
+  <g stroke="#FFFFFF" stroke-opacity="0.58" stroke-width="1.9" stroke-linecap="round" fill="none">
     <path d="M54 32 L54 54 M34.9 65 L54 54 L73.1 65"/>
   </g>
-  <g fill="#FFFFFF">
-    <circle cx="54" cy="32" r="4.6"/>
-    <circle cx="34.9" cy="65" r="4.6"/>
-    <circle cx="73.1" cy="65" r="4.6"/>
-    <circle cx="54" cy="54" r="6.4"/>
+  <!-- Foreground triangle perimeter -->
+  <g stroke="#FFFFFF" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <path d="M54 32 L34.9 65 L73.1 65 Z"/>
   </g>
-  <circle cx="54" cy="54" r="2.6" fill="#1565A8"/>
+  <!-- Solid nodes: 3 foreground vertices (r=4.7) and smaller recessed background node (r=3.2) -->
+  <g fill="#FFFFFF">
+    <circle cx="54" cy="32" r="4.7"/>
+    <circle cx="34.9" cy="65" r="4.7"/>
+    <circle cx="73.1" cy="65" r="4.7"/>
+    <circle cx="54" cy="54" r="3.2"/>
+  </g>
   </g>
 </svg>

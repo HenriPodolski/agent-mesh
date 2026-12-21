@@ -10,10 +10,10 @@ shot() { google-chrome --headless=new --disable-gpu --hide-scrollbars --force-de
 shot 512,512 out/icon-512.png "$src/icon.svg"
 # copy.js key : Play Console locale (matches listing.csv columns)
 for pair in en:en-US es:es-419 pt:pt-BR de:de-DE fr:fr-FR it:it-IT ja:ja-JP ko:ko-KR zh:zh-CN ru:ru-RU id:id hi:hi-IN; do
-  l=${pair%%:*} d=out/${pair#*:}
+  l=${pair%%:*} loc=${pair#*:} d=out/$loc
   mkdir -p "$d"
-  shot 1024,500 "$d/feature-graphic.png" "$src/feature-graphic.html#$l"
-  for n in 1 2 3 4 5 6 7 8; do shot 1080,1920 "$d/phone-0$n.png" "$src/screenshots.html#$n-$l" & done
+  shot 1024,500 "$d/$loc-feature-graphic.png" "$src/feature-graphic.html#$l"
+  for n in 1 2 3 4 5 6 7 8; do shot 1080,1920 "$d/$loc-phone-0$n.png" "$src/screenshots.html#$n-$l" & done
   wait
 done
 find out -name "*.png" | wc -l

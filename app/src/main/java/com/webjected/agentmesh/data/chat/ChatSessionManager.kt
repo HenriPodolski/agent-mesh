@@ -42,6 +42,7 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -49,6 +50,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
@@ -606,6 +608,9 @@ class ChatSessionManager(
                         isIncognito = isIncognito,
                     )
                     _activeStream.value = null
+                    withContext(NonCancellable) {
+                        browserController.finishTurnIfIdle()
+                    }
                 }
                 return@launch
             }
@@ -1005,6 +1010,9 @@ class ChatSessionManager(
                     isIncognito = isIncognito,
                 )
                 _activeStream.value = null
+                withContext(NonCancellable) {
+                    browserController.finishTurnIfIdle()
+                }
             }
         }
     }

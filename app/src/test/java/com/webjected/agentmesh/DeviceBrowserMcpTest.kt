@@ -195,4 +195,53 @@ class DeviceBrowserMcpTest {
         assertTrue(browserServer?.isBuiltIn == true)
         assertFalse(browserServer?.serverInstructions.isNullOrBlank())
     }
+
+    @Test
+    fun autoCloseAfterTurnClosesAgentSessionButPreservesUserTakeoverAndCurrentGate() {
+        val inactive = com.webjected.agentmesh.data.browser.BrowserSessionState(isActive = false)
+        assertFalse(
+            com.webjected.agentmesh.data.browser.DeviceBrowserController.shouldAutoCloseAfterTurn(
+                state = inactive,
+                needsUserActionThisTurn = false,
+            ),
+        )
+
+        val finishedAgent = com.webjected.agentmesh.data.browser.BrowserSessionState(
+            isActive = true,
+            currentDomain = "github.com",
+            controlMode = com.webjected.agentmesh.data.browser.BrowserControlMode.AGENT,
+        )
+        assertTrue(
+            com.webjected.agentmesh.data.browser.DeviceBrowserController.shouldAutoCloseAfterTurn(
+                state = finishedAgent,
+                needsUserActionThisTurn = false,
+            ),
+        )
+
+        val userTakeover = finishedAgent.copy(
+            controlMode = com.webjected.agentmesh.data.browser.BrowserControlMode.USER_TAKEOVER,
+        )
+        assertFalse(
+            com.webjected.agentmesh.data.browser.DeviceBrowserController.shouldAutoCloseAfterTurn(
+                state = userTakeover,
+                needsUserActionThisTurn = false,
+            ),
+        )
+
+        val currentTurnGate = finishedAgent.copy(
+            controlMode = com.webjected.agentmesh.data.browser.BrowserControlMode.NEEDS_USER_ACTION,
+        )
+        assertFalse(
+            com.webjected.agentmesh.data.browser.DeviceBrowserController.shouldAutoCloseAfterTurn(
+                state = currentTurnGate,
+                needsUserActionThisTurn = true,
+            ),
+        )
+        assertTrue(
+            com.webjected.agentmesh.data.browser.DeviceBrowserController.shouldAutoCloseAfterTurn(
+                state = currentTurnGate,
+                needsUserActionThisTurn = false,
+            ),
+        )
+    }
 }
