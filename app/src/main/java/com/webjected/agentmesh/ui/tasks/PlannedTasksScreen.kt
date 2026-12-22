@@ -49,8 +49,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.webjected.agentmesh.R
+import com.webjected.agentmesh.ui.components.AgentMeshOutlinedTextField
 import com.webjected.agentmesh.ui.components.markdown.MarkdownRenderer
 import com.webjected.agentmesh.ui.model.ChatThreadUi
 import com.webjected.agentmesh.ui.model.McpServerUi
@@ -527,21 +529,31 @@ private fun CreateTaskSheet(
                 color = MaterialTheme.colorScheme.onSurface,
             )
 
-            OutlinedTextField(
+            AgentMeshOutlinedTextField(
                 value = title,
                 onValueChange = { title = it },
-                label = { Text("Task Title") },
-                placeholder = { Text("e.g., Evening Inbox Digest") },
-                singleLine = true,
-                shape = AgentMeshRadius.CodeBlockShape,
-                modifier = Modifier.fillMaxWidth(),
+                label = "Task Title",
+                placeholder = "e.g. Evening Inbox Digest",
             )
 
             OutlinedTextField(
                 value = prompt,
                 onValueChange = { prompt = it },
-                label = { Text(stringResource(R.string.tasks_field_prompt)) },
-                placeholder = { Text(stringResource(R.string.tasks_field_prompt_placeholder)) },
+                label = {
+                    Text(
+                        text = stringResource(R.string.tasks_field_prompt),
+                        maxLines = 1,
+                        softWrap = false,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                },
+                placeholder = {
+                    Text(
+                        text = stringResource(R.string.tasks_field_prompt_placeholder),
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                },
                 minLines = 2,
                 maxLines = 4,
                 shape = AgentMeshRadius.CodeBlockShape,

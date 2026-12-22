@@ -230,6 +230,9 @@ fun HistoryDrawerSheet(
                                 text = stringResource(R.string.drawer_search_placeholder),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1,
+                                softWrap = false,
+                                overflow = TextOverflow.Ellipsis,
                             )
                         }
                         BasicTextField(

@@ -675,9 +675,12 @@ fun OpenSourceLicensesSheet(
                     Box(modifier = Modifier.weight(1f)) {
                         if (searchQuery.isEmpty()) {
                             Text(
-                                text = "Filter libraries or license (e.g., Apache, BSD)…",
+                                text = "Search libraries or licenses…",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1,
+                                softWrap = false,
+                                overflow = TextOverflow.Ellipsis,
                             )
                         }
                         BasicTextField(

@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
@@ -69,6 +70,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -76,6 +79,7 @@ import androidx.compose.ui.unit.dp
 import com.webjected.agentmesh.R
 import com.webjected.agentmesh.data.local.llm.LocalBackendStatus
 import com.webjected.agentmesh.data.local.llm.LocalRuntimeStatus
+import com.webjected.agentmesh.ui.components.AgentMeshOutlinedTextField
 import com.webjected.agentmesh.ui.model.AppUiState
 import com.webjected.agentmesh.ui.model.ByokPreset
 import com.webjected.agentmesh.ui.model.ByokProviderUi
@@ -1073,19 +1077,16 @@ private fun ColumnScope.ByokProviderFormView(
     if (showKeyAndUrlFields) {
         // Endpoint URL (Primary field on Custom Endpoint, pre-filled on Edit, opt-in toggle on standard presets)
         if (showCustomUrlForPreset) {
-            OutlinedTextField(
+            AgentMeshOutlinedTextField(
                 value = baseUrl,
                 onValueChange = { baseUrl = it },
-                label = {
-                    Text(
-                        if (preset == ByokPreset.CUSTOM) {
-                            "Endpoint URL (LiteLLM / Ollama / Proxy)"
-                        } else {
-                            "API Base URL"
-                        },
-                    )
+                label = if (preset == ByokPreset.CUSTOM) "Endpoint URL" else "API Base URL",
+                placeholder = "https://api.example.com/v1",
+                supportingText = if (preset == ByokPreset.CUSTOM) {
+                    "LiteLLM, Ollama, vLLM, or LAN proxy (e.g. http://192.168.1.10:4000)"
+                } else {
+                    "Override the default provider endpoint"
                 },
-                placeholder = { Text("https://litellm.example.com/v1 or http://192.168.1.10:4000") },
                 trailingIcon = if (preset.defaultBaseUrl.isNotBlank() && baseUrl.trim() != preset.defaultBaseUrl) {
                     {
                         IconButton(onClick = { baseUrl = preset.defaultBaseUrl }) {
@@ -1099,46 +1100,44 @@ private fun ColumnScope.ByokProviderFormView(
                 } else {
                     null
                 },
-                singleLine = true,
                 textStyle = AgentMeshMonoStyles.toolUri,
-                shape = AgentMeshRadius.CodeBlockShape,
-                modifier = Modifier.fillMaxWidth(),
+                keyboardOptions = KeyboardOptions(
+                    keyboardType = KeyboardType.Uri,
+                    autoCorrectEnabled = false,
+                    imeAction = ImeAction.Next,
+                ),
             )
         }
 
         // Single API Key field
-        OutlinedTextField(
+        AgentMeshOutlinedTextField(
             value = apiKey,
             onValueChange = { apiKey = it },
-            label = {
-                Text(
-                    when {
-                        isEditing && editing.hasStoredKey -> "API Key (leave blank to keep saved)"
-                        preset == ByokPreset.CUSTOM -> "API Key (optional for local servers)"
-                        else -> "API Key"
-                    },
-                )
+            label = "API Key",
+            placeholder = if (isEditing && editing.hasStoredKey) "••••••••••••••••" else "Paste API key",
+            supportingText = when {
+                isEditing && editing.hasStoredKey -> "Leave blank to keep your saved key"
+                preset == ByokPreset.CUSTOM -> "Optional for local servers"
+                else -> null
             },
-            placeholder = {
-                Text(if (isEditing && editing.hasStoredKey) "••••••••••••••••" else "Paste key…")
-            },
-            singleLine = true,
             visualTransformation = PasswordVisualTransformation(),
             textStyle = AgentMeshMonoStyles.toolUri,
-            shape = AgentMeshRadius.CodeBlockShape,
-            modifier = Modifier.fillMaxWidth(),
+            keyboardOptions = KeyboardOptions(
+                keyboardType = KeyboardType.Password,
+                autoCorrectEnabled = false,
+                imeAction = ImeAction.Next,
+            ),
         )
 
         // Optional Display Name (only for Custom or when Editing)
         if (preset == ByokPreset.CUSTOM || isEditing) {
-            OutlinedTextField(
+            AgentMeshOutlinedTextField(
                 value = displayName,
                 onValueChange = { displayName = it },
-                label = { Text("Display Name (optional)") },
-                placeholder = { Text("Auto-named from endpoint if left blank") },
-                singleLine = true,
-                shape = AgentMeshRadius.CodeBlockShape,
-                modifier = Modifier.fillMaxWidth(),
+                label = "Display Name",
+                placeholder = "e.g. Home Ollama",
+                supportingText = "Optional — auto-named from endpoint if blank",
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
             )
         }
 
@@ -1191,15 +1190,18 @@ private fun ColumnScope.ByokProviderFormView(
                         )
                     }
                 }
-                OutlinedTextField(
+                AgentMeshOutlinedTextField(
                     value = customModelId,
                     onValueChange = { customModelId = it },
-                    label = { Text("Custom Model ID (optional)") },
-                    placeholder = { Text("e.g., claude-sonnet-4-5 or LiteLLM alias") },
-                    singleLine = true,
+                    label = "Custom Model ID",
+                    placeholder = "e.g. claude-sonnet-4-5",
+                    supportingText = "Optional — provider model ID or LiteLLM alias",
                     textStyle = AgentMeshMonoStyles.toolUri,
-                    shape = AgentMeshRadius.CodeBlockShape,
-                    modifier = Modifier.fillMaxWidth(),
+                    keyboardOptions = KeyboardOptions(
+                        keyboardType = KeyboardType.Ascii,
+                        autoCorrectEnabled = false,
+                        imeAction = ImeAction.Done,
+                    ),
                 )
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
@@ -1716,44 +1718,47 @@ private fun ColumnScope.McpServerFormView(
     }
 
     if (!isBuiltIn) {
-        OutlinedTextField(
+        AgentMeshOutlinedTextField(
             value = url,
             onValueChange = { url = it },
-            label = { Text("Server URL (Streamable HTTP or /sse)") },
-            placeholder = { Text("https://mcp.example.com/mcp or http://192.168.1.42:8080/sse") },
-            singleLine = true,
+            label = "Server URL",
+            placeholder = "https://mcp.example.com/mcp",
+            supportingText = "Streamable HTTP (/mcp) or SSE (/sse), including LAN URLs",
             textStyle = AgentMeshMonoStyles.toolUri,
-            shape = AgentMeshRadius.CodeBlockShape,
-            modifier = Modifier.fillMaxWidth(),
+            keyboardOptions = KeyboardOptions(
+                keyboardType = KeyboardType.Uri,
+                autoCorrectEnabled = false,
+                imeAction = ImeAction.Next,
+            ),
         )
 
-        OutlinedTextField(
+        AgentMeshOutlinedTextField(
             value = bearerToken,
             onValueChange = { bearerToken = it },
-            label = {
-                Text(
-                    if (editing?.hasStoredToken == true) {
-                        "Bearer Token (leave blank to keep saved)"
-                    } else {
-                        "Bearer Token (optional)"
-                    },
-                )
+            label = "Bearer Token",
+            placeholder = if (editing?.hasStoredToken == true) "••••••••••••••••" else "Paste token",
+            supportingText = if (editing?.hasStoredToken == true) {
+                "Leave blank to keep your saved token"
+            } else {
+                "Optional Authorization header token"
             },
-            placeholder = { Text("Optional Authorization token") },
-            singleLine = true,
             visualTransformation = PasswordVisualTransformation(),
-            shape = AgentMeshRadius.CodeBlockShape,
-            modifier = Modifier.fillMaxWidth(),
+            textStyle = AgentMeshMonoStyles.toolUri,
+            keyboardOptions = KeyboardOptions(
+                keyboardType = KeyboardType.Password,
+                autoCorrectEnabled = false,
+                imeAction = ImeAction.Next,
+            ),
         )
 
         if (editing != null || name.isNotBlank()) {
-            OutlinedTextField(
+            AgentMeshOutlinedTextField(
                 value = name,
                 onValueChange = { name = it },
-                label = { Text("Display Name (optional)") },
-                singleLine = true,
-                shape = AgentMeshRadius.CodeBlockShape,
-                modifier = Modifier.fillMaxWidth(),
+                label = "Display Name",
+                placeholder = "e.g. Work Docs MCP",
+                supportingText = "Optional",
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
             )
         }
     } else {
@@ -2269,16 +2274,18 @@ private fun LocalModelsSheet(
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
-                            OutlinedTextField(
+                            AgentMeshOutlinedTextField(
                                 value = huggingFaceToken,
                                 onValueChange = onHuggingFaceTokenChange,
-                                label = { Text("$source Access Token") },
-                                placeholder = { Text("hf_••••••••••••••••") },
-                                singleLine = true,
+                                label = "$source Access Token",
+                                placeholder = "hf_••••••••",
                                 visualTransformation = PasswordVisualTransformation(),
                                 textStyle = AgentMeshMonoStyles.toolUri,
-                                shape = AgentMeshRadius.CodeBlockShape,
-                                modifier = Modifier.fillMaxWidth(),
+                                keyboardOptions = KeyboardOptions(
+                                    keyboardType = KeyboardType.Password,
+                                    autoCorrectEnabled = false,
+                                    imeAction = ImeAction.Done,
+                                ),
                             )
                         }
                     }

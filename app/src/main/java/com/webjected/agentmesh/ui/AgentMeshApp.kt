@@ -212,6 +212,28 @@ fun AgentMeshApp(
         onSendOrStop = viewModel::handleSendOrStop,
         onStarterPromptClick = viewModel::sendMessage,
         onAttachClick = { showAttachmentSheet = true },
+        showAttachmentSheet = showAttachmentSheet,
+        onDismissAttachmentSheet = { showAttachmentSheet = false },
+        onPickPhotos = {
+            photoPickerLauncher.launch(
+                PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly),
+            )
+        },
+        onTakePhoto = {
+            val uri = viewModel.createTempCameraUri()
+            pendingCameraUri = uri
+            cameraLauncher.launch(uri)
+        },
+        onPickDocument = {
+            documentPickerLauncher.launch(
+                arrayOf(
+                    "application/pdf",
+                    "text/*",
+                    "application/json",
+                    "application/xml",
+                ),
+            )
+        },
         onRemoveAttachment = viewModel::removeAttachment,
         onOpenMcpSettings = viewModel::openMcpSettings,
         onSelectModel = viewModel::selectModel,
@@ -317,32 +339,6 @@ fun AgentMeshApp(
         onDismissTipThankYou = viewModel::dismissTipThankYou,
         onShowMessage = viewModel::emitSnackbar,
     )
-
-    if (showAttachmentSheet) {
-        AttachmentSheet(
-            onPickPhotos = {
-                photoPickerLauncher.launch(
-                    PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly),
-                )
-            },
-            onTakePhoto = {
-                val uri = viewModel.createTempCameraUri()
-                pendingCameraUri = uri
-                cameraLauncher.launch(uri)
-            },
-            onPickDocument = {
-                documentPickerLauncher.launch(
-                    arrayOf(
-                        "application/pdf",
-                        "text/*",
-                        "application/json",
-                        "application/xml",
-                    ),
-                )
-            },
-            onDismiss = { showAttachmentSheet = false },
-        )
-    }
 }
 
 @Composable
@@ -360,6 +356,11 @@ fun AgentMeshShell(
     onSendOrStop: () -> Unit = {},
     onStarterPromptClick: (String) -> Unit = {},
     onAttachClick: () -> Unit = {},
+    showAttachmentSheet: Boolean = false,
+    onDismissAttachmentSheet: () -> Unit = {},
+    onPickPhotos: () -> Unit = {},
+    onTakePhoto: () -> Unit = {},
+    onPickDocument: () -> Unit = {},
     onRemoveAttachment: (String) -> Unit = {},
     onOpenMcpSettings: () -> Unit = {},
     onSelectModel: (String) -> Unit = {},
@@ -649,6 +650,15 @@ fun AgentMeshShell(
                     onToggleExtendedThinking = onToggleExtendedThinking,
                     onToggleMcpTools = onToggleMcpTools,
                     onDismiss = { onSetModelSelectorVisible(false) },
+                )
+            }
+
+            if (showAttachmentSheet) {
+                AttachmentSheet(
+                    onPickPhotos = onPickPhotos,
+                    onTakePhoto = onTakePhoto,
+                    onPickDocument = onPickDocument,
+                    onDismiss = onDismissAttachmentSheet,
                 )
             }
         }
