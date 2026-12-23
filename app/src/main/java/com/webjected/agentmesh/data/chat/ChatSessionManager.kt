@@ -1,6 +1,7 @@
 package com.webjected.agentmesh.data.chat
 
 import android.content.Context
+import com.webjected.agentmesh.R
 import com.webjected.agentmesh.data.attachments.AttachmentKind
 import com.webjected.agentmesh.data.attachments.AttachmentManager
 import com.webjected.agentmesh.data.attachments.ContextBudgetEstimator
@@ -666,7 +667,9 @@ class ChatSessionManager(
                         messages = trimmedInputMessages,
                         extendedThinking = extendedThinking,
                     )
-                    liteRtLmClient.streamChat(localReq, filePath).collect { event ->
+                    val requiredRamGb = com.webjected.agentmesh.data.local.llm.DeviceMemoryMonitor
+                        .parseRamGbFromLabel(localModel.ramLabel)
+                    liteRtLmClient.streamChat(localReq, filePath, requiredRamGb).collect { event ->
                         when (event) {
                             is LlmStreamEvent.ThinkingDelta -> {
                                 val tStart = thinkingStartMs ?: System.currentTimeMillis().also { thinkingStartMs = it }
@@ -701,8 +704,20 @@ class ChatSessionManager(
                             else -> Unit
                         }
                     }
+                    if (localError == null && contentBuilder.isBlank() && thinkingBuilder.isBlank()) {
+                        localError = appContext.getString(R.string.local_model_error_empty_response)
+                        localErrorActionType = ErrorActionType.OPEN_MODEL_SELECTOR.name
+                    }
                 } catch (ce: CancellationException) {
                     localStopped = true
+                } catch (_: OutOfMemoryError) {
+                    liteRtLmClient.releaseEngine()
+                    localError = appContext.getString(R.string.local_model_error_oom)
+                    localErrorActionType = ErrorActionType.OPEN_MODEL_SELECTOR.name
+                } catch (e: UnsatisfiedLinkError) {
+                    liteRtLmClient.releaseEngine()
+                    localError = e.message ?: appContext.getString(R.string.local_model_error_empty_response)
+                    localErrorActionType = ErrorActionType.OPEN_MODEL_SELECTOR.name
                 } catch (e: Exception) {
                     localError = e.message ?: "Unexpected local inference error."
                 } finally {
@@ -1280,6 +1295,8 @@ class ChatSessionManager(
                 }
             } catch (ce: CancellationException) {
                 wasStopped = true
+            } catch (_: OutOfMemoryError) {
+                streamError = appContext.getString(R.string.local_model_error_oom)
             } catch (e: Exception) {
                 streamError = e.message ?: "Unexpected streaming error"
             } finally {

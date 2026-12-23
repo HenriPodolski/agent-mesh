@@ -7,6 +7,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.work.WorkInfo
 import androidx.work.WorkManager
+import com.webjected.agentmesh.R
 import com.webjected.agentmesh.data.attachments.AttachmentManager
 import com.webjected.agentmesh.data.attachments.ContextBudgetEstimator
 import com.webjected.agentmesh.data.attachments.PendingAttachment
@@ -18,6 +19,8 @@ import com.webjected.agentmesh.data.browser.DomainApprovalDecision
 import com.webjected.agentmesh.data.chat.ActiveStreamState
 import com.webjected.agentmesh.data.chat.ChatSessionManager
 import com.webjected.agentmesh.data.chat.IncognitoMessage
+import com.webjected.agentmesh.data.chat.InterruptedStreamCause
+import com.webjected.agentmesh.data.chat.InterruptedStreamRecoveryPolicy
 import com.webjected.agentmesh.data.chat.PersistedToolCall
 import com.webjected.agentmesh.data.export.AutoBackupScheduler
 import com.webjected.agentmesh.data.export.DataExportManager
@@ -42,6 +45,7 @@ import com.webjected.agentmesh.data.local.llm.HuggingFaceDownloadAuth
 import com.webjected.agentmesh.data.local.llm.LiteRtLmClient
 import com.webjected.agentmesh.data.local.llm.LocalModelManager
 import com.webjected.agentmesh.data.local.llm.ModelDownloadWorker
+import com.webjected.agentmesh.data.local.llm.RamCompatibility
 import com.webjected.agentmesh.data.local.prefs.SettingsDataStore
 import com.webjected.agentmesh.data.local.resilience.TolerantJson
 import com.webjected.agentmesh.data.local.prefs.UserSettings
@@ -88,6 +92,7 @@ import com.webjected.agentmesh.ui.model.MockSeedData
 import com.webjected.agentmesh.ui.model.ModelOptionUi
 import com.webjected.agentmesh.ui.model.ModelRuntime
 import com.webjected.agentmesh.ui.model.ProviderFormFeedback
+import com.webjected.agentmesh.ui.model.RelativeTimeFormatter
 import com.webjected.agentmesh.ui.model.ScheduledTaskUi
 import com.webjected.agentmesh.ui.model.TaskRunLogUi
 import com.webjected.agentmesh.ui.model.TaskToolTraceUi
@@ -488,7 +493,7 @@ class AppViewModel @Inject constructor(
     init {
         viewModelScope.launch {
             DatabaseSeeder.ensureSeeded(database, json)
-            database.messageDao().markInterruptedStreamsAborted()
+            recoverInterruptedStreams()
             backfillCatalogDownloadUrls()
             cleanupUnconfiguredSeededProviders()
             val savedHf = keyVault.getSecret(KeyVaultKeys.HF_ACCESS_TOKEN).orEmpty()
@@ -504,20 +509,55 @@ class AppViewModel @Inject constructor(
         observeWorkManagerProgress()
     }
 
+    private suspend fun recoverInterruptedStreams() {
+        val interrupted = database.messageDao().getInterruptedStreamingMessages()
+        if (interrupted.isEmpty()) return
+        val wasLowMemoryOrAnr = deviceMemoryMonitor.wasPreviousExitLowMemoryOrAnr()
+        interrupted.forEach { msg ->
+            val conversation = database.conversationDao().getById(msg.conversationId)
+            val decision = InterruptedStreamRecoveryPolicy.classify(
+                conversationModelId = conversation?.modelId,
+                previousExitWasLowMemoryOrAnr = wasLowMemoryOrAnr,
+            )
+            val errorMessage = when (decision.cause) {
+                InterruptedStreamCause.LOCAL_OR_LOW_MEMORY ->
+                    appContext.getString(R.string.chat_interrupted_low_memory)
+                InterruptedStreamCause.UNEXPECTED_TERMINATION ->
+                    appContext.getString(R.string.chat_interrupted_generic)
+            }
+            val errorActionType = if (decision.suggestModelSwitch) {
+                ErrorActionType.OPEN_MODEL_SELECTOR.name
+            } else {
+                null
+            }
+            database.messageDao().markInterruptedStreamRecovered(
+                id = msg.id,
+                status = decision.status,
+                errorMessage = errorMessage,
+                errorActionType = errorActionType,
+            )
+        }
+    }
+
     private suspend fun backfillCatalogDownloadUrls() {
         val defaultsById = DatabaseSeeder.defaultLocalModels().associateBy { it.id }
         database.localModelDao().getAllSync().forEach { existing ->
             val defaultModel = defaultsById[existing.id] ?: return@forEach
             val defaultUrl = defaultModel.downloadUrl
-            if (
-                !defaultUrl.isNullOrBlank() &&
+            val needsUrlUpdate = !defaultUrl.isNullOrBlank() &&
                 (existing.downloadUrl.isNullOrBlank() || (!existing.installed && existing.downloadUrl != defaultUrl))
-            ) {
+            val needsMetadataUpdate = existing.quantization != defaultModel.quantization ||
+                existing.ramLabel != defaultModel.ramLabel ||
+                existing.name != defaultModel.name ||
+                existing.shortName != defaultModel.shortName
+            if (needsUrlUpdate || needsMetadataUpdate) {
                 database.localModelDao().upsert(
                     existing.copy(
                         name = defaultModel.name,
                         shortName = defaultModel.shortName,
-                        downloadUrl = defaultUrl,
+                        quantization = defaultModel.quantization,
+                        ramLabel = defaultModel.ramLabel,
+                        downloadUrl = if (needsUrlUpdate) defaultUrl else existing.downloadUrl,
                     ),
                 )
             }
@@ -1150,6 +1190,14 @@ class AppViewModel @Inject constructor(
             emitSnackbar("Cloud models are unavailable offline")
             return
         }
+        if (model.runtime == ModelRuntime.LOCAL) {
+            val mem = deviceMemoryMonitor.snapshot()
+            val reqRam = DeviceMemoryMonitor.parseRamGbFromLabel(model.ramLabel.orEmpty())
+            if (DeviceMemoryMonitor.classifyCompatibility(reqRam, mem.availableRamGb, mem.totalRamGb) == RamCompatibility.INSUFFICIENT) {
+                emitSnackbar(appContext.getString(R.string.local_models_insufficient_ram_blocked))
+                return
+            }
+        }
         viewModelScope.launch {
             settingsDataStore.setActiveModelId(modelId)
             emitSnackbar("Active model: ${model.name} (${model.runtime.label})")
@@ -1536,6 +1584,15 @@ class AppViewModel @Inject constructor(
     fun startLocalModelDownload(modelId: String) {
         val rawId = ChatSessionManager.parseModelKey(modelId).rawModelId
         if (localState.value.downloadingProgress.containsKey(rawId)) return
+        val model = uiState.value.models.firstOrNull { it.id == modelId || ChatSessionManager.parseModelKey(it.id).rawModelId == rawId }
+        if (model != null) {
+            val mem = deviceMemoryMonitor.snapshot()
+            val reqRam = DeviceMemoryMonitor.parseRamGbFromLabel(model.ramLabel.orEmpty())
+            if (DeviceMemoryMonitor.classifyCompatibility(reqRam, mem.availableRamGb, mem.totalRamGb) == RamCompatibility.INSUFFICIENT) {
+                emitSnackbar(appContext.getString(R.string.local_models_insufficient_ram_blocked))
+                return
+            }
+        }
         localState.update { current ->
             current.copy(
                 localModelErrors = current.localModelErrors - rawId,
@@ -1578,8 +1635,11 @@ class AppViewModel @Inject constructor(
     fun deleteLocalModel(modelId: String) {
         val rawId = ChatSessionManager.parseModelKey(modelId).rawModelId
         viewModelScope.launch {
+            if (uiState.value.isStreaming && uiState.value.activeModelId == modelId) {
+                chatSessionManager.stopStreaming()
+            }
             localModelManager.deleteInstalledModel(rawId)
-            emitSnackbar("Removed local model files from device")
+            emitSnackbar(appContext.getString(R.string.local_models_deleted_snackbar))
         }
     }
 
@@ -1947,7 +2007,7 @@ class AppViewModel @Inject constructor(
                 downloadProgress = progress ?: 0f,
                 requiresAuth = lm.requiresAuth,
                 authSourceLabel = lm.authSourceLabel,
-                compatibilityLabel = compat,
+                ramCompatibility = compat,
                 repoPageUrl = HuggingFaceDownloadAuth.extractRepoPageUrl(lm.downloadUrl),
                 downloadError = localModelErrors[lm.id],
             )
@@ -2252,15 +2312,11 @@ class AppViewModel @Inject constructor(
         }
     }
 
-    private fun formatRelativeTime(epochMs: Long): String {
-        val diffMs = System.currentTimeMillis() - epochMs
-        return when {
-            diffMs < 60_000L -> "Just now"
-            diffMs < 3_600_000L -> "${diffMs / 60_000L}m ago"
-            diffMs < 86_400_000L -> SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date(epochMs))
-            else -> SimpleDateFormat("MMM d", Locale.getDefault()).format(Date(epochMs))
-        }
-    }
+    private fun formatRelativeTime(epochMs: Long): String = RelativeTimeFormatter.format(
+        epochMs = epochMs,
+        justNowLabel = appContext.getString(R.string.time_just_now),
+        minutesAgoFormatter = { mins -> appContext.getString(R.string.time_minutes_ago, mins.toInt()) },
+    )
 
     private data class PersistedConfigs(
         val providers: List<ProviderConfigEntity>,
@@ -2295,17 +2351,25 @@ class AppViewModel @Inject constructor(
         ): String {
             if (models.isEmpty()) return ""
             val requested = models.firstOrNull { it.id == requestedId }
+            val isUsableLocal: (ModelOptionUi) -> Boolean = {
+                it.runtime == ModelRuntime.LOCAL &&
+                    it.installed &&
+                    it.ramCompatibility != RamCompatibility.INSUFFICIENT
+            }
             if (effectiveOffline) {
-                if (requested != null && requested.runtime == ModelRuntime.LOCAL && requested.installed) {
+                if (requested != null && isUsableLocal(requested)) {
                     return requested.id
                 }
-                val firstInstalledLocal = models.firstOrNull { it.runtime == ModelRuntime.LOCAL && it.installed }
-                if (firstInstalledLocal != null) return firstInstalledLocal.id
+                val firstUsableLocal = models.firstOrNull(isUsableLocal)
+                if (firstUsableLocal != null) return firstUsableLocal.id
             }
 
             val anyConfiguredByok = models.any { it.runtime == ModelRuntime.BYOK && it.isConfigured }
             if (requested != null) {
-                if (!anyConfiguredByok || requested.isConfigured || (requested.runtime == ModelRuntime.LOCAL && requested.installed)) {
+                if ((!anyConfiguredByok && requested.runtime == ModelRuntime.BYOK) ||
+                    (requested.runtime == ModelRuntime.BYOK && requested.isConfigured) ||
+                    isUsableLocal(requested)
+                ) {
                     return requested.id
                 }
             }
@@ -2321,7 +2385,7 @@ class AppViewModel @Inject constructor(
             val anyConfiguredModel = models.firstOrNull { it.runtime == ModelRuntime.BYOK && it.isConfigured }
             if (anyConfiguredModel != null) return anyConfiguredModel.id
 
-            return models.firstOrNull { it.runtime == ModelRuntime.LOCAL && it.installed }?.id ?: ""
+            return models.firstOrNull(isUsableLocal)?.id ?: ""
         }
     }
 }

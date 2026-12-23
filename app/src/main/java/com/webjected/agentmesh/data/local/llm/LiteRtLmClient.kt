@@ -12,6 +12,7 @@ import com.google.ai.edge.litertlm.EngineConfig
 import com.google.ai.edge.litertlm.LogSeverity
 import com.google.ai.edge.litertlm.Message
 import com.google.ai.edge.litertlm.MessageCallback
+import com.webjected.agentmesh.R
 import com.webjected.agentmesh.data.remote.llm.LlmRequest
 import com.webjected.agentmesh.data.remote.llm.LlmStreamEvent
 import com.webjected.agentmesh.ui.model.ErrorActionType
@@ -56,6 +57,8 @@ class LiteRtLmClient(
     @Volatile
     private var loadedModelPath: String? = null
     @Volatile
+    private var loadedMaxNumTokens: Int = DeviceMemoryMonitor.RECOMMENDED_MAX_TOKENS
+    @Volatile
     private var activeEngine: Engine? = null
 
     private val _runtimeStatus = MutableStateFlow(LocalRuntimeStatus())
@@ -64,6 +67,7 @@ class LiteRtLmClient(
     fun streamChat(
         request: LlmRequest,
         modelFilePath: String,
+        requiredRamGb: Float = DEFAULT_REQUIRED_RAM_GB,
     ): Flow<LlmStreamEvent> = callbackFlow {
         val file = File(modelFilePath)
         if (modelFilePath.isBlank() || !file.exists() || !file.isFile) {
@@ -78,22 +82,46 @@ class LiteRtLmClient(
         }
 
         val mem = memoryMonitor.snapshot()
-        if (mem.isLowMemory) {
+        val compatibility = DeviceMemoryMonitor.classifyCompatibility(
+            requiredRamGb = requiredRamGb,
+            availableRamGb = mem.availableRamGb,
+            totalRamGb = mem.totalRamGb,
+        )
+        if (mem.isLowMemory || compatibility == RamCompatibility.INSUFFICIENT) {
             releaseEngine()
             trySend(
                 LlmStreamEvent.Error(
-                    message = "Device memory is critically low (${"%.1f".format(mem.availableRamGb)} GB free). Close background apps or switch to a smaller model.",
+                    message = context.getString(
+                        R.string.local_model_error_insufficient_ram,
+                        "%.1f".format(requiredRamGb),
+                        "%.1f".format(mem.availableRamGb),
+                        "%.1f".format(mem.totalRamGb),
+                    ),
                     actionType = ErrorActionType.OPEN_MODEL_SELECTOR,
+                    retryable = false,
                 ),
             )
             close()
             return@callbackFlow
         }
 
+        val maxNumTokens = DeviceMemoryMonitor.maxTokensFor(compatibility)
+
         val engine = try {
-            getOrLoadEngine(file.absolutePath)
+            getOrLoadEngine(file.absolutePath, maxNumTokens)
         } catch (ce: CancellationException) {
             throw ce
+        } catch (_: OutOfMemoryError) {
+            releaseEngine()
+            trySend(
+                LlmStreamEvent.Error(
+                    message = context.getString(R.string.local_model_error_oom),
+                    actionType = ErrorActionType.OPEN_MODEL_SELECTOR,
+                    retryable = false,
+                ),
+            )
+            close()
+            return@callbackFlow
         } catch (t: Throwable) {
             trySend(
                 LlmStreamEvent.Error(
@@ -182,17 +210,40 @@ class LiteRtLmClient(
 
                     override fun onError(throwable: Throwable) {
                         if (isActive && throwable !is CancellationException) {
-                            trySend(
-                                LlmStreamEvent.Error(
-                                    message = "Local inference error: ${throwable.message ?: throwable::class.simpleName}",
-                                    retryable = true,
-                                ),
-                            )
+                            if (throwable is OutOfMemoryError) {
+                                releaseEngine()
+                                trySend(
+                                    LlmStreamEvent.Error(
+                                        message = context.getString(R.string.local_model_error_oom),
+                                        actionType = ErrorActionType.OPEN_MODEL_SELECTOR,
+                                        retryable = false,
+                                    ),
+                                )
+                            } else {
+                                trySend(
+                                    LlmStreamEvent.Error(
+                                        message = "Local inference error: ${throwable.message ?: throwable::class.simpleName}",
+                                        retryable = true,
+                                    ),
+                                )
+                            }
                         }
                         close()
                     }
                 },
             )
+        } catch (_: OutOfMemoryError) {
+            runCatching { conversation.close() }
+            releaseEngine()
+            trySend(
+                LlmStreamEvent.Error(
+                    message = context.getString(R.string.local_model_error_oom),
+                    actionType = ErrorActionType.OPEN_MODEL_SELECTOR,
+                    retryable = false,
+                ),
+            )
+            close()
+            return@callbackFlow
         } catch (t: Throwable) {
             runCatching { conversation.close() }
             trySend(
@@ -210,9 +261,17 @@ class LiteRtLmClient(
         }
     }.flowOn(Dispatchers.IO)
 
-    private suspend fun getOrLoadEngine(modelPath: String): Engine = engineMutex.withLock {
+    private suspend fun getOrLoadEngine(
+        modelPath: String,
+        maxNumTokens: Int,
+    ): Engine = engineMutex.withLock {
         val current = activeEngine
-        if (current != null && loadedModelPath == modelPath && current.isInitialized()) {
+        if (
+            current != null &&
+            loadedModelPath == modelPath &&
+            loadedMaxNumTokens == maxNumTokens &&
+            current.isInitialized()
+        ) {
             return@withLock current
         }
 
@@ -228,17 +287,18 @@ class LiteRtLmClient(
             val cfg = EngineConfig(
                 modelPath = modelPath,
                 backend = Backend.GPU(),
-                maxNumTokens = DEFAULT_MAX_TOKENS,
+                maxNumTokens = maxNumTokens,
                 cacheDir = cachePath,
             )
             Engine(cfg).also { it.initialize() }
         }
 
         val initialized = gpuAttempt.getOrElse { gpuError ->
+            if (gpuError is OutOfMemoryError) throw gpuError
             val cpuCfg = EngineConfig(
                 modelPath = modelPath,
                 backend = Backend.CPU(),
-                maxNumTokens = DEFAULT_MAX_TOKENS,
+                maxNumTokens = maxNumTokens,
                 cacheDir = cachePath,
             )
             Engine(cpuCfg).also {
@@ -256,6 +316,7 @@ class LiteRtLmClient(
 
         activeEngine = initialized
         loadedModelPath = modelPath
+        loadedMaxNumTokens = maxNumTokens
         initialized
     }
 
@@ -272,6 +333,6 @@ class LiteRtLmClient(
     }
 
     companion object {
-        private const val DEFAULT_MAX_TOKENS = 4096
+        private const val DEFAULT_REQUIRED_RAM_GB = 1.5f
     }
 }

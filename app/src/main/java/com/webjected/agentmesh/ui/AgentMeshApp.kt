@@ -8,6 +8,7 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -65,8 +66,10 @@ import com.webjected.agentmesh.ui.components.ImageOptionsBottomSheet
 import com.webjected.agentmesh.ui.components.ModelSelectorSheet
 import com.webjected.agentmesh.ui.components.OfflineBanner
 import com.webjected.agentmesh.ui.drawer.HistoryDrawerSheet
+import com.webjected.agentmesh.ui.model.AppBackNavigationPolicy
 import com.webjected.agentmesh.ui.model.AppDestination
 import com.webjected.agentmesh.ui.model.AppUiState
+import com.webjected.agentmesh.ui.model.BackNavigationAction
 import com.webjected.agentmesh.ui.model.ByokPreset
 import com.webjected.agentmesh.ui.model.ErrorAction
 import com.webjected.agentmesh.ui.model.McpPermissionMode
@@ -492,6 +495,19 @@ fun AgentMeshShell(
     val scope = rememberCoroutineScope()
     var showImageOptionsSheet by remember { mutableStateOf(false) }
 
+    val backAction = AppBackNavigationPolicy.resolve(
+        isDrawerOpen = drawerState.isOpen,
+        destination = state.destination,
+        activeThreadId = state.activeThreadId,
+    )
+    BackHandler(enabled = backAction != BackNavigationAction.ExitApp) {
+        when (backAction) {
+            BackNavigationAction.CloseDrawer -> scope.launch { drawerState.close() }
+            is BackNavigationAction.NavigateTo -> onNavigate(backAction.destination)
+            BackNavigationAction.ExitApp -> Unit
+        }
+    }
+
     AgentMeshTheme(
         themeMode = state.themeMode,
         dynamicColor = state.dynamicColor,
@@ -732,6 +748,8 @@ fun AgentMeshShell(
                     models = state.models,
                     activeModelId = state.activeModelId,
                     offlineMode = state.offlineMode,
+                    availableRamGb = state.availableRamGb,
+                    totalRamGb = state.totalRamGb,
                     extendedThinkingEnabled = state.extendedThinkingEnabled,
                     mcpToolsEnabled = state.mcpToolsEnabled,
                     onSelectModel = { id ->

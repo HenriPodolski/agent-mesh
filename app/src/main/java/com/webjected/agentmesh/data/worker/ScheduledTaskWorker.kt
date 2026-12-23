@@ -129,7 +129,9 @@ class ScheduledTaskWorker @AssistedInject constructor(
                         systemPrompt = systemPrompt,
                         messages = listOf(LlmMessage("user", task.prompt)),
                     )
-                    liteRtLmClient.streamChat(req, filePath).collect { event ->
+                    val requiredRamGb = com.webjected.agentmesh.data.local.llm.DeviceMemoryMonitor
+                        .parseRamGbFromLabel(localModel.ramLabel)
+                    liteRtLmClient.streamChat(req, filePath, requiredRamGb).collect { event ->
                         when (event) {
                             is LlmStreamEvent.ContentDelta -> contentBuilder.append(event.text)
                             is LlmStreamEvent.Usage -> reportedTokens += event.outputTokens

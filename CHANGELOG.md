@@ -13,7 +13,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Added a flexible date, time, and recurrence picker for Planned Tasks supporting one-time runs, custom hourly/daily/weekly/monthly intervals (such as Monday & Wednesday every 2 weeks), optional end dates, live next-run previews, full searchable model selection matching the chat top bar, and editing or deleting existing tasks.
 - Added a built-in **Planned Tasks** MCP tool so language models in chat can list, create, schedule, update, pause/resume, and delete background Planned Tasks on your behalf.
 
+### Changed
+- Tightened on-device local model RAM guardrails: corrected Qwen 2.5 1.5B memory metadata (`Q8`, `2.0 GB RAM`), blocked downloading, loading, or running local models with insufficient device RAM, added explicit confirmation warnings and reduced context length (`2048` tokens) on **Tight RAM** devices, and added a confirmation dialog before deleting downloaded local models.
+
 ### Fixed
+- Fixed interrupted chat replies after low-memory app kills, ANRs, or `OutOfMemoryError` appearing blank or silently stopped; chats now show an actionable error notice explaining the interruption with quick **Switch model** and **Retry** actions.
+- Fixed pressing the Android system Back button on **Planned Tasks**, **Settings**, **About**, or with the navigation drawer open closing the app instead of closing the drawer or returning to chat.
+- Fixed untranslated English labels in the **Local On-Device Models** sheet, **Model Selector**, relative thread timestamps (e.g., `"3m ago"`), and History Drawer actions (`"Thread actions"`, `"Clear search"`) across all 12 app locales.
 - Fixed chat auto-scrolling and the **Jump to bottom** button snapping back or stopping short on tall messages during streaming and idle states.
 - Fixed the **Stop** button not reliably interrupting active cloud or local model responses, and added an inline **Edit prompt** action alongside unlocking message editing immediately after stopping (including in Incognito chats).
 - Fixed the chat prompt input keyboard showing a Send action instead of a Newline key; Enter now inserts a new line while the send button submits the prompt.

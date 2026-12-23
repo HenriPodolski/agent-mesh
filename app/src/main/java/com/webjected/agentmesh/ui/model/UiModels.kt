@@ -1,6 +1,7 @@
 package com.webjected.agentmesh.ui.model
 
 import androidx.compose.runtime.Immutable
+import com.webjected.agentmesh.data.local.llm.RamCompatibility
 import com.webjected.agentmesh.data.attachments.ContextBudgetStatus
 import com.webjected.agentmesh.data.billing.TipJarState
 import com.webjected.agentmesh.data.browser.BrowserSessionState
@@ -123,7 +124,7 @@ data class ModelOptionUi(
     val downloadProgress: Float = 0f,
     val requiresAuth: Boolean = false,
     val authSourceLabel: String? = null,
-    val compatibilityLabel: String? = null,
+    val ramCompatibility: RamCompatibility? = null,
     val repoPageUrl: String? = null,
     val downloadError: String? = null,
     val supportsImageGeneration: Boolean = false,

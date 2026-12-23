@@ -56,6 +56,27 @@ interface MessageDao {
     @Query("SELECT * FROM messages WHERE conversationId = :conversationId AND createdAt >= :fromTimestamp")
     suspend fun getFromTimestamp(conversationId: String, fromTimestamp: Long): List<MessageEntity>
 
+    @Query("SELECT * FROM messages WHERE status = 'STREAMING'")
+    suspend fun getInterruptedStreamingMessages(): List<MessageEntity>
+
+    @Query(
+        """
+        UPDATE messages
+        SET status = :status,
+            errorMessage = :errorMessage,
+            errorActionType = :errorActionType,
+            errorActionTarget = :errorActionTarget
+        WHERE id = :id
+        """,
+    )
+    suspend fun markInterruptedStreamRecovered(
+        id: String,
+        status: String,
+        errorMessage: String,
+        errorActionType: String?,
+        errorActionTarget: String? = null,
+    )
+
     @Query("UPDATE messages SET status = 'ABORTED' WHERE status = 'STREAMING'")
     suspend fun markInterruptedStreamsAborted()
 

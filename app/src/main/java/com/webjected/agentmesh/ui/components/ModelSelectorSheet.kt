@@ -51,7 +51,10 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import com.webjected.agentmesh.R
+import com.webjected.agentmesh.data.local.llm.RamCompatibility
 import com.webjected.agentmesh.ui.model.ModelOptionUi
 import com.webjected.agentmesh.ui.model.ModelRuntime
 import com.webjected.agentmesh.ui.theme.AgentMeshMonoStyles
@@ -64,6 +67,8 @@ fun ModelSelectorSheet(
     models: List<ModelOptionUi>,
     activeModelId: String,
     offlineMode: Boolean,
+    availableRamGb: Float = 0f,
+    totalRamGb: Float = 0f,
     extendedThinkingEnabled: Boolean = false,
     mcpToolsEnabled: Boolean = false,
     onSelectModel: (String) -> Unit,
@@ -76,6 +81,7 @@ fun ModelSelectorSheet(
     var searchQuery by remember { mutableStateOf("") }
     var selectedProvider by remember { mutableStateOf<String?>(null) }
     var imageOnlyFilter by remember { mutableStateOf(false) }
+    var pendingTightRamModel by remember { mutableStateOf<ModelOptionUi?>(null) }
 
     val hasAnyImageModels = remember(models) {
         models.any { it.supportsImageGeneration }
@@ -252,7 +258,7 @@ fun ModelSelectorSheet(
                         ) {
                             Icon(
                                 imageVector = Icons.Rounded.Close,
-                                contentDescription = "Clear search",
+                                contentDescription = stringResource(R.string.cd_clear_search),
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.size(14.dp),
                             )
@@ -276,7 +282,7 @@ fun ModelSelectorSheet(
                                 selectedProvider = null
                                 imageOnlyFilter = false
                             },
-                            label = { Text("All") },
+                            label = { Text(stringResource(R.string.models_filter_all)) },
                         )
                     }
                     if (hasAnyImageModels) {
@@ -327,11 +333,20 @@ fun ModelSelectorSheet(
                         )
                     }
                     items(filteredInstalledLocal, key = { it.id }) { model ->
+                        val isInsufficient = model.ramCompatibility == RamCompatibility.INSUFFICIENT
+                        val isTight = model.ramCompatibility == RamCompatibility.TIGHT
                         ModelOptionCard(
                             model = model,
                             selected = model.id == activeModelId,
-                            disabled = false,
-                            onClick = { onSelectModel(model.id) },
+                            disabled = isInsufficient,
+                            insufficientRam = isInsufficient,
+                            onClick = {
+                                if (isTight && model.id != activeModelId) {
+                                    pendingTightRamModel = model
+                                } else {
+                                    onSelectModel(model.id)
+                                }
+                            },
                         )
                     }
                 }
@@ -350,6 +365,7 @@ fun ModelSelectorSheet(
                         model = model,
                         selected = model.id == activeModelId,
                         disabled = offlineMode,
+                        insufficientRam = false,
                         onClick = { onSelectModel(model.id) },
                     )
                 }
@@ -357,7 +373,11 @@ fun ModelSelectorSheet(
                 if (filteredInstalledLocal.isEmpty() && filteredCloudByok.isEmpty()) {
                     item(key = "empty_models") {
                         Text(
-                            text = "No models match \"$searchQuery\"",
+                            text = if (searchQuery.isBlank()) {
+                                stringResource(R.string.models_no_results)
+                            } else {
+                                stringResource(R.string.models_no_match_query, searchQuery)
+                            },
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(vertical = 16.dp),
@@ -367,13 +387,30 @@ fun ModelSelectorSheet(
             }
         }
     }
+
+    val tightModel = pendingTightRamModel
+    if (tightModel != null) {
+        TightRamWarningDialog(
+            model = tightModel,
+            isDownload = false,
+            availableRamGb = availableRamGb,
+            totalRamGb = totalRamGb,
+            onConfirm = {
+                pendingTightRamModel = null
+                onSelectModel(tightModel.id)
+            },
+            onDismiss = { pendingTightRamModel = null },
+        )
+    }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ModelOptionCard(
     model: ModelOptionUi,
     selected: Boolean,
     disabled: Boolean,
+    insufficientRam: Boolean,
     onClick: () -> Unit,
 ) {
     val extended = AgentMeshTheme.extendedColors
@@ -392,7 +429,7 @@ private fun ModelOptionCard(
         ),
         modifier = Modifier
             .fillMaxWidth()
-            .alpha(if (disabled) 0.42f else 1f),
+            .alpha(if (disabled) 0.48f else 1f),
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -402,9 +439,9 @@ private fun ModelOptionCard(
                 .padding(14.dp),
         ) {
             Column(modifier = Modifier.weight(1f)) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
                     Text(
                         text = model.name,
@@ -416,7 +453,6 @@ private fun ModelOptionCard(
                         },
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f, fill = false),
                     )
                     if (model.supportsImageGeneration) {
                         Surface(
@@ -455,6 +491,9 @@ private fun ModelOptionCard(
                             )
                         }
                     }
+                    if (model.runtime == ModelRuntime.LOCAL && model.ramCompatibility != null) {
+                        RamCompatibilityBadge(compatibility = model.ramCompatibility)
+                    }
                 }
                 Spacer(modifier = Modifier.height(3.dp))
                 Row(
@@ -471,16 +510,26 @@ private fun ModelOptionCard(
                             modifier = Modifier
                                 .size(6.dp)
                                 .clip(CircleShape)
-                                .background(extended.success),
+                                .background(
+                                    if (insufficientRam) MaterialTheme.colorScheme.error else extended.success,
+                                ),
                         )
                         Text(
-                            text = "Offline-ready · ${model.ramLabel} · ${model.speedOrLatency}",
+                            text = if (insufficientRam) {
+                                stringResource(R.string.local_models_insufficient_ram_hint)
+                            } else {
+                                stringResource(
+                                    R.string.models_meta_offline_ready,
+                                    model.ramLabel.orEmpty(),
+                                    model.speedOrLatency,
+                                )
+                            },
                             style = MaterialTheme.typography.bodySmall,
-                            color = metaColor,
+                            color = if (insufficientRam) MaterialTheme.colorScheme.error else metaColor,
                         )
                     } else {
                         Text(
-                            text = "${model.provider} · ${if (disabled) "Unavailable offline" else model.speedOrLatency}",
+                            text = "${model.provider} · ${if (disabled) stringResource(R.string.models_unavailable_offline) else model.speedOrLatency}",
                             style = MaterialTheme.typography.bodySmall,
                             color = metaColor,
                         )
@@ -502,7 +551,7 @@ private fun ModelOptionCard(
                 if (selected) {
                     Icon(
                         imageVector = Icons.Rounded.Check,
-                        contentDescription = "Selected",
+                        contentDescription = stringResource(R.string.models_cd_selected),
                         tint = MaterialTheme.colorScheme.onPrimary,
                         modifier = Modifier.size(14.dp),
                     )

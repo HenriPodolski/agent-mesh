@@ -1,5 +1,7 @@
 package com.webjected.agentmesh.ui.model
 
+import com.webjected.agentmesh.data.local.llm.RamCompatibility
+
 object MockSeedData {
 
     val starterPrompts = listOf(
@@ -29,7 +31,7 @@ object MockSeedData {
             speedOrLatency = "28.4 tok/s",
             sizeLabel = "1.8 GB",
             installed = true,
-            compatibilityLabel = "Recommended",
+            ramCompatibility = RamCompatibility.RECOMMENDED,
         ),
         ModelOptionUi(
             id = "gemma-3-1b",
@@ -42,7 +44,7 @@ object MockSeedData {
             speedOrLatency = "41.2 tok/s",
             sizeLabel = "0.7 GB",
             installed = true,
-            compatibilityLabel = "Recommended",
+            ramCompatibility = RamCompatibility.RECOMMENDED,
         ),
         ModelOptionUi(
             id = "llama-3.2-3b",
@@ -57,7 +59,7 @@ object MockSeedData {
             installed = false,
             requiresAuth = true,
             authSourceLabel = "Hugging Face",
-            compatibilityLabel = "Compatible",
+            ramCompatibility = RamCompatibility.TIGHT,
         ),
         ModelOptionUi(
             id = "gemma-3n-e4b",
@@ -72,7 +74,7 @@ object MockSeedData {
             installed = false,
             requiresAuth = true,
             authSourceLabel = "Hugging Face",
-            compatibilityLabel = "Tight RAM",
+            ramCompatibility = RamCompatibility.INSUFFICIENT,
         ),
         ModelOptionUi(
             id = "claude-3-7",

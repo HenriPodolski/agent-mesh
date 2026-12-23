@@ -6,6 +6,7 @@ import com.webjected.agentmesh.data.billing.TipJarBillingManager
 import com.webjected.agentmesh.data.local.db.DatabaseSeeder
 import com.webjected.agentmesh.data.local.llm.DeviceMemoryMonitor
 import com.webjected.agentmesh.data.local.llm.ModelDownloadWorker
+import com.webjected.agentmesh.data.local.llm.RamCompatibility
 import com.webjected.agentmesh.data.mcp.McpManager
 import com.webjected.agentmesh.data.mcp.McpServerPermissionMode
 import com.webjected.agentmesh.data.mcp.McpToolAnnotations
@@ -70,20 +71,28 @@ class WorkManagerAndLocalModelTest {
     @Test
     fun deviceMemoryMonitor_parsesRamLabelsAndClassifiesCompatibility() {
         assertEquals(1.4f, DeviceMemoryMonitor.parseRamGbFromLabel("1.4 GB RAM"), 0.01f)
+        assertEquals(2.0f, DeviceMemoryMonitor.parseRamGbFromLabel("2.0 GB RAM"), 0.01f)
         assertEquals(2.2f, DeviceMemoryMonitor.parseRamGbFromLabel("2.2 GB RAM"), 0.01f)
 
         assertEquals(
-            "Recommended",
-            DeviceMemoryMonitor.classifyCompatibility(requiredRamGb = 1.4f, availableRamGb = 3.0f, totalRamGb = 8.0f),
+            RamCompatibility.RECOMMENDED,
+            DeviceMemoryMonitor.classifyCompatibility(requiredRamGb = 2.0f, availableRamGb = 3.0f, totalRamGb = 8.0f),
         )
         assertEquals(
-            "Tight RAM",
+            RamCompatibility.TIGHT,
             DeviceMemoryMonitor.classifyCompatibility(requiredRamGb = 2.2f, availableRamGb = 2.0f, totalRamGb = 6.0f),
         )
+        // Low-RAM tablet (2.5 GB usable RAM, e.g. Samsung Tab A8) must block Qwen 2.5 1.5B Q8 (2.0 GB RAM)
         assertEquals(
-            "Insufficient RAM",
+            RamCompatibility.INSUFFICIENT,
+            DeviceMemoryMonitor.classifyCompatibility(requiredRamGb = 2.0f, availableRamGb = 1.2f, totalRamGb = 2.5f),
+        )
+        assertEquals(
+            RamCompatibility.INSUFFICIENT,
             DeviceMemoryMonitor.classifyCompatibility(requiredRamGb = 3.5f, availableRamGb = 1.2f, totalRamGb = 4.0f),
         )
+        assertEquals(DeviceMemoryMonitor.RECOMMENDED_MAX_TOKENS, DeviceMemoryMonitor.maxTokensFor(RamCompatibility.RECOMMENDED))
+        assertEquals(DeviceMemoryMonitor.TIGHT_RAM_MAX_TOKENS, DeviceMemoryMonitor.maxTokensFor(RamCompatibility.TIGHT))
     }
 
     @Test
@@ -92,6 +101,9 @@ class WorkManagerAndLocalModelTest {
         assertTrue(models.all { it.downloadUrl?.endsWith(".litertlm") == true })
         assertTrue(models.any { !it.requiresAuth })
         assertTrue(models.any { it.requiresAuth && it.authSourceLabel == "Hugging Face" })
+        val qwen = models.first { it.id == "qwen-2.5-1.5b-litert" }
+        assertEquals("Q8", qwen.quantization)
+        assertEquals("2.0 GB RAM", qwen.ramLabel)
         assertEquals("10.0 MB", ModelDownloadWorker.formatMb(10L * 1024L * 1024L))
     }
 

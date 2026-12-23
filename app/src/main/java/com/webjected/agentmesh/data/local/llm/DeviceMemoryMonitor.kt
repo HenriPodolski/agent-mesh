@@ -1,8 +1,16 @@
 package com.webjected.agentmesh.data.local.llm
 
 import android.app.ActivityManager
+import android.app.ApplicationExitInfo
 import android.content.Context
+import android.os.Build
 import android.os.StatFs
+
+enum class RamCompatibility {
+    RECOMMENDED,
+    TIGHT,
+    INSUFFICIENT,
+}
 
 data class DeviceMemorySnapshot(
     val availableRamGb: Float,
@@ -39,21 +47,52 @@ class DeviceMemoryMonitor(
         StatFs(context.filesDir.absolutePath).availableBytes
     }.getOrDefault(0L)
 
+    fun wasPreviousExitLowMemoryOrAnr(): Boolean {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return false
+        return runCatching {
+            val am = context.getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager
+                ?: return false
+            val latest = am.getHistoricalProcessExitReasons(context.packageName, 0, 1).firstOrNull()
+                ?: return false
+            latest.reason == ApplicationExitInfo.REASON_LOW_MEMORY ||
+                latest.reason == ApplicationExitInfo.REASON_ANR ||
+                latest.reason == ApplicationExitInfo.REASON_CRASH_NATIVE
+        }.getOrDefault(false)
+    }
+
     companion object {
         private const val BYTES_PER_GB = 1024f * 1024f * 1024f
+        private const val MIN_OS_HEADROOM_GB = 1.0f
+        const val RECOMMENDED_MAX_TOKENS = 4096
+        const val TIGHT_RAM_MAX_TOKENS = 2048
         private val GB_REGEX = Regex("""(\d+(?:\.\d+)?)\s*GB""", RegexOption.IGNORE_CASE)
 
         fun parseRamGbFromLabel(label: String): Float =
             GB_REGEX.find(label)?.groupValues?.getOrNull(1)?.toFloatOrNull() ?: 1.5f
 
+        /**
+         * Classifies whether a device can safely run a local model of [requiredRamGb].
+         *
+         * Both available RAM and total RAM (with minimum OS headroom) must hold; an OR
+         * check would let 2.5-3 GB devices attempt models that trigger LMKD kills.
+         */
         fun classifyCompatibility(
             requiredRamGb: Float,
             availableRamGb: Float,
             totalRamGb: Float,
-        ): String = when {
-            availableRamGb >= requiredRamGb * 1.25f && totalRamGb >= requiredRamGb * 2.0f -> "Recommended"
-            availableRamGb >= requiredRamGb * 0.85f || totalRamGb >= requiredRamGb * 1.5f -> "Tight RAM"
-            else -> "Insufficient RAM"
+        ): RamCompatibility = when {
+            availableRamGb >= requiredRamGb * 1.25f &&
+                totalRamGb >= requiredRamGb * 2.0f -> RamCompatibility.RECOMMENDED
+            availableRamGb >= requiredRamGb * 0.90f &&
+                totalRamGb >= requiredRamGb * 1.6f &&
+                (totalRamGb - requiredRamGb) >= MIN_OS_HEADROOM_GB -> RamCompatibility.TIGHT
+            else -> RamCompatibility.INSUFFICIENT
+        }
+
+        fun maxTokensFor(compatibility: RamCompatibility): Int = when (compatibility) {
+            RamCompatibility.RECOMMENDED -> RECOMMENDED_MAX_TOKENS
+            RamCompatibility.TIGHT -> TIGHT_RAM_MAX_TOKENS
+            RamCompatibility.INSUFFICIENT -> TIGHT_RAM_MAX_TOKENS
         }
     }
 }
