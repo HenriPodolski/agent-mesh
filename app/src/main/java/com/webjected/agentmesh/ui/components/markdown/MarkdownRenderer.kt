@@ -77,6 +77,8 @@ import org.commonmark.node.Emphasis
 import org.commonmark.node.FencedCodeBlock
 import org.commonmark.node.HardLineBreak
 import org.commonmark.node.Heading
+import org.commonmark.node.HtmlBlock
+import org.commonmark.node.HtmlInline
 import org.commonmark.node.IndentedCodeBlock
 import org.commonmark.node.Link
 import org.commonmark.node.ListItem
@@ -146,6 +148,7 @@ object MarkdownParser {
                 )
                 is BlockQuote -> blocks += MarkdownBlock.BlockQuoteBlock(collectBlocks(child))
                 is ThematicBreak -> blocks += MarkdownBlock.HorizontalRule
+                is HtmlBlock -> htmlBlock(child.literal.orEmpty())?.let { blocks += it }
                 else -> {
                     val nested = collectBlocks(child)
                     if (nested.isNotEmpty()) blocks += nested
@@ -154,6 +157,36 @@ object MarkdownParser {
             child = child.next
         }
         return blocks
+    }
+
+    // Tags that models use for layout. Their text matters, the tag itself does not.
+    private val LAYOUT_TAG = Regex(
+        """</?(?:details|summary|p|div|span|center|b|strong|i|em|u|s|del|ins|mark|small|sub|sup|kbd|font|a|h[1-6]|hr)(?:\s[^>]*)?/?>""",
+        RegexOption.IGNORE_CASE,
+    )
+    private val LINE_BREAK_TAG = Regex("""<br\s*/?>""", RegexOption.IGNORE_CASE)
+    private val HTML_COMMENT = Regex("""<!--.*?-->""", RegexOption.DOT_MATCHES_ALL)
+    private val ANY_TAG = Regex("""</?[a-zA-Z!?][^>]*>""")
+
+    /**
+     * CommonMark reads anything tag-shaped as HTML, including `List<String>` in a sentence.
+     * Layout tags are resolved to plain text and everything else stays visible as written.
+     */
+    fun htmlToVisibleText(html: String): String = html
+        .replace(HTML_COMMENT, "")
+        .replace(LINE_BREAK_TAG, "\n")
+        .replace(LAYOUT_TAG, "")
+
+    private fun htmlBlock(html: String): MarkdownBlock? {
+        val text = htmlToVisibleText(html).trim()
+        if (text.isEmpty()) return null
+        if (ANY_TAG.containsMatchIn(text)) return MarkdownBlock.CodeBlock(language = "html", code = html.trim())
+        val paragraph = Paragraph()
+        text.lines().forEachIndexed { index, line ->
+            if (index > 0) paragraph.appendChild(HardLineBreak())
+            paragraph.appendChild(MdText(line.trim()))
+        }
+        return MarkdownBlock.ParagraphBlock(paragraph)
     }
 
     private fun extractListItems(listNode: Node): List<List<MarkdownBlock>> {
@@ -216,6 +249,7 @@ object MarkdownParser {
             when (n) {
                 is MdText -> sb.append(n.literal)
                 is Code -> sb.append(n.literal)
+                is HtmlInline -> sb.append(htmlToVisibleText(n.literal.orEmpty()))
                 is SoftLineBreak -> sb.append(' ')
                 is HardLineBreak -> sb.append('\n')
                 else -> {
@@ -432,6 +466,7 @@ private fun buildInlineAnnotatedString(
             is MdText -> append(node.literal)
             is SoftLineBreak -> append(" ")
             is HardLineBreak -> append("\n")
+            is HtmlInline -> append(MarkdownParser.htmlToVisibleText(node.literal.orEmpty()))
             is Code -> {
                 pushStyle(
                     SpanStyle(
