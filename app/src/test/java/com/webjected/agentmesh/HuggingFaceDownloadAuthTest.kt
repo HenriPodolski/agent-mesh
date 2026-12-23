@@ -2,20 +2,24 @@ package com.webjected.agentmesh
 
 import com.webjected.agentmesh.data.local.db.DatabaseSeeder
 import com.webjected.agentmesh.data.local.llm.HuggingFaceDownloadAuth
+import java.io.OutputStreamWriter
+import java.net.InetAddress
+import java.net.ServerSocket
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicReference
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.OkHttpClient
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Test
-import java.io.OutputStreamWriter
-import java.net.InetAddress
-import java.net.ServerSocket
-import java.util.concurrent.TimeUnit
-import java.util.concurrent.atomic.AtomicReference
 
 class HuggingFaceDownloadAuthTest {
+
+    @Before
+    fun installTexts() = TestTexts.installEnglish()
 
     private val okHttp = OkHttpClient.Builder()
         .connectTimeout(5, TimeUnit.SECONDS)

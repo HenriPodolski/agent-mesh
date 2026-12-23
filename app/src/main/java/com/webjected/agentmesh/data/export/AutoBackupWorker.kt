@@ -1,7 +1,7 @@
 package com.webjected.agentmesh.data.export
 
 import android.content.Context
-import android.net.Uri
+import androidx.core.net.toUri
 import androidx.hilt.work.HiltWorker
 import androidx.work.BackoffPolicy
 import androidx.work.CoroutineWorker
@@ -14,10 +14,10 @@ import androidx.work.WorkerParameters
 import com.webjected.agentmesh.data.local.prefs.SettingsDataStore
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
+import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
-import java.util.concurrent.TimeUnit
 
 /**
  * Pure retention helper for rolling SAF `.zip` backups (`agentmesh_backup_yyyyMMdd_HHmmss.zip`).
@@ -56,7 +56,7 @@ class AutoBackupWorker @AssistedInject constructor(
         if (!isManual && !settings.autoBackupEnabled) return@withContext Result.success()
 
         val outcome = dataExportManager.createSafZipSnapshot(
-            treeUri = Uri.parse(treeUriRaw),
+            treeUri = treeUriRaw.toUri(),
             maxSnapshots = settings.autoBackupMaxSnapshots,
             includeImages = settings.autoBackupIncludeImages,
         )

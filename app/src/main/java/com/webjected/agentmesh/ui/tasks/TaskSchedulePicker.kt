@@ -53,7 +53,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
@@ -62,6 +64,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.webjected.agentmesh.R
 import com.webjected.agentmesh.data.worker.TaskFrequency
 import com.webjected.agentmesh.data.worker.TaskScheduleSpec
 import com.webjected.agentmesh.ui.theme.AgentMeshRadius
@@ -70,6 +73,7 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
 import java.time.format.TextStyle
 import java.util.Locale
 
@@ -100,11 +104,12 @@ fun TaskSchedulePicker(
     var datePickerTarget by remember { mutableStateOf<DatePickerTarget?>(null) }
 
     val nextRun = remember(normalized) { normalized.computeNextRun() }
-    val summaryText = remember(normalized) { normalized.formatSummary() }
-    val nextRunText = remember(normalized) { normalized.formatNextRun() }
+    val locale = LocalConfiguration.current.locales[0]
+    val summaryText = remember(normalized, locale) { normalized.formatSummary(locale) }
+    val nextRunText = remember(normalized, locale) { normalized.formatNextRun(locale = locale) }
     val isInvalidOnce = normalized.frequency == TaskFrequency.ONCE && nextRun == null
 
-    val dateFormatter = remember { DateTimeFormatter.ofPattern("MMM d, yyyy", Locale.getDefault()) }
+    val dateFormatter = remember(locale) { DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(locale) }
 
     Column(
         verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -194,20 +199,20 @@ fun TaskSchedulePicker(
                 .horizontalScroll(rememberScrollState()),
         ) {
             val presets = listOf(
-                "Daily · 08:00" to TaskScheduleSpec(
+                TaskScheduleSpec(
                     frequency = TaskFrequency.DAILY,
                     interval = 1,
                     hour = 8,
                     minute = 0,
                 ),
-                "Weekdays · 07:30" to TaskScheduleSpec(
+                TaskScheduleSpec(
                     frequency = TaskFrequency.WEEKLY,
                     interval = 1,
                     hour = 7,
                     minute = 30,
                     daysOfWeek = TaskScheduleSpec.WEEKDAY_ISO_DAYS,
                 ),
-                "Mon & Wed · 2w" to TaskScheduleSpec(
+                TaskScheduleSpec(
                     frequency = TaskFrequency.WEEKLY,
                     interval = 2,
                     hour = 9,
@@ -215,7 +220,7 @@ fun TaskSchedulePicker(
                     daysOfWeek = listOf(1, 3),
                     startDateIso = today.toString(),
                 ),
-                "Monthly · 1st" to TaskScheduleSpec(
+                TaskScheduleSpec(
                     frequency = TaskFrequency.MONTHLY,
                     interval = 1,
                     hour = 9,
@@ -223,21 +228,22 @@ fun TaskSchedulePicker(
                     dayOfMonth = 1,
                     startDateIso = today.toString(),
                 ),
-                "Tomorrow · 09:00" to TaskScheduleSpec(
+                TaskScheduleSpec(
                     frequency = TaskFrequency.ONCE,
                     hour = 9,
                     minute = 0,
                     startDateIso = today.plusDays(1).toString(),
                 ),
             )
-            presets.forEach { (label, presetSpec) ->
+            val tomorrowLabel = stringResource(R.string.schedule_tomorrow) + " · 09:00"
+            presets.forEach { presetSpec ->
                 Surface(
                     onClick = { onSpecChange(presetSpec) },
                     shape = AgentMeshRadius.PillShape,
                     color = MaterialTheme.colorScheme.surfaceContainerHigh,
                 ) {
                     Text(
-                        text = label,
+                        text = if (presetSpec.frequency == TaskFrequency.ONCE) tomorrowLabel else presetSpec.formatSummary(locale),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
@@ -254,12 +260,12 @@ fun TaskSchedulePicker(
                 .horizontalScroll(rememberScrollState()),
         ) {
             val frequencyItems = listOf(
-                TaskFrequency.ONCE to "Once",
-                TaskFrequency.HOURLY to "Hourly",
-                TaskFrequency.DAILY to "Daily",
-                TaskFrequency.WEEKLY to "Weekly",
-                TaskFrequency.MONTHLY to "Monthly",
-                TaskFrequency.MANUAL to "Manual",
+                TaskFrequency.ONCE to stringResource(R.string.schedule_once),
+                TaskFrequency.HOURLY to stringResource(R.string.schedule_hourly),
+                TaskFrequency.DAILY to stringResource(R.string.schedule_daily),
+                TaskFrequency.WEEKLY to stringResource(R.string.schedule_weekly),
+                TaskFrequency.MONTHLY to stringResource(R.string.schedule_monthly),
+                TaskFrequency.MANUAL to stringResource(R.string.schedule_manual),
             )
             frequencyItems.forEach { (freq, label) ->
                 FilterChip(
@@ -310,14 +316,14 @@ fun TaskSchedulePicker(
                 ) {
                     PickerValueTile(
                         icon = Icons.Rounded.Schedule,
-                        caption = if (normalized.frequency == TaskFrequency.HOURLY) "Anchor time" else "Time",
+                        caption = stringResource(if (normalized.frequency == TaskFrequency.HOURLY) R.string.schedule_first_time else R.string.schedule_time),
                         value = "%02d:%02d".format(Locale.US, normalized.hour, normalized.minute),
                         onClick = { showTimeDialog = true },
                         modifier = Modifier.weight(1f),
                     )
                     PickerValueTile(
                         icon = Icons.Rounded.CalendarToday,
-                        caption = if (normalized.frequency == TaskFrequency.ONCE) "Run date" else "Start date",
+                        caption = stringResource(if (normalized.frequency == TaskFrequency.ONCE) R.string.schedule_run_date else R.string.schedule_start_date),
                         value = startDate.format(dateFormatter),
                         onClick = { datePickerTarget = DatePickerTarget.START },
                         modifier = Modifier.weight(1f),
@@ -326,19 +332,17 @@ fun TaskSchedulePicker(
 
                 // 5. Repeat Interval Stepper (for recurring frequencies)
                 if (normalized.frequency != TaskFrequency.ONCE) {
-                    val (maxInterval, singular, plural) = when (normalized.frequency) {
-                        TaskFrequency.HOURLY -> Triple(24, "hour", "hours")
-                        TaskFrequency.DAILY -> Triple(30, "day", "days")
-                        TaskFrequency.WEEKLY -> Triple(12, "week", "weeks")
-                        TaskFrequency.MONTHLY -> Triple(12, "month", "months")
-                        else -> Triple(1, "", "")
+                    val maxInterval = when (normalized.frequency) {
+                        TaskFrequency.HOURLY -> 24
+                        TaskFrequency.DAILY -> 30
+                        else -> 12
                     }
                     IntervalStepperRow(
-                        label = "Repeat every",
+                        label = stringResource(R.string.schedule_repeat),
                         value = normalized.interval,
                         minValue = 1,
                         maxValue = maxInterval,
-                        unitLabel = if (normalized.interval == 1) singular else plural,
+                        valueLabel = TaskScheduleSpec.formatInterval(normalized.frequency, normalized.interval),
                         onValueChange = { nextInterval ->
                             onSpecChange(
                                 normalized.copy(
@@ -377,12 +381,11 @@ fun TaskSchedulePicker(
                     val currentDay = normalized.dayOfMonth ?: today.dayOfMonth
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         IntervalStepperRow(
-                            label = "Day of month",
+                            label = stringResource(R.string.schedule_day_of_month),
                             value = currentDay,
                             minValue = 1,
                             maxValue = 31,
-                            unitLabel = TaskScheduleSpec.formatOrdinal(currentDay),
-                            showValueAsUnitOnly = true,
+                            valueLabel = "$currentDay",
                             onValueChange = { day ->
                                 onSpecChange(normalized.copy(dayOfMonth = day))
                             },
@@ -391,7 +394,7 @@ fun TaskSchedulePicker(
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            listOf(1 to "1st", 15 to "15th", 31 to "Last day").forEach { (day, label) ->
+                            listOf(1 to "1", 15 to "15", 31 to stringResource(R.string.schedule_last_day)).forEach { (day, label) ->
                                 FilterChip(
                                     selected = currentDay == day,
                                     onClick = { onSpecChange(normalized.copy(dayOfMonth = day)) },
@@ -401,7 +404,7 @@ fun TaskSchedulePicker(
                         }
                         if (currentDay >= 29) {
                             Text(
-                                text = "Shorter months automatically use their final day.",
+                                text = stringResource(R.string.schedule_short_months),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -433,13 +436,13 @@ fun TaskSchedulePicker(
                             )
                             Spacer(modifier = Modifier.width(10.dp))
                             Text(
-                                text = "End date",
+                                text = stringResource(R.string.schedule_end_date),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.weight(1f),
                             )
                             Text(
-                                text = endDate?.format(dateFormatter) ?: "Never",
+                                text = endDate?.format(dateFormatter) ?: stringResource(R.string.schedule_end_never),
                                 style = MaterialTheme.typography.labelLarge,
                                 color = if (endDate != null) {
                                     MaterialTheme.colorScheme.primary
@@ -455,7 +458,7 @@ fun TaskSchedulePicker(
                                 ) {
                                     Icon(
                                         imageVector = Icons.Rounded.Close,
-                                        contentDescription = "Clear end date",
+                                        contentDescription = stringResource(R.string.schedule_clear_end_date),
                                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                         modifier = Modifier.size(16.dp),
                                     )
@@ -486,13 +489,13 @@ fun TaskSchedulePicker(
                     modifier = Modifier.fillMaxWidth(),
                 ) {
                     Text(
-                        text = "Select Time",
+                        text = stringResource(R.string.schedule_select_time),
                         style = MaterialTheme.typography.titleMedium,
                     )
                     IconButton(onClick = { useKeyboardInput = !useKeyboardInput }) {
                         Icon(
                             imageVector = if (useKeyboardInput) Icons.Rounded.Schedule else Icons.Rounded.Keyboard,
-                            contentDescription = if (useKeyboardInput) "Switch to clock dial" else "Switch to keyboard input",
+                            contentDescription = stringResource(if (useKeyboardInput) R.string.schedule_cd_clock else R.string.schedule_cd_keyboard),
                         )
                     }
                 }
@@ -525,12 +528,12 @@ fun TaskSchedulePicker(
                         showTimeDialog = false
                     },
                 ) {
-                    Text("Set Time")
+                    Text(stringResource(R.string.schedule_set_time))
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showTimeDialog = false }) {
-                    Text("Cancel")
+                    Text(stringResource(R.string.action_cancel))
                 }
             },
         )
@@ -592,12 +595,12 @@ fun TaskSchedulePicker(
                         datePickerTarget = null
                     },
                 ) {
-                    Text("OK")
+                    Text(stringResource(android.R.string.ok))
                 }
             },
             dismissButton = {
                 TextButton(onClick = { datePickerTarget = null }) {
-                    Text("Cancel")
+                    Text(stringResource(R.string.action_cancel))
                 }
             },
         ) {
@@ -663,8 +666,7 @@ private fun IntervalStepperRow(
     value: Int,
     minValue: Int,
     maxValue: Int,
-    unitLabel: String,
-    showValueAsUnitOnly: Boolean = false,
+    valueLabel: String,
     onValueChange: (Int) -> Unit,
 ) {
     Surface(
@@ -699,7 +701,7 @@ private fun IntervalStepperRow(
                     Box(contentAlignment = Alignment.Center) {
                         Icon(
                             imageVector = Icons.Rounded.Remove,
-                            contentDescription = "Decrease $label",
+                            contentDescription = stringResource(R.string.schedule_cd_decrease, label),
                             tint = if (value > minValue) {
                                 MaterialTheme.colorScheme.onSurface
                             } else {
@@ -711,7 +713,7 @@ private fun IntervalStepperRow(
                 }
 
                 Text(
-                    text = if (showValueAsUnitOnly) unitLabel else "$value $unitLabel",
+                    text = valueLabel,
                     style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
                     color = MaterialTheme.colorScheme.onSurface,
                 )
@@ -726,7 +728,7 @@ private fun IntervalStepperRow(
                     Box(contentAlignment = Alignment.Center) {
                         Icon(
                             imageVector = Icons.Rounded.Add,
-                            contentDescription = "Increase $label",
+                            contentDescription = stringResource(R.string.schedule_cd_increase, label),
                             tint = if (value < maxValue) {
                                 MaterialTheme.colorScheme.onSurface
                             } else {
@@ -747,7 +749,7 @@ private fun WeekdayCircleSelector(
     onToggleDay: (Int) -> Unit,
     onSelectPresetDays: (List<Int>) -> Unit,
 ) {
-    val locale = Locale.getDefault()
+    val locale = LocalConfiguration.current.locales[0]
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -755,7 +757,7 @@ private fun WeekdayCircleSelector(
             modifier = Modifier.fillMaxWidth(),
         ) {
             Text(
-                text = "On days",
+                text = stringResource(R.string.schedule_on_days),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -764,13 +766,13 @@ private fun WeekdayCircleSelector(
                     onClick = { onSelectPresetDays(TaskScheduleSpec.WEEKDAY_ISO_DAYS) },
                     contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp),
                 ) {
-                    Text("Weekdays", style = MaterialTheme.typography.labelSmall)
+                    Text(stringResource(R.string.schedule_weekdays), style = MaterialTheme.typography.labelSmall)
                 }
                 TextButton(
                     onClick = { onSelectPresetDays(TaskScheduleSpec.ALL_ISO_DAYS) },
                     contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp),
                 ) {
-                    Text("Every day", style = MaterialTheme.typography.labelSmall)
+                    Text(stringResource(R.string.schedule_every_day), style = MaterialTheme.typography.labelSmall)
                 }
             }
         }

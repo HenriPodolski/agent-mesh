@@ -88,7 +88,7 @@ fun AgentBrowsingPill(
         needsAction -> MaterialTheme.colorScheme.onErrorContainer
         else -> MaterialTheme.colorScheme.onPrimaryContainer
     }
-    val domainText = state.currentDomain.ifBlank { "local browser" }
+    val domainText = state.currentDomain.ifBlank { stringResource(R.string.mcp_builtin_browser) }
     val label = when {
         needsAction -> stringResource(R.string.browser_pill_action_needed, domainText)
         isTakeover -> stringResource(R.string.browser_pill_takeover, domainText)
@@ -310,7 +310,7 @@ fun DeviceBrowserSheet(
                 ) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                        contentDescription = "Back",
+                        contentDescription = stringResource(R.string.action_back),
                         modifier = Modifier.size(20.dp),
                     )
                 }
@@ -321,7 +321,7 @@ fun DeviceBrowserSheet(
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.Refresh,
-                        contentDescription = "Reload page",
+                        contentDescription = stringResource(R.string.action_refresh),
                         modifier = Modifier.size(20.dp),
                     )
                 }
@@ -368,7 +368,7 @@ fun DeviceBrowserSheet(
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.KeyboardArrowDown,
-                        contentDescription = "Minimize browser sheet",
+                        contentDescription = stringResource(R.string.browser_cd_minimize),
                         modifier = Modifier.size(22.dp),
                     )
                 }

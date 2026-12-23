@@ -10,6 +10,8 @@ import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import com.webjected.agentmesh.R
+import com.webjected.agentmesh.data.text.AppText
 import com.webjected.agentmesh.ui.theme.ThemeMode
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -27,7 +29,8 @@ data class UserSettings(
     val mcpToolsEnabled: Boolean = true,
     val simulateOfflineMode: Boolean = false,
     val offlineAutoFallback: Boolean = true,
-    val defaultSystemPrompt: String = DEFAULT_SYSTEM_PROMPT,
+    /** The prompt the user wrote; null while they use the built-in one. */
+    val customSystemPrompt: String? = null,
     val maxMcpSteps: Int = 8,
     val contextTokenCap: Int = 0, // 0 = Auto (model limit)
     val autoBackupEnabled: Boolean = false,
@@ -39,8 +42,13 @@ data class UserSettings(
     val browserMaxSteps: Int = 10,
     val browserPersistSessionCookies: Boolean = false,
 ) {
-    companion object {
-        const val DEFAULT_SYSTEM_PROMPT =
+    /** Read on every access, so the built-in prompt follows the app language. */
+    val defaultSystemPrompt: String
+        get() = customSystemPrompt ?: AppText.get(R.string.default_system_prompt)
+
+    internal companion object {
+        /** Older versions stored this built-in text as if the user had written it. */
+        const val LEGACY_DEFAULT_SYSTEM_PROMPT =
             "You are Agent Mesh, a concise, accurate Android AI assistant. Format responses cleanly with GitHub Flavored Markdown when helpful."
     }
 }
@@ -60,7 +68,8 @@ class SettingsDataStore(
             mcpToolsEnabled = prefs[KEY_MCP_TOOLS] ?: true,
             simulateOfflineMode = prefs[KEY_SIMULATE_OFFLINE] ?: false,
             offlineAutoFallback = prefs[KEY_OFFLINE_FALLBACK] ?: true,
-            defaultSystemPrompt = prefs[KEY_SYSTEM_PROMPT] ?: UserSettings.DEFAULT_SYSTEM_PROMPT,
+            customSystemPrompt = prefs[KEY_SYSTEM_PROMPT]
+                ?.takeUnless { it.isBlank() || it == UserSettings.LEGACY_DEFAULT_SYSTEM_PROMPT },
             maxMcpSteps = (prefs[KEY_MAX_MCP_STEPS] ?: 8).coerceIn(1, 20),
             contextTokenCap = (prefs[KEY_CONTEXT_TOKEN_CAP] ?: 0).coerceAtLeast(0),
             autoBackupEnabled = prefs[KEY_AUTO_BACKUP_ENABLED] ?: false,
@@ -104,7 +113,12 @@ class SettingsDataStore(
 
     suspend fun setDefaultSystemPrompt(prompt: String) {
         context.settingsDataStore.edit {
-            it[KEY_SYSTEM_PROMPT] = prompt.trim().ifEmpty { UserSettings.DEFAULT_SYSTEM_PROMPT }
+            val custom = prompt.trim()
+            if (custom.isEmpty() || custom == AppText.get(R.string.default_system_prompt)) {
+                it.remove(KEY_SYSTEM_PROMPT)
+            } else {
+                it[KEY_SYSTEM_PROMPT] = custom
+            }
         }
     }
 

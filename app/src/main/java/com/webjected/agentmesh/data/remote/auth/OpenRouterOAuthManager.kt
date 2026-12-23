@@ -1,6 +1,10 @@
 package com.webjected.agentmesh.data.remote.auth
 
 import android.net.Uri
+import com.webjected.agentmesh.R
+import com.webjected.agentmesh.data.text.AppText
+import java.security.MessageDigest
+import java.security.SecureRandom
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -16,8 +20,6 @@ import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
-import java.security.MessageDigest
-import java.security.SecureRandom
 
 sealed interface OpenRouterAuthResult {
     data class Success(val apiKey: String) : OpenRouterAuthResult
@@ -59,7 +61,7 @@ class OpenRouterOAuthManager(
 
     suspend fun exchangeCodeForApiKey(code: String): OpenRouterAuthResult = withContext(Dispatchers.IO) {
         val verifier = pendingCodeVerifier
-            ?: return@withContext OpenRouterAuthResult.Failure("OAuth session expired. Please try signing in again.")
+            ?: return@withContext OpenRouterAuthResult.Failure(AppText.get(R.string.error_signin_expired))
 
         val bodyJson = buildJsonObject {
             put("code", code)
@@ -78,7 +80,7 @@ class OpenRouterOAuthManager(
                 if (!response.isSuccessful) {
                     val err = runCatching {
                         json.parseToJsonElement(raw).jsonObject["error"]?.jsonObject?.get("message")?.jsonPrimitive?.contentOrNull
-                    }.getOrNull() ?: "OpenRouter sign-in failed (HTTP ${response.code})."
+                    }.getOrNull() ?: AppText.get(R.string.error_signin_failed)
                     return@withContext OpenRouterAuthResult.Failure(err)
                 }
 
@@ -87,14 +89,14 @@ class OpenRouterOAuthManager(
                 }.getOrNull()
 
                 if (key.isNullOrBlank()) {
-                    OpenRouterAuthResult.Failure("OpenRouter did not return an API key.")
+                    OpenRouterAuthResult.Failure(AppText.get(R.string.error_signin_failed))
                 } else {
                     pendingCodeVerifier = null
                     OpenRouterAuthResult.Success(key)
                 }
             }
         } catch (e: Exception) {
-            OpenRouterAuthResult.Failure(e.message ?: "Network error completing OpenRouter sign-in.")
+            OpenRouterAuthResult.Failure(AppText.forError(e, R.string.error_signin_failed))
         }
     }
 

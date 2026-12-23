@@ -5,6 +5,7 @@ import android.content.ComponentCallbacks2
 import androidx.hilt.work.HiltWorkerFactory
 import androidx.work.Configuration
 import com.webjected.agentmesh.data.local.llm.LiteRtLmClient
+import com.webjected.agentmesh.data.text.AppText
 import dagger.hilt.android.HiltAndroidApp
 import javax.inject.Inject
 
@@ -16,6 +17,12 @@ class AgentMeshApplication : Application(), Configuration.Provider {
 
     @Inject
     lateinit var liteRtLmClient: LiteRtLmClient
+
+    override fun onCreate() {
+        // Before super: Hilt creates singletons there that already need texts.
+        AppText.install(this)
+        super.onCreate()
+    }
 
     override val workManagerConfiguration: Configuration
         get() = Configuration.Builder()

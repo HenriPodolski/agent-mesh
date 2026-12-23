@@ -73,6 +73,7 @@ fun ChatComposer(
     activeMcpCount: Int,
     mcpEnabled: Boolean,
     attachments: List<AttachmentChipUi>,
+    modifier: Modifier = Modifier,
     attachedFolder: AttachedFolderConfig? = null,
     attachedFolderInspection: WorkspaceInspectionSummary? = null,
     contextBudget: ContextBudgetStatus? = null,
@@ -87,7 +88,6 @@ fun ChatComposer(
     onFolderPillClick: () -> Unit = {},
     onDetachFolder: () -> Unit = {},
     onMcpPillClick: () -> Unit,
-    modifier: Modifier = Modifier,
 ) {
     Surface(
         color = MaterialTheme.colorScheme.surface,
@@ -390,7 +390,7 @@ private fun AttachmentPreviewItem(
                 Box(contentAlignment = Alignment.Center) {
                     Icon(
                         imageVector = Icons.Rounded.Close,
-                        contentDescription = "Remove ${attachment.name}",
+                        contentDescription = stringResource(R.string.cd_remove_named, attachment.name),
                         tint = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.size(11.dp),
                     )
@@ -444,7 +444,7 @@ private fun AttachmentPreviewItem(
                 Box(contentAlignment = Alignment.Center) {
                     Icon(
                         imageVector = Icons.Rounded.Close,
-                        contentDescription = "Remove ${attachment.name}",
+                        contentDescription = stringResource(R.string.cd_remove_named, attachment.name),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(12.dp),
                     )

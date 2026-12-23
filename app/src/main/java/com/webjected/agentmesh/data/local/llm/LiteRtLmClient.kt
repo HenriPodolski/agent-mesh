@@ -15,21 +15,22 @@ import com.google.ai.edge.litertlm.MessageCallback
 import com.webjected.agentmesh.R
 import com.webjected.agentmesh.data.remote.llm.LlmRequest
 import com.webjected.agentmesh.data.remote.llm.LlmStreamEvent
+import com.webjected.agentmesh.data.text.AppText
 import com.webjected.agentmesh.ui.model.ErrorActionType
+import java.io.File
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.ProducerScope
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.ensureActive
-import kotlinx.coroutines.isActive
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.sync.Mutex
-import java.io.File
 
 enum class LocalBackendStatus {
     IDLE,
@@ -90,7 +91,7 @@ class LiteRtLmClient(
         if (modelFilePath.isBlank() || !file.exists() || !file.isFile) {
             trySend(
                 LlmStreamEvent.Error(
-                    message = "Local model file is not installed on this device yet. Download or import a .litertlm bundle in Settings → Local Models.",
+                    message = AppText.get(R.string.chat_error_local_not_installed),
                     actionType = ErrorActionType.OPEN_LOCAL_MODELS,
                 ),
             )
@@ -150,7 +151,7 @@ class LiteRtLmClient(
         } catch (t: Throwable) {
             trySend(
                 LlmStreamEvent.Error(
-                    message = "Could not load local LiteRT-LM model: ${t.message ?: t::class.simpleName}",
+                    message = AppText.get(R.string.local_model_error_load, t.message ?: t::class.simpleName.orEmpty()),
                     retryable = false,
                 ),
             )
@@ -199,7 +200,7 @@ class LiteRtLmClient(
         } catch (t: Throwable) {
             trySend(
                 LlmStreamEvent.Error(
-                    message = "Failed to start local inference session: ${t.message ?: t::class.simpleName}",
+                    message = AppText.get(R.string.local_model_error_run, t.message ?: t::class.simpleName.orEmpty()),
                 ),
             )
             close()
@@ -247,7 +248,7 @@ class LiteRtLmClient(
                             } else {
                                 trySend(
                                     LlmStreamEvent.Error(
-                                        message = "Local inference error: ${throwable.message ?: throwable::class.simpleName}",
+                                        message = AppText.get(R.string.local_model_error_run, throwable.message ?: throwable::class.simpleName.orEmpty()),
                                         retryable = true,
                                     ),
                                 )
@@ -273,7 +274,7 @@ class LiteRtLmClient(
             runCatching { conversation.close() }
             trySend(
                 LlmStreamEvent.Error(
-                    message = "Failed to stream from local model: ${t.message ?: t::class.simpleName}",
+                    message = AppText.get(R.string.local_model_error_run, t.message ?: t::class.simpleName.orEmpty()),
                 ),
             )
             close()
@@ -331,7 +332,7 @@ class LiteRtLmClient(
                 it.initialize()
                 _runtimeStatus.value = LocalRuntimeStatus(
                     backend = LocalBackendStatus.CPU_FALLBACK,
-                    fallbackReason = gpuError.message?.take(120) ?: "GPU delegate unavailable on this device",
+                    fallbackReason = gpuError.message?.take(120) ?: AppText.get(R.string.local_models_cpu_fallback_default),
                 )
             }
         }

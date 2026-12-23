@@ -135,7 +135,7 @@ fun AboutScreen(
                                 }
                             }
                             Text(
-                                text = "Local-First BYOK · On-Device LiteRT-LM · MCP",
+                                text = stringResource(R.string.drawer_tagline),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -233,7 +233,7 @@ fun AboutScreen(
                             }
                         }
 
-                        if (!tipJarState.thankYouMessage.isNullOrBlank()) {
+                        if (tipJarState.showThankYou) {
                             Surface(
                                 shape = AgentMeshRadius.CodeBlockShape,
                                 color = extended.successContainer,
@@ -255,7 +255,7 @@ fun AboutScreen(
                                         modifier = Modifier.size(18.dp),
                                     )
                                     Text(
-                                        text = tipJarState.thankYouMessage,
+                                        text = stringResource(R.string.tip_thank_you),
                                         style = MaterialTheme.typography.bodySmall,
                                         color = extended.success,
                                         modifier = Modifier.weight(1f),
@@ -266,7 +266,7 @@ fun AboutScreen(
                                     ) {
                                         Icon(
                                             imageVector = Icons.Rounded.Close,
-                                            contentDescription = "Dismiss thank-you",
+                                            contentDescription = stringResource(R.string.action_close),
                                             tint = extended.success,
                                             modifier = Modifier.size(14.dp),
                                         )
@@ -354,7 +354,7 @@ fun AboutScreen(
                                 }
                                 Icon(
                                     imageVector = Icons.AutoMirrored.Rounded.OpenInNew,
-                                    contentDescription = "Open Privacy Policy",
+                                    contentDescription = null,
                                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                     modifier = Modifier.size(18.dp),
                                 )
@@ -404,7 +404,7 @@ fun AboutScreen(
                                 }
                                 Icon(
                                     imageVector = Icons.AutoMirrored.Rounded.OpenInNew,
-                                    contentDescription = "Email Support",
+                                    contentDescription = null,
                                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                     modifier = Modifier.size(18.dp),
                                 )
@@ -523,8 +523,8 @@ private fun TipProductRow(
         shape = AgentMeshRadius.ListRowShape,
         color = MaterialTheme.colorScheme.surfaceContainerLowest,
         border = BorderStroke(
-            width = if (product.badge != null) 1.dp else AgentMeshRadius.HairlineWidth,
-            color = if (product.badge != null) {
+            width = if (product.isPopular) 1.dp else AgentMeshRadius.HairlineWidth,
+            color = if (product.isPopular) {
                 AgentMeshTheme.extendedColors.glacierAccent
             } else {
                 MaterialTheme.colorScheme.outlineVariant
@@ -545,17 +545,17 @@ private fun TipProductRow(
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                     Text(
-                        text = product.title,
+                        text = stringResource(product.titleRes),
                         style = MaterialTheme.typography.titleSmall,
                         color = MaterialTheme.colorScheme.onSurface,
                     )
-                    if (product.badge != null) {
+                    if (product.isPopular) {
                         Surface(
                             shape = AgentMeshRadius.BadgeShape,
                             color = MaterialTheme.colorScheme.primaryContainer,
                         ) {
                             Text(
-                                text = product.badge,
+                                text = stringResource(R.string.tip_badge_popular),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onPrimaryContainer,
                                 modifier = Modifier.padding(horizontal = 6.dp, vertical = 1.dp),
@@ -564,7 +564,7 @@ private fun TipProductRow(
                     }
                 }
                 Text(
-                    text = product.subtitle,
+                    text = stringResource(product.subtitleRes),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 2,
@@ -639,13 +639,13 @@ fun OpenSourceLicensesSheet(
                 .padding(bottom = 16.dp),
         ) {
             Text(
-                text = "Open Source Licenses",
+                text = stringResource(R.string.about_licenses_title),
                 style = MaterialTheme.typography.titleLarge,
                 color = MaterialTheme.colorScheme.onSurface,
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
-                text = "Agent Mesh is built with these open-source libraries and typefaces.",
+                text = stringResource(R.string.licenses_intro),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -675,7 +675,7 @@ fun OpenSourceLicensesSheet(
                     Box(modifier = Modifier.weight(1f)) {
                         if (searchQuery.isEmpty()) {
                             Text(
-                                text = "Search libraries or licenses…",
+                                text = stringResource(R.string.licenses_search),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 maxLines = 1,
@@ -701,7 +701,7 @@ fun OpenSourceLicensesSheet(
                         ) {
                             Icon(
                                 imageVector = Icons.Rounded.Close,
-                                contentDescription = "Clear filter",
+                                contentDescription = stringResource(R.string.cd_clear_search),
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.size(14.dp),
                             )
@@ -773,7 +773,7 @@ fun OpenSourceLicensesSheet(
                                 Spacer(modifier = Modifier.width(4.dp))
                                 Icon(
                                     imageVector = Icons.Rounded.KeyboardArrowDown,
-                                    contentDescription = if (expanded) "Collapse license" else "Expand license",
+                                    contentDescription = stringResource(if (expanded) R.string.cd_collapse else R.string.cd_expand),
                                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                     modifier = Modifier
                                         .size(18.dp)
@@ -803,7 +803,7 @@ fun OpenSourceLicensesSheet(
                                         onClick = { onOpenUrl(entry.url) },
                                         contentPadding = PaddingValues(horizontal = 4.dp, vertical = 0.dp),
                                     ) {
-                                        Text("Project Website", style = MaterialTheme.typography.labelMedium)
+                                        Text(stringResource(R.string.licenses_website), style = MaterialTheme.typography.labelMedium)
                                         Spacer(modifier = Modifier.width(4.dp))
                                         Icon(
                                             imageVector = Icons.AutoMirrored.Rounded.OpenInNew,

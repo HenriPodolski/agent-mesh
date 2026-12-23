@@ -19,6 +19,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.webjected.agentmesh.R
@@ -56,8 +57,9 @@ fun BackupImagesChoiceDialog(
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(
-                    text = stringResource(
-                        R.string.backup_images_dialog_body,
+                    text = pluralStringResource(
+                        R.plurals.backup_images_dialog_body,
+                        summary.imageCount,
                         summary.imageCount,
                         sizeLabel,
                     ),

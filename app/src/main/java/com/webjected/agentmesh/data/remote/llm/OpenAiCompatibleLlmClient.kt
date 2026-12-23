@@ -1,8 +1,12 @@
 package com.webjected.agentmesh.data.remote.llm
 
+import com.webjected.agentmesh.R
 import com.webjected.agentmesh.data.images.DiscoveredImageModel
 import com.webjected.agentmesh.data.images.GeneratedImagePayload
 import com.webjected.agentmesh.data.images.ImageGenerationPolicy
+import com.webjected.agentmesh.data.text.AppText
+import java.io.IOException
+import java.util.Base64
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.awaitClose
@@ -27,8 +31,6 @@ import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
-import java.io.IOException
-import java.util.Base64
 
 /**
  * Pure, stateful SSE chunk parser for OpenAI-compatible Chat Completions streams
@@ -59,7 +61,7 @@ class OpenAiSseParser(
 
         // Inline streaming error object
         (root["error"] as? JsonObject)?.let { err ->
-            val msg = err["message"]?.jsonPrimitive?.contentOrNull ?: "Streaming API error"
+            val msg = err["message"]?.jsonPrimitive?.contentOrNull ?: AppText.get(R.string.error_unexpected)
             return listOf(LlmStreamEvent.Error(message = msg))
         }
 
@@ -230,7 +232,7 @@ class OpenAiCompatibleLlmClient(
         if (normalizedUrl.isBlank()) {
             send(
                 LlmStreamEvent.Error(
-                    message = "Provider endpoint URL is not configured yet.",
+                    message = AppText.get(R.string.error_provider_url_missing),
                     actionType = com.webjected.agentmesh.ui.model.ErrorActionType.OPEN_BYOK_PROVIDERS,
                 ),
             )
@@ -472,7 +474,7 @@ class OpenAiCompatibleLlmClient(
                 }
                 send(
                     LlmStreamEvent.Error(
-                        message = ioe.message ?: "Network error contacting $normalizedUrl.",
+                        message = AppText.forError(ioe, R.string.error_connection),
                         retryable = true,
                     ),
                 )
@@ -496,7 +498,7 @@ class OpenAiCompatibleLlmClient(
             return@withContext ProviderTestResult(
                 success = false,
                 latencyMs = 0L,
-                errorMessage = "Enter a valid Base URL first.",
+                errorMessage = AppText.get(R.string.error_invalid_url),
             )
         }
 
@@ -535,6 +537,7 @@ class OpenAiCompatibleLlmClient(
                             success = false,
                             latencyMs = latency,
                             errorMessage = "${err.message} ($candidateUrl)",
+                            httpCode = response.code,
                         )
                         lastError = failure
                         // Try fallback paths on 404 or 405
@@ -557,7 +560,7 @@ class OpenAiCompatibleLlmClient(
                 return@withContext ProviderTestResult(
                     success = false,
                     latencyMs = System.currentTimeMillis() - startMs,
-                    errorMessage = "${e.message ?: "Connection failed"} ($candidateUrl)",
+                    errorMessage = "${AppText.forError(e, R.string.error_connection)} ($candidateUrl)",
                 )
             }
         }
@@ -565,7 +568,7 @@ class OpenAiCompatibleLlmClient(
         lastError ?: ProviderTestResult(
             success = false,
             latencyMs = System.currentTimeMillis() - startMs,
-            errorMessage = "Could not fetch models from $normalizedUrl.",
+            errorMessage = AppText.get(R.string.error_provider_connect),
         )
     }
 

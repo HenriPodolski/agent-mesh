@@ -1,11 +1,13 @@
 package com.webjected.agentmesh.data.local.llm
 
+import com.webjected.agentmesh.R
+import com.webjected.agentmesh.data.text.AppText
+import java.io.IOException
 import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.Response
-import java.io.IOException
 
 data class HuggingFaceAccessCheckResult(
     val isAuthorized: Boolean,
@@ -105,7 +107,7 @@ object HuggingFaceDownloadAuth {
             .build()
 
         var currentUrl = initialUrl.toHttpUrlOrNull()
-            ?: throw IOException("Invalid download URL: $initialUrl")
+            ?: throw IOException(AppText.get(R.string.download_failed))
 
         for (hop in 0..maxRedirects) {
             val reqBuilder = Request.Builder()
@@ -149,12 +151,12 @@ object HuggingFaceDownloadAuth {
 
             response.close()
             if (hop == maxRedirects) {
-                throw IOException("Too many redirects while downloading model.")
+                throw IOException(AppText.get(R.string.download_failed))
             }
             currentUrl = nextUrl
         }
 
-        throw IOException("Too many redirects while downloading model.")
+        throw IOException(AppText.get(R.string.download_failed))
     }
 
     /**
@@ -171,7 +173,7 @@ object HuggingFaceDownloadAuth {
             return HuggingFaceAccessCheckResult(
                 isAuthorized = false,
                 statusCode = 0,
-                message = "Enter a Hugging Face access token first.",
+                message = AppText.get(R.string.hf_token_missing),
             )
         }
         val repoPageUrl = extractRepoPageUrl(downloadUrl)
@@ -188,7 +190,7 @@ object HuggingFaceDownloadAuth {
                     HuggingFaceAccessCheckResult(
                         isAuthorized = true,
                         statusCode = response.code,
-                        message = "Token verified — gated model access is granted.",
+                        message = AppText.get(R.string.hf_token_ok),
                     )
                 } else {
                     val bodySnippet = runCatching { response.body.string().take(400) }.getOrNull()
@@ -209,7 +211,7 @@ object HuggingFaceDownloadAuth {
             HuggingFaceAccessCheckResult(
                 isAuthorized = false,
                 statusCode = 0,
-                message = "Could not verify token: ${t.message ?: t::class.simpleName}",
+                message = AppText.get(R.string.hf_verify_failed, AppText.forError(t)),
             )
         }
     }
@@ -228,25 +230,17 @@ object HuggingFaceDownloadAuth {
             rawDetail?.contains("authorized list", ignoreCase = true) == true ||
             rawDetail?.contains("gated", ignoreCase = true) == true
 
-        return when (statusCode) {
+        val text = when (statusCode) {
             403 -> if (isGated) {
-                val repoHint = repoPageUrl?.let { " at $it" }.orEmpty()
-                "Access to this gated model is not authorized yet (HTTP 403). Accept the model license$repoHint and confirm your fine-grained token has 'Read access to contents of all public gated repos you can access'."
+                AppText.get(R.string.hf_error_403_gated, repoPageUrl ?: "https://huggingface.co")
             } else {
-                val detail = rawDetail?.let { " ($it)" }.orEmpty()
-                "Hugging Face denied access (HTTP 403)$detail. Ensure your fine-grained token has 'Read access to contents of all public gated repos you can access' and you accepted the model license."
+                AppText.get(R.string.hf_error_403)
             }
-            401 -> if (isGated) {
-                "Hugging Face rejected authentication for this gated model (HTTP 401). Check that your token starts with hf_, is not revoked, and has gated repo read access."
-            } else {
-                val detail = rawDetail?.let { ": $it" }.orEmpty()
-                "Hugging Face authentication failed (HTTP 401)$detail. Verify your token is valid and not revoked."
-            }
-            404 -> "Model file was not found on Hugging Face (HTTP 404)."
-            else -> {
-                val detail = rawDetail?.let { ": $it" }.orEmpty()
-                "Download failed (HTTP $statusCode)$detail."
-            }
+            401 -> AppText.get(R.string.hf_error_401)
+            404 -> AppText.get(R.string.hf_error_404)
+            else -> AppText.get(R.string.download_error_http, statusCode)
         }
+        // The server's own words help with rare errors; the gated text already explains everything.
+        return if (isGated || rawDetail == null) text else "$text\n$rawDetail"
     }
 }

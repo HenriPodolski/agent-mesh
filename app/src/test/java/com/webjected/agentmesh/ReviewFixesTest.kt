@@ -21,6 +21,13 @@ import com.webjected.agentmesh.data.worker.TaskScheduleSpec
 import com.webjected.agentmesh.data.workspace.WorkspacePathPolicy
 import com.webjected.agentmesh.ui.components.markdown.MarkdownBlock
 import com.webjected.agentmesh.ui.components.markdown.MarkdownParser
+import java.io.IOException
+import java.net.InetAddress
+import java.net.ServerSocket
+import java.time.ZoneId
+import java.time.ZonedDateTime
+import java.util.concurrent.CopyOnWriteArrayList
+import kotlin.concurrent.thread
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.delay
@@ -37,18 +44,15 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
-import java.io.IOException
-import java.net.InetAddress
-import java.net.ServerSocket
-import java.time.ZoneId
-import java.time.ZonedDateTime
-import java.util.concurrent.CopyOnWriteArrayList
-import kotlin.concurrent.thread
 
 class ReviewFixesTest {
+
+    @Before
+    fun installTexts() = TestTexts.installEnglish()
 
     @get:Rule
     val temp = TemporaryFolder()

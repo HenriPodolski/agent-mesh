@@ -159,7 +159,7 @@ private fun ModelSelectorPill(
                 color = MaterialTheme.colorScheme.primaryContainer,
             ) {
                 Text(
-                    text = model.runtime.label,
+                    text = stringResource(model.runtime.labelRes),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onPrimaryContainer,
                     modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),

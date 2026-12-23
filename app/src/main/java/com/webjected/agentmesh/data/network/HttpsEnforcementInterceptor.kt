@@ -1,8 +1,10 @@
 package com.webjected.agentmesh.data.network
 
+import com.webjected.agentmesh.R
+import com.webjected.agentmesh.data.text.AppText
+import java.io.IOException
 import okhttp3.Interceptor
 import okhttp3.Response
-import java.io.IOException
 
 /**
  * Enforces HTTPS for all public internet endpoints while permitting cleartext HTTP
@@ -15,7 +17,7 @@ class HttpsEnforcementInterceptor : Interceptor {
         val url = request.url
         if (url.scheme.equals("http", ignoreCase = true) && !isAllowedCleartextHost(url.host)) {
             throw IOException(
-                "Cleartext HTTP blocked for public host '${url.host}'. Use HTTPS, or connect to a private LAN/localhost endpoint.",
+                AppText.get(R.string.error_https_required, url.host),
             )
         }
         return chain.proceed(request)

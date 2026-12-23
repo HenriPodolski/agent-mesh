@@ -5,7 +5,6 @@ import android.content.Context
 import android.content.MutableContextWrapper
 import android.graphics.Bitmap
 import android.graphics.Canvas
-import android.graphics.Color
 import android.os.Build
 import android.util.Base64
 import android.view.View
@@ -18,8 +17,16 @@ import android.webkit.WebStorage
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.compose.runtime.Immutable
+import androidx.core.graphics.createBitmap
 import androidx.core.graphics.scale
+import androidx.core.graphics.toColorInt
+import com.webjected.agentmesh.R
 import com.webjected.agentmesh.data.local.prefs.SettingsDataStore
+import com.webjected.agentmesh.data.text.AppText
+import java.io.ByteArrayOutputStream
+import java.util.Collections
+import java.util.concurrent.ConcurrentHashMap
+import kotlin.coroutines.resume
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -41,10 +48,6 @@ import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
-import java.io.ByteArrayOutputStream
-import java.util.Collections
-import java.util.concurrent.ConcurrentHashMap
-import kotlin.coroutines.resume
 
 enum class BrowserControlMode {
     AGENT,
@@ -162,7 +165,7 @@ class DeviceBrowserController(
             it.copy(
                 isSheetVisible = true,
                 controlMode = BrowserControlMode.USER_TAKEOVER,
-                statusDetail = "You have control — tap Resume Agent when ready",
+                statusDetail = null,
             )
         }
     }
@@ -337,7 +340,7 @@ class DeviceBrowserController(
             _state.update {
                 it.copy(
                     maxStepsThisTurn = maxSteps,
-                    statusDetail = "Step limit reached ($maxSteps / $maxSteps)",
+                    statusDetail = AppText.get(R.string.browser_status_step_limit, maxSteps),
                 )
             }
             return@withLock false to BrowserGuardrails.buildStepLimitJson(
@@ -385,7 +388,7 @@ class DeviceBrowserController(
                 it.copy(
                     isActive = true,
                     currentDomain = it.currentDomain.ifBlank { validated.domain },
-                    statusDetail = "Waiting for domain approval: ${validated.domain}",
+                    statusDetail = AppText.get(R.string.browser_status_waiting, validated.domain),
                     pendingDomainApproval = PendingDomainApproval(
                         requestId = requestId,
                         origin = validated.origin,
@@ -407,7 +410,7 @@ class DeviceBrowserController(
                         if (webView == null) {
                             BrowserSessionState(maxStepsThisTurn = it.maxStepsThisTurn)
                         } else {
-                            it.copy(statusDetail = "Navigation denied for ${validated.domain}")
+                            it.copy(statusDetail = AppText.get(R.string.browser_status_denied, validated.domain))
                         }
                     }
                     return true to buildJsonObject {
@@ -441,7 +444,7 @@ class DeviceBrowserController(
                     currentDomain = validated.domain,
                     isLoading = true,
                     controlMode = BrowserControlMode.AGENT,
-                    statusDetail = "Loading ${validated.domain}…",
+                    statusDetail = AppText.get(R.string.browser_status_loading, validated.domain),
                 )
             }
             wv.loadUrl(validated.normalizedUrl)
@@ -603,7 +606,7 @@ class DeviceBrowserController(
         val (currentUrl, _) = readCurrentUrlAndTitle()
         if (isSensitive) {
             val reason = "Blocked typing into sensitive password/payment/verification field ($ref)"
-            triggerNeedsUserAction(reason)
+            triggerNeedsUserAction(AppText.get(R.string.browser_status_sensitive_field))
             return false to BrowserGuardrails.buildUserActionRequiredJson(currentUrl, reason)
         }
 
@@ -658,7 +661,7 @@ class DeviceBrowserController(
                 wv.height.coerceAtLeast(640)
             }
 
-            val bmp = Bitmap.createBitmap(captureW, captureH, Bitmap.Config.ARGB_8888)
+            val bmp = createBitmap(captureW, captureH)
             val canvas = Canvas(bmp)
             wv.draw(canvas)
             bmp
@@ -738,7 +741,7 @@ class DeviceBrowserController(
                     val target = request?.url?.toString().orEmpty()
                     if (!BrowserGuardrails.isAllowedWebViewNavigation(target)) {
                         _state.update {
-                            it.copy(statusDetail = "Blocked external or non-HTTPS link")
+                            it.copy(statusDetail = AppText.get(R.string.browser_status_blocked_link))
                         }
                         return true
                     }
@@ -752,7 +755,7 @@ class DeviceBrowserController(
                         ) {
                             _state.update {
                                 it.copy(
-                                    statusDetail = "Blocked unapproved cross-origin redirect to ${BrowserGuardrails.extractDomain(target)}",
+                                    statusDetail = AppText.get(R.string.browser_status_blocked_redirect, BrowserGuardrails.extractDomain(target)),
                                 )
                             }
                             return true
@@ -811,20 +814,21 @@ class DeviceBrowserController(
     }
 
     private fun applyDarkModeStyling(wv: WebView, isDarkTheme: Boolean) {
-        wv.setBackgroundColor(if (isDarkTheme) Color.parseColor("#111316") else Color.parseColor("#F8F9FA"))
+        wv.setBackgroundColor(if (isDarkTheme) "#111316".toColorInt() else "#F8F9FA".toColorInt())
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             runCatching { wv.settings.isAlgorithmicDarkeningAllowed = isDarkTheme }
         }
     }
 
-    private fun triggerNeedsUserAction(reason: String) {
+    /** [detail] is shown to the user; without it the sheet shows its default login/CAPTCHA hint. */
+    private fun triggerNeedsUserAction(detail: String? = null) {
         needsUserActionThisTurn = true
         _state.update {
             it.copy(
                 isActive = true,
                 isSheetVisible = true,
                 controlMode = BrowserControlMode.NEEDS_USER_ACTION,
-                statusDetail = reason,
+                statusDetail = detail,
             )
         }
     }

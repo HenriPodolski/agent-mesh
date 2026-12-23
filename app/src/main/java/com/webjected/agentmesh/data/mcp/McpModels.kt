@@ -2,19 +2,11 @@ package com.webjected.agentmesh.data.mcp
 
 import kotlinx.serialization.Serializable
 
-enum class McpServerPermissionMode(val displayLabel: String, val summary: String) {
-    AUTO_READ_ONLY(
-        displayLabel = "Auto Read-Only",
-        summary = "Runs read-only tools automatically; asks before writes",
-    ),
-    ALWAYS_ASK(
-        displayLabel = "Always Ask",
-        summary = "Shows an inline approval card before every tool call",
-    ),
-    FULL_AUTO(
-        displayLabel = "Full Auto",
-        summary = "Runs all tools on this server without prompting",
-    );
+enum class McpServerPermissionMode {
+    AUTO_READ_ONLY,
+    ALWAYS_ASK,
+    FULL_AUTO,
+    ;
 
     companion object {
         fun fromStored(raw: String?): McpServerPermissionMode =

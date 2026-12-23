@@ -3,7 +3,9 @@ package com.webjected.agentmesh.ui
 import android.app.Activity
 import android.content.Context
 import android.net.Uri
+import android.text.format.DateUtils
 import android.util.Log
+import androidx.core.net.toUri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.work.WorkInfo
@@ -50,9 +52,9 @@ import com.webjected.agentmesh.data.local.llm.ModelDownloadWorker
 import com.webjected.agentmesh.data.local.llm.RamCompatibility
 import com.webjected.agentmesh.data.local.prefs.SettingsDataStore
 import com.webjected.agentmesh.data.local.resilience.TolerantJson
-import com.webjected.agentmesh.data.local.prefs.UserSettings
 import com.webjected.agentmesh.data.local.security.KeyVault
 import com.webjected.agentmesh.data.local.security.KeyVaultKeys
+import com.webjected.agentmesh.data.mcp.LocalMcpToolProvider
 import com.webjected.agentmesh.data.mcp.McpManager
 import com.webjected.agentmesh.data.mcp.PendingToolApproval
 import com.webjected.agentmesh.data.mcp.StreamableHttpMcpTransport
@@ -65,6 +67,7 @@ import com.webjected.agentmesh.data.remote.llm.EndpointAutoDetector
 import com.webjected.agentmesh.data.remote.llm.LlmProviderType
 import com.webjected.agentmesh.data.remote.llm.OpenAiCompatibleLlmClient
 import com.webjected.agentmesh.data.remote.llm.ProviderNetworkOptions
+import com.webjected.agentmesh.data.text.AppText
 import com.webjected.agentmesh.data.worker.TaskScheduleSpec
 import com.webjected.agentmesh.data.worker.TaskScheduler
 import com.webjected.agentmesh.data.worker.TaskToolTraceRecord
@@ -74,7 +77,6 @@ import com.webjected.agentmesh.data.workspace.FolderAccessMode
 import com.webjected.agentmesh.data.workspace.WorkspaceControllerState
 import com.webjected.agentmesh.data.workspace.WorkspacePathPolicy
 import com.webjected.agentmesh.data.workspace.toAttachedFolderConfig
-import dagger.hilt.android.qualifiers.ApplicationContext
 import com.webjected.agentmesh.ui.model.AppDestination
 import com.webjected.agentmesh.ui.model.AppUiState
 import com.webjected.agentmesh.ui.model.AttachmentChipUi
@@ -104,6 +106,13 @@ import com.webjected.agentmesh.ui.model.ToolCallStatus
 import com.webjected.agentmesh.ui.model.ToolCallUi
 import com.webjected.agentmesh.ui.theme.ThemeMode
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
+import java.text.SimpleDateFormat
+import java.util.Calendar
+import java.util.Date
+import java.util.Locale
+import java.util.UUID
+import javax.inject.Inject
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -124,12 +133,6 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
-import java.text.SimpleDateFormat
-import java.util.Calendar
-import java.util.Date
-import java.util.Locale
-import java.util.UUID
-import javax.inject.Inject
 
 sealed interface AppUiEvent {
     data class Snackbar(val message: String) : AppUiEvent
@@ -148,6 +151,8 @@ private data class LocalUiOverrides(
     val expandedThinkingIds: Set<String> = emptySet(),
     val expandedToolIds: Set<String> = emptySet(),
     val providerStatusNotes: Map<String, String> = emptyMap(),
+    /** Part of the state so that texts built in the view model are rebuilt when the language changes. */
+    val localeTags: String = "",
     val providerFormFeedback: ProviderFormFeedback = ProviderFormFeedback(),
     val mcpFormFeedback: McpFormFeedback = McpFormFeedback(),
     val runningTaskIds: Set<String> = emptySet(),
@@ -329,7 +334,7 @@ class AppViewModel @Inject constructor(
                 isTesting = local.providerFormFeedback.isBusy && local.highlightedProviderId == entity.id,
                 modelCount = modelCount,
                 statusDetail = local.providerStatusNotes[entity.id]
-                    ?: entity.lastLatencyMs?.let { "${it}ms" },
+                    ?: entity.lastLatencyMs?.let { "$it ms" },
                 supportsOAuthSignIn = entity.id == "openrouter",
                 consoleKeyUrl = consoleKeyUrlFor(entity.id),
                 allowSelfSignedTls = entity.allowSelfSignedTls,
@@ -340,7 +345,7 @@ class AppViewModel @Inject constructor(
         val mcpServers = configs.mcpServers.map { entity ->
             McpServerUi(
                 id = entity.id,
-                name = entity.name,
+                name = builtInServerName(entity),
                 url = entity.url,
                 toolCount = entity.toolCount,
                 enabled = entity.enabled,
@@ -414,7 +419,7 @@ class AppViewModel @Inject constructor(
             AttachmentChipUi(
                 id = att.id,
                 name = att.displayName,
-                mimeLabel = att.shortBadge,
+                mimeLabel = attachmentTypeLabel(att.shortBadge),
                 previewUri = att.previewUri,
             )
         }
@@ -651,6 +656,10 @@ class AppViewModel @Inject constructor(
     }
 
     // Actionable Error Recovery Pattern
+    fun onLocaleChanged(localeTags: String) {
+        localState.update { it.copy(localeTags = localeTags) }
+    }
+
     fun handleErrorAction(action: ErrorAction) {
         when (action.type) {
             ErrorActionType.OPEN_BYOK_PROVIDERS -> {
@@ -831,9 +840,9 @@ class AppViewModel @Inject constructor(
                     }
 
                     val note = if (detection.success) {
-                        "${detection.detectedLabel} · ${detection.latencyMs}ms · ${combinedModels.size} models"
+                        "${detection.detectedLabel} · ${detection.latencyMs} ms · ${AppText.get(R.string.label_models, combinedModels.size)}"
                     } else {
-                        "Manual override · ${combinedModels.size} models"
+                        "${AppText.get(R.string.provider_manual_setup)} · ${AppText.get(R.string.label_models, combinedModels.size)}"
                     }
                     localState.update {
                         it.copy(
@@ -846,14 +855,14 @@ class AppViewModel @Inject constructor(
                             ),
                         )
                     }
-                    emitSnackbar("$finalName ready ($note)")
+                    emitSnackbar(AppText.get(R.string.snack_provider_ready, finalName, note))
                 } else {
                     // Detection failed: keep form open, display exact error inline, reveal manual fallback
                     localState.update {
                         it.copy(
                             providerFormFeedback = it.providerFormFeedback.copy(
                                 isBusy = false,
-                                errorMessage = detection.errorMessage ?: "Could not connect to endpoint.",
+                                errorMessage = detection.errorMessage ?: AppText.get(R.string.error_provider_connect),
                                 showManualFallback = true,
                             ),
                         )
@@ -879,7 +888,7 @@ class AppViewModel @Inject constructor(
                     ),
                 )
             }
-            emitSnackbar("Provider removed")
+            emitSnackbar(AppText.get(R.string.snack_provider_removed))
         }
     }
 
@@ -927,7 +936,8 @@ class AppViewModel @Inject constructor(
                         localState.update {
                             it.copy(
                                 providerStatusNotes = it.providerStatusNotes + (
-                                    "openrouter" to "OpenRouter · ${testResult.latencyMs}ms · ${fetchedModels.size} models"
+                                    "openrouter" to "OpenRouter · ${testResult.latencyMs} ms · " +
+                                        AppText.get(R.string.label_models, fetchedModels.size)
                                     ),
                                 providerFormFeedback = ProviderFormFeedback(
                                     isBusy = false,
@@ -935,7 +945,7 @@ class AppViewModel @Inject constructor(
                                 ),
                             )
                         }
-                        emitSnackbar("Signed in with OpenRouter · ${fetchedModels.size} models ready")
+                        emitSnackbar(AppText.get(R.string.snack_openrouter_ready, AppText.get(R.string.label_models, fetchedModels.size)))
                     }
                     is OpenRouterAuthResult.Failure -> {
                         localState.update {
@@ -1030,7 +1040,7 @@ class AppViewModel @Inject constructor(
         if (clean.isEmpty()) return
         viewModelScope.launch {
             database.conversationDao().updateTitle(threadId, clean, System.currentTimeMillis())
-            emitSnackbar("Thread renamed")
+            emitSnackbar(AppText.get(R.string.snack_thread_renamed))
         }
     }
 
@@ -1053,7 +1063,7 @@ class AppViewModel @Inject constructor(
                     )
                 }
             }
-            emitSnackbar("Thread deleted")
+            emitSnackbar(AppText.get(R.string.snack_thread_deleted))
         }
     }
 
@@ -1088,7 +1098,7 @@ class AppViewModel @Inject constructor(
                     localState.update { it.copy(pendingAttachments = it.pendingAttachments + attachment) }
                 }
                 .onFailure { err ->
-                    emitSnackbar(err.message ?: "Could not attach image")
+                    emitSnackbar(AppText.forError(err, R.string.error_attach_image))
                 }
         }
     }
@@ -1098,10 +1108,10 @@ class AppViewModel @Inject constructor(
             attachmentManager.processDocumentUri(uri)
                 .onSuccess { attachment ->
                     localState.update { it.copy(pendingAttachments = it.pendingAttachments + attachment) }
-                    emitSnackbar("Attached ${attachment.displayName}")
+                    emitSnackbar(AppText.get(R.string.snack_attached, attachment.displayName))
                 }
                 .onFailure { err ->
-                    emitSnackbar(err.message ?: "Could not extract document text")
+                    emitSnackbar(AppText.forError(err, R.string.error_attach_file))
                 }
         }
     }
@@ -1123,10 +1133,10 @@ class AppViewModel @Inject constructor(
                 isIncognito = snapshot.isIncognito,
             ).onSuccess { silentlyReconnected ->
                 if (silentlyReconnected) {
-                    emitSnackbar("Folder access restored")
+                    emitSnackbar(AppText.get(R.string.snack_folder_restored))
                 }
             }.onFailure { err ->
-                emitSnackbar(err.message ?: "Could not access selected folder")
+                emitSnackbar(AppText.forError(err, R.string.error_folder_access))
             }
         }
     }
@@ -1151,12 +1161,12 @@ class AppViewModel @Inject constructor(
                     AttachedFolderMcpHandler.SERVER_ATTACHED_FOLDER,
                 )
             }
-            val modeLabel = if (attached.canWrite) "Trusted · Read & Write" else "Read-Only"
+            val modeLabel = folderModeLabel(attached.canWrite)
             val modelId = snapshot.activeModel.id
             if (modelId.isNotBlank() && !WorkspacePathPolicy.modelSupportsToolCalling(modelId)) {
-                emitSnackbar("Folder attached (${attached.displayName} · $modeLabel). Switch to a tool-capable model to read/write files.")
+                emitSnackbar(AppText.get(R.string.snack_folder_needs_tool_model, attached.displayName, modeLabel))
             } else {
-                emitSnackbar("Folder attached: ${attached.displayName} ($modeLabel)")
+                emitSnackbar(AppText.get(R.string.snack_folder_attached, attached.displayName, modeLabel))
             }
         }
     }
@@ -1183,8 +1193,7 @@ class AppViewModel @Inject constructor(
                 conversationId = snapshot.activeThreadId.takeIf { it.isNotBlank() },
                 isIncognito = snapshot.isIncognito,
             ) ?: return@launch
-            val label = if (updated.canWrite) "Read & Write enabled" else "Switched to Read-Only"
-            emitSnackbar("${updated.displayName}: $label")
+            emitSnackbar("${updated.displayName}: ${folderModeLabel(updated.canWrite)}")
         }
     }
 
@@ -1218,7 +1227,7 @@ class AppViewModel @Inject constructor(
                     AttachedFolderMcpHandler.SERVER_ATTACHED_FOLDER,
                 )
             }
-            emitSnackbar("Folder detached from chat")
+            emitSnackbar(AppText.get(R.string.snack_folder_detached))
         }
     }
 
@@ -1226,7 +1235,7 @@ class AppViewModel @Inject constructor(
         val state = uiState.value
         val model = state.models.firstOrNull { it.id == modelId } ?: return
         if (state.offlineMode && model.runtime == ModelRuntime.BYOK && !model.isReachableOffline) {
-            emitSnackbar("Cloud models are unavailable offline")
+            emitSnackbar(AppText.get(R.string.snack_cloud_offline))
             return
         }
         if (model.runtime == ModelRuntime.LOCAL) {
@@ -1241,7 +1250,7 @@ class AppViewModel @Inject constructor(
         }
         viewModelScope.launch {
             settingsDataStore.setActiveModelId(modelId)
-            emitSnackbar("Active model: ${model.name} (${model.runtime.label})")
+            emitSnackbar(AppText.get(R.string.snack_active_model, model.name, AppText.get(model.runtime.labelRes)))
         }
     }
 
@@ -1269,7 +1278,7 @@ class AppViewModel @Inject constructor(
                 destination = AppDestination.EMPTY_CHAT,
             )
         }
-        emitSnackbar(if (next) "Incognito chat enabled (not saved)" else "Incognito chat disabled")
+        emitSnackbar(AppText.get(if (next) R.string.snack_incognito_on else R.string.snack_incognito_off))
     }
 
     fun setThemeMode(mode: ThemeMode) {
@@ -1288,22 +1297,22 @@ class AppViewModel @Inject constructor(
         val next = !uiState.value.simulateOfflineMode
         viewModelScope.launch {
             settingsDataStore.setSimulateOffline(next)
-            emitSnackbar(if (next) "Offline simulation enabled" else "Offline simulation disabled")
+            emitSnackbar(AppText.get(if (next) R.string.snack_offline_sim_on else R.string.snack_offline_sim_off))
         }
     }
 
     fun updateSystemPrompt(prompt: String) {
         viewModelScope.launch {
             settingsDataStore.setDefaultSystemPrompt(prompt)
-            emitSnackbar("System prompt saved")
+            emitSnackbar(AppText.get(R.string.snack_prompt_saved))
         }
     }
 
     fun setContextTokenCap(tokenCap: Int) {
         viewModelScope.launch {
             settingsDataStore.setContextTokenCap(tokenCap)
-            val label = if (tokenCap == 0) "Auto (model limit)" else "${tokenCap / 1024}K tokens"
-            emitSnackbar("Per-chat context cap: $label")
+            val label = if (tokenCap == 0) AppText.get(R.string.status_auto) else "${tokenCap / 1024}K"
+            emitSnackbar(AppText.get(R.string.snack_context_cap, label))
         }
     }
 
@@ -1332,7 +1341,7 @@ class AppViewModel @Inject constructor(
     fun handleSendOrStop() {
         if (uiState.value.isStreaming) {
             chatSessionManager.stopStreaming()
-            emitSnackbar("Generation stopped")
+            emitSnackbar(AppText.get(R.string.snack_generation_stopped))
             return
         }
         val text = localState.value.composerText.trim()
@@ -1356,7 +1365,7 @@ class AppViewModel @Inject constructor(
                 attachments = attachments,
                 modelKey = model.id,
                 modelDisplayName = model.shortName,
-                systemPrompt = currentUi.systemPrompt.ifBlank { UserSettings.DEFAULT_SYSTEM_PROMPT },
+                systemPrompt = currentUi.systemPrompt,
                 extendedThinking = currentUi.extendedThinkingEnabled,
                 mcpToolsEnabled = currentUi.mcpToolsEnabled,
                 isIncognito = currentUi.isIncognito,
@@ -1426,7 +1435,7 @@ class AppViewModel @Inject constructor(
                 conversationId = threadId,
                 modelKey = currentUi.activeModel.id,
                 modelDisplayName = currentUi.activeModel.shortName,
-                systemPrompt = currentUi.systemPrompt.ifBlank { UserSettings.DEFAULT_SYSTEM_PROMPT },
+                systemPrompt = currentUi.systemPrompt,
                 extendedThinking = currentUi.extendedThinkingEnabled,
                 mcpToolsEnabled = currentUi.mcpToolsEnabled,
                 isIncognito = currentUi.isIncognito,
@@ -1447,7 +1456,7 @@ class AppViewModel @Inject constructor(
                 newPrompt = clean,
                 modelKey = currentUi.activeModel.id,
                 modelDisplayName = currentUi.activeModel.shortName,
-                systemPrompt = currentUi.systemPrompt.ifBlank { UserSettings.DEFAULT_SYSTEM_PROMPT },
+                systemPrompt = currentUi.systemPrompt,
                 extendedThinking = currentUi.extendedThinkingEnabled,
                 mcpToolsEnabled = currentUi.mcpToolsEnabled,
                 isIncognito = currentUi.isIncognito,
@@ -1480,7 +1489,7 @@ class AppViewModel @Inject constructor(
         viewModelScope.launch {
             val existing = database.mcpServerDao().getAllSync().firstOrNull { it.id == serverId } ?: return@launch
             database.mcpServerDao().upsert(existing.copy(permissionMode = mode.name))
-            emitSnackbar("${existing.name}: ${mode.label}")
+            emitSnackbar("${builtInServerName(existing)}: ${AppText.get(mode.labelRes)}")
         }
     }
 
@@ -1541,13 +1550,13 @@ class AppViewModel @Inject constructor(
                             ),
                         )
                     }
-                    emitSnackbar("$finalName connected (${result.protocolLabel} · ${result.tools.size} tools)")
+                    emitSnackbar(AppText.get(R.string.snack_mcp_connected, finalName, result.protocolLabel))
                 } else {
                     localState.update {
                         it.copy(
                             mcpFormFeedback = it.mcpFormFeedback.copy(
                                 isBusy = false,
-                                errorMessage = result.errorMessage ?: "Could not connect to MCP server.",
+                                errorMessage = result.errorMessage ?: AppText.get(R.string.error_mcp_connect),
                             ),
                         )
                     }
@@ -1571,7 +1580,7 @@ class AppViewModel @Inject constructor(
                     ),
                 )
             }
-            emitSnackbar("MCP server removed")
+            emitSnackbar(AppText.get(R.string.snack_mcp_removed))
         }
     }
 
@@ -1649,26 +1658,26 @@ class AppViewModel @Inject constructor(
                 }
             }
             localModelManager.enqueueDownload(rawId)
-            emitSnackbar("Started background download (see notification for progress)")
+            emitSnackbar(AppText.get(R.string.snack_download_started))
         }
     }
 
     fun cancelLocalModelDownload(modelId: String) {
         val rawId = ChatSessionManager.parseModelKey(modelId).rawModelId
         localModelManager.cancelDownload(rawId)
-        emitSnackbar("Download cancelled")
+        emitSnackbar(AppText.get(R.string.download_cancelled))
     }
 
     fun importLocalModel(uri: Uri) {
         viewModelScope.launch {
-            emitSnackbar("Importing local LiteRT-LM model…")
+            emitSnackbar(AppText.get(R.string.snack_importing_model))
             localModelManager.importLocalModelUri(uri)
                 .onSuccess { model ->
                     settingsDataStore.setActiveModelId(ChatSessionManager.buildModelKey("local", model.id))
-                    emitSnackbar("Imported ${model.name} (${model.sizeLabel})")
+                    emitSnackbar(AppText.get(R.string.snack_imported, model.name, model.sizeLabel))
                 }
                 .onFailure { err ->
-                    emitSnackbar(err.message ?: "Could not import local model file")
+                    emitSnackbar(AppText.forError(err, R.string.import_failed))
                 }
         }
     }
@@ -1692,10 +1701,10 @@ class AppViewModel @Inject constructor(
             database.scheduledTaskDao().upsertTask(updated)
             if (next) {
                 taskScheduler.scheduleTask(updated)
-                emitSnackbar("Scheduled: ${task.name}")
+                emitSnackbar(AppText.get(R.string.snack_task_scheduled, task.name))
             } else {
                 taskScheduler.cancelScheduled(taskId)
-                emitSnackbar("Paused: ${task.name}")
+                emitSnackbar(AppText.get(R.string.snack_task_paused, task.name))
             }
         }
     }
@@ -1705,7 +1714,7 @@ class AppViewModel @Inject constructor(
         viewModelScope.launch {
             val task = database.scheduledTaskDao().getTaskById(taskId) ?: return@launch
             taskScheduler.runNow(task)
-            emitSnackbar("Running '${task.name}' in background…")
+            emitSnackbar(AppText.get(R.string.snack_task_running, task.name))
         }
     }
 
@@ -1763,7 +1772,7 @@ class AppViewModel @Inject constructor(
             } else {
                 taskScheduler.cancelScheduled(entity.id)
             }
-            emitSnackbar(if (existing != null) "Updated task: $title" else "Scheduled task saved: $title")
+            emitSnackbar(AppText.get(if (existing != null) R.string.snack_task_updated else R.string.snack_task_scheduled, title))
         }
     }
 
@@ -1772,7 +1781,7 @@ class AppViewModel @Inject constructor(
             val existing = database.scheduledTaskDao().getTaskById(taskId) ?: return@launch
             taskScheduler.cancelAllForTask(taskId)
             database.scheduledTaskDao().deleteTask(taskId)
-            emitSnackbar("Deleted task: ${existing.name}")
+            emitSnackbar(AppText.get(R.string.snack_task_deleted, existing.name))
         }
     }
 
@@ -1783,15 +1792,15 @@ class AppViewModel @Inject constructor(
     fun exportCurrentThreadMarkdown() {
         val threadId = localState.value.activeThreadId
         if (threadId.isBlank() || localState.value.isIncognito) {
-            emitSnackbar("Save a conversation first to export as Markdown")
+            emitSnackbar(AppText.get(R.string.snack_export_needs_chat))
             return
         }
         viewModelScope.launch {
             val uri = dataExportManager.exportThreadAsMarkdown(threadId)
             if (uri != null) {
-                _events.tryEmit(AppUiEvent.ShareFile(uri, "text/markdown", "Export Thread (.md)"))
+                _events.tryEmit(AppUiEvent.ShareFile(uri, "text/markdown", AppText.get(R.string.export_thread_title)))
             } else {
-                emitSnackbar("Could not export thread")
+                emitSnackbar(AppText.get(R.string.export_thread_failed))
             }
         }
     }
@@ -1839,14 +1848,14 @@ class AppViewModel @Inject constructor(
 
     private suspend fun performExportAllData(includeImages: Boolean) {
         val (uri, mime) = dataExportManager.exportAllData(includeImages = includeImages)
-        _events.tryEmit(AppUiEvent.ShareFile(uri, mime, "Export Agent Mesh Backup"))
+        _events.tryEmit(AppUiEvent.ShareFile(uri, mime, AppText.get(R.string.export_backup_title)))
     }
 
     fun setAutoBackupEnabled(enabled: Boolean) {
         viewModelScope.launch {
             val current = settingsDataStore.settingsFlow.first()
             if (enabled && current.autoBackupTreeUri.isBlank()) {
-                emitSnackbar("Choose a backup folder first")
+                emitSnackbar(AppText.get(R.string.snack_backup_choose_folder))
                 return@launch
             }
             settingsDataStore.setAutoBackupEnabled(enabled)
@@ -1855,8 +1864,7 @@ class AppViewModel @Inject constructor(
                 hasFolder = current.autoBackupTreeUri.isNotBlank(),
             )
             emitSnackbar(
-                if (enabled) "Daily automatic .zip backups enabled"
-                else "Automatic backups paused",
+                AppText.get(if (enabled) R.string.snack_autobackup_on else R.string.snack_autobackup_off),
             )
         }
     }
@@ -1866,14 +1874,14 @@ class AppViewModel @Inject constructor(
             settingsDataStore.setAutoBackupTree(treeUri, folderLabel)
             settingsDataStore.setAutoBackupEnabled(true)
             autoBackupScheduler.syncSchedule(enabled = true, hasFolder = true)
-            emitSnackbar("Auto-backup folder set to $folderLabel")
+            emitSnackbar(AppText.get(R.string.snack_autobackup_folder, folderLabel))
         }
     }
 
     fun setAutoBackupMaxSnapshots(maxSnapshots: Int) {
         viewModelScope.launch {
             settingsDataStore.setAutoBackupMaxSnapshots(maxSnapshots)
-            emitSnackbar("Keeping last $maxSnapshots backup snapshots")
+            emitSnackbar(AppText.get(R.string.snack_autobackup_keep, maxSnapshots))
         }
     }
 
@@ -1881,7 +1889,7 @@ class AppViewModel @Inject constructor(
         viewModelScope.launch {
             val current = settingsDataStore.settingsFlow.first()
             if (current.autoBackupTreeUri.isBlank()) {
-                emitSnackbar("Choose a backup folder first")
+                emitSnackbar(AppText.get(R.string.snack_backup_choose_folder))
                 return@launch
             }
             val summary = generatedImageStore.inspectStorageSummary()
@@ -1901,28 +1909,29 @@ class AppViewModel @Inject constructor(
     private suspend fun performAutoBackupNow(includeImages: Boolean) {
         val current = settingsDataStore.settingsFlow.first()
         if (current.autoBackupTreeUri.isBlank()) {
-            emitSnackbar("Choose a backup folder first")
+            emitSnackbar(AppText.get(R.string.snack_backup_choose_folder))
             return
         }
         val result = dataExportManager.createSafZipSnapshot(
-            treeUri = Uri.parse(current.autoBackupTreeUri),
+            treeUri = current.autoBackupTreeUri.toUri(),
             maxSnapshots = current.autoBackupMaxSnapshots,
             includeImages = includeImages,
         )
         result.fold(
             onSuccess = { info ->
-                val prunedSuffix = if (info.prunedCount > 0) " · pruned ${info.prunedCount} old" else ""
-                emitSnackbar("Saved ${info.fileName}$prunedSuffix")
+                val saved = AppText.get(R.string.snack_backup_saved, info.fileName)
+                val pruned = AppText.get(R.string.snack_backup_pruned, info.prunedCount)
+                emitSnackbar(if (info.prunedCount > 0) "$saved · $pruned" else saved)
             },
             onFailure = { err ->
-                emitSnackbar(err.message ?: "Backup failed — try re-selecting the backup folder")
+                emitSnackbar(AppText.forError(err, R.string.backup_failed))
             },
         )
     }
 
     fun clearQuarantine() {
         tolerantJson.clearQuarantine()
-        emitSnackbar("Quarantined corrupt-record log cleared")
+        emitSnackbar(AppText.get(R.string.snack_quarantine_cleared))
     }
 
     fun openBrowserSheet() {
@@ -1944,7 +1953,7 @@ class AppViewModel @Inject constructor(
     fun stopAndCloseBrowser() {
         viewModelScope.launch {
             browserController.stopAndClose()
-            emitSnackbar("Local browser closed & temporary session cleared")
+            emitSnackbar(AppText.get(R.string.snack_browser_closed))
         }
     }
 
@@ -1955,7 +1964,7 @@ class AppViewModel @Inject constructor(
     fun setBrowserMaxSteps(maxSteps: Int) {
         viewModelScope.launch {
             settingsDataStore.setBrowserMaxSteps(maxSteps)
-            emitSnackbar("Local Browser step cap: $maxSteps per turn")
+            emitSnackbar(AppText.get(R.string.snack_browser_step_cap, maxSteps))
         }
     }
 
@@ -1963,8 +1972,7 @@ class AppViewModel @Inject constructor(
         viewModelScope.launch {
             settingsDataStore.setBrowserPersistSessionCookies(persist)
             emitSnackbar(
-                if (persist) "Session cookies kept when browser closes"
-                else "Cookies & DOM storage cleared on browser close",
+                AppText.get(if (persist) R.string.snack_cookies_kept else R.string.snack_cookies_cleared),
             )
         }
     }
@@ -1972,7 +1980,7 @@ class AppViewModel @Inject constructor(
     fun clearCache() {
         viewModelScope.launch {
             dataExportManager.clearCache()
-            emitSnackbar("Temporary cache cleared")
+            emitSnackbar(AppText.get(R.string.snack_cache_cleared))
         }
     }
 
@@ -1985,7 +1993,10 @@ class AppViewModel @Inject constructor(
             workspaceController.clearIncognitoFolder()
             dataExportManager.wipeAllLocalData()
             activeThreadIdFlow.value = ""
-            localState.value = LocalUiOverrides(destination = AppDestination.EMPTY_CHAT)
+            localState.value = LocalUiOverrides(
+                destination = AppDestination.EMPTY_CHAT,
+                localeTags = localState.value.localeTags,
+            )
             emitSnackbar(appContext.getString(R.string.settings_wipe_done))
         }
     }
@@ -2000,7 +2011,7 @@ class AppViewModel @Inject constructor(
 
     fun purchaseTip(activity: Activity?, productId: String) {
         if (activity == null) {
-            emitSnackbar("Unable to launch Google Play Billing right now.")
+            emitSnackbar(AppText.get(R.string.tip_not_available_yet))
             return
         }
         val immediateMsg = tipJarBillingManager.launchTipPurchase(activity, productId)
@@ -2042,10 +2053,14 @@ class AppViewModel @Inject constructor(
                 name = lm.name,
                 shortName = lm.shortName,
                 runtime = ModelRuntime.LOCAL,
-                provider = lm.provider,
+                provider = if (lm.provider.startsWith("Local Import")) {
+                    AppText.get(R.string.model_source_import)
+                } else {
+                    lm.provider
+                },
                 quantization = lm.quantization,
                 ramLabel = lm.ramLabel,
-                speedOrLatency = lm.speedLabel,
+                speedOrLatency = if (lm.speedLabel == "On-device") AppText.get(R.string.runtime_on_device) else lm.speedLabel,
                 sizeLabel = lm.sizeLabel,
                 installed = lm.installed,
                 isConfigured = lm.installed,
@@ -2074,7 +2089,7 @@ class AppViewModel @Inject constructor(
                 sourceTag = "provider_configs.imageCapableModelsJson(${provider.id})",
                 fallback = emptyList(),
             )
-            val latencyText = provider.lastLatencyMs?.let { "${it}ms" } ?: "Ready"
+            val latencyText = provider.lastLatencyMs?.let { "$it ms" } ?: AppText.get(R.string.status_ready)
             modelIds.map { rawModelId ->
                 val short = formatShortModelName(rawModelId)
                 val resolvedImageCap = ImageGenerationPolicy.resolveCapability(
@@ -2183,7 +2198,7 @@ class AppViewModel @Inject constructor(
                 AttachmentChipUi(
                     id = att.id,
                     name = att.displayName,
-                    mimeLabel = att.shortBadge,
+                    mimeLabel = attachmentTypeLabel(att.shortBadge),
                     previewUri = att.previewUri,
                 )
             },
@@ -2223,7 +2238,7 @@ class AppViewModel @Inject constructor(
                 AttachmentChipUi(
                     id = att.id,
                     name = att.displayName,
-                    mimeLabel = att.shortBadge,
+                    mimeLabel = attachmentTypeLabel(att.shortBadge),
                     previewUri = att.previewUri,
                 )
             }
@@ -2235,7 +2250,7 @@ class AppViewModel @Inject constructor(
                 AttachmentChipUi(
                     id = "${messageId}_att_$idx",
                     name = parts.getOrElse(0) { encoded },
-                    mimeLabel = parts.getOrElse(1) { "FILE" },
+                    mimeLabel = attachmentTypeLabel(parts.getOrElse(1) { "FILE" }),
                 )
             }
     }
@@ -2258,7 +2273,7 @@ class AppViewModel @Inject constructor(
         return ToolCallUi(
             uri = tc.serverUri,
             status = status,
-            latencyLabel = if (tc.latencyMs > 0L) "${tc.latencyMs}ms" else "",
+            latencyLabel = if (tc.latencyMs > 0L) "${tc.latencyMs} ms" else "",
             expanded = expanded,
             argsJson = tc.argsJson,
             resultJson = tc.resultText,
@@ -2287,19 +2302,10 @@ class AppViewModel @Inject constructor(
             .map { rec ->
                 TaskToolTraceUi(
                     toolUri = rec.toolUri,
-                    latencyLabel = if (rec.latencyMs > 0L) "${rec.latencyMs}ms" else "—",
-                    status = rec.status,
+                    latencyLabel = if (rec.latencyMs > 0L) "${rec.latencyMs} ms" else "—",
+                    status = AppText.get(toolTraceStatusRes(rec.status)),
                 )
             }
-        val traceCalls = parsedTraces.ifEmpty {
-            listOf(
-                TaskToolTraceUi(
-                    toolUri = "mcp://${mcpIds.firstOrNull() ?: "builtin"} · ready",
-                    latencyLabel = latestLog?.let { "${it.durationMs}ms" } ?: "—",
-                    status = latestLog?.status ?: "Ready",
-                ),
-            )
-        }
         val spec = TaskScheduleSpec.fromEntity(entity, json)
         return ScheduledTaskUi(
             id = entity.id,
@@ -2309,7 +2315,7 @@ class AppViewModel @Inject constructor(
             modelLabel = entity.modelId.substringAfter("::"),
             mcpServerIds = mcpIds,
             scheduleSpec = spec,
-            nextRunLabel = if (entity.isActive) spec.formatNextRun() else "Paused",
+            nextRunLabel = if (entity.isActive) spec.formatNextRun() else AppText.get(R.string.status_paused),
             modelId = entity.modelId,
             requireWifi = entity.requireUnmeteredWifi,
             requireCharging = entity.requireCharging,
@@ -2317,23 +2323,42 @@ class AppViewModel @Inject constructor(
             targetConversationId = entity.targetConversationId,
             isEnabled = entity.isActive,
             isRunning = isRunning || entity.lastRunStatus == "RUNNING",
-            lastRunLabel = entity.lastRunAt?.let(::formatRelativeTime) ?: "Scheduled",
-            lastStatus = when (entity.lastRunStatus) {
-                "SUCCESS" -> "Success"
-                "FAILED" -> "Failed"
-                "RUNNING" -> "Running"
-                "PAUSED" -> "Paused"
-                else -> "Ready"
-            },
+            lastRunLabel = entity.lastRunAt?.let(::formatRelativeTime) ?: AppText.get(R.string.tasks_not_run_yet),
+            lastStatus = entity.lastRunStatus ?: "READY",
             runLog = TaskRunLogUi(
-                durationLabel = latestLog?.let { "${"%.1f".format(it.durationMs / 1000f)}s" } ?: "Pending first run",
-                tokenCountLabel = latestLog?.takeIf { it.tokenCount > 0 }?.let { "${it.tokenCount} tokens" } ?: "—",
-                calls = traceCalls,
-                summary = latestLog?.summary?.ifBlank { "Waiting for next WorkManager trigger window." }
-                    ?: "Scheduled via WorkManager. Tap Run Now to execute immediately.",
+                durationLabel = latestLog?.let { "${"%.1f".format(it.durationMs / 1000f)} s" } ?: "—",
+                tokenCountLabel = latestLog?.takeIf { it.tokenCount > 0 }?.let { AppText.get(R.string.label_tokens, it.tokenCount) } ?: "—",
+                calls = parsedTraces,
+                summary = latestLog?.summary?.takeIf { it.isNotBlank() } ?: AppText.get(R.string.tasks_summary_empty),
                 conversationId = latestLog?.conversationId,
             ),
         )
+    }
+
+    private fun folderModeLabel(canWrite: Boolean): String =
+        AppText.get(if (canWrite) R.string.folder_inspector_mode_rw else R.string.folder_inspector_mode_ro)
+
+    /** The badge is stored and sent to the model in English; only "IMAGE" and "FILE" are words, not formats. */
+    private fun attachmentTypeLabel(badge: String): String =
+        if (badge == "IMAGE") AppText.get(R.string.image_file_type) else badge
+
+    private fun toolTraceStatusRes(status: String): Int = when (status.uppercase()) {
+        "SUCCESS" -> R.string.status_success
+        "DENIED" -> R.string.status_denied
+        "BLOCKED" -> R.string.status_blocked
+        "REQUIRES FOREGROUND" -> R.string.status_needs_foreground
+        else -> R.string.status_error
+    }
+
+    /** Built-in servers are stored with an English name, which is also what the model reads. */
+    private fun builtInServerName(server: McpServerEntity): String = when (server.id) {
+        LocalMcpToolProvider.SERVER_DEVICE_TIME -> AppText.get(R.string.mcp_builtin_time)
+        LocalMcpToolProvider.SERVER_SANDBOX_FILES -> AppText.get(R.string.mcp_builtin_files)
+        LocalMcpToolProvider.SERVER_WEB_FETCH -> AppText.get(R.string.mcp_builtin_fetch)
+        LocalMcpToolProvider.SERVER_CALENDAR -> AppText.get(R.string.mcp_builtin_calendar)
+        LocalMcpToolProvider.SERVER_DEVICE_BROWSER -> AppText.get(R.string.mcp_builtin_browser)
+        LocalMcpToolProvider.SERVER_PLANNED_TASKS -> AppText.get(R.string.nav_planned_tasks)
+        else -> server.name
     }
 
     private fun formatShortModelName(rawModelId: String): String {
@@ -2365,6 +2390,13 @@ class AppViewModel @Inject constructor(
         epochMs = epochMs,
         justNowLabel = appContext.getString(R.string.time_just_now),
         minutesAgoFormatter = { mins -> appContext.getString(R.string.time_minutes_ago, mins.toInt()) },
+        dayFormatter = { millis ->
+            DateUtils.formatDateTime(
+                appContext,
+                millis,
+                DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_NO_YEAR or DateUtils.FORMAT_ABBREV_MONTH,
+            )
+        },
     )
 
     private data class PersistedConfigs(

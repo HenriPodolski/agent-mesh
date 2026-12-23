@@ -11,12 +11,14 @@ import androidx.core.graphics.scale
 import com.tom_roush.pdfbox.android.PDFBoxResourceLoader
 import com.tom_roush.pdfbox.pdmodel.PDDocument
 import com.tom_roush.pdfbox.text.PDFTextStripper
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
+import com.webjected.agentmesh.R
+import com.webjected.agentmesh.data.text.AppText
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.util.UUID
 import java.util.concurrent.atomic.AtomicBoolean
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 /**
  * Processes Photo Picker images, Camera captures (via FileProvider), and SAF documents
@@ -41,10 +43,10 @@ class AttachmentManager(
         runCatching {
             val (name, size) = queryDisplayMeta(uri, fallbackName = "photo.jpg")
             val bytes = context.contentResolver.openInputStream(uri)?.use { it.readBytes() }
-                ?: error("Could not read selected image.")
+                ?: error(AppText.get(R.string.error_attach_image))
 
             val decoded = BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
-                ?: error("Unsupported image format.")
+                ?: error(AppText.get(R.string.error_attach_image))
             val scaled = downscaleBitmap(decoded, maxDimension = MAX_IMAGE_DIMENSION)
             if (scaled !== decoded) decoded.recycle()
 
@@ -91,7 +93,7 @@ class AttachmentManager(
                         val clipped = clipText(rawText, MAX_EXTRACTED_CHARS, "$name ($pages pages)")
                         clipped to pages
                     }
-                } ?: error("Could not open PDF document.")
+                } ?: error(AppText.get(R.string.error_attach_file))
 
                 PendingAttachment(
                     id = UUID.randomUUID().toString(),
@@ -107,7 +109,7 @@ class AttachmentManager(
                     val buf = CharArray(MAX_EXTRACTED_CHARS + 512)
                     val read = reader.read(buf)
                     if (read > 0) String(buf, 0, read) else ""
-                } ?: error("Could not read selected file.")
+                } ?: error(AppText.get(R.string.error_attach_file))
 
                 PendingAttachment(
                     id = UUID.randomUUID().toString(),

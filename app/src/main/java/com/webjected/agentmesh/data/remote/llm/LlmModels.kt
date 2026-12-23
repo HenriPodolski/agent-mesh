@@ -1,7 +1,9 @@
 package com.webjected.agentmesh.data.remote.llm
 
+import com.webjected.agentmesh.R
 import com.webjected.agentmesh.data.images.DiscoveredImageModel
 import com.webjected.agentmesh.data.images.GeneratedImagePayload
+import com.webjected.agentmesh.data.text.AppText
 import com.webjected.agentmesh.ui.model.ErrorActionType
 import kotlinx.coroutines.flow.Flow
 
@@ -87,6 +89,7 @@ data class ProviderTestResult(
     val imageCapableModels: List<DiscoveredImageModel> = emptyList(),
     val errorMessage: String? = null,
     val resolvedBaseUrl: String? = null,
+    val httpCode: Int? = null,
 )
 
 interface LlmClient {
@@ -107,43 +110,42 @@ interface LlmClient {
 internal fun normalizeBaseUrl(raw: String): String =
     raw.trim().trimEnd('/')
 
+/** Adds the server's own explanation, which may be in another language, on a separate line. */
+private fun String.withDetail(detail: String): String = if (detail.isEmpty()) this else "$this\n$detail"
+
 internal fun formatHttpError(code: Int, bodySnippet: String?): LlmStreamEvent.Error {
     val cleanSnippet = bodySnippet?.take(220)?.trim().orEmpty()
     return when (code) {
         401 -> LlmStreamEvent.Error(
-            message = "Authentication failed (HTTP 401). Sign in or update your provider API key.",
+            message = AppText.get(R.string.error_http_401),
             httpCode = 401,
             retryable = false,
             actionType = ErrorActionType.OPEN_BYOK_PROVIDERS,
         )
         403 -> LlmStreamEvent.Error(
-            message = "Access forbidden (HTTP 403). Check your key permissions or switch models.",
+            message = AppText.get(R.string.error_http_403),
             httpCode = 403,
             retryable = false,
             actionType = ErrorActionType.OPEN_BYOK_PROVIDERS,
         )
         404 -> LlmStreamEvent.Error(
-            message = "Model or endpoint not found (HTTP 404). ${cleanSnippet.ifEmpty { "Pick another model or verify the Base URL." }}",
+            message = AppText.get(R.string.error_http_404).withDetail(cleanSnippet),
             httpCode = 404,
             retryable = false,
             actionType = ErrorActionType.OPEN_MODEL_SELECTOR,
         )
         429 -> LlmStreamEvent.Error(
-            message = if (cleanSnippet.isNotEmpty()) {
-                "Rate limit or quota exceeded (HTTP 429): $cleanSnippet"
-            } else {
-                "Rate limit exceeded (HTTP 429). Wait a moment and retry."
-            },
+            message = AppText.get(R.string.error_http_429).withDetail(cleanSnippet),
             httpCode = 429,
             retryable = true,
         )
         in 500..599 -> LlmStreamEvent.Error(
-            message = "Provider server error (HTTP $code). Please retry shortly.",
+            message = AppText.get(R.string.error_http_server, code),
             httpCode = code,
             retryable = true,
         )
         else -> LlmStreamEvent.Error(
-            message = "Request failed (HTTP $code)${if (cleanSnippet.isNotEmpty()) ": $cleanSnippet" else ""}",
+            message = AppText.get(R.string.error_http_other, code).withDetail(cleanSnippet),
             httpCode = code,
             retryable = false,
         )

@@ -34,11 +34,6 @@ import com.webjected.agentmesh.data.mcp.PendingToolApproval
 import com.webjected.agentmesh.data.mcp.ToolApprovalDecision
 import com.webjected.agentmesh.data.mcp.UnreachableMcpServer
 import com.webjected.agentmesh.data.network.HttpsEnforcementInterceptor
-import com.webjected.agentmesh.data.worker.TaskNotificationManager
-import com.webjected.agentmesh.data.workspace.AttachedFolderMcpHandler
-import com.webjected.agentmesh.data.workspace.ChatWorkspaceController
-import com.webjected.agentmesh.data.workspace.FolderAccessMode
-import com.webjected.agentmesh.data.workspace.WorkspacePathPolicy
 import com.webjected.agentmesh.data.remote.llm.AnthropicLlmClient
 import com.webjected.agentmesh.data.remote.llm.ImageGenerationClient
 import com.webjected.agentmesh.data.remote.llm.LlmMessage
@@ -49,7 +44,15 @@ import com.webjected.agentmesh.data.remote.llm.LlmToolDefinition
 import com.webjected.agentmesh.data.remote.llm.LlmToolResult
 import com.webjected.agentmesh.data.remote.llm.OpenAiCompatibleLlmClient
 import com.webjected.agentmesh.data.remote.llm.ProviderNetworkOptions
+import com.webjected.agentmesh.data.text.AppText
+import com.webjected.agentmesh.data.worker.TaskNotificationManager
+import com.webjected.agentmesh.data.workspace.AttachedFolderMcpHandler
+import com.webjected.agentmesh.data.workspace.ChatWorkspaceController
+import com.webjected.agentmesh.data.workspace.FolderAccessMode
+import com.webjected.agentmesh.data.workspace.WorkspacePathPolicy
 import com.webjected.agentmesh.ui.model.ErrorActionType
+import java.util.UUID
+import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
@@ -69,8 +72,6 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
-import java.util.UUID
-import java.util.concurrent.ConcurrentHashMap
 
 @Serializable
 data class PersistedToolCall(
@@ -239,7 +240,7 @@ class ChatSessionManager(
         val now = System.currentTimeMillis()
         val trimmed = prompt.trim()
         val displayPrompt = trimmed.ifBlank {
-            if (attachments.isNotEmpty()) "Attached ${attachments.joinToString(", ") { it.displayName }}" else ""
+            if (attachments.isNotEmpty()) AppText.get(R.string.snack_attached, attachments.joinToString(", ") { it.displayName }) else ""
         }
         val hasNewImages = ChatPhotoStore.toLlmImages(attachments).isNotEmpty()
 
@@ -591,9 +592,9 @@ class ChatSessionManager(
                     thinking = null,
                     thinkingSeconds = null,
                     toolCalls = emptyList(),
-                    telemetry = "Setup required",
+                    telemetry = AppText.get(R.string.setup_required),
                     tokensPerSecond = null,
-                    errorMessage = "No AI provider connected yet. Add OpenRouter (1-tap), Anthropic, Gemini, OpenAI, or any LiteLLM/Ollama endpoint to start chatting.",
+                    errorMessage = AppText.get(R.string.chat_error_no_provider),
                     errorActionType = ErrorActionType.OPEN_BYOK_PROVIDERS.name,
                     errorActionTarget = null,
                     isIncognito = isIncognito,
@@ -622,9 +623,9 @@ class ChatSessionManager(
                         thinking = null,
                         thinkingSeconds = null,
                         toolCalls = emptyList(),
-                        telemetry = "Local · Not Installed",
+                        telemetry = AppText.get(R.string.runtime_local),
                         tokensPerSecond = null,
-                        errorMessage = "This on-device model is not downloaded yet. Download or import a .litertlm file in Local Models.",
+                        errorMessage = AppText.get(R.string.chat_error_local_not_installed),
                         errorActionType = ErrorActionType.OPEN_LOCAL_MODELS.name,
                         errorActionTarget = parsed.rawModelId,
                         isIncognito = isIncognito,
@@ -707,17 +708,17 @@ class ChatSessionManager(
                     localError = e.message ?: appContext.getString(R.string.local_model_error_empty_response)
                     localErrorActionType = ErrorActionType.OPEN_MODEL_SELECTOR.name
                 } catch (e: Exception) {
-                    localError = e.message ?: "Unexpected local inference error."
+                    localError = AppText.forError(e)
                 } finally {
                     val elapsedSec = ((System.currentTimeMillis() - startMs).coerceAtLeast(1L)) / 1000f
                     val estTokens = (contentBuilder.length + thinkingBuilder.length) / 4
                     val tokPerSec = if (estTokens > 0 && elapsedSec > 0.05f) estTokens / elapsedSec else null
                     val telemetry = buildString {
-                        if (localStopped) append("Stopped · ")
+                        if (localStopped) append(AppText.get(R.string.status_stopped) + " · ")
                         if (tokPerSec != null) append("${"%.1f".format(tokPerSec)} tok/s · ")
                         val isCpuFallback = liteRtLmClient.runtimeStatus.value.backend ==
                             com.webjected.agentmesh.data.local.llm.LocalBackendStatus.CPU_FALLBACK
-                        append(if (isCpuFallback) "Local (CPU fallback) · " else "Local · ")
+                        append(AppText.get(if (isCpuFallback) R.string.runtime_local_cpu else R.string.runtime_local) + " · ")
                         append(modelDisplayName)
                     }
                     StreamLifecyclePolicy.finalizeNonCancellably {
@@ -760,9 +761,9 @@ class ChatSessionManager(
                     thinking = null,
                     thinkingSeconds = null,
                     toolCalls = emptyList(),
-                    telemetry = "Offline",
+                    telemetry = AppText.get(R.string.status_offline),
                     tokensPerSecond = null,
-                    errorMessage = "You're offline. Switch to an on-device local model or reconnect to use cloud providers.",
+                    errorMessage = AppText.get(R.string.chat_error_offline),
                     errorActionType = ErrorActionType.OPEN_MODEL_SELECTOR.name,
                     errorActionTarget = null,
                     isIncognito = isIncognito,
@@ -779,9 +780,9 @@ class ChatSessionManager(
                     thinking = null,
                     thinkingSeconds = null,
                     toolCalls = emptyList(),
-                    telemetry = "Setup required",
+                    telemetry = AppText.get(R.string.setup_required),
                     tokensPerSecond = null,
-                    errorMessage = "No active AI provider is configured. Connect OpenRouter in 1 tap or add a provider key.",
+                    errorMessage = AppText.get(R.string.chat_error_no_provider),
                     errorActionType = ErrorActionType.OPEN_BYOK_PROVIDERS.name,
                     errorActionTarget = "openrouter",
                     isIncognito = isIncognito,
@@ -795,9 +796,9 @@ class ChatSessionManager(
                 val configuredKeys = keyVault.observeConfiguredKeys().first()
                 val anyProviderConnected = configuredKeys.any { it.startsWith("provider_api_key_") }
                 val message = if (!anyProviderConnected) {
-                    "You need a connected AI provider to start chatting. Sign in with OpenRouter in 1 tap (supports Claude, Gemini & GPT) or add an API key."
+                    AppText.get(R.string.chat_error_no_provider)
                 } else {
-                    "${provider.name.substringBefore(" (")} isn't connected yet. Connect it now or switch to another model."
+                    AppText.get(R.string.chat_error_provider_not_connected, provider.name.substringBefore(" ("))
                 }
                 finalizeAssistantMessage(
                     conversationId = conversationId,
@@ -806,7 +807,7 @@ class ChatSessionManager(
                     thinking = null,
                     thinkingSeconds = null,
                     toolCalls = emptyList(),
-                    telemetry = "Setup required",
+                    telemetry = AppText.get(R.string.setup_required),
                     tokensPerSecond = null,
                     errorMessage = message,
                     errorActionType = ErrorActionType.OPEN_BYOK_PROVIDERS.name,
@@ -1050,7 +1051,7 @@ class ChatSessionManager(
                                         thinkingSeconds = thinkingDurationSec,
                                         toolCallsJson = encodeToolCalls(executedToolCalls),
                                         generatedImagesJson = encodeGeneratedImages(generatedImages),
-                                        telemetry = "Streaming…",
+                                        telemetry = AppText.get(R.string.chat_generating),
                                         tokensPerSecond = null,
                                         errorMessage = null,
                                         status = "STREAMING",
@@ -1083,7 +1084,7 @@ class ChatSessionManager(
                                     if (err is CancellationException) throw err
                                     if (generatedImages.isEmpty() && contentBuilder.isEmpty()) {
                                         stepError = true
-                                        streamError = err.message ?: "Failed to save generated image."
+                                        streamError = AppText.forError(err, R.string.image_save_failed)
                                     }
                                 }
                             }
@@ -1282,7 +1283,7 @@ class ChatSessionManager(
 
                     if (step == maxSteps) {
                         if (contentBuilder.isNotEmpty()) contentBuilder.append("\n\n")
-                        contentBuilder.append("*(Stopped after reaching the $maxSteps-step MCP tool limit.)*")
+                        contentBuilder.append("*" + AppText.get(R.string.chat_tool_step_limit, maxSteps) + "*")
                     }
                 }
             } catch (ce: CancellationException) {
@@ -1290,7 +1291,7 @@ class ChatSessionManager(
             } catch (_: OutOfMemoryError) {
                 streamError = appContext.getString(R.string.local_model_error_oom)
             } catch (e: Exception) {
-                streamError = e.message ?: "Unexpected streaming error"
+                streamError = AppText.forError(e)
             } finally {
                 _pendingApproval.value = null
                 activeApprovalDeferred = null
@@ -1322,21 +1323,19 @@ class ChatSessionManager(
                 val tokPerSec = if (estTokens > 0 && elapsedSec > 0.05f) estTokens / elapsedSec else null
 
                 val telemetry = buildString {
-                    if (wasStopped) append("Stopped · ")
+                    if (wasStopped) append(AppText.get(R.string.status_stopped) + " · ")
                     if (generatedImages.isNotEmpty()) {
-                        append("${generatedImages.size} ")
-                        append(if (generatedImages.size == 1) "image · " else "images · ")
+                        append(AppText.get(R.string.label_images, generatedImages.size) + " · ")
                     }
                     if (executedToolCalls.isNotEmpty()) {
-                        append("${executedToolCalls.size} MCP ")
-                        append(if (executedToolCalls.size == 1) "call · " else "calls · ")
+                        append(AppText.get(R.string.label_mcp_calls, executedToolCalls.size) + " · ")
                     }
                     if (tokPerSec != null) {
                         append("${"%.1f".format(tokPerSec)} tok/s · ")
                     } else {
                         append("${"%.1f".format(elapsedSec)}s · ")
                     }
-                    append("BYOK · ")
+                    append(AppText.get(R.string.runtime_byok) + " · ")
                     append(modelDisplayName)
                 }
 

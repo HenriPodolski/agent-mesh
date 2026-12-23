@@ -44,6 +44,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.SpanStyle
@@ -57,6 +58,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import com.webjected.agentmesh.R
 import com.webjected.agentmesh.ui.theme.AgentMeshMonoStyles
 import com.webjected.agentmesh.ui.theme.AgentMeshRadius
 import com.webjected.agentmesh.ui.theme.AgentMeshTheme
@@ -269,9 +271,9 @@ object MarkdownParser {
 @Composable
 fun MarkdownRenderer(
     markdown: String,
-    isStreaming: Boolean = false,
     onCopyCode: (String) -> Unit,
     modifier: Modifier = Modifier,
+    isStreaming: Boolean = false,
 ) {
     val blocks = remember(markdown) { MarkdownParser.parse(markdown) }
     val isDark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
@@ -553,9 +555,9 @@ private fun buildInlineAnnotatedString(
 fun RichCodeBlock(
     language: String,
     code: String,
-    isDark: Boolean = isSystemInDarkTheme(),
     onCopy: () -> Unit,
     modifier: Modifier = Modifier,
+    isDark: Boolean = isSystemInDarkTheme(),
 ) {
     var copied by remember { mutableStateOf(false) }
     var expandedFullscreen by remember { mutableStateOf(false) }
@@ -589,7 +591,7 @@ fun RichCodeBlock(
                     .padding(start = 12.dp, end = 4.dp, top = 2.dp, bottom = 2.dp),
             ) {
                 Text(
-                    text = language.uppercase(),
+                    text = if (language == "code") stringResource(R.string.code_label).uppercase() else language.uppercase(),
                     style = AgentMeshMonoStyles.badge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -603,7 +605,7 @@ fun RichCodeBlock(
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.OpenInFull,
-                            contentDescription = "Expand code block fullscreen",
+                            contentDescription = stringResource(R.string.code_fullscreen_expand),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.size(15.dp),
                         )
@@ -617,7 +619,7 @@ fun RichCodeBlock(
                     ) {
                         Icon(
                             imageVector = if (copied) Icons.Rounded.Check else Icons.Rounded.ContentCopy,
-                            contentDescription = "Copy code",
+                            contentDescription = null,
                             tint = if (copied) {
                                 AgentMeshTheme.extendedColors.success
                             } else {
@@ -627,7 +629,7 @@ fun RichCodeBlock(
                         )
                         Spacer(modifier = Modifier.width(4.dp))
                         Text(
-                            text = if (copied) "Copied" else "Copy",
+                            text = stringResource(if (copied) R.string.action_copied else R.string.action_copy),
                             style = MaterialTheme.typography.labelMedium,
                             color = if (copied) {
                                 AgentMeshTheme.extendedColors.success
@@ -678,7 +680,7 @@ fun RichCodeBlock(
                             .padding(horizontal = 16.dp, vertical = 8.dp),
                     ) {
                         Text(
-                            text = language.uppercase(),
+                            text = if (language == "code") stringResource(R.string.code_label).uppercase() else language.uppercase(),
                             style = AgentMeshMonoStyles.badge,
                             color = MaterialTheme.colorScheme.onSurface,
                         )
@@ -691,7 +693,7 @@ fun RichCodeBlock(
                             ) {
                                 Icon(
                                     imageVector = if (copied) Icons.Rounded.Check else Icons.Rounded.ContentCopy,
-                                    contentDescription = "Copy code",
+                                    contentDescription = null,
                                     tint = if (copied) {
                                         AgentMeshTheme.extendedColors.success
                                     } else {
@@ -700,10 +702,10 @@ fun RichCodeBlock(
                                     modifier = Modifier.size(15.dp),
                                 )
                                 Spacer(modifier = Modifier.width(4.dp))
-                                Text(if (copied) "Copied" else "Copy")
+                                Text(stringResource(if (copied) R.string.action_copied else R.string.action_copy))
                             }
                             IconButton(onClick = { expandedFullscreen = false }) {
-                                Icon(Icons.Rounded.Close, contentDescription = "Close fullscreen code view")
+                                Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.action_close))
                             }
                         }
                     }
@@ -757,7 +759,7 @@ fun RichDataTable(
                     .padding(start = 12.dp, end = 4.dp, top = 2.dp, bottom = 2.dp),
             ) {
                 Text(
-                    text = "TABLE · ${table.rows.size} ROWS",
+                    text = stringResource(R.string.table_label, table.rows.size, table.headers.size).uppercase(),
                     style = AgentMeshMonoStyles.badge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -767,13 +769,13 @@ fun RichDataTable(
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.OpenInFull,
-                        contentDescription = "Expand table",
+                        contentDescription = null,
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(14.dp),
                     )
                     Spacer(modifier = Modifier.width(4.dp))
                     Text(
-                        text = "Expand",
+                        text = stringResource(R.string.cd_expand),
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -806,12 +808,12 @@ fun RichDataTable(
                             .padding(horizontal = 16.dp, vertical = 10.dp),
                     ) {
                         Text(
-                            text = "Data Table (${table.rows.size} rows · ${table.headers.size} cols)",
+                            text = stringResource(R.string.table_label, table.rows.size, table.headers.size),
                             style = MaterialTheme.typography.titleMedium,
                             color = MaterialTheme.colorScheme.onSurface,
                         )
                         IconButton(onClick = { expandedFullscreen = false }) {
-                            Icon(Icons.Rounded.Close, contentDescription = "Close table view")
+                            Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.action_close))
                         }
                     }
                     HorizontalDivider(

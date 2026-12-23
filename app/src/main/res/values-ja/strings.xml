@@ -10,7 +10,6 @@
     <string name="action_back">戻る</string>
     <string name="action_retry">再試行</string>
     <string name="action_copy">コピー</string>
-    <string name="action_share">共有</string>
     <string name="action_refresh">更新</string>
     <string name="action_add">追加</string>
     <string name="action_deny">拒否</string>
@@ -29,7 +28,7 @@
     <string name="cd_new_chat">新しいチャット</string>
 
     <!-- 履歴ドロワー -->
-    <string name="drawer_tagline">BYOK · ローカル · MCP</string>
+    <string name="drawer_tagline">自分のキー · ローカル · MCP</string>
     <string name="drawer_active_tasks">%1$d 件有効</string>
     <string name="drawer_search_placeholder">チャットやメッセージを検索…</string>
     <string name="drawer_pinned">ピン留め</string>
@@ -37,20 +36,20 @@
     <string name="drawer_yesterday">昨日</string>
     <string name="drawer_previous_7_days">過去7日間</string>
     <string name="drawer_no_chats">保存されたチャットはありません</string>
-    <string name="drawer_no_matching_threads">一致するスレッドがありません</string>
+    <string name="drawer_no_matching_threads">一致するチャットがありません</string>
     <string name="drawer_scheduled_badge">定期実行</string>
-    <string name="drawer_rename_thread">スレッド名を変更</string>
+    <string name="drawer_rename_thread">チャット名を変更</string>
     <string name="drawer_pin">ピン留め</string>
     <string name="drawer_unpin">ピン留めを解除</string>
     <string name="drawer_rename">名前を変更</string>
-    <string name="cd_thread_actions">スレッド操作</string>
+    <string name="cd_thread_actions">チャットの操作</string>
     <string name="cd_clear_search">検索をクリア</string>
     <plurals name="drawer_mcp_servers_ready">
         <item quantity="other">%1$d 件のMCPサーバーが利用可能</item>
     </plurals>
 
     <!-- 空のチャットとスターター -->
-    <string name="empty_tagline">ネイティブMCPツールとバックグラウンドタスクを備えた、プライベートなBYOK＆オンデバイスAI。</string>
+    <string name="empty_tagline">自分のAPIキー、または端末内のモデルで使えるプライベートなAI。MCPツールとバックグラウンドタスクにも対応。</string>
     <string name="empty_incognito_badge">シークレット · 履歴に保存されません</string>
     <string name="starter_github_label">MCPでGitHub PRを確認</string>
     <string name="starter_github_prompt">オープン中のGitHubプルリクエストを確認し、失敗しているチェックを要約してください。</string>
@@ -67,15 +66,15 @@
     <string name="cd_attach">写真またはファイルを添付</string>
     <string name="cd_send">メッセージを送信</string>
     <string name="cd_stop_generation">生成を停止</string>
-    <string name="context_budget_warning">コンテキスト使用率 %1$d%%（約 %2$dk / %3$dk トークン）· 途中で切れる場合は新規スレッドを作成</string>
+    <string name="context_budget_warning">コンテキスト使用率 %1$d%%（約 %2$dk / %3$dk トークン）· 回答が途中で切れる場合は新しいチャットを開始してください</string>
 
     <!-- 添付シート -->
     <string name="attach_title">メッセージに添付</string>
-    <string name="attach_subtitle">画像は端末内で縮小され、PDFやテキストは送信前にローカルで抽出されます。</string>
+    <string name="attach_subtitle">送信前に、端末内で画像を縮小し、PDFやファイルからテキストを読み取ります。</string>
     <string name="attach_photos_title">フォトライブラリ</string>
-    <string name="attach_photos_subtitle">AndroidフォトピッカーからJPEG、PNG、WebPを選択</string>
+    <string name="attach_photos_subtitle">ギャラリーのJPEG、PNG、WebP</string>
     <string name="attach_camera_title">写真を撮る</string>
-    <string name="attach_camera_subtitle">ビジョン対応モデル用にカメラで撮影</string>
+    <string name="attach_camera_subtitle">画像を理解できるモデル向け</string>
     <string name="attach_doc_title">ドキュメントまたはコード</string>
     <string name="attach_doc_subtitle">PDF、TXT、Markdown、CSV、JSON、Kotlin、Python…</string>
     <string name="attach_folder_title">フォルダを追加</string>
@@ -90,10 +89,10 @@
     <string name="folder_trust_agents_detected">AGENTS.md を検出</string>
     <string name="folder_trust_agents_preview_show">AGENTS.md をプレビュー</string>
     <string name="folder_trust_agents_preview_hide">プレビューを隠す</string>
-    <string name="folder_trust_model_note">%1$s はライブフォルダツールに対応していません。添付後にツール対応モデルへ切り替えられます。</string>
+    <string name="folder_trust_model_note">%1$s はフォルダ内のファイルを扱えません。添付後に、対応しているモデルへ切り替えられます。</string>
     <string name="folder_trust_confirm">フォルダを信頼</string>
     <string name="folder_trust_readonly">読み取り専用で開く</string>
-    <string name="folder_badge_rw">読/書</string>
+    <string name="folder_badge_rw">編集可</string>
     <string name="folder_badge_ro">読み取り専用</string>
     <string name="folder_badge_reconnect">再接続</string>
     <string name="folder_badge_agents_md">AGENTS.md</string>
@@ -103,7 +102,7 @@
     <string name="folder_inspector_title">添付フォルダ</string>
     <string name="folder_inspector_status_rw">信頼済み · 読み書き可</string>
     <string name="folder_inspector_status_ro">制限付き · 読み取り専用</string>
-    <string name="folder_inspector_status_lost">アクセス喪失</string>
+    <string name="folder_inspector_status_lost">アクセスできません</string>
     <string name="folder_inspector_lost_body">Android によりこのフォルダの権限が取り消されたか、移動されました。再接続してアクセスを復元してください。</string>
     <string name="folder_inspector_reconnect">フォルダを再接続</string>
     <string name="folder_inspector_access_section">アクセスモード</string>
@@ -112,8 +111,8 @@
     <string name="folder_inspector_mode_ro">読み取り専用</string>
     <string name="folder_inspector_mode_ro_sub">閲覧と検索のみ · 変更不可</string>
     <string name="folder_inspector_agents_title">AGENTS.md の指示を使用</string>
-    <string name="folder_inspector_agents_found">フォルダ直下で検出 · チャットコンテキストに読み込み済み</string>
-    <string name="folder_inspector_agents_missing">フォルダ直下に AGENTS.md はありません</string>
+    <string name="folder_inspector_agents_found">フォルダ内で検出 · このチャットでAIが従います</string>
+    <string name="folder_inspector_agents_missing">このフォルダに AGENTS.md はありません</string>
     <string name="folder_inspector_agents_requires_trust">AGENTS.md を読み込むには読み書き可に切り替えてください</string>
     <string name="folder_inspector_guardrail_note">読み取りと検索は自動で実行されます。書き込み・編集・削除は実行前に必ず承認を求めます。</string>
     <string name="folder_inspector_change">フォルダを変更</string>
@@ -127,105 +126,101 @@
     <string name="chat_generating">生成中…</string>
     <string name="chat_response_stopped">応答を停止しました</string>
     <string name="chat_edit_prompt">プロンプトを編集</string>
-    <string name="chat_edit_message_title">メッセージを編集して分岐</string>
-    <string name="chat_edit_message_subtitle">編集すると、このスレッド内の以降の返信が置き換わります。</string>
+    <string name="chat_edit_message_title">メッセージを編集</string>
     <string name="chat_save_and_send">保存して送信</string>
     <string name="chat_thinking_active">思考中…（%1$d秒）</string>
     <string name="chat_thought_seconds">%1$d秒間思考しました</string>
-    <string name="chat_tool_approval_title">ツールの実行を許可しますか？</string>
-    <string name="chat_tool_approval_destructive">重要な操作を許可しますか？</string>
+    <string name="chat_tool_approval_title">このツールの実行を許可しますか？</string>
+    <string name="chat_tool_approval_destructive">この操作を許可しますか？データが削除または上書きされる可能性があります。</string>
     <string name="chat_approve_once">今回のみ許可</string>
-    <string name="chat_always_allow_thread">常に許可</string>
-    <string name="chat_tool_args">引数</string>
+    <string name="chat_always_allow_thread">このチャットでは常に許可</string>
+    <string name="chat_tool_args">入力</string>
     <string name="chat_tool_output">出力</string>
-    <string name="cd_edit_branch">メッセージを編集して分岐</string>
+    <string name="chat_edit_message_subtitle">これより後のメッセージはすべて削除され、新しい回答が生成されます。</string>
+    <string name="cd_edit_branch">メッセージを編集</string>
     <string name="cd_regenerate">回答を再生成</string>
-    <string name="cd_export_markdown">スレッドをMarkdownでエクスポート</string>
+    <string name="cd_export_markdown">チャットをMarkdownでエクスポート</string>
     <string name="code_fullscreen_expand">コードを全画面表示</string>
 
     <!-- モデル選択 -->
-    <string name="models_sheet_title">モデルとランタイム</string>
+    <string name="models_sheet_title">モデルを選択</string>
     <string name="models_offline_mode">オフラインモード</string>
     <string name="models_cloud_count">クラウド %1$d 件</string>
     <string name="models_extended_thinking">拡張思考</string>
     <string name="models_mcp_tools">MCPツール</string>
     <string name="models_search_placeholder">モデルを検索（例: claude, gemini, gpt, qwen）…</string>
     <string name="models_section_local">オンデバイス（ローカル）</string>
-    <string name="models_section_cloud">クラウド（BYOK · %1$d）</string>
+    <string name="runtime_byok">クラウド</string>
+    <string name="models_section_cloud">クラウド（自分のAPIキー · %1$d）</string>
     <string name="models_no_results">一致するモデルがありません</string>
-    <string name="models_manage_providers">プロバイダーとローカルモデルを管理</string>
 
     <!-- 予定タスク -->
-    <string name="tasks_header_workmanager">Android WorkManager · %1$d 件有効</string>
-    <string name="tasks_tap_for_log">カードをタップして実行ログを表示</string>
-    <string name="tasks_single_thread_badge">単一スレッド</string>
+    <string name="tasks_single_thread_badge">同じチャット</string>
     <string name="tasks_last_run">最終実行: %1$s</string>
     <string name="tasks_run_now">今すぐ実行</string>
     <string name="tasks_running">実行中…</string>
     <string name="tasks_new_task">新規タスク</string>
     <string name="tasks_run_log_title">実行ログ</string>
-    <string name="tasks_duration">所要時間</string>
-    <string name="tasks_tokens">トークン数</string>
-    <string name="tasks_tool_trace">MCPツール履歴</string>
-    <string name="tasks_summary_output">出力サマリー</string>
-    <string name="tasks_open_full_thread">スレッド全体を開く</string>
+    <string name="tasks_tool_trace">使用したツール</string>
+    <string name="tasks_summary_output">結果</string>
+    <string name="tasks_open_full_thread">チャット全体を開く</string>
     <string name="tasks_create_title">予定タスクを作成</string>
     <string name="tasks_field_title">タスク名</string>
-    <string name="tasks_field_prompt">自律実行プロンプト</string>
-    <string name="tasks_field_prompt_placeholder">エージェントに自律実行させたい内容を入力</string>
+    <string name="tasks_field_prompt">指示内容</string>
+    <string name="tasks_field_prompt_placeholder">実行のたびにエージェントが行うことを入力してください。必要な情報もすべて含めてください。</string>
     <string name="tasks_section_cadence">実行スケジュール</string>
     <string name="tasks_section_model">モデル</string>
     <string name="tasks_section_mcp">MCPツール</string>
-    <string name="tasks_section_delivery">出力先スレッド</string>
-    <string name="tasks_delivery_new_thread">実行ごとに新規スレッド</string>
-    <string name="tasks_delivery_single_thread">1つのスレッドに追記</string>
-    <string name="tasks_delivery_single_hint">毎回の結果を同じ定期スレッドに追記し、履歴をすっきり保ちます。</string>
+    <string name="tasks_section_delivery">結果の保存先</string>
+    <string name="tasks_delivery_new_thread">実行ごとに新しいチャット</string>
+    <string name="tasks_delivery_single_thread">常に同じチャット</string>
+    <string name="tasks_delivery_single_hint">毎回の結果を同じチャットに追加し、チャット一覧をすっきり保ちます。</string>
     <string name="tasks_delivery_auto_create">初回実行時に自動作成</string>
     <string name="tasks_require_charging">充電中のみ</string>
-    <string name="tasks_require_wifi">無制限Wi-Fi</string>
+    <string name="tasks_require_wifi">Wi-Fiのみ</string>
     <string name="tasks_schedule_button">タスクを予約</string>
 
     <!-- 設定 -->
     <string name="settings_group_models">モデルと接続</string>
-    <string name="settings_byok_title">BYOKプロバイダー</string>
-    <string name="settings_byok_empty">未設定 · タップして追加</string>
+    <string name="settings_byok_title">AIプロバイダー</string>
+    <string name="settings_byok_empty">APIキーまたはサーバーを追加するとクラウドモデルを使えます</string>
     <string name="settings_byok_configured">%1$d 件設定済み · %2$s</string>
     <string name="settings_mcp_title">MCPサーバー</string>
-    <string name="settings_mcp_subtitle">%1$d 件有効 · 内蔵およびリモート HTTP/SSE</string>
-    <string name="settings_local_models_title">ローカル・オンデバイスモデル</string>
+    <string name="settings_mcp_subtitle">%1$d 件有効 · AIが使える追加ツール</string>
+    <string name="settings_local_models_title">端末内のモデル</string>
     <string name="settings_local_models_subtitle">空きRAM %1$s / %2$s GB · %3$d 件インストール済み</string>
     <string name="settings_system_prompt_title">デフォルト・システムプロンプト</string>
     <string name="settings_system_prompt_subtitle">アシスタントへの基本指示をカスタマイズ</string>
 
-    <string name="settings_group_appearance">外観とルーティング</string>
+    <string name="settings_group_appearance">外観とチャット</string>
     <string name="settings_theme_title">テーマ</string>
     <string name="settings_theme_system">システム</string>
     <string name="settings_theme_light">ライト</string>
     <string name="settings_theme_dark">ダーク</string>
     <string name="settings_dynamic_color_title">ダイナミックカラー（Material You）</string>
-    <string name="settings_dynamic_color_subtitle">Alabaster &amp; Glacier パレットを保つため初期設定はオフ</string>
+    <string name="settings_dynamic_color_subtitle">アプリ独自の色の代わりに壁紙の色を使います</string>
     <string name="settings_prose_scale_title">チャット本文の文字サイズ</string>
     <string name="settings_context_cap_title">チャットごとのコンテキスト上限</string>
-    <string name="settings_context_cap_subtitle">上限を超えると古い履歴から自動的にトリミングします</string>
+    <string name="settings_context_cap_subtitle">長いチャットでは、AIは最も古いメッセージを参照しなくなります。削除はされません。</string>
     <string name="settings_simulate_offline_title">オフラインモードをシミュレート</string>
-    <string name="settings_offline_online_sub">オンライン中 · オンにしてローカル動作をテスト</string>
-    <string name="settings_offline_offline_sub">現在ネットワークはオフラインです</string>
+    <string name="settings_offline_online_sub">オンラインです · オンにすると端末内のモデルのみを使用します</string>
+    <string name="settings_offline_offline_sub">現在、端末はオフラインです</string>
 
     <string name="settings_group_privacy">プライバシーとデータ</string>
     <string name="settings_export_title">チャットとタスクをエクスポート</string>
     <string name="settings_export_subtitle">ローカル会話とタスクをJSON出力（APIキーは除外）</string>
     <string name="settings_autobackup_title">自動ローカルバックアップ（.zip）</string>
-    <string name="settings_autobackup_empty_sub">Android SAFで保存先フォルダを選ぶと毎日.zipバックアップを作成します</string>
+    <string name="settings_autobackup_empty_sub">フォルダを選ぶと、毎日.zipバックアップを保存します</string>
     <string name="settings_autobackup_folder_sub">フォルダ: %1$s</string>
     <string name="settings_autobackup_folder_last_sub">フォルダ: %1$s · 最終: %2$s</string>
     <string name="settings_autobackup_choose_folder">フォルダを選択</string>
     <string name="settings_autobackup_change_folder">フォルダを変更</string>
     <string name="settings_autobackup_now">今すぐバックアップ</string>
     <string name="settings_autobackup_keep_n">最新 %1$d 件保持</string>
-    <string name="settings_quarantine_title">隔離された破損レコード（%1$d件）</string>
-    <string name="settings_quarantine_subtitle">不正なJSON行を起動時に安全に隔離しました · タップして消去</string>
+    <string name="settings_quarantine_title">読み取れないデータ（%1$d件）</string>
+    <string name="settings_quarantine_subtitle">保存データの一部が破損していたため、アプリが動作し続けられるようスキップしました · タップして消去</string>
     <string name="settings_clear_cache_title">キャッシュを消去</string>
-    <string name="settings_clear_cache_subtitle">一時エクスポートと添付ファイルキャッシュを削除</string>
+    <string name="settings_clear_cache_subtitle">エクスポートと添付の一時ファイルを削除</string>
     <string name="settings_wipe_title">すべてのローカルデータを消去</string>
     <string name="settings_wipe_subtitle">チャット、画像、キー、タスク、設定、ダウンロード済みモデルを完全に削除します</string>
     <string name="settings_wipe_dialog_title">すべてのローカルデータを消去しますか？</string>
@@ -235,53 +230,53 @@
     <string name="mcp_server_unreachable_cached">%1$s に接続できません。前回取得したツールを使用します。</string>
     <string name="mcp_server_unreachable_no_tools">%1$s に接続できません。現在このサーバーのツールは利用できません。</string>
     <string name="network_redirect_blocked">サーバーが %1$s へのリダイレクトを試みました。メッセージとキーを保護するため、何も送信していません。このアドレスを信頼する場合は、サーバーURLとして入力してください。</string>
-    <string name="settings_footer">Agent Mesh Android · Roboto &amp; JetBrains Mono\nキーは DataStore + Tink（Android Keystore）で暗号化</string>
+    <string name="settings_footer">Agent Mesh for Android\nAPIキーは暗号化してこの端末に保存されます（Android Keystore）</string>
 
     <!-- MCPとローカルブラウザ -->
     <string name="mcp_sheet_title">MCPサーバー</string>
     <plurals name="mcp_tools_count">
         <item quantity="other">%1$d ツール</item>
     </plurals>
-    <string name="mcp_tap_to_configure">%1$s · タップして設定</string>
-    <string name="mcp_policy_title">ツール承認ポリシー</string>
-    <string name="mcp_policy_readonly">読取のみ</string>
-    <string name="mcp_policy_always_ask">毎回確認</string>
-    <string name="mcp_policy_full_auto">全自動</string>
-    <string name="mcp_save_policy">承認ポリシーを保存</string>
-    <string name="mcp_browser_guardrails_title">ローカルブラウザの安全制限</string>
-    <string name="mcp_browser_step_cap">1ターンあたりのステップ上限（%1$d ステップ）</string>
-    <string name="mcp_browser_keep_cookies_title">終了時にセッションCookieを保持</string>
-    <string name="mcp_browser_keep_cookies_sub">初期設定はオフ：シートを閉じるとCookieとDOMストレージを消去します</string>
+    <string name="mcp_tap_to_configure">実行前の確認: %1$s · タップして変更</string>
+    <string name="mcp_policy_title">ツール実行前の確認</string>
+    <string name="mcp_policy_readonly">変更時</string>
+    <string name="mcp_policy_always_ask">毎回</string>
+    <string name="mcp_policy_full_auto">しない</string>
+    <string name="mcp_save_policy">保存</string>
+    <string name="mcp_browser_guardrails_title">ローカルブラウザの安全設定</string>
+    <string name="mcp_browser_step_cap">1メッセージあたりの最大ブラウザ操作数：%1$d</string>
+    <string name="mcp_browser_keep_cookies_title">ウェブサイトのログイン状態を維持</string>
+    <string name="mcp_browser_keep_cookies_sub">オフの場合、ブラウザを閉じるたびにCookieとサイトデータを削除します</string>
     <string name="local_models_recommended_badge">この端末におすすめ</string>
-    <string name="local_models_cpu_fallback_title">CPUフォールバック動作中</string>
+    <string name="local_models_cpu_fallback_title">CPUで実行中（低速）</string>
     <string name="local_models_verify_access">アクセスを確認</string>
     <string name="local_models_verifying">確認中…</string>
     <string name="local_models_open_license">ライセンスに同意</string>
     <string name="local_models_hf_token_hint">Hugging Faceでモデルライセンスに同意し、「Read access to contents of all public gated repos you can access」権限を持つトークンを入力してください。</string>
 
     <!-- このアプリについて -->
-    <string name="about_tagline">チャット履歴、APIキー、MCPサーバー、予定タスクはすべて端末内で暗号化保存されます。開発者サーバー・広告・アカウント登録は不要です。</string>
-    <string name="about_badge_local">ローカル優先</string>
-    <string name="about_badge_zero_telemetry">テレメトリなし</string>
+    <string name="about_tagline">チャット、MCPサーバー、予定タスクは端末内に保存され、APIキーは暗号化されます。開発者サーバーも広告もなく、アカウントも不要です。</string>
+    <string name="about_badge_local">端末内に保存</string>
+    <string name="about_badge_zero_telemetry">追跡なし</string>
     <string name="about_badge_keystore">Android Keystore</string>
     <string name="about_section_tip">開発者を応援</string>
     <string name="about_tip_title">開発者にチップを送る</string>
-    <string name="about_tip_subtitle">Google Play経由の100%任意の一回限りのチップです。すべての機能は最初から利用できます。</string>
+    <string name="about_tip_subtitle" formatted="false">Google Play経由の100%任意の一回限りのチップです。すべての機能は最初から利用できます。</string>
     <string name="about_section_legal">法的情報・ライセンス</string>
     <string name="about_privacy_title">プライバシーポリシー</string>
     <string name="about_contact_title">お問い合わせ・サポート</string>
     <string name="about_licenses_title">オープンソースライセンス</string>
     <string name="about_licenses_subtitle">%1$d 件のライブラリおよび同梱フォント（Apache 2.0、BSD-2、SIL OFL）</string>
-    <string name="about_model_licenses_title">オンデバイスモデルのライセンス</string>
+    <string name="about_model_licenses_title">端末内モデルのライセンス</string>
     <string name="about_model_licenses_body">ダウンロード可能な .litertlm モデルには各提供元のライセンスが適用されます（Qwen 2.5: Apache-2.0、Gemma 3: Gemma利用規約、Llama 3.2: Llamaコミュニティライセンス）。</string>
 
     <!-- ローカルブラウザ (mcp://device.browser) -->
     <string name="browser_pill_action_needed">操作が必要です · %1$s</string>
     <string name="browser_pill_takeover">手動操作中 · %1$s</string>
     <string name="browser_pill_browsing">エージェントが閲覧中 · %1$s</string>
-    <string name="browser_domain_approval_title">ブラウザでの移動を許可しますか？</string>
+    <string name="browser_domain_approval_title">エージェントにこのサイトを開くことを許可しますか？</string>
     <string name="browser_allow_once">今回のみ</string>
-    <string name="browser_allow_session">セッション中</string>
+    <string name="browser_allow_session">このセッション中</string>
     <string name="browser_take_over">手動で操作</string>
     <string name="browser_resume_agent">エージェントを再開</string>
     <string name="browser_stop_and_close">停止して閉じる</string>
@@ -311,9 +306,11 @@
     <string name="settings_autobackup_include_images_sub">チャットで生成した画像をバックアップに含めます</string>
     <string name="backup_images_dialog_export_title">バックアップをエクスポート</string>
     <string name="backup_images_dialog_snapshot_title">バックアップを作成</string>
-    <string name="backup_images_dialog_body">生成された画像が %1$d 件（%2$s）あります。このバックアップに含めるか選択してください。</string>
+    <plurals name="backup_images_dialog_body">
+        <item quantity="other">生成された画像が %1$d 件（%2$s）あります。このバックアップに含めるか選択してください。</item>
+    </plurals>
     <string name="backup_images_dialog_toggle">生成した画像を含める（%1$s）</string>
-    <string name="backup_images_dialog_json_hint">画像を含めない場合、軽量なチャット本文とメタデータのみエクスポートされます。</string>
+    <string name="backup_images_dialog_json_hint">画像を含めない場合、チャットのテキストとタスクのみエクスポートされます。</string>
     <string name="backup_images_dialog_zip_hint">画像を含める場合、チャットと画像ファイルをまとめたZIPアーカイブを作成します。</string>
     <string name="backup_images_dialog_confirm_export">エクスポート</string>
     <string name="backup_images_dialog_confirm_backup">今すぐバックアップ</string>
@@ -325,9 +322,9 @@
     <string name="local_model_error_insufficient_ram">このローカルモデルを安全に実行するためのメモリが不足しています（必要: %1$s GB RAM、空き: %2$s / %3$s GB）。小さいモデルまたはクラウドに切り替えてください。</string>
     <string name="local_model_error_oom">ローカルモデルの実行中にメモリ不足になりました。他のアプリを閉じるか、小さいモデルまたはクラウドプロバイダーに切り替えてください。</string>
     <string name="local_model_error_empty_response">ローカルモデルが応答を返さずに停止しました。再試行するか別のモデルに切り替えてください。</string>
-    <string name="local_models_device_memory">デバイスメモリ</string>
+    <string name="local_models_device_memory">メモリ（RAM）</string>
     <string name="local_models_ram_available">%1$s / %2$s GB RAM 空き</string>
-    <string name="local_models_cpu_fallback_default">このデバイスではGPU/NPUアクセラレーションが非対応または失敗したため、CPUで実行しています。</string>
+    <string name="local_models_cpu_fallback_default">この端末では、グラフィックチップ（GPU/NPU）による高速処理を利用できません。</string>
     <string name="local_models_gpu_active">ハードウェアアクセラレーション: GPU有効</string>
     <string name="local_models_section_installed">インストール済み (LITERT-LM)</string>
     <string name="local_models_section_available">ダウンロード可能</string>
@@ -357,4 +354,360 @@
     <string name="models_meta_offline_ready">オフライン対応 · %1$s · %2$s</string>
     <string name="models_unavailable_offline">オフライン時は利用不可</string>
     <string name="models_cd_selected">選択中</string>
+
+    <!-- Shared labels -->
+    <string name="action_edit">編集</string>
+    <string name="action_copied">コピーしました</string>
+    <string name="action_edit_named">%1$s を編集</string>
+    <string name="action_add_named">%1$s を追加</string>
+    <string name="cd_remove_named">%1$s を削除</string>
+    <string name="cd_expand">展開</string>
+    <string name="cd_collapse">折りたたむ</string>
+    <string name="field_display_name">表示名</string>
+    <string name="field_optional">任意</string>
+    <string name="label_models">モデル: %1$d</string>
+    <string name="label_tokens">トークン: %1$d</string>
+    <string name="label_images">画像: %1$d</string>
+    <string name="label_mcp_calls">MCP呼び出し: %1$d</string>
+    <string name="status_success">成功</string>
+    <string name="status_error">エラー</string>
+    <string name="status_failed">失敗</string>
+    <string name="status_denied">拒否済み</string>
+    <string name="status_blocked">ブロック済み</string>
+    <string name="status_paused">一時停止中</string>
+    <string name="status_ready">準備完了</string>
+    <string name="status_stopped">停止済み</string>
+    <string name="status_offline">オフライン</string>
+    <string name="status_approval_needed">承認が必要</string>
+    <string name="status_needs_foreground">アプリを開く必要あり</string>
+    <string name="runtime_local">ローカル</string>
+    <string name="runtime_local_cpu">ローカル (CPU)</string>
+    <string name="runtime_on_device">デバイス上</string>
+
+    <!-- Notices -->
+    <string name="snack_copied">クリップボードにコピーしました</string>
+    <string name="snack_calendar_enabled">Androidカレンダーツールをオンにしました</string>
+    <string name="snack_calendar_denied">カレンダーへのアクセスが拒否されました。Androidカレンダーツールはオフのままです。</string>
+    <string name="snack_notifications_disabled">通知はオフです。タスクの結果はチャット履歴に保存されます。</string>
+    <string name="folder_selected_fallback">選択したフォルダ</string>
+    <string name="share_response_title">回答を共有</string>
+    <string name="snack_signin_browser_failed">サインイン用のブラウザを開けませんでした</string>
+    <string name="snack_provider_ready">%1$s の準備ができました（%2$s）</string>
+    <string name="provider_manual_setup">手動設定</string>
+    <string name="snack_provider_removed">プロバイダーを削除しました</string>
+    <string name="snack_openrouter_ready">OpenRouterにサインインしました · %1$s</string>
+    <string name="snack_thread_renamed">チャット名を変更しました</string>
+    <string name="snack_thread_deleted">チャットを削除しました</string>
+    <string name="snack_attached">%1$s を添付しました</string>
+    <string name="snack_folder_restored">フォルダへのアクセスを復元しました</string>
+    <string name="snack_folder_attached">フォルダを添付しました: %1$s（%2$s）</string>
+    <string name="snack_folder_needs_tool_model">フォルダを添付しました: %1$s（%2$s）。ファイルを扱うにはツール対応モデルに切り替えてください。</string>
+    <string name="snack_folder_detached">チャットからフォルダを外しました</string>
+    <string name="snack_cloud_offline">クラウドモデルはオフラインでは使えません</string>
+    <string name="snack_active_model">使用中のモデル: %1$s（%2$s）</string>
+    <string name="snack_incognito_on">シークレットチャットをオンにしました。何も保存されません。</string>
+    <string name="snack_incognito_off">シークレットチャットをオフにしました</string>
+    <string name="snack_offline_sim_on">オフラインシミュレーションをオンにしました</string>
+    <string name="snack_offline_sim_off">オフラインシミュレーションをオフにしました</string>
+    <string name="snack_prompt_saved">システムプロンプトを保存しました</string>
+    <string name="snack_context_cap">チャットごとのコンテキスト上限: %1$s</string>
+    <string name="snack_generation_stopped">生成を停止しました</string>
+    <string name="snack_mcp_connected">%1$s に接続しました（%2$s）</string>
+    <string name="snack_mcp_removed">MCPサーバーを削除しました</string>
+    <string name="snack_download_started">ダウンロードを開始しました。進行状況は通知に表示されます。</string>
+    <string name="download_cancelled">ダウンロードをキャンセルしました</string>
+    <string name="snack_importing_model">ローカルモデルをインポート中…</string>
+    <string name="snack_imported">%1$s をインポートしました（%2$s）</string>
+    <string name="snack_task_scheduled">スケジュール済み: %1$s</string>
+    <string name="snack_task_paused">一時停止: %1$s</string>
+    <string name="snack_task_running">バックグラウンドで実行中: %1$s</string>
+    <string name="snack_task_updated">タスクを更新しました: %1$s</string>
+    <string name="snack_task_deleted">タスクを削除しました: %1$s</string>
+    <string name="snack_export_needs_chat">Markdownで書き出すには、先に保存されるチャットを開始してください</string>
+    <string name="export_thread_title">チャットを書き出す (.md)</string>
+    <string name="export_thread_failed">チャットを書き出せませんでした</string>
+    <string name="export_backup_title">Agent Meshのバックアップを書き出す</string>
+    <string name="export_user">ユーザー</string>
+    <string name="export_assistant">アシスタント</string>
+    <string name="export_model">モデル</string>
+    <string name="export_date">書き出し日時</string>
+    <string name="export_reasoning">推論</string>
+    <string name="export_image">生成された画像</string>
+    <string name="snack_backup_choose_folder">先にバックアップ用フォルダを選択してください</string>
+    <string name="snack_autobackup_on">毎日の自動バックアップをオンにしました</string>
+    <string name="snack_autobackup_off">自動バックアップを一時停止しました</string>
+    <string name="snack_autobackup_folder">バックアップ用フォルダ: %1$s</string>
+    <string name="snack_autobackup_keep">保持するバックアップ数: %1$d</string>
+    <string name="snack_backup_saved">%1$s を保存しました</string>
+    <string name="snack_backup_pruned">削除した古いバックアップ: %1$d</string>
+    <string name="backup_failed">バックアップに失敗しました。フォルダを選択し直してもう一度お試しください。</string>
+    <string name="snack_quarantine_cleared">破損データのログを消去しました</string>
+    <string name="snack_browser_closed">ローカルブラウザを閉じ、セッションを消去しました</string>
+    <string name="snack_browser_step_cap">1回答あたりのローカルブラウザ操作: 最大 %1$d</string>
+    <string name="snack_cookies_kept">ブラウザを閉じてもCookieを保持します</string>
+    <string name="snack_cookies_cleared">ブラウザを閉じるとCookieとサイトデータを削除します</string>
+    <string name="snack_cache_cleared">一時ファイルを削除しました</string>
+
+    <!-- Chat, code and tables -->
+    <string name="image_file_type">画像</string>
+    <string name="chat_tool_step_limit">MCPツールの上限（%1$d ステップ）に達したため停止しました。</string>
+    <string name="code_label">コード</string>
+    <string name="table_label">表 · %1$d × %2$d</string>
+
+    <!-- Error buttons and missing provider -->
+    <string name="error_action_connect_provider">プロバイダーを接続</string>
+    <string name="error_action_manage_local">ローカルモデルを管理</string>
+    <string name="error_action_configure_mcp">MCPを設定</string>
+    <string name="no_provider_title">プロバイダー未接続</string>
+    <string name="no_provider_short">AIを接続</string>
+    <string name="no_provider_sub">タップしてプロバイダーを追加</string>
+    <string name="setup_required">設定が必要</string>
+    <string name="chat_error_no_provider">チャットを始めるにはAIプロバイダーを接続してください。OpenRouterにワンタップでサインイン（Claude、Gemini、GPT）するか、APIキーを追加できます。</string>
+    <string name="chat_error_provider_not_connected">%1$s はまだ接続されていません。今すぐ接続するか、別のモデルに切り替えてください。</string>
+    <string name="chat_error_offline">オフラインです。デバイス上のモデルに切り替えるか、再接続してクラウドプロバイダーを使用してください。</string>
+    <string name="chat_error_local_not_installed">このモデルはまだダウンロードされていません。ローカルモデルでダウンロードするか、.litertlmファイルをインポートしてください。</string>
+
+    <!-- Provider setup -->
+    <string name="byok_empty_title">プロバイダーはまだ設定されていません</string>
+    <string name="byok_empty_body">OpenRouter（ワンタップログイン）、Anthropic、Google Gemini、OpenAI、または独自のLiteLLM・Ollamaエンドポイントを追加できます。</string>
+    <string name="byok_add_provider">プロバイダーを追加</string>
+    <string name="byok_preset_intro">プロバイダーを選ぶか、独自のエンドポイントを接続してください。LiteLLM、Ollama、vLLM、OpenAI、Anthropicは自動で検出されます。</string>
+    <string name="byok_configured">設定済み</string>
+    <string name="byok_connected">接続済み</string>
+    <string name="byok_key_saved">キー保存済み</string>
+    <string name="byok_detecting">検出中…</string>
+    <string name="preset_openrouter_sub">ワンタップでサインイン · Claude、Gemini、GPT、DeepSeek</string>
+    <string name="preset_custom_title">カスタムエンドポイント</string>
+    <string name="preset_custom_sub">LiteLLM、Ollama、vLLM、Anthropicプロキシを自動検出</string>
+    <string name="preset_anthropic_sub">Anthropicから直接Claudeを利用</string>
+    <string name="preset_gemini_sub">Gemini API · Google AI Proのクレジットに対応</string>
+    <string name="preset_openai_sub">OpenAIから直接GPTを利用</string>
+    <string name="byok_get_key">キーを取得</string>
+    <string name="byok_signin_openrouter">OpenRouterにサインイン</string>
+    <string name="byok_reconnect_openrouter">OpenRouterに再接続</string>
+    <string name="byok_paste_manually">またはOpenRouterのAPIキーを貼り付け</string>
+    <string name="byok_endpoint_url">エンドポイントURL</string>
+    <string name="byok_endpoint_hint">LiteLLM、Ollama、vLLM、またはネットワーク内のサーバー（例: http://192.168.1.10:4000）</string>
+    <string name="byok_base_url">APIベースURL</string>
+    <string name="byok_base_url_hint">プロバイダーの既定のアドレスを置き換えます</string>
+    <string name="byok_reset_url">既定のURLに戻す</string>
+    <string name="byok_api_key">APIキー</string>
+    <string name="byok_paste_key">APIキーを貼り付け</string>
+    <string name="byok_keep_key">空欄のままにすると保存済みのキーを使います</string>
+    <string name="byok_key_optional">ローカルサーバーでは任意</string>
+    <string name="byok_name_example">例: 自宅のOllama</string>
+    <string name="byok_name_hint">任意。空欄の場合はエンドポイント名を使います。</string>
+    <string name="byok_use_custom_url">カスタムURLまたはプロキシを使う</string>
+    <string name="byok_advanced_section">API形式とモデル（任意）</string>
+    <string name="byok_custom_model">カスタムモデルID</string>
+    <string name="byok_custom_model_example">例: %1$s</string>
+    <string name="byok_custom_model_hint">任意。プロバイダーのモデルIDまたはLiteLLMのエイリアス。</string>
+    <string name="byok_tls_title">自己署名証明書を許可（LAN）</string>
+    <string name="byok_tls_sub">ローカルネットワーク内の自己署名HTTPSサーバーのみを信頼します</string>
+    <string name="byok_http11_title">HTTP/1.1を強制</string>
+    <string name="byok_http11_sub">プロキシ経由で長い回答が途切れる場合に有効です</string>
+    <string name="byok_advanced_toggle">詳細設定: プロトコル、TLS、HTTP/1.1、モデルID</string>
+    <string name="byok_loading_models">接続してモデルを読み込み中…</string>
+    <string name="byok_save_refresh">保存してモデルを更新</string>
+    <string name="byok_connect">接続してモデルを読み込む</string>
+    <string name="byok_remove">プロバイダーを削除</string>
+    <string name="settings_system_prompt_save">システムプロンプトを保存</string>
+
+    <!-- MCP server setup -->
+    <string name="mcp_add_server">MCPサーバーを追加</string>
+    <string name="mcp_server_url">サーバーURL</string>
+    <string name="mcp_server_url_hint">Streamable HTTP（/mcp）またはSSE（/sse）。ローカルネットワークにも対応</string>
+    <string name="mcp_token">Bearerトークン</string>
+    <string name="mcp_paste_token">トークンを貼り付け</string>
+    <string name="mcp_keep_token">空欄のままにすると保存済みのトークンを使います</string>
+    <string name="mcp_token_hint">任意。サーバーが認証を求める場合のみ必要です。</string>
+    <string name="mcp_name_example">例: 仕事のドキュメント</string>
+    <string name="mcp_connecting">接続してツールを読み込み中…</string>
+    <string name="mcp_save_refresh">保存してツールを更新</string>
+    <string name="mcp_connect">接続してツールを読み込む</string>
+    <string name="mcp_remove">MCPサーバーを削除</string>
+    <string name="mcp_builtin_time">デバイスの時刻</string>
+    <string name="mcp_builtin_files">アプリのファイル</string>
+    <string name="mcp_builtin_fetch">ウェブページ</string>
+    <string name="mcp_builtin_calendar">Androidカレンダー</string>
+    <string name="mcp_builtin_browser">ローカルブラウザ</string>
+
+    <!-- Planned tasks: list, editor and run log -->
+    <string name="tasks_empty_title">予定タスクはまだありません</string>
+    <string name="tasks_empty_body">アシスタントを予定どおりに動かせます。ここでタスクを作成するか、チャットで依頼してください。</string>
+    <string name="tasks_edit">タスクを編集</string>
+    <string name="tasks_delete">タスクを削除</string>
+    <string name="tasks_name_example">例: 夕方のメールまとめ</string>
+    <string name="tasks_select_model">モデルを選択</string>
+    <string name="tasks_select_model_sub">タップしてモデルを選択</string>
+    <string name="tasks_default_title">マイタスク</string>
+    <string name="tasks_default_prompt">選択したツールを使い、新しい情報を要約してください。</string>
+    <string name="tasks_save_changes">変更を保存</string>
+    <string name="tasks_not_run_yet">未実行</string>
+    <string name="tasks_summary_empty">まだ結果がありません。「今すぐ実行」をタップするとすぐに試せます。</string>
+    <string name="task_error_model_missing">ローカルモデル %1$s はこのデバイスにインストールされていません。</string>
+    <string name="task_error_no_provider">%1$s に対応する接続済みプロバイダーが見つかりません。</string>
+    <string name="task_no_output">タスクは結果なしで終了しました。</string>
+
+    <!-- Schedule picker and summaries -->
+    <string name="schedule_once">1回のみ</string>
+    <string name="schedule_hourly">毎時</string>
+    <string name="schedule_daily">毎日</string>
+    <string name="schedule_weekly">毎週</string>
+    <string name="schedule_monthly">毎月</string>
+    <string name="schedule_manual">手動</string>
+    <string name="schedule_weekdays">平日</string>
+    <string name="schedule_weekends">週末</string>
+    <string name="schedule_every_hour">1時間ごと</string>
+    <string name="schedule_every_day">毎日</string>
+    <string name="schedule_every_week">毎週</string>
+    <string name="schedule_every_month">毎月</string>
+    <string name="schedule_day_number">%1$d日</string>
+    <string name="schedule_until">%1$s まで</string>
+    <string name="schedule_manual_next">手動で開始したときだけ実行します</string>
+    <string name="schedule_in_past">選択した日時は過去です</string>
+    <string name="schedule_no_upcoming">今後の実行はありません（終了日を過ぎています）</string>
+    <string name="schedule_next_run">次回の実行: %1$s</string>
+    <string name="schedule_today">今日</string>
+    <string name="schedule_tomorrow">明日</string>
+    <string name="schedule_time">時刻</string>
+    <string name="schedule_first_time">開始時刻</string>
+    <string name="schedule_run_date">日付</string>
+    <string name="schedule_start_date">開始日</string>
+    <string name="schedule_end_date">終了日</string>
+    <string name="schedule_end_never">なし</string>
+    <string name="schedule_clear_end_date">終了日を消去</string>
+    <string name="schedule_repeat">繰り返し</string>
+    <string name="schedule_day_of_month">日付（毎月）</string>
+    <string name="schedule_last_day">末日</string>
+    <string name="schedule_short_months">短い月は末日に実行します。</string>
+    <string name="schedule_select_time">時刻を選択</string>
+    <string name="schedule_set_time">時刻を設定</string>
+    <string name="schedule_cd_clock">時計に切り替え</string>
+    <string name="schedule_cd_keyboard">キーボードに切り替え</string>
+    <string name="schedule_cd_decrease">%1$s: 減らす</string>
+    <string name="schedule_cd_increase">%1$s: 増やす</string>
+    <string name="schedule_on_days">曜日</string>
+
+    <!-- Local browser -->
+    <string name="browser_cd_minimize">ブラウザを最小化</string>
+    <string name="browser_status_step_limit">ステップ上限に達しました（%1$d）</string>
+    <string name="browser_status_waiting">承認待ち: %1$s</string>
+    <string name="browser_status_denied">%1$s は許可されませんでした</string>
+    <string name="browser_status_loading">%1$s を読み込み中…</string>
+    <string name="browser_status_blocked_link">安全なウェブページではないリンクをブロックしました</string>
+    <string name="browser_status_blocked_redirect">承認していない %1$s へのリダイレクトをブロックしました</string>
+    <string name="browser_status_sensitive_field">エージェントはパスワード、支払い、認証の欄に入力できません。操作を引き継いでご自身で入力してください。</string>
+
+    <!-- Notifications -->
+    <string name="channel_task_results">予定タスクの結果</string>
+    <string name="channel_task_results_desc">予定タスクの完了や失敗をお知らせします</string>
+    <string name="channel_task_running">実行中のタスク</string>
+    <string name="channel_task_running_desc">予定タスクの実行中に表示されます</string>
+    <string name="channel_downloads">モデルのダウンロード</string>
+    <string name="channel_downloads_desc">モデルのダウンロード状況を表示します</string>
+    <string name="channel_chat">生成中の回答</string>
+    <string name="channel_chat_desc">回答の生成中や承認待ちの間に表示されます</string>
+    <string name="channel_approvals">ツールの承認</string>
+    <string name="channel_approvals_desc">アプリがバックグラウンドにあるとき、ツールが変更や削除を行う前に確認します</string>
+    <string name="action_approve">承認</string>
+    <string name="action_stop">停止</string>
+    <string name="notif_chip_writing">生成中</string>
+    <string name="notif_approval_title">承認が必要 · %1$s</string>
+    <string name="notif_approve_destructive">ツールによるデータの削除または上書きを許可しますか？</string>
+    <string name="notif_approve_tool">ツールを許可: %1$s</string>
+    <string name="notif_running_tool">%1$s を実行中…</string>
+    <string name="notif_task_running">予定タスクを実行中</string>
+    <string name="notif_task_failed">タスクに失敗しました: %1$s</string>
+    <string name="notif_downloading">%1$s をダウンロード中</string>
+    <string name="notif_browser_title">タスクを完了するにはアプリを開いてください</string>
+    <string name="notif_browser_body">%1$s にはローカルブラウザが必要です。Agent Meshを開いている間のみ動作します。</string>
+
+    <!-- Model downloads -->
+    <string name="download_connecting">接続中…</string>
+    <string name="download_error_not_found">このモデルはリストにありません。</string>
+    <string name="download_error_no_url">%1$s はここではダウンロードできません。代わりに.litertlmファイルをインポートしてください。</string>
+    <string name="download_error_token_required">%1$s には %2$s のアクセストークンが必要です。</string>
+    <string name="download_error_storage">空き容量が足りません（空き %1$s GB）。容量を空けてもう一度お試しください。</string>
+    <string name="download_failed">ダウンロードに失敗しました。もう一度お試しください。</string>
+    <string name="import_failed">このモデルファイルをインポートできませんでした</string>
+    <string name="import_default_name">インポートしたモデル</string>
+    <string name="model_source_import">インポートしたファイル</string>
+    <string name="hf_token_missing">先にHugging Faceのアクセストークンを入力してください。</string>
+    <string name="hf_token_ok">トークンを確認しました。このモデルをダウンロードできます。</string>
+    <string name="hf_verify_failed">トークンを確認できませんでした: %1$s</string>
+    <string name="hf_error_403_gated">この制限付きモデルへのアクセス権がまだありません（HTTP 403）。%1$s でモデルのライセンスに同意し、トークンに「Read access to contents of all public gated repos you can access」があるか確認してください。</string>
+    <string name="hf_error_403">Hugging Faceがアクセスを拒否しました（HTTP 403）。モデルのライセンスに同意し、トークンの権限を確認してください。</string>
+    <string name="hf_error_401">Hugging Faceがトークンを受け付けませんでした（HTTP 401）。hf_ で始まり、無効化されていないか確認してください。</string>
+    <string name="hf_error_404">Hugging Faceにモデルファイルが見つかりません（HTTP 404）。</string>
+    <string name="download_error_http">ダウンロードに失敗しました（HTTP %1$d）。</string>
+
+    <!-- Errors -->
+    <string name="error_unexpected">問題が発生しました。もう一度お試しください。</string>
+    <string name="error_timeout">サーバーが時間内に応答しませんでした。もう一度お試しください。</string>
+    <string name="error_host_not_found">サーバーが見つかりません。アドレスとインターネット接続を確認してください。</string>
+    <string name="error_connection">サーバーに接続できません。接続状況とサーバーが動作しているか確認してください。</string>
+    <string name="error_insecure">安全な接続を確立できません。サーバーの証明書が信頼されていません。</string>
+    <string name="error_https_required">%1$s への暗号化されていないHTTPはブロックされます。HTTPSまたはローカルネットワーク内のサーバーを使用してください。</string>
+    <string name="error_http_401">認証に失敗しました（HTTP 401）。再度サインインするか、APIキーを更新してください。</string>
+    <string name="error_http_403">アクセスが拒否されました（HTTP 403）。キーの権限を確認するか、モデルを切り替えてください。</string>
+    <string name="error_http_404">モデルまたはアドレスが見つかりません（HTTP 404）。別のモデルを選ぶか、URLを確認してください。</string>
+    <string name="error_http_429">レート制限または利用枠の上限に達しました（HTTP 429）。しばらく待ってからもう一度お試しください。</string>
+    <string name="error_http_server">プロバイダーのサーバーに問題があります（HTTP %1$d）。しばらくしてからお試しください。</string>
+    <string name="error_http_other">リクエストに失敗しました（HTTP %1$d）。</string>
+    <string name="error_invalid_url">有効なアドレスを入力してください。例: https://example.com/v1</string>
+    <string name="error_provider_connect">接続できませんでした。アドレスとAPIキーを確認してください。</string>
+    <string name="error_provider_url_missing">このプロバイダーのURLが未設定です。プロバイダー設定で追加してください。</string>
+    <string name="error_anthropic_key">AnthropicにはAPIキーが必要です。OpenRouterにサインインしてClaudeを使うこともできます。</string>
+    <string name="error_signin_expired">サインインの有効期限が切れました。もう一度お試しください。</string>
+    <string name="error_signin_failed">OpenRouterへのサインインに失敗しました。もう一度お試しください。</string>
+    <string name="error_mcp_auth">MCPサーバーがアクセスを拒否しました（HTTP %1$d）。Bearerトークンを確認してください。</string>
+    <string name="error_mcp_server">MCPサーバーがエラーを返しました: %1$s</string>
+    <string name="error_mcp_connect">MCPサーバーに接続できません。アドレスを確認してください。</string>
+    <string name="error_mcp_call_timeout">サーバーが時間内に応答しませんでした。操作が実行された可能性があるため、再試行する前に確認してください。</string>
+    <string name="error_invalid_response">サーバーからの応答をアプリが読み取れませんでした。</string>
+    <string name="error_image_empty">モデルから画像が返されませんでした。プロンプトを変えてお試しください。</string>
+    <string name="error_response_empty">モデルの回答が空でした。プロンプトを変えてお試しください。</string>
+    <string name="error_blocked_safety">プロバイダーの安全ポリシーによりブロックされました（%1$s）。</string>
+    <string name="error_image_failed">画像を作成できませんでした（%1$s）。</string>
+    <string name="error_image_too_large">画像が大きすぎます。</string>
+    <string name="error_attach_image">この画像を添付できませんでした</string>
+    <string name="error_attach_file">このファイルを読み取れませんでした</string>
+    <string name="error_folder_access">選択したフォルダにアクセスできません</string>
+    <string name="local_model_error_load">ローカルモデルを読み込めませんでした: %1$s</string>
+    <string name="local_model_error_run">ローカルモデルがエラーで停止しました: %1$s</string>
+
+    <!-- About: tips and licenses -->
+    <string name="tip_coffee_title">コーヒーチップ</string>
+    <string name="tip_coffee_sub">開発者にコーヒーを1杯</string>
+    <string name="tip_lunch_title">ランチチップ</string>
+    <string name="tip_lunch_sub">改善に取り組む夜のエネルギーに</string>
+    <string name="tip_supporter_title">スーパーサポーター</string>
+    <string name="tip_supporter_sub">Agent Meshをプライベートで広告なしのままに</string>
+    <string name="tip_badge_popular">人気</string>
+    <string name="tip_store_unavailable">Google Playを利用できません。チップを送るにはGoogle Playにログインしてください。</string>
+    <string name="tip_not_available_yet">現在チップは利用できません。後でもう一度お試しください。</string>
+    <string name="tip_offline">オフラインです。価格を表示するには再接続してください。</string>
+    <string name="tip_finishing_previous">前回のチップを処理中です。少し待ってからお試しください。</string>
+    <string name="tip_failed">支払いは完了しませんでした。もう一度お試しください。</string>
+    <string name="tip_pending">Google Playでチップを確認中です。ありがとうございます！</string>
+    <string name="tip_thank_you">ありがとうございます！ご支援のおかげでAgent Meshはプライベートで広告なしのままです。</string>
+    <string name="licenses_intro">Agent Meshは次のオープンソースライブラリとフォントを使用しています。</string>
+    <string name="licenses_search">ライブラリまたはライセンスを検索…</string>
+    <string name="licenses_website">プロジェクトのウェブサイト</string>
+
+    <!-- Repeat intervals -->
+    <plurals name="schedule_every_hours">
+        <item quantity="other">%1$d時間ごと</item>
+    </plurals>
+    <plurals name="schedule_every_days">
+        <item quantity="other">%1$d日ごと</item>
+    </plurals>
+    <plurals name="schedule_every_weeks">
+        <item quantity="other">%1$d週間ごと</item>
+    </plurals>
+    <plurals name="schedule_every_months">
+        <item quantity="other">%1$dか月ごと</item>
+    </plurals>
+    <string name="default_system_prompt">あなたはAgent Mesh、Android上で動作する簡潔で正確なAIアシスタントです。必要に応じて、回答をGitHub Flavored Markdownで見やすく整形してください。</string>
 </resources>

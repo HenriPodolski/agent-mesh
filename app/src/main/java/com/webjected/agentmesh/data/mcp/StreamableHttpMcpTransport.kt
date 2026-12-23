@@ -1,5 +1,14 @@
 package com.webjected.agentmesh.data.mcp
 
+import com.webjected.agentmesh.R
+import com.webjected.agentmesh.data.text.AppText
+import java.io.IOException
+import java.net.SocketTimeoutException
+import java.net.URI
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicInteger
+import kotlin.coroutines.resume
+import kotlin.coroutines.resumeWithException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
@@ -28,13 +37,6 @@ import okhttp3.Response
 import okhttp3.sse.EventSource
 import okhttp3.sse.EventSourceListener
 import okhttp3.sse.EventSources
-import java.io.IOException
-import java.net.SocketTimeoutException
-import java.net.URI
-import java.util.concurrent.TimeUnit
-import java.util.concurrent.atomic.AtomicInteger
-import kotlin.coroutines.resume
-import kotlin.coroutines.resumeWithException
 
 /**
  * Remote MCP client supporting:
@@ -66,7 +68,7 @@ class StreamableHttpMcpTransport(
             return@withContext McpServerTestResult(
                 success = false,
                 protocolLabel = "Invalid URL",
-                errorMessage = "Enter a valid http(s):// MCP server URL.",
+                errorMessage = AppText.get(R.string.error_invalid_url),
             )
         }
 
@@ -152,8 +154,8 @@ class StreamableHttpMcpTransport(
             success = false,
             protocolLabel = "MCP",
             latencyMs = System.currentTimeMillis() - startMs,
-            errorMessage = legacy.exceptionOrNull()?.message
-                ?: "Could not connect to MCP server at $url.",
+            errorMessage = legacy.exceptionOrNull()?.let { AppText.forError(it, R.string.error_mcp_connect) }
+                ?: AppText.get(R.string.error_mcp_connect),
         )
     }
 
@@ -223,7 +225,7 @@ class StreamableHttpMcpTransport(
                 session.request("tools/call", params)
             } catch (timeout: SocketTimeoutException) {
                 throw IOException(
-                    "The server did not answer in time. The action may still have been carried out, so check before trying again.",
+                    AppText.get(R.string.error_mcp_call_timeout),
                     timeout,
                 )
             }
@@ -299,10 +301,10 @@ class StreamableHttpMcpTransport(
                 sessionId = reply.sessionId
             }
             if (reply.code == 401 || reply.code == 403) {
-                throw AuthException("MCP authentication failed (HTTP ${reply.code}). Check the server's Bearer token.")
+                throw AuthException(AppText.get(R.string.error_mcp_auth, reply.code))
             }
             if (reply.code !in 200..299) {
-                throw IOException("MCP HTTP ${reply.code}: ${reply.body.take(180)}")
+                throw IOException(AppText.get(R.string.error_mcp_server, "HTTP ${reply.code} ${reply.body.take(180)}"))
             }
             if (!expectResult) return null
             if (reply.body.isBlank()) return buildJsonObject {}
@@ -313,7 +315,7 @@ class StreamableHttpMcpTransport(
                 trimmedBody.startsWith("data:")
             ) {
                 extractJsonRpcFromSseBody(reply.body)
-                    ?: throw IOException("MCP server returned an empty SSE stream.")
+                    ?: throw IOException(AppText.get(R.string.error_invalid_response))
             } else {
                 reply.body
             }
@@ -393,9 +395,15 @@ class StreamableHttpMcpTransport(
                 override fun onFailure(eventSource: EventSource, t: Throwable?, response: Response?) {
                     val code = response?.code
                     val ex = if (code == 401 || code == 403) {
-                        AuthException("MCP SSE authentication failed (HTTP $code).")
+                        AuthException(AppText.get(R.string.error_mcp_auth, code))
                     } else {
-                        IOException("MCP SSE connection failed${if (code != null) " (HTTP $code)" else ""}: ${t?.message ?: "closed"}")
+                        IOException(
+                            when {
+                                code != null -> AppText.get(R.string.error_mcp_server, "HTTP $code")
+                                t != null -> AppText.forError(t, R.string.error_mcp_connect)
+                                else -> AppText.get(R.string.error_mcp_connect)
+                            },
+                        )
                     }
                     endpointDeferred.completeExceptionally(ex)
                     synchronized(lock) {
@@ -408,7 +416,7 @@ class StreamableHttpMcpTransport(
 
         try {
             val postEndpoint = withTimeoutOrNull(12_000L) { endpointDeferred.await() }
-                ?: throw SocketTimeoutException("The MCP server did not answer in time.")
+                ?: throw SocketTimeoutException(AppText.get(R.string.error_timeout))
 
             suspend fun postToEndpoint(payload: JsonObject, id: Int?): JsonObject? {
                 val deferred = if (id != null) {
@@ -430,10 +438,10 @@ class StreamableHttpMcpTransport(
 
                 val reply = execute(reqBuilder.build())
                 if (reply.code == 401 || reply.code == 403) {
-                    throw AuthException("MCP authentication failed (HTTP ${reply.code}).")
+                    throw AuthException(AppText.get(R.string.error_mcp_auth, reply.code))
                 }
                 if (reply.code !in 200..299) {
-                    throw IOException("MCP SSE POST failed (HTTP ${reply.code}): ${reply.body.take(160)}")
+                    throw IOException(AppText.get(R.string.error_mcp_server, "HTTP ${reply.code} ${reply.body.take(160)}"))
                 }
                 // Some hybrid servers answer directly in HTTP 200 JSON body
                 if (id != null && reply.body.trimStart().startsWith("{")) {
@@ -443,7 +451,7 @@ class StreamableHttpMcpTransport(
 
                 return if (deferred != null) {
                     val raw = withTimeoutOrNull(30_000L) { deferred.await() }
-                        ?: throw SocketTimeoutException("The MCP server did not answer in time.")
+                        ?: throw SocketTimeoutException(AppText.get(R.string.error_timeout))
                     unwrapJsonRpcResult(json, raw)
                 } else {
                     null
@@ -563,7 +571,7 @@ class StreamableHttpMcpTransport(
             if (errorObj != null) {
                 val msg = errorObj["message"]?.jsonPrimitive?.contentOrNull ?: "JSON-RPC error"
                 val code = errorObj["code"]?.jsonPrimitive?.contentOrNull
-                throw IOException(if (code != null) "MCP error ($code): $msg" else "MCP error: $msg")
+                throw IOException(AppText.get(R.string.error_mcp_server, if (code != null) "$msg ($code)" else msg))
             }
             return root["result"] as? JsonObject ?: buildJsonObject {}
         }

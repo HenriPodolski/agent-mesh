@@ -104,7 +104,7 @@ class AppViewModelTest {
         val action = ErrorAction.fromStored(ErrorActionType.OPEN_BYOK_PROVIDERS.name, "openrouter")
         assertNotNull(action)
         assertEquals(ErrorActionType.OPEN_BYOK_PROVIDERS, action?.type)
-        assertEquals("Connect Provider", action?.label)
+        assertEquals(R.string.error_action_connect_provider, action?.labelRes)
         assertEquals("openrouter", action?.targetId)
     }
 

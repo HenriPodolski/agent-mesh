@@ -13,23 +13,25 @@ import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import androidx.work.workDataOf
+import com.webjected.agentmesh.R
 import com.webjected.agentmesh.data.local.db.LocalModelDao
 import com.webjected.agentmesh.data.local.db.LocalModelEntity
 import com.webjected.agentmesh.data.local.security.KeyVault
 import com.webjected.agentmesh.data.local.security.KeyVaultKeys
+import com.webjected.agentmesh.data.text.AppText
 import com.webjected.agentmesh.data.worker.TaskNotificationManager
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
-import okhttp3.OkHttpClient
 import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
 import java.util.Locale
 import java.util.UUID
 import java.util.concurrent.TimeUnit
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import okhttp3.OkHttpClient
 
 /**
  * Resilient foreground [CoroutineWorker] for downloading multi-GB `.litertlm` model bundles:
@@ -52,11 +54,11 @@ class ModelDownloadWorker @AssistedInject constructor(
     override suspend fun doWork(): Result = withContext(Dispatchers.IO) {
         val modelId = inputData.getString(KEY_MODEL_ID) ?: return@withContext Result.failure()
         val model = localModelDao.getAllSync().firstOrNull { it.id == modelId }
-            ?: return@withContext Result.failure(workDataOf(KEY_ERROR to "Model not found in catalog."))
+            ?: return@withContext Result.failure(workDataOf(KEY_ERROR to AppText.get(R.string.download_error_not_found)))
 
         val downloadUrl = model.downloadUrl?.takeIf { it.isNotBlank() }
             ?: return@withContext Result.failure(
-                workDataOf(KEY_ERROR to "No download URL configured for ${model.name}. Use 'Import .litertlm' instead."),
+                workDataOf(KEY_ERROR to AppText.get(R.string.download_error_no_url, model.name)),
             )
 
         val hfToken = HuggingFaceDownloadAuth.normalizeToken(
@@ -64,7 +66,7 @@ class ModelDownloadWorker @AssistedInject constructor(
         )
         if (model.requiresAuth && hfToken.isBlank()) {
             return@withContext Result.failure(
-                workDataOf(KEY_ERROR to "${model.name} requires a ${model.authSourceLabel ?: "Hugging Face"} token."),
+                workDataOf(KEY_ERROR to AppText.get(R.string.download_error_token_required, model.name, model.authSourceLabel ?: "Hugging Face")),
             )
         }
 
@@ -72,7 +74,7 @@ class ModelDownloadWorker @AssistedInject constructor(
         val finalFile = File(modelsDir, "$modelId.litertlm")
         val partFile = File(modelsDir, "$modelId.litertlm.part")
 
-        setForegroundSafe(model.shortName, -1, "Connecting…")
+        setForegroundSafe(model.shortName, -1, AppText.get(R.string.download_connecting))
 
         val downloadClient = okHttpClient.newBuilder()
             .connectTimeout(25, TimeUnit.SECONDS)
@@ -148,7 +150,7 @@ class ModelDownloadWorker @AssistedInject constructor(
                 if (availableBytes in 1 until neededBytes) {
                     return@withContext Result.failure(
                         workDataOf(
-                            KEY_ERROR to "Not enough free storage (${"%.1f".format(availableBytes / BYTES_PER_GB)} GB free). Free up space and retry.",
+                            KEY_ERROR to AppText.get(R.string.download_error_storage, "%.1f".format(availableBytes / BYTES_PER_GB)),
                         ),
                     )
                 }
@@ -165,7 +167,7 @@ class ModelDownloadWorker @AssistedInject constructor(
                         val buffer = ByteArray(64 * 1024)
                         while (true) {
                             if (isStopped) {
-                                return@withContext Result.failure(workDataOf(KEY_ERROR to "Download cancelled."))
+                                return@withContext Result.failure(workDataOf(KEY_ERROR to AppText.get(R.string.download_cancelled)))
                             }
                             val read = input.read(buffer)
                             if (read == -1) break
@@ -184,7 +186,7 @@ class ModelDownloadWorker @AssistedInject constructor(
                                 val detail = if (totalBytes > 0L) {
                                     "${formatMb(downloaded)} / ${formatMb(totalBytes)} ($percent%)"
                                 } else {
-                                    "${formatMb(downloaded)} downloaded"
+                                    formatMb(downloaded)
                                 }
                                 setProgress(
                                     workDataOf(
@@ -202,7 +204,7 @@ class ModelDownloadWorker @AssistedInject constructor(
 
                 if (finalFile.exists()) finalFile.delete()
                 if (!partFile.renameTo(finalFile)) {
-                    throw IOException("Failed to finalize model file.")
+                    throw IOException(AppText.get(R.string.download_failed))
                 }
 
                 localModelDao.setInstalled(modelId, true, finalFile.absolutePath)
@@ -212,7 +214,7 @@ class ModelDownloadWorker @AssistedInject constructor(
         } catch (ce: CancellationException) {
             throw ce
         } catch (t: Throwable) {
-            Result.failure(workDataOf(KEY_ERROR to (t.message ?: "Download failed.")))
+            Result.failure(workDataOf(KEY_ERROR to (AppText.forError(t, R.string.download_failed))))
         }
     }
 
@@ -282,13 +284,13 @@ class LocalModelManager(
             ?: return@withContext HuggingFaceAccessCheckResult(
                 isAuthorized = false,
                 statusCode = 0,
-                message = "Model not found in catalog.",
+                message = AppText.get(R.string.download_error_not_found),
             )
         val url = model.downloadUrl?.takeIf { it.isNotBlank() }
             ?: return@withContext HuggingFaceAccessCheckResult(
                 isAuthorized = false,
                 statusCode = 0,
-                message = "No download URL configured for ${model.name}.",
+                message = AppText.get(R.string.download_error_no_url, model.name),
             )
         val checkClient = okHttpClient.newBuilder()
             .connectTimeout(15, TimeUnit.SECONDS)
@@ -311,7 +313,7 @@ class LocalModelManager(
             val cleanBaseName = displayName
                 .removeSuffix(".litertlm")
                 .removeSuffix(".task")
-                .ifBlank { "Imported Local Model" }
+                .ifBlank { AppText.get(R.string.import_default_name) }
 
             val modelId = "imported_${UUID.randomUUID().toString().take(8)}"
             val modelsDir = File(context.filesDir, ModelDownloadWorker.MODELS_DIR).apply { mkdirs() }
@@ -322,7 +324,7 @@ class LocalModelManager(
                 FileOutputStream(destFile).use { output ->
                     input.copyTo(output, bufferSize = 64 * 1024)
                 }
-            } ?: error("Could not open selected model file.")
+            } ?: error(AppText.get(R.string.import_failed))
 
             val actualSize = destFile.length().takeIf { it > 0 } ?: sizeBytes
             val sizeGb = actualSize / (1024f * 1024f * 1024f)

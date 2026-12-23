@@ -7,6 +7,7 @@ import androidx.hilt.work.HiltWorker
 import androidx.work.CoroutineWorker
 import androidx.work.ForegroundInfo
 import androidx.work.WorkerParameters
+import com.webjected.agentmesh.R
 import com.webjected.agentmesh.data.browser.BrowserGuardrails
 import com.webjected.agentmesh.data.chat.ChatSessionManager
 import com.webjected.agentmesh.data.chat.PersistedToolCall
@@ -20,7 +21,6 @@ import com.webjected.agentmesh.data.local.db.ScheduledTaskDao
 import com.webjected.agentmesh.data.local.db.TaskRunLogEntity
 import com.webjected.agentmesh.data.local.llm.LiteRtLmClient
 import com.webjected.agentmesh.data.local.prefs.SettingsDataStore
-import com.webjected.agentmesh.data.local.prefs.UserSettings
 import com.webjected.agentmesh.data.local.resilience.TolerantJson
 import com.webjected.agentmesh.data.local.security.KeyVault
 import com.webjected.agentmesh.data.local.security.KeyVaultKeys
@@ -37,8 +37,10 @@ import com.webjected.agentmesh.data.remote.llm.LlmToolDefinition
 import com.webjected.agentmesh.data.remote.llm.LlmToolResult
 import com.webjected.agentmesh.data.remote.llm.OpenAiCompatibleLlmClient
 import com.webjected.agentmesh.data.remote.llm.ProviderNetworkOptions
+import com.webjected.agentmesh.data.text.AppText
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
+import java.util.UUID
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
@@ -46,7 +48,6 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
-import java.util.UUID
 
 @Serializable
 data class TaskToolTraceRecord(
@@ -98,7 +99,7 @@ class ScheduledTaskWorker @AssistedInject constructor(
 
         val settings = settingsDataStore.settingsFlow.first()
         val maxSteps = settings.maxMcpSteps.coerceIn(1, 12)
-        val systemPrompt = settings.defaultSystemPrompt.ifBlank { UserSettings.DEFAULT_SYSTEM_PROMPT }
+        val systemPrompt = settings.defaultSystemPrompt
 
         val allowedMcpIds = tolerantJson.decodeOrQuarantine<List<String>>(
             raw = task.enabledMcpServerIdsJson,
@@ -122,7 +123,7 @@ class ScheduledTaskWorker @AssistedInject constructor(
                 }
                 val filePath = localModel?.localFilePath
                 if (localModel == null || !localModel.installed || filePath.isNullOrBlank()) {
-                    runError = "Local model '${task.modelId}' is not installed on this device."
+                    runError = AppText.get(R.string.task_error_model_missing, task.modelId.substringAfter("::"))
                 } else {
                     val req = LlmRequest(
                         modelId = localModel.id,
@@ -143,7 +144,7 @@ class ScheduledTaskWorker @AssistedInject constructor(
             } else {
                 val provider = providerConfigDao.getById(parsedModel.providerId)
                 if (provider == null) {
-                    runError = "No connected BYOK provider found for '${task.modelId}'."
+                    runError = AppText.get(R.string.task_error_no_provider, task.modelId.substringAfter("::"))
                 } else {
                     val apiKey = keyVault.getSecret(KeyVaultKeys.providerApiKey(provider.id)).orEmpty()
                     val client = if (provider.providerType == "ANTHROPIC") anthropicClient else openAiClient
@@ -298,7 +299,7 @@ class ScheduledTaskWorker @AssistedInject constructor(
         } catch (ce: CancellationException) {
             throw ce
         } catch (t: Throwable) {
-            runError = t.message ?: "Unexpected error running scheduled task."
+            runError = AppText.forError(t)
         }
 
         val endMs = System.currentTimeMillis()
@@ -354,7 +355,7 @@ class ScheduledTaskWorker @AssistedInject constructor(
                 role = "assistant",
                 content = finalText,
                 toolCallsJson = if (executedToolCalls.isNotEmpty()) json.encodeToString(executedToolCalls) else null,
-                telemetry = "Scheduled · ${"%.1f".format(durationMs / 1000f)}s · ${task.modelId.substringAfter("::")}",
+                telemetry = "${AppText.get(R.string.drawer_scheduled_badge)} · ${"%.1f".format(durationMs / 1000f)}s · ${task.modelId.substringAfter("::")}",
                 errorMessage = runError,
                 status = if (succeeded) "COMPLETED" else "ERROR",
                 createdAt = endMs,
@@ -364,7 +365,7 @@ class ScheduledTaskWorker @AssistedInject constructor(
         val summary = if (succeeded) {
             finalText.replace(Regex("\\s+"), " ").take(240)
         } else {
-            runError ?: "Task completed without output."
+            runError ?: AppText.get(R.string.task_no_output)
         }
 
         scheduledTaskDao.insertLog(

@@ -10,7 +10,6 @@
     <string name="action_back">Retour</string>
     <string name="action_retry">Réessayer</string>
     <string name="action_copy">Copier</string>
-    <string name="action_share">Partager</string>
     <string name="action_refresh">Actualiser</string>
     <string name="action_add">Ajouter</string>
     <string name="action_deny">Refuser</string>
@@ -29,7 +28,7 @@
     <string name="cd_new_chat">Nouveau chat</string>
 
     <!-- Menu d\'historique -->
-    <string name="drawer_tagline">BYOK · Local · MCP</string>
+    <string name="drawer_tagline">Vos clés · Local · MCP</string>
     <string name="drawer_active_tasks">%1$d actives</string>
     <string name="drawer_search_placeholder">Rechercher dans les chats…</string>
     <string name="drawer_pinned">ÉPINGLÉS</string>
@@ -52,7 +51,7 @@
     </plurals>
 
     <!-- Chat vide et suggestions -->
-    <string name="empty_tagline">IA privée BYOK et locale sur appareil avec outils MCP natifs et tâches en arrière-plan.</string>
+    <string name="empty_tagline">IA privée : utilisez vos propres clés API ou des modèles sur votre appareil, avec outils MCP et tâches en arrière-plan.</string>
     <string name="empty_incognito_badge">Incognito · Non enregistré dans l\'historique</string>
     <string name="starter_github_label">Vérifier les PR GitHub via MCP</string>
     <string name="starter_github_prompt">Vérifie mes pull requests GitHub ouvertes et résume les vérifications en échec.</string>
@@ -69,15 +68,15 @@
     <string name="cd_attach">Joindre une photo ou un fichier</string>
     <string name="cd_send">Envoyer le message</string>
     <string name="cd_stop_generation">Arrêter la génération</string>
-    <string name="context_budget_warning">Contexte plein à %1$d%% (~%2$dk / %3$dk tokens) · Démarrez un nouveau fil si tronqué</string>
+    <string name="context_budget_warning">Contexte plein à %1$d%% (~%2$dk / %3$dk tokens) · Démarrez un nouveau chat si les réponses sont coupées</string>
 
     <!-- Pièces jointes -->
     <string name="attach_title">Joindre au message</string>
-    <string name="attach_subtitle">Les images sont redimensionnées sur l\'appareil ; les PDF et textes sont extraits localement avant l\'envoi.</string>
+    <string name="attach_subtitle">Les images sont réduites et le texte des PDF et fichiers est lu sur votre appareil avant l\'envoi.</string>
     <string name="attach_photos_title">Photothèque</string>
-    <string name="attach_photos_subtitle">JPEG, PNG ou WebP via le sélecteur Android</string>
+    <string name="attach_photos_subtitle">JPEG, PNG ou WebP depuis votre galerie</string>
     <string name="attach_camera_title">Prendre une photo</string>
-    <string name="attach_camera_subtitle">Capturer avec l\'appareil photo pour les modèles visuels</string>
+    <string name="attach_camera_subtitle">Pour les modèles qui comprennent les images</string>
     <string name="attach_doc_title">Document ou fichier code</string>
     <string name="attach_doc_subtitle">PDF, TXT, Markdown, CSV, JSON, Kotlin, Python…</string>
     <string name="attach_folder_title">Ajouter un dossier</string>
@@ -92,10 +91,10 @@
     <string name="folder_trust_agents_detected">AGENTS.md détecté</string>
     <string name="folder_trust_agents_preview_show">Aperçu d\'AGENTS.md</string>
     <string name="folder_trust_agents_preview_hide">Masquer l\'aperçu</string>
-    <string name="folder_trust_model_note">%1$s ne prend pas en charge les outils de dossier en direct. Vous pourrez changer de modèle après l\'ajout.</string>
+    <string name="folder_trust_model_note">%1$s ne peut pas travailler avec les fichiers d\'un dossier. Après l\'ajout, vous pourrez choisir un modèle qui le peut.</string>
     <string name="folder_trust_confirm">Faire confiance</string>
     <string name="folder_trust_readonly">Ouvrir en lecture seule</string>
-    <string name="folder_badge_rw">L/É</string>
+    <string name="folder_badge_rw">Modifiable</string>
     <string name="folder_badge_ro">Lecture seule</string>
     <string name="folder_badge_reconnect">Reconnecter</string>
     <string name="folder_badge_agents_md">AGENTS.md</string>
@@ -114,8 +113,8 @@
     <string name="folder_inspector_mode_ro">Lecture seule</string>
     <string name="folder_inspector_mode_ro_sub">Inspection et recherche uniquement</string>
     <string name="folder_inspector_agents_title">Utiliser les instructions AGENTS.md</string>
-    <string name="folder_inspector_agents_found">Trouvé à la racine · chargé dans le contexte du chat</string>
-    <string name="folder_inspector_agents_missing">Aucun fichier AGENTS.md à la racine</string>
+    <string name="folder_inspector_agents_found">Trouvé dans le dossier · l\'IA le suit dans ce chat</string>
+    <string name="folder_inspector_agents_missing">Aucun fichier AGENTS.md dans ce dossier</string>
     <string name="folder_inspector_agents_requires_trust">Passez en Lecture et écriture pour charger AGENTS.md</string>
     <string name="folder_inspector_guardrail_note">La lecture et la recherche s\'exécutent automatiquement. Les écritures, modifications et suppressions demandent toujours votre approbation.</string>
     <string name="folder_inspector_change">Changer de dossier</string>
@@ -131,105 +130,101 @@
     <string name="chat_generating">Génération…</string>
     <string name="chat_response_stopped">Réponse arrêtée</string>
     <string name="chat_edit_prompt">Modifier le prompt</string>
-    <string name="chat_edit_message_title">Modifier et bifurquer</string>
-    <string name="chat_edit_message_subtitle">La modification de ce prompt remplace les réponses suivantes de ce fil.</string>
+    <string name="chat_edit_message_title">Modifier le message</string>
     <string name="chat_save_and_send">Enregistrer et envoyer</string>
     <string name="chat_thinking_active">Réflexion… (%1$d s)</string>
     <string name="chat_thought_seconds">A réfléchi %1$d s</string>
-    <string name="chat_tool_approval_title">Approuver l\'exécution de l\'outil ?</string>
-    <string name="chat_tool_approval_destructive">Approuver l\'action destructive ?</string>
-    <string name="chat_approve_once">Approuver une fois</string>
-    <string name="chat_always_allow_thread">Toujours autoriser</string>
-    <string name="chat_tool_args">ARGUMENTS</string>
+    <string name="chat_tool_approval_title">Autoriser cet outil ?</string>
+    <string name="chat_tool_approval_destructive">Autoriser cette action ? Elle peut supprimer ou écraser des données.</string>
+    <string name="chat_approve_once">Autoriser une fois</string>
+    <string name="chat_always_allow_thread">Toujours dans ce chat</string>
+    <string name="chat_tool_args">ENTRÉE</string>
     <string name="chat_tool_output">SORTIE</string>
-    <string name="cd_edit_branch">Modifier le message et bifurquer</string>
+    <string name="chat_edit_message_subtitle">Tous les messages suivants seront supprimés et une nouvelle réponse sera générée.</string>
+    <string name="cd_edit_branch">Modifier le message</string>
     <string name="cd_regenerate">Régénérer la réponse</string>
     <string name="cd_export_markdown">Exporter la conversation en Markdown</string>
     <string name="code_fullscreen_expand">Afficher le code en plein écran</string>
 
     <!-- Sélecteur de modèles -->
-    <string name="models_sheet_title">Modèle et moteur</string>
+    <string name="models_sheet_title">Choisir un modèle</string>
     <string name="models_offline_mode">Mode hors ligne</string>
     <string name="models_cloud_count">%1$d Cloud</string>
     <string name="models_extended_thinking">Réflexion étendue</string>
     <string name="models_mcp_tools">Outils MCP</string>
     <string name="models_search_placeholder">Rechercher des modèles (ex. claude, gemini, gpt, qwen)…</string>
     <string name="models_section_local">SUR APPAREIL (LOCAL)</string>
-    <string name="models_section_cloud">CLOUD (BYOK · %1$d)</string>
+    <string name="runtime_byok">Cloud</string>
+    <string name="models_section_cloud">CLOUD (VOS CLÉS API · %1$d)</string>
     <string name="models_no_results">Aucun modèle trouvé</string>
-    <string name="models_manage_providers">Gérer les fournisseurs et modèles locaux</string>
 
     <!-- Tâches planifiées -->
-    <string name="tasks_header_workmanager">Android WorkManager · %1$d actives</string>
-    <string name="tasks_tap_for_log">Touchez pour voir le journal</string>
-    <string name="tasks_single_thread_badge">Fil unique</string>
+    <string name="tasks_single_thread_badge">Même chat</string>
     <string name="tasks_last_run">Dernière exéc. : %1$s</string>
     <string name="tasks_run_now">Exécuter</string>
     <string name="tasks_running">En cours…</string>
     <string name="tasks_new_task">Nouvelle tâche</string>
     <string name="tasks_run_log_title">Journal d\'exécution</string>
-    <string name="tasks_duration">DURÉE</string>
-    <string name="tasks_tokens">TOKENS</string>
-    <string name="tasks_tool_trace">TRACE DES OUTILS MCP</string>
-    <string name="tasks_summary_output">RÉSUMÉ DE SORTIE</string>
-    <string name="tasks_open_full_thread">Ouvrir toute la conversation</string>
+    <string name="tasks_tool_trace">OUTILS UTILISÉS</string>
+    <string name="tasks_summary_output">RÉSULTAT</string>
+    <string name="tasks_open_full_thread">Ouvrir tout le chat</string>
     <string name="tasks_create_title">Créer une tâche planifiée</string>
     <string name="tasks_field_title">Nom de la tâche</string>
-    <string name="tasks_field_prompt">Prompt autonome</string>
-    <string name="tasks_field_prompt_placeholder">Que doit faire l\'agent de façon autonome ?</string>
+    <string name="tasks_field_prompt">Instructions</string>
+    <string name="tasks_field_prompt_placeholder">Que doit faire l\'agent à chaque exécution ? Indiquez tout ce qu\'il doit savoir.</string>
     <string name="tasks_section_cadence">FRÉQUENCE</string>
     <string name="tasks_section_model">MODÈLE</string>
     <string name="tasks_section_mcp">OUTILS MCP</string>
-    <string name="tasks_section_delivery">DESTINATION</string>
-    <string name="tasks_delivery_new_thread">Nouveau fil par exécution</string>
-    <string name="tasks_delivery_single_thread">Réutiliser un seul fil</string>
-    <string name="tasks_delivery_single_hint">Ajoute chaque exécution au même fil récurrent pour garder l\'historique propre.</string>
+    <string name="tasks_section_delivery">ENREGISTRER LES RÉSULTATS DANS</string>
+    <string name="tasks_delivery_new_thread">Un nouveau chat par exécution</string>
+    <string name="tasks_delivery_single_thread">Toujours le même chat</string>
+    <string name="tasks_delivery_single_hint">Ajoute chaque résultat au même chat pour garder une liste de chats claire.</string>
     <string name="tasks_delivery_auto_create">Créer automatiquement au 1er lancement</string>
     <string name="tasks_require_charging">En charge uniquement</string>
-    <string name="tasks_require_wifi">Wi-Fi illimité</string>
+    <string name="tasks_require_wifi">Wi-Fi uniquement</string>
     <string name="tasks_schedule_button">Planifier la tâche</string>
 
     <!-- Paramètres -->
     <string name="settings_group_models">MODÈLES ET CONNEXIONS</string>
-    <string name="settings_byok_title">Fournisseurs BYOK</string>
-    <string name="settings_byok_empty">Aucun fournisseur configuré · Touchez pour ajouter</string>
+    <string name="settings_byok_title">Fournisseurs d\'IA</string>
+    <string name="settings_byok_empty">Ajoutez une clé API ou un serveur pour utiliser des modèles cloud</string>
     <string name="settings_byok_configured">%1$d configurés · %2$s</string>
     <string name="settings_mcp_title">Serveurs MCP</string>
-    <string name="settings_mcp_subtitle">%1$d actifs · Intégrés et distants HTTP/SSE</string>
-    <string name="settings_local_models_title">Modèles locaux sur l\'appareil</string>
+    <string name="settings_mcp_subtitle">%1$d actifs · Outils supplémentaires pour l\'IA</string>
+    <string name="settings_local_models_title">Modèles sur l\'appareil</string>
     <string name="settings_local_models_subtitle">%1$s / %2$s Go de RAM libres · %3$d installés</string>
     <string name="settings_system_prompt_title">Prompt système par défaut</string>
     <string name="settings_system_prompt_subtitle">Personnaliser les instructions de l\'assistant</string>
 
-    <string name="settings_group_appearance">APPARENCE ET ROUTAGE</string>
+    <string name="settings_group_appearance">APPARENCE ET CHAT</string>
     <string name="settings_theme_title">Thème</string>
     <string name="settings_theme_system">Système</string>
     <string name="settings_theme_light">Clair</string>
     <string name="settings_theme_dark">Sombre</string>
     <string name="settings_dynamic_color_title">Couleurs dynamiques (Material You)</string>
-    <string name="settings_dynamic_color_subtitle">Désactivé par défaut pour préserver la palette Alabaster &amp; Glacier</string>
+    <string name="settings_dynamic_color_subtitle">Utilise les couleurs de votre fond d\'écran au lieu de celles de l\'application</string>
     <string name="settings_prose_scale_title">Taille du texte du chat</string>
     <string name="settings_context_cap_title">Limite de contexte par chat</string>
-    <string name="settings_context_cap_subtitle">Tronque automatiquement les tours les plus anciens au-delà de cette limite</string>
+    <string name="settings_context_cap_subtitle">Dans les longs chats, l\'IA ne voit plus les messages les plus anciens. Rien n\'est supprimé.</string>
     <string name="settings_simulate_offline_title">Simuler le mode hors ligne</string>
-    <string name="settings_offline_online_sub">Appareil en ligne · Activer pour tester le mode local</string>
-    <string name="settings_offline_offline_sub">Le réseau de l\'appareil est actuellement hors ligne</string>
+    <string name="settings_offline_online_sub">Vous êtes en ligne · Activez pour n\'utiliser que les modèles de l\'appareil</string>
+    <string name="settings_offline_offline_sub">Votre appareil est actuellement hors ligne</string>
 
     <string name="settings_group_privacy">CONFIDENTIALITÉ ET DONNÉES</string>
     <string name="settings_export_title">Exporter chats et tâches</string>
     <string name="settings_export_subtitle">Exporte conversations et tâches locales en JSON (sans clés API)</string>
-    <string name="settings_autobackup_title">Sauvegardes locales auto (.zip)</string>
-    <string name="settings_autobackup_empty_sub">Choisissez un dossier via Android SAF pour des archives .zip quotidiennes</string>
+    <string name="settings_autobackup_title">Sauvegardes locales automatiques (.zip)</string>
+    <string name="settings_autobackup_empty_sub">Choisissez un dossier pour enregistrer une sauvegarde .zip chaque jour</string>
     <string name="settings_autobackup_folder_sub">Dossier : %1$s</string>
     <string name="settings_autobackup_folder_last_sub">Dossier : %1$s · Dernière : %2$s</string>
     <string name="settings_autobackup_choose_folder">Choisir un dossier</string>
     <string name="settings_autobackup_change_folder">Changer de dossier</string>
     <string name="settings_autobackup_now">Sauvegarder</string>
-    <string name="settings_autobackup_keep_n">Garder %1$d</string>
-    <string name="settings_quarantine_title">Entrées corrompues isolées (%1$d)</string>
-    <string name="settings_quarantine_subtitle">Les lignes JSON invalides ont été mises en quarantaine · Touchez pour vider</string>
+    <string name="settings_autobackup_keep_n">Garder les %1$d derniers</string>
+    <string name="settings_quarantine_title">Entrées illisibles (%1$d)</string>
+    <string name="settings_quarantine_subtitle">Des données enregistrées étaient endommagées et ont été ignorées pour que l\'application continue de fonctionner · Touchez pour vider</string>
     <string name="settings_clear_cache_title">Vider le cache</string>
-    <string name="settings_clear_cache_subtitle">Supprime les exports temporaires et le cache des pièces jointes</string>
+    <string name="settings_clear_cache_subtitle">Supprime les fichiers temporaires d\'exports et de pièces jointes</string>
     <string name="settings_wipe_title">Effacer toutes les données locales</string>
     <string name="settings_wipe_subtitle">Supprime définitivement chats, images, clés, tâches, préférences et modèles téléchargés</string>
     <string name="settings_wipe_dialog_title">Effacer toutes les données locales ?</string>
@@ -239,7 +234,7 @@
     <string name="mcp_server_unreachable_cached">%1$s est injoignable. Ses derniers outils connus sont utilisés.</string>
     <string name="mcp_server_unreachable_no_tools">%1$s est injoignable. Ses outils ne sont pas disponibles pour le moment.</string>
     <string name="network_redirect_blocked">Le serveur a tenté de rediriger vers %1$s. Rien n’y a été envoyé, afin de protéger vos messages et votre clé. Si vous faites confiance à cette adresse, saisissez-la comme URL du serveur.</string>
-    <string name="settings_footer">Agent Mesh Android · Roboto &amp; JetBrains Mono\nClés chiffrées via DataStore + Tink (Android Keystore)</string>
+    <string name="settings_footer">Agent Mesh pour Android\nVos clés API sont stockées chiffrées sur cet appareil (Android Keystore)</string>
 
     <!-- MCP et Navigateur local -->
     <string name="mcp_sheet_title">Serveurs MCP</string>
@@ -248,31 +243,31 @@
         <item quantity="many">%1$d outils</item>
         <item quantity="other">%1$d outils</item>
     </plurals>
-    <string name="mcp_tap_to_configure">%1$s · Touchez pour configurer</string>
-    <string name="mcp_policy_title">POLITIQUE D\'APPROBATION</string>
-    <string name="mcp_policy_readonly">Lecture</string>
-    <string name="mcp_policy_always_ask">Demander</string>
-    <string name="mcp_policy_full_auto">Auto</string>
-    <string name="mcp_save_policy">Enregistrer la politique</string>
-    <string name="mcp_browser_guardrails_title">GARDE-FOUS DU NAVIGATEUR LOCAL</string>
-    <string name="mcp_browser_step_cap">Limite d\'étapes par tour (%1$d étapes)</string>
-    <string name="mcp_browser_keep_cookies_title">Conserver les cookies à la fermeture</string>
-    <string name="mcp_browser_keep_cookies_sub">Désactivé par défaut : efface cookies et stockage DOM à la fermeture du navigateur</string>
+    <string name="mcp_tap_to_configure">Demande avant : %1$s · Touchez pour modifier</string>
+    <string name="mcp_policy_title">ME DEMANDER AVANT D\'UTILISER UN OUTIL</string>
+    <string name="mcp_policy_readonly">Modifs</string>
+    <string name="mcp_policy_always_ask">Toujours</string>
+    <string name="mcp_policy_full_auto">Jamais</string>
+    <string name="mcp_save_policy">Enregistrer</string>
+    <string name="mcp_browser_guardrails_title">SÉCURITÉ DU NAVIGATEUR LOCAL</string>
+    <string name="mcp_browser_step_cap">Nombre maximal d\'étapes par message : %1$d</string>
+    <string name="mcp_browser_keep_cookies_title">Rester connecté aux sites web</string>
+    <string name="mcp_browser_keep_cookies_sub">Si désactivé, les cookies et données de sites sont supprimés à chaque fermeture du navigateur</string>
     <string name="local_models_recommended_badge">Recommandé pour cet appareil</string>
-    <string name="local_models_cpu_fallback_title">Mode de secours CPU actif</string>
+    <string name="local_models_cpu_fallback_title">Exécution sur CPU (plus lent)</string>
     <string name="local_models_verify_access">Vérifier l\'accès</string>
     <string name="local_models_verifying">Vérification…</string>
     <string name="local_models_open_license">Accepter la licence</string>
     <string name="local_models_hf_token_hint">Acceptez la licence du modèle sur Hugging Face et saisissez un jeton avec \"Read access to contents of all public gated repos you can access\".</string>
 
     <!-- À propos -->
-    <string name="about_tagline">Vos chats, clés API, serveurs MCP et tâches planifiées restent chiffrés sur votre appareil. Sans serveur tiers, sans publicité et sans compte requis.</string>
-    <string name="about_badge_local">Local-First</string>
-    <string name="about_badge_zero_telemetry">Zéro télémétrie</string>
+    <string name="about_tagline">Vos chats, serveurs MCP et tâches planifiées sont stockés sur votre appareil et vos clés API sont chiffrées. Sans serveur du développeur, sans publicité et sans compte.</string>
+    <string name="about_badge_local">Sur votre appareil</string>
+    <string name="about_badge_zero_telemetry">Aucun pistage</string>
     <string name="about_badge_keystore">Android Keystore</string>
     <string name="about_section_tip">SOUTENIR LE DÉVELOPPEUR</string>
     <string name="about_tip_title">Offrir un pourboire</string>
-    <string name="about_tip_subtitle">Pourboires uniques 100 % optionnels via Google Play. Toutes les fonctionnalités sont déjà débloquées.</string>
+    <string name="about_tip_subtitle" formatted="false">Pourboires uniques 100 % optionnels via Google Play. Toutes les fonctionnalités sont déjà débloquées.</string>
     <string name="about_section_legal">MENTIONS LÉGALES ET LICENCES</string>
     <string name="about_privacy_title">Politique de confidentialité</string>
     <string name="about_contact_title">Contact et assistance</string>
@@ -285,9 +280,9 @@
     <string name="browser_pill_action_needed">Action requise · %1$s</string>
     <string name="browser_pill_takeover">Vous avez la main · %1$s</string>
     <string name="browser_pill_browsing">L\'agent navigue · %1$s</string>
-    <string name="browser_domain_approval_title">Autoriser la navigation ?</string>
+    <string name="browser_domain_approval_title">Autoriser l\'agent à ouvrir ce site web ?</string>
     <string name="browser_allow_once">Une fois</string>
-    <string name="browser_allow_session">Session</string>
+    <string name="browser_allow_session">Cette session</string>
     <string name="browser_take_over">Prendre la main</string>
     <string name="browser_resume_agent">Reprendre l\'agent</string>
     <string name="browser_stop_and_close">Arrêter et fermer</string>
@@ -314,12 +309,16 @@
     <string name="image_missing_placeholder">Image indisponible</string>
     <string name="models_filter_image">Image</string>
     <string name="settings_autobackup_include_images_title">Inclure les images générées</string>
-    <string name="settings_autobackup_include_images_sub">Inclure les images générées dans les archives de sauvegarde</string>
+    <string name="settings_autobackup_include_images_sub">Enregistre aussi dans la sauvegarde les images créées dans les chats</string>
     <string name="backup_images_dialog_export_title">Exporter la sauvegarde</string>
     <string name="backup_images_dialog_snapshot_title">Créer une sauvegarde</string>
-    <string name="backup_images_dialog_body">Vous avez %1$d images générées (%2$s). Choisissez de les inclure ou non dans cette sauvegarde.</string>
+    <plurals name="backup_images_dialog_body">
+        <item quantity="one">Vous avez %1$d image générée (%2$s). Choisissez de l\'inclure ou non dans cette sauvegarde.</item>
+        <item quantity="many">Vous avez %1$d images générées (%2$s). Choisissez de les inclure ou non dans cette sauvegarde.</item>
+        <item quantity="other">Vous avez %1$d images générées (%2$s). Choisissez de les inclure ou non dans cette sauvegarde.</item>
+    </plurals>
     <string name="backup_images_dialog_toggle">Inclure les images générées (%1$s)</string>
-    <string name="backup_images_dialog_json_hint">Sans images, seuls le texte léger et les métadonnées des chats sont exportés.</string>
+    <string name="backup_images_dialog_json_hint">Sans images, seuls le texte de vos chats et vos tâches sont exportés.</string>
     <string name="backup_images_dialog_zip_hint">Avec images, une archive ZIP contenant vos chats et les fichiers image est créée.</string>
     <string name="backup_images_dialog_confirm_export">Exporter</string>
     <string name="backup_images_dialog_confirm_backup">Sauvegarder</string>
@@ -331,9 +330,9 @@
     <string name="local_model_error_insufficient_ram">Mémoire insuffisante pour exécuter ce modèle local en toute sécurité (%1$s Go de RAM requis ; %2$s / %3$s Go disponibles). Passez à un modèle plus petit ou au cloud.</string>
     <string name="local_model_error_oom">L\'appareil a manqué de mémoire lors de l\'exécution de ce modèle local. Fermez d\'autres applications ou choisissez un modèle plus petit ou cloud.</string>
     <string name="local_model_error_empty_response">Le modèle local s\'est arrêté sans renvoyer de réponse. Réessayez ou changez de modèle.</string>
-    <string name="local_models_device_memory">Mémoire de l\'appareil</string>
+    <string name="local_models_device_memory">Mémoire (RAM)</string>
     <string name="local_models_ram_available">%1$s / %2$s Go de RAM disponibles</string>
-    <string name="local_models_cpu_fallback_default">L\'accélération GPU/NPU n\'est pas prise en charge ou a échoué ; exécution sur CPU.</string>
+    <string name="local_models_cpu_fallback_default">Le traitement accéléré par la puce graphique (GPU/NPU) n\'est pas disponible sur cet appareil.</string>
     <string name="local_models_gpu_active">Accélération matérielle : GPU actif</string>
     <string name="local_models_section_installed">INSTALLÉS (LITERT-LM)</string>
     <string name="local_models_section_available">DISPONIBLES AU TÉLÉCHARGEMENT</string>
@@ -363,4 +362,368 @@
     <string name="models_meta_offline_ready">Prêt hors ligne · %1$s · %2$s</string>
     <string name="models_unavailable_offline">Indisponible hors ligne</string>
     <string name="models_cd_selected">Sélectionné</string>
+
+    <!-- Shared labels -->
+    <string name="action_edit">Modifier</string>
+    <string name="action_copied">Copié</string>
+    <string name="action_edit_named">Modifier %1$s</string>
+    <string name="action_add_named">Ajouter %1$s</string>
+    <string name="cd_remove_named">Retirer %1$s</string>
+    <string name="cd_expand">Développer</string>
+    <string name="cd_collapse">Réduire</string>
+    <string name="field_display_name">Nom affiché</string>
+    <string name="field_optional">Facultatif</string>
+    <string name="label_models">Modèles : %1$d</string>
+    <string name="label_tokens">Tokens : %1$d</string>
+    <string name="label_images">Images : %1$d</string>
+    <string name="label_mcp_calls">Appels MCP : %1$d</string>
+    <string name="status_success">Réussi</string>
+    <string name="status_error">Erreur</string>
+    <string name="status_failed">Échec</string>
+    <string name="status_denied">Refusé</string>
+    <string name="status_blocked">Bloqué</string>
+    <string name="status_paused">En pause</string>
+    <string name="status_ready">Prêt</string>
+    <string name="status_stopped">Arrêté</string>
+    <string name="status_offline">Hors ligne</string>
+    <string name="status_approval_needed">Approbation requise</string>
+    <string name="status_needs_foreground">Nécessite l\'app ouverte</string>
+    <string name="runtime_local">Local</string>
+    <string name="runtime_local_cpu">Local (CPU)</string>
+    <string name="runtime_on_device">Sur l\'appareil</string>
+
+    <!-- Notices -->
+    <string name="snack_copied">Copié dans le presse-papiers</string>
+    <string name="snack_calendar_enabled">Outil Agenda Android activé</string>
+    <string name="snack_calendar_denied">Accès à l\'agenda refusé. L\'outil Agenda Android reste désactivé.</string>
+    <string name="snack_notifications_disabled">Les notifications sont désactivées. Les résultats des tâches restent enregistrés dans l\'historique.</string>
+    <string name="folder_selected_fallback">Dossier sélectionné</string>
+    <string name="share_response_title">Partager la réponse</string>
+    <string name="snack_signin_browser_failed">Impossible d\'ouvrir le navigateur pour la connexion</string>
+    <string name="snack_provider_ready">%1$s est prêt (%2$s)</string>
+    <string name="provider_manual_setup">Configuration manuelle</string>
+    <string name="snack_provider_removed">Fournisseur supprimé</string>
+    <string name="snack_openrouter_ready">Connecté avec OpenRouter · %1$s</string>
+    <string name="snack_thread_renamed">Discussion renommée</string>
+    <string name="snack_thread_deleted">Discussion supprimée</string>
+    <string name="snack_attached">%1$s joint</string>
+    <string name="snack_folder_restored">Accès au dossier rétabli</string>
+    <string name="snack_folder_attached">Dossier joint : %1$s (%2$s)</string>
+    <string name="snack_folder_needs_tool_model">Dossier joint : %1$s (%2$s). Passez à un modèle compatible avec les outils pour utiliser ses fichiers.</string>
+    <string name="snack_folder_detached">Dossier retiré de la discussion</string>
+    <string name="snack_cloud_offline">Les modèles cloud ne sont pas disponibles hors ligne</string>
+    <string name="snack_active_model">Modèle actif : %1$s (%2$s)</string>
+    <string name="snack_incognito_on">Discussion privée activée. Rien n\'est enregistré.</string>
+    <string name="snack_incognito_off">Discussion privée désactivée</string>
+    <string name="snack_offline_sim_on">Simulation hors ligne activée</string>
+    <string name="snack_offline_sim_off">Simulation hors ligne désactivée</string>
+    <string name="snack_prompt_saved">Prompt système enregistré</string>
+    <string name="snack_context_cap">Limite de contexte par discussion : %1$s</string>
+    <string name="snack_generation_stopped">Génération arrêtée</string>
+    <string name="snack_mcp_connected">%1$s connecté (%2$s)</string>
+    <string name="snack_mcp_removed">Serveur MCP supprimé</string>
+    <string name="snack_download_started">Téléchargement lancé. La progression s\'affiche dans la notification.</string>
+    <string name="download_cancelled">Téléchargement annulé</string>
+    <string name="snack_importing_model">Importation du modèle local…</string>
+    <string name="snack_imported">%1$s importé (%2$s)</string>
+    <string name="snack_task_scheduled">Planifiée : %1$s</string>
+    <string name="snack_task_paused">En pause : %1$s</string>
+    <string name="snack_task_running">En cours en arrière-plan : %1$s</string>
+    <string name="snack_task_updated">Tâche mise à jour : %1$s</string>
+    <string name="snack_task_deleted">Tâche supprimée : %1$s</string>
+    <string name="snack_export_needs_chat">Commencez d\'abord une discussion enregistrée pour l\'exporter en Markdown</string>
+    <string name="export_thread_title">Exporter la discussion (.md)</string>
+    <string name="export_thread_failed">Impossible d\'exporter la discussion</string>
+    <string name="export_backup_title">Exporter la sauvegarde Agent Mesh</string>
+    <string name="export_user">Utilisateur</string>
+    <string name="export_assistant">Assistant</string>
+    <string name="export_model">Modèle</string>
+    <string name="export_date">Exporté le</string>
+    <string name="export_reasoning">Raisonnement</string>
+    <string name="export_image">Image générée</string>
+    <string name="snack_backup_choose_folder">Choisissez d\'abord un dossier de sauvegarde</string>
+    <string name="snack_autobackup_on">Sauvegardes automatiques quotidiennes activées</string>
+    <string name="snack_autobackup_off">Sauvegardes automatiques en pause</string>
+    <string name="snack_autobackup_folder">Dossier de sauvegarde : %1$s</string>
+    <string name="snack_autobackup_keep">Sauvegardes conservées : %1$d</string>
+    <string name="snack_backup_saved">%1$s enregistré</string>
+    <string name="snack_backup_pruned">Anciennes sauvegardes supprimées : %1$d</string>
+    <string name="backup_failed">Échec de la sauvegarde. Choisissez à nouveau le dossier, puis réessayez.</string>
+    <string name="snack_quarantine_cleared">Journal des données endommagées effacé</string>
+    <string name="snack_browser_closed">Navigateur local fermé et session effacée</string>
+    <string name="snack_browser_step_cap">Étapes du navigateur local par réponse : jusqu\'à %1$d</string>
+    <string name="snack_cookies_kept">Les cookies sont conservés à la fermeture du navigateur</string>
+    <string name="snack_cookies_cleared">Les cookies et données de sites sont supprimés à la fermeture du navigateur</string>
+    <string name="snack_cache_cleared">Fichiers temporaires supprimés</string>
+
+    <!-- Chat, code and tables -->
+    <string name="image_file_type">IMAGE</string>
+    <string name="chat_tool_step_limit">Arrêté après avoir atteint la limite de %1$d étapes d\'outils MCP.</string>
+    <string name="code_label">Code</string>
+    <string name="table_label">Tableau · %1$d × %2$d</string>
+
+    <!-- Error buttons and missing provider -->
+    <string name="error_action_connect_provider">Connecter un fournisseur</string>
+    <string name="error_action_manage_local">Gérer les modèles locaux</string>
+    <string name="error_action_configure_mcp">Configurer MCP</string>
+    <string name="no_provider_title">Aucun fournisseur connecté</string>
+    <string name="no_provider_short">Connecter une IA</string>
+    <string name="no_provider_sub">Touchez pour ajouter un fournisseur</string>
+    <string name="setup_required">Configuration requise</string>
+    <string name="chat_error_no_provider">Connectez un fournisseur d\'IA pour commencer. Connectez-vous à OpenRouter en un geste (Claude, Gemini et GPT) ou ajoutez une clé API.</string>
+    <string name="chat_error_provider_not_connected">%1$s n\'est pas encore connecté. Connectez-le maintenant ou changez de modèle.</string>
+    <string name="chat_error_offline">Vous êtes hors ligne. Passez à un modèle sur l\'appareil ou reconnectez-vous pour utiliser les fournisseurs cloud.</string>
+    <string name="chat_error_local_not_installed">Ce modèle n\'est pas encore téléchargé. Téléchargez-le ou importez un fichier .litertlm dans Modèles locaux.</string>
+
+    <!-- Provider setup -->
+    <string name="byok_empty_title">Aucun fournisseur configuré</string>
+    <string name="byok_empty_body">Ajoutez OpenRouter (connexion en un geste), Anthropic, Google Gemini, OpenAI ou votre propre point d\'accès LiteLLM ou Ollama.</string>
+    <string name="byok_add_provider">Ajouter un fournisseur</string>
+    <string name="byok_preset_intro">Choisissez un fournisseur ou connectez votre propre point d\'accès. LiteLLM, Ollama, vLLM, OpenAI et Anthropic sont détectés automatiquement.</string>
+    <string name="byok_configured">Configuré</string>
+    <string name="byok_connected">Connecté</string>
+    <string name="byok_key_saved">Clé enregistrée</string>
+    <string name="byok_detecting">Détection…</string>
+    <string name="preset_openrouter_sub">Connexion en un geste · Claude, Gemini, GPT et DeepSeek</string>
+    <string name="preset_custom_title">Point d\'accès personnalisé</string>
+    <string name="preset_custom_sub">LiteLLM, Ollama, vLLM et proxys Anthropic, détectés automatiquement</string>
+    <string name="preset_anthropic_sub">Claude directement chez Anthropic</string>
+    <string name="preset_gemini_sub">API Gemini · Compatible avec les crédits Google AI Pro</string>
+    <string name="preset_openai_sub">GPT directement chez OpenAI</string>
+    <string name="byok_get_key">Obtenir une clé</string>
+    <string name="byok_signin_openrouter">Se connecter avec OpenRouter</string>
+    <string name="byok_reconnect_openrouter">Se reconnecter à OpenRouter</string>
+    <string name="byok_paste_manually">Ou coller une clé API OpenRouter</string>
+    <string name="byok_endpoint_url">URL du point d\'accès</string>
+    <string name="byok_endpoint_hint">LiteLLM, Ollama, vLLM ou un serveur de votre réseau (ex. : http://192.168.1.10:4000)</string>
+    <string name="byok_base_url">URL de base de l\'API</string>
+    <string name="byok_base_url_hint">Remplace l\'adresse par défaut du fournisseur</string>
+    <string name="byok_reset_url">Rétablir l\'URL par défaut</string>
+    <string name="byok_api_key">Clé API</string>
+    <string name="byok_paste_key">Collez la clé API</string>
+    <string name="byok_keep_key">Laissez vide pour conserver la clé enregistrée</string>
+    <string name="byok_key_optional">Facultatif pour les serveurs locaux</string>
+    <string name="byok_name_example">ex. : Ollama maison</string>
+    <string name="byok_name_hint">Facultatif. Si le champ est vide, le nom du point d\'accès est utilisé.</string>
+    <string name="byok_use_custom_url">Utiliser une URL personnalisée ou un proxy</string>
+    <string name="byok_advanced_section">FORMAT D\'API ET MODÈLE (FACULTATIF)</string>
+    <string name="byok_custom_model">ID de modèle personnalisé</string>
+    <string name="byok_custom_model_example">ex. : %1$s</string>
+    <string name="byok_custom_model_hint">Facultatif. L\'ID du modèle chez le fournisseur ou un alias LiteLLM.</string>
+    <string name="byok_tls_title">Autoriser les certificats autosignés (LAN)</string>
+    <string name="byok_tls_sub">Fait confiance aux serveurs HTTPS autosignés, uniquement sur votre réseau local</string>
+    <string name="byok_http11_title">Forcer HTTP/1.1</string>
+    <string name="byok_http11_sub">Utile si les longues réponses sont coupées via un proxy</string>
+    <string name="byok_advanced_toggle">Avancé : protocole, TLS, HTTP/1.1 ou ID de modèle</string>
+    <string name="byok_loading_models">Connexion et chargement des modèles…</string>
+    <string name="byok_save_refresh">Enregistrer et actualiser les modèles</string>
+    <string name="byok_connect">Connecter et charger les modèles</string>
+    <string name="byok_remove">Supprimer le fournisseur</string>
+    <string name="settings_system_prompt_save">Enregistrer le prompt système</string>
+
+    <!-- MCP server setup -->
+    <string name="mcp_add_server">Ajouter un serveur MCP</string>
+    <string name="mcp_server_url">URL du serveur</string>
+    <string name="mcp_server_url_hint">Streamable HTTP (/mcp) ou SSE (/sse), y compris sur votre réseau local</string>
+    <string name="mcp_token">Jeton Bearer</string>
+    <string name="mcp_paste_token">Collez le jeton</string>
+    <string name="mcp_keep_token">Laissez vide pour conserver le jeton enregistré</string>
+    <string name="mcp_token_hint">Facultatif. Nécessaire seulement si le serveur exige une authentification.</string>
+    <string name="mcp_name_example">ex. : Documents pro</string>
+    <string name="mcp_connecting">Connexion et chargement des outils…</string>
+    <string name="mcp_save_refresh">Enregistrer et actualiser les outils</string>
+    <string name="mcp_connect">Connecter et charger les outils</string>
+    <string name="mcp_remove">Supprimer le serveur MCP</string>
+    <string name="mcp_builtin_time">Heure de l\'appareil</string>
+    <string name="mcp_builtin_files">Fichiers de l\'app</string>
+    <string name="mcp_builtin_fetch">Pages web</string>
+    <string name="mcp_builtin_calendar">Agenda Android</string>
+    <string name="mcp_builtin_browser">Navigateur local</string>
+
+    <!-- Planned tasks: list, editor and run log -->
+    <string name="tasks_empty_title">Aucune tâche planifiée</string>
+    <string name="tasks_empty_body">Laissez votre assistant travailler selon un planning. Créez une tâche ici ou demandez-la dans une discussion.</string>
+    <string name="tasks_edit">Modifier la tâche</string>
+    <string name="tasks_delete">Supprimer la tâche</string>
+    <string name="tasks_name_example">ex. : Résumé du courrier du soir</string>
+    <string name="tasks_select_model">Sélectionner un modèle</string>
+    <string name="tasks_select_model_sub">Touchez pour choisir l\'un de vos modèles</string>
+    <string name="tasks_default_title">Ma tâche</string>
+    <string name="tasks_default_prompt">Utilise les outils sélectionnés et résume les nouveautés.</string>
+    <string name="tasks_save_changes">Enregistrer les modifications</string>
+    <string name="tasks_not_run_yet">Pas encore exécutée</string>
+    <string name="tasks_summary_empty">Aucun résultat pour l\'instant. Touchez Exécuter pour essayer la tâche immédiatement.</string>
+    <string name="task_error_model_missing">Le modèle local %1$s n\'est pas installé sur cet appareil.</string>
+    <string name="task_error_no_provider">Aucun fournisseur connecté pour %1$s.</string>
+    <string name="task_no_output">La tâche s\'est terminée sans résultat.</string>
+
+    <!-- Schedule picker and summaries -->
+    <string name="schedule_once">Une fois</string>
+    <string name="schedule_hourly">Horaire</string>
+    <string name="schedule_daily">Quotidien</string>
+    <string name="schedule_weekly">Hebdomadaire</string>
+    <string name="schedule_monthly">Mensuel</string>
+    <string name="schedule_manual">Manuel</string>
+    <string name="schedule_weekdays">En semaine</string>
+    <string name="schedule_weekends">Le week-end</string>
+    <string name="schedule_every_hour">Toutes les heures</string>
+    <string name="schedule_every_day">Tous les jours</string>
+    <string name="schedule_every_week">Toutes les semaines</string>
+    <string name="schedule_every_month">Tous les mois</string>
+    <string name="schedule_day_number">le %1$d</string>
+    <string name="schedule_until">jusqu\'au %1$s</string>
+    <string name="schedule_manual_next">S\'exécute uniquement quand vous la lancez</string>
+    <string name="schedule_in_past">La date et l\'heure choisies sont déjà passées</string>
+    <string name="schedule_no_upcoming">Aucune exécution à venir (date de fin dépassée)</string>
+    <string name="schedule_next_run">Prochaine exécution : %1$s</string>
+    <string name="schedule_today">Aujourd\'hui</string>
+    <string name="schedule_tomorrow">Demain</string>
+    <string name="schedule_time">Heure</string>
+    <string name="schedule_first_time">Première heure</string>
+    <string name="schedule_run_date">Date</string>
+    <string name="schedule_start_date">Date de début</string>
+    <string name="schedule_end_date">Date de fin</string>
+    <string name="schedule_end_never">Jamais</string>
+    <string name="schedule_clear_end_date">Effacer la date de fin</string>
+    <string name="schedule_repeat">Répéter</string>
+    <string name="schedule_day_of_month">Jour du mois</string>
+    <string name="schedule_last_day">Dernier jour</string>
+    <string name="schedule_short_months">Les mois plus courts, la tâche s\'exécute le dernier jour.</string>
+    <string name="schedule_select_time">Choisir l\'heure</string>
+    <string name="schedule_set_time">Définir l\'heure</string>
+    <string name="schedule_cd_clock">Passer à l\'horloge</string>
+    <string name="schedule_cd_keyboard">Passer au clavier</string>
+    <string name="schedule_cd_decrease">%1$s : diminuer</string>
+    <string name="schedule_cd_increase">%1$s : augmenter</string>
+    <string name="schedule_on_days">Jours</string>
+
+    <!-- Local browser -->
+    <string name="browser_cd_minimize">Réduire le navigateur</string>
+    <string name="browser_status_step_limit">Limite d\'étapes atteinte (%1$d)</string>
+    <string name="browser_status_waiting">En attente de votre approbation : %1$s</string>
+    <string name="browser_status_denied">Vous n\'avez pas autorisé %1$s</string>
+    <string name="browser_status_loading">Chargement de %1$s…</string>
+    <string name="browser_status_blocked_link">Lien bloqué : ce n\'est pas une page web sécurisée</string>
+    <string name="browser_status_blocked_redirect">Redirection vers %1$s bloquée, car vous ne l\'avez pas approuvée</string>
+    <string name="browser_status_sensitive_field">L\'agent ne peut pas remplir les champs de mot de passe, de paiement ou de vérification. Prenez le contrôle pour le faire vous-même.</string>
+
+    <!-- Notifications -->
+    <string name="channel_task_results">Résultats des tâches planifiées</string>
+    <string name="channel_task_results_desc">Vous avertit quand une tâche planifiée se termine ou échoue</string>
+    <string name="channel_task_running">Tâches en cours</string>
+    <string name="channel_task_running_desc">Affichée pendant l\'exécution d\'une tâche planifiée</string>
+    <string name="channel_downloads">Téléchargements de modèles</string>
+    <string name="channel_downloads_desc">Affiche la progression des téléchargements de modèles</string>
+    <string name="channel_chat">Réponses en cours</string>
+    <string name="channel_chat_desc">Affichée pendant la rédaction d\'une réponse ou l\'attente de votre approbation</string>
+    <string name="channel_approvals">Approbations d\'outils</string>
+    <string name="channel_approvals_desc">Demande votre accord avant qu\'un outil modifie ou supprime quelque chose en arrière-plan</string>
+    <string name="action_approve">Approuver</string>
+    <string name="action_stop">Arrêter</string>
+    <string name="notif_chip_writing">Rédige</string>
+    <string name="notif_approval_title">Approbation requise · %1$s</string>
+    <string name="notif_approve_destructive">Autoriser un outil à supprimer ou écraser des données ?</string>
+    <string name="notif_approve_tool">Autoriser l\'outil : %1$s</string>
+    <string name="notif_running_tool">Exécution de %1$s…</string>
+    <string name="notif_task_running">Tâche planifiée en cours</string>
+    <string name="notif_task_failed">Échec de la tâche : %1$s</string>
+    <string name="notif_downloading">Téléchargement de %1$s</string>
+    <string name="notif_browser_title">Ouvrez l\'app pour terminer cette tâche</string>
+    <string name="notif_browser_body">%1$s a besoin du navigateur local, qui ne fonctionne que si Agent Mesh est ouvert.</string>
+
+    <!-- Model downloads -->
+    <string name="download_connecting">Connexion…</string>
+    <string name="download_error_not_found">Ce modèle n\'est plus dans la liste.</string>
+    <string name="download_error_no_url">%1$s ne peut pas être téléchargé ici. Importez plutôt un fichier .litertlm.</string>
+    <string name="download_error_token_required">%1$s nécessite un jeton d\'accès %2$s.</string>
+    <string name="download_error_storage">Espace insuffisant (%1$s Go libres). Libérez de l\'espace et réessayez.</string>
+    <string name="download_failed">Échec du téléchargement. Veuillez réessayer.</string>
+    <string name="import_failed">Impossible d\'importer ce fichier de modèle</string>
+    <string name="import_default_name">Modèle importé</string>
+    <string name="model_source_import">Fichier importé</string>
+    <string name="hf_token_missing">Saisissez d\'abord un jeton d\'accès Hugging Face.</string>
+    <string name="hf_token_ok">Jeton vérifié. Vous pouvez télécharger ce modèle.</string>
+    <string name="hf_verify_failed">Impossible de vérifier le jeton : %1$s</string>
+    <string name="hf_error_403_gated">Pas encore d\'accès à ce modèle restreint (HTTP 403). Acceptez la licence du modèle sur %1$s et vérifiez que votre jeton dispose de « Read access to contents of all public gated repos you can access ».</string>
+    <string name="hf_error_403">Hugging Face a refusé l\'accès (HTTP 403). Acceptez la licence du modèle et vérifiez les autorisations de votre jeton.</string>
+    <string name="hf_error_401">Hugging Face n\'a pas accepté votre jeton (HTTP 401). Vérifiez qu\'il commence par hf_ et n\'a pas été révoqué.</string>
+    <string name="hf_error_404">Le fichier du modèle est introuvable sur Hugging Face (HTTP 404).</string>
+    <string name="download_error_http">Échec du téléchargement (HTTP %1$d).</string>
+
+    <!-- Errors -->
+    <string name="error_unexpected">Une erreur s\'est produite. Veuillez réessayer.</string>
+    <string name="error_timeout">Le serveur n\'a pas répondu à temps. Veuillez réessayer.</string>
+    <string name="error_host_not_found">Serveur introuvable. Vérifiez l\'adresse et votre connexion Internet.</string>
+    <string name="error_connection">Impossible de joindre le serveur. Vérifiez votre connexion et que le serveur est actif.</string>
+    <string name="error_insecure">Connexion sécurisée impossible. Le certificat du serveur n\'est pas approuvé.</string>
+    <string name="error_https_required">Le HTTP non chiffré est bloqué pour %1$s. Utilisez HTTPS ou un serveur de votre réseau local.</string>
+    <string name="error_http_401">Échec de l\'authentification (HTTP 401). Reconnectez-vous ou mettez à jour votre clé API.</string>
+    <string name="error_http_403">Accès refusé (HTTP 403). Vérifiez les autorisations de votre clé ou changez de modèle.</string>
+    <string name="error_http_404">Modèle ou adresse introuvable (HTTP 404). Choisissez un autre modèle ou vérifiez l\'URL.</string>
+    <string name="error_http_429">Limite de requêtes ou quota atteint (HTTP 429). Patientez un instant, puis réessayez.</string>
+    <string name="error_http_server">Le fournisseur rencontre un problème de serveur (HTTP %1$d). Réessayez dans un instant.</string>
+    <string name="error_http_other">Échec de la requête (HTTP %1$d).</string>
+    <string name="error_invalid_url">Saisissez une adresse valide, ex. : https://example.com/v1</string>
+    <string name="error_provider_connect">Connexion impossible. Vérifiez l\'adresse et votre clé API.</string>
+    <string name="error_provider_url_missing">Ce fournisseur n\'a pas encore d\'URL. Ajoutez-la dans ses paramètres.</string>
+    <string name="error_anthropic_key">Anthropic nécessite une clé API. Vous pouvez aussi utiliser Claude en vous connectant avec OpenRouter.</string>
+    <string name="error_signin_expired">La connexion a expiré. Veuillez réessayer.</string>
+    <string name="error_signin_failed">Échec de la connexion à OpenRouter. Veuillez réessayer.</string>
+    <string name="error_mcp_auth">Le serveur MCP a refusé l\'accès (HTTP %1$d). Vérifiez le jeton Bearer.</string>
+    <string name="error_mcp_server">Le serveur MCP a signalé une erreur : %1$s</string>
+    <string name="error_mcp_connect">Impossible de se connecter au serveur MCP. Vérifiez l\'adresse.</string>
+    <string name="error_mcp_call_timeout">Le serveur n\'a pas répondu à temps. L\'action a peut-être quand même été effectuée : vérifiez avant de réessayer.</string>
+    <string name="error_invalid_response">Le serveur a envoyé une réponse illisible pour l\'app.</string>
+    <string name="error_image_empty">Le modèle n\'a renvoyé aucune image. Essayez de modifier votre prompt.</string>
+    <string name="error_response_empty">Le modèle a renvoyé une réponse vide. Essayez de modifier votre prompt.</string>
+    <string name="error_blocked_safety">Bloqué par la politique de sécurité du fournisseur (%1$s).</string>
+    <string name="error_image_failed">L\'image n\'a pas pu être créée (%1$s).</string>
+    <string name="error_image_too_large">L\'image est trop volumineuse.</string>
+    <string name="error_attach_image">Impossible de joindre cette image</string>
+    <string name="error_attach_file">Impossible de lire ce fichier</string>
+    <string name="error_folder_access">Impossible d\'accéder au dossier sélectionné</string>
+    <string name="local_model_error_load">Impossible de charger le modèle local : %1$s</string>
+    <string name="local_model_error_run">Le modèle local s\'est arrêté sur une erreur : %1$s</string>
+
+    <!-- About: tips and licenses -->
+    <string name="tip_coffee_title">Un café</string>
+    <string name="tip_coffee_sub">Offrez un café au développeur</string>
+    <string name="tip_lunch_title">Un déjeuner</string>
+    <string name="tip_lunch_sub">De quoi alimenter une soirée d\'améliorations</string>
+    <string name="tip_supporter_title">Super soutien</string>
+    <string name="tip_supporter_sub">Gardez Agent Mesh privé et sans publicité</string>
+    <string name="tip_badge_popular">Populaire</string>
+    <string name="tip_store_unavailable">Google Play n\'est pas disponible. Connectez-vous à Google Play pour laisser un pourboire.</string>
+    <string name="tip_not_available_yet">Les pourboires ne sont pas disponibles pour le moment. Réessayez plus tard.</string>
+    <string name="tip_offline">Vous êtes hors ligne. Reconnectez-vous pour charger les prix.</string>
+    <string name="tip_finishing_previous">Votre pourboire précédent est en cours de finalisation. Réessayez dans un instant.</string>
+    <string name="tip_failed">Le paiement n\'a pas abouti. Veuillez réessayer.</string>
+    <string name="tip_pending">Google Play confirme encore votre pourboire. Merci !</string>
+    <string name="tip_thank_you">Merci ! Votre soutien permet à Agent Mesh de rester privé et sans publicité.</string>
+    <string name="licenses_intro">Agent Mesh s\'appuie sur ces bibliothèques et polices open source.</string>
+    <string name="licenses_search">Rechercher une bibliothèque ou une licence…</string>
+    <string name="licenses_website">Site web du projet</string>
+
+    <!-- Repeat intervals -->
+    <plurals name="schedule_every_hours">
+        <item quantity="one">Toutes les %1$d heure</item>
+        <item quantity="many">Toutes les %1$d heures</item>
+        <item quantity="other">Toutes les %1$d heures</item>
+    </plurals>
+    <plurals name="schedule_every_days">
+        <item quantity="one">Tous les %1$d jour</item>
+        <item quantity="many">Tous les %1$d jours</item>
+        <item quantity="other">Tous les %1$d jours</item>
+    </plurals>
+    <plurals name="schedule_every_weeks">
+        <item quantity="one">Toutes les %1$d semaine</item>
+        <item quantity="many">Toutes les %1$d semaines</item>
+        <item quantity="other">Toutes les %1$d semaines</item>
+    </plurals>
+    <plurals name="schedule_every_months">
+        <item quantity="one">Tous les %1$d mois</item>
+        <item quantity="many">Tous les %1$d mois</item>
+        <item quantity="other">Tous les %1$d mois</item>
+    </plurals>
+    <string name="default_system_prompt">Tu es Agent Mesh, un assistant IA concis et précis sur Android. Mets en forme tes réponses avec GitHub Flavored Markdown quand c\'est utile.</string>
 </resources>

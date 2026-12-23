@@ -10,7 +10,6 @@
     <string name="action_back">返回</string>
     <string name="action_retry">重试</string>
     <string name="action_copy">复制</string>
-    <string name="action_share">分享</string>
     <string name="action_refresh">刷新</string>
     <string name="action_add">添加</string>
     <string name="action_deny">拒绝</string>
@@ -29,7 +28,7 @@
     <string name="cd_new_chat">新建对话</string>
 
     <!-- 历史抽屉 -->
-    <string name="drawer_tagline">BYOK · 本地 · MCP</string>
+    <string name="drawer_tagline">自有密钥 · 本地 · MCP</string>
     <string name="drawer_active_tasks">%1$d 个启用</string>
     <string name="drawer_search_placeholder">搜索对话和消息…</string>
     <string name="drawer_pinned">已置顶</string>
@@ -50,7 +49,7 @@
     </plurals>
 
     <!-- 空对话与引导 -->
-    <string name="empty_tagline">隐私优先的 BYOK 与端侧本地 AI，内置原生 MCP 工具与后台任务。</string>
+    <string name="empty_tagline">注重隐私的 AI：使用您自己的 API 密钥，或直接在设备上运行模型，支持 MCP 工具与后台任务。</string>
     <string name="empty_incognito_badge">无痕模式 · 不会保存到历史记录</string>
     <string name="starter_github_label">通过 MCP 检查 GitHub PR</string>
     <string name="starter_github_prompt">检查我未合并的 GitHub Pull Request 并总结失败的检查项。</string>
@@ -67,15 +66,15 @@
     <string name="cd_attach">添加图片或文件</string>
     <string name="cd_send">发送消息</string>
     <string name="cd_stop_generation">停止生成</string>
-    <string name="context_budget_warning">上下文已使用 %1$d%%（约 %2$dk / %3$dk tokens）· 如回复截断请新建对话</string>
+    <string name="context_budget_warning">上下文已使用 %1$d%%（约 %2$dk / %3$dk tokens）· 如果回复被截断，请新建对话</string>
 
     <!-- 附件弹窗 -->
     <string name="attach_title">添加到消息</string>
-    <string name="attach_subtitle">图片会在本地压缩缩放；PDF 和文本文件会在发送前于设备端本地提取内容。</string>
+    <string name="attach_subtitle">发送前会在您的设备上缩小图片，并读取 PDF 和文件中的文本。</string>
     <string name="attach_photos_title">相册图片</string>
-    <string name="attach_photos_subtitle">通过 Android 系统照片选择器选取 JPEG、PNG 或 WebP</string>
+    <string name="attach_photos_subtitle">从相册选择 JPEG、PNG 或 WebP</string>
     <string name="attach_camera_title">拍照</string>
-    <string name="attach_camera_subtitle">使用相机拍摄供视觉模型分析</string>
+    <string name="attach_camera_subtitle">适用于能理解图片的模型</string>
     <string name="attach_doc_title">文档或代码文件</string>
     <string name="attach_doc_subtitle">PDF、TXT、Markdown、CSV、JSON、Kotlin、Python…</string>
     <string name="attach_folder_title">添加文件夹</string>
@@ -85,15 +84,15 @@
 
     <!-- 已关联文件夹 -->
     <string name="folder_trust_title">信任此文件夹？</string>
-    <string name="folder_trust_body">信任“%1$s”后，当前对话的模型可以读取、搜索、创建、编辑和删除此文件夹中的文件，并加载其中的 AGENTS.md 说明。写入、编辑和删除操作仍会在对话中请求你的批准。</string>
+    <string name="folder_trust_body">信任“%1$s”后，当前对话的模型可以读取、搜索、创建、编辑和删除此文件夹中的文件，并加载其中的 AGENTS.md 说明。写入、编辑和删除操作仍会在对话中请求您的批准。</string>
     <string name="folder_trust_readonly_note">以只读模式打开将阻止所有文件修改，并跳过自动加载 AGENTS.md。</string>
     <string name="folder_trust_agents_detected">已检测到 AGENTS.md</string>
     <string name="folder_trust_agents_preview_show">预览 AGENTS.md</string>
     <string name="folder_trust_agents_preview_hide">隐藏预览</string>
-    <string name="folder_trust_model_note">%1$s 不支持实时文件夹工具。关联后可切换为支持工具调用的模型。</string>
+    <string name="folder_trust_model_note">%1$s 无法处理文件夹中的文件。关联后，您可以切换到支持此功能的模型。</string>
     <string name="folder_trust_confirm">信任文件夹</string>
     <string name="folder_trust_readonly">以只读模式打开</string>
-    <string name="folder_badge_rw">读写</string>
+    <string name="folder_badge_rw">可编辑</string>
     <string name="folder_badge_ro">只读</string>
     <string name="folder_badge_reconnect">重新连接</string>
     <string name="folder_badge_agents_md">AGENTS.md</string>
@@ -108,14 +107,14 @@
     <string name="folder_inspector_reconnect">重新连接文件夹</string>
     <string name="folder_inspector_access_section">访问模式</string>
     <string name="folder_inspector_mode_rw">读写</string>
-    <string name="folder_inspector_mode_rw_sub">读取自动执行 · 写入需你批准</string>
+    <string name="folder_inspector_mode_rw_sub">读取自动执行 · 写入需您批准</string>
     <string name="folder_inspector_mode_ro">只读</string>
     <string name="folder_inspector_mode_ro_sub">仅查看与搜索 · 禁止修改</string>
     <string name="folder_inspector_agents_title">使用 AGENTS.md 说明</string>
-    <string name="folder_inspector_agents_found">在文件夹根目录找到 · 已加载到对话上下文</string>
-    <string name="folder_inspector_agents_missing">文件夹根目录未找到 AGENTS.md</string>
+    <string name="folder_inspector_agents_found">已在文件夹中找到 · AI 会在此对话中遵循</string>
+    <string name="folder_inspector_agents_missing">此文件夹中没有 AGENTS.md</string>
     <string name="folder_inspector_agents_requires_trust">切换为读写模式以信任并加载 AGENTS.md</string>
-    <string name="folder_inspector_guardrail_note">读取和搜索会自动执行。文件写入、编辑和删除在执行前始终会请求你的批准。</string>
+    <string name="folder_inspector_guardrail_note">读取和搜索会自动执行。文件写入、编辑和删除在执行前始终会请求您的批准。</string>
     <string name="folder_inspector_change">更改文件夹</string>
     <string name="folder_inspector_detach">取消关联文件夹</string>
     <plurals name="folder_top_level_items">
@@ -127,105 +126,101 @@
     <string name="chat_generating">正在生成…</string>
     <string name="chat_response_stopped">已停止回复</string>
     <string name="chat_edit_prompt">编辑提示词</string>
-    <string name="chat_edit_message_title">编辑并创建分支</string>
-    <string name="chat_edit_message_subtitle">编辑此提示词将替换当前对话中后续的回复。</string>
+    <string name="chat_edit_message_title">编辑消息</string>
     <string name="chat_save_and_send">保存并发送</string>
     <string name="chat_thinking_active">正在思考…（%1$d 秒）</string>
     <string name="chat_thought_seconds">已思考 %1$d 秒</string>
-    <string name="chat_tool_approval_title">允许执行工具？</string>
-    <string name="chat_tool_approval_destructive">允许执行高风险操作？</string>
+    <string name="chat_tool_approval_title">允许运行此工具？</string>
+    <string name="chat_tool_approval_destructive">允许此操作？它可能会删除或覆盖数据。</string>
     <string name="chat_approve_once">仅允许一次</string>
     <string name="chat_always_allow_thread">本对话始终允许</string>
-    <string name="chat_tool_args">参数</string>
+    <string name="chat_tool_args">输入</string>
     <string name="chat_tool_output">输出</string>
-    <string name="cd_edit_branch">编辑消息并创建分支</string>
+    <string name="chat_edit_message_subtitle">此消息之后的所有消息都将被删除，并重新生成回复。</string>
+    <string name="cd_edit_branch">编辑消息</string>
     <string name="cd_regenerate">重新生成回复</string>
     <string name="cd_export_markdown">导出对话为 Markdown</string>
     <string name="code_fullscreen_expand">全屏查看代码</string>
 
     <!-- 模型选择器 -->
-    <string name="models_sheet_title">模型与运行时</string>
+    <string name="models_sheet_title">选择模型</string>
     <string name="models_offline_mode">离线模式</string>
     <string name="models_cloud_count">%1$d 个云端</string>
     <string name="models_extended_thinking">深度思考</string>
     <string name="models_mcp_tools">MCP 工具</string>
     <string name="models_search_placeholder">搜索所有模型（如 claude、gemini、gpt、qwen）…</string>
-    <string name="models_section_local">端侧运行（本地）</string>
-    <string name="models_section_cloud">云端（BYOK · %1$d）</string>
+    <string name="models_section_local">在设备上运行（本地）</string>
+    <string name="runtime_byok">云端</string>
+    <string name="models_section_cloud">云端（自有 API 密钥 · %1$d）</string>
     <string name="models_no_results">未找到匹配的模型</string>
-    <string name="models_manage_providers">管理提供商与本地模型</string>
 
     <!-- 定时任务 -->
-    <string name="tasks_header_workmanager">Android WorkManager · %1$d 个启用</string>
-    <string name="tasks_tap_for_log">点击卡片查看运行日志</string>
-    <string name="tasks_single_thread_badge">单对话复用</string>
+    <string name="tasks_single_thread_badge">同一对话</string>
     <string name="tasks_last_run">上次运行：%1$s</string>
     <string name="tasks_run_now">立即运行</string>
     <string name="tasks_running">运行中…</string>
     <string name="tasks_new_task">新建任务</string>
     <string name="tasks_run_log_title">运行日志</string>
-    <string name="tasks_duration">耗时</string>
-    <string name="tasks_tokens">Token 数</string>
-    <string name="tasks_tool_trace">MCP 工具调用轨迹</string>
-    <string name="tasks_summary_output">结果摘要</string>
+    <string name="tasks_tool_trace">使用的工具</string>
+    <string name="tasks_summary_output">结果</string>
     <string name="tasks_open_full_thread">打开完整对话</string>
     <string name="tasks_create_title">创建定时任务</string>
     <string name="tasks_field_title">任务名称</string>
-    <string name="tasks_field_prompt">独立执行提示词</string>
-    <string name="tasks_field_prompt_placeholder">希望智能体自动完成什么任务？</string>
+    <string name="tasks_field_prompt">指令</string>
+    <string name="tasks_field_prompt_placeholder">每次运行时智能体要做什么？请写明它需要知道的所有信息。</string>
     <string name="tasks_section_cadence">执行频率</string>
     <string name="tasks_section_model">模型</string>
     <string name="tasks_section_mcp">MCP 工具</string>
-    <string name="tasks_section_delivery">结果写入方式</string>
+    <string name="tasks_section_delivery">结果保存到</string>
     <string name="tasks_delivery_new_thread">每次运行新建对话</string>
-    <string name="tasks_delivery_single_thread">复用同一对话</string>
-    <string name="tasks_delivery_single_hint">将每次运行结果追加到同一个周期对话中，保持历史记录整洁。</string>
+    <string name="tasks_delivery_single_thread">始终使用同一对话</string>
+    <string name="tasks_delivery_single_hint">将每次结果添加到同一对话，让对话列表保持整洁。</string>
     <string name="tasks_delivery_auto_create">首次运行时自动创建</string>
     <string name="tasks_require_charging">仅充电时运行</string>
-    <string name="tasks_require_wifi">仅不计流量 Wi-Fi</string>
+    <string name="tasks_require_wifi">仅 Wi-Fi</string>
     <string name="tasks_schedule_button">保存定时任务</string>
 
     <!-- 设置 -->
     <string name="settings_group_models">模型与连接</string>
-    <string name="settings_byok_title">BYOK 提供商</string>
-    <string name="settings_byok_empty">尚未配置提供商 · 点击添加</string>
+    <string name="settings_byok_title">AI 服务商</string>
+    <string name="settings_byok_empty">添加 API 密钥或服务器即可使用云端模型</string>
     <string name="settings_byok_configured">已配置 %1$d 个 · %2$s</string>
     <string name="settings_mcp_title">MCP 服务器</string>
-    <string name="settings_mcp_subtitle">%1$d 个启用 · 内置与远程 Streamable HTTP/SSE</string>
-    <string name="settings_local_models_title">端侧本地模型</string>
+    <string name="settings_mcp_subtitle">%1$d 个启用 · 供 AI 使用的扩展工具</string>
+    <string name="settings_local_models_title">设备上的模型</string>
     <string name="settings_local_models_subtitle">可用内存 %1$s / %2$s GB · 已安装 %3$d 个</string>
     <string name="settings_system_prompt_title">默认系统提示词</string>
     <string name="settings_system_prompt_subtitle">自定义助手的基础指令</string>
 
-    <string name="settings_group_appearance">外观与路由</string>
+    <string name="settings_group_appearance">外观与对话</string>
     <string name="settings_theme_title">主题</string>
     <string name="settings_theme_system">跟随系统</string>
     <string name="settings_theme_light">浅色</string>
     <string name="settings_theme_dark">深色</string>
     <string name="settings_dynamic_color_title">动态取色（Material You）</string>
-    <string name="settings_dynamic_color_subtitle">默认关闭以保留 Alabaster &amp; Glacier 专属配色</string>
+    <string name="settings_dynamic_color_subtitle">使用壁纸颜色代替应用自带配色</string>
     <string name="settings_prose_scale_title">对话正文字号</string>
     <string name="settings_context_cap_title">单对话上下文上限</string>
-    <string name="settings_context_cap_subtitle">历史消息超过此上限时自动裁剪最早轮次</string>
+    <string name="settings_context_cap_subtitle">对话较长时，AI 将不再读取最早的消息，但不会删除任何内容。</string>
     <string name="settings_simulate_offline_title">模拟离线模式</string>
-    <string name="settings_offline_online_sub">设备在线 · 开启后可测试纯本地回退</string>
+    <string name="settings_offline_online_sub">当前在线 · 开启后仅使用设备上的模型</string>
     <string name="settings_offline_offline_sub">设备当前处于离线状态</string>
 
     <string name="settings_group_privacy">隐私与数据</string>
     <string name="settings_export_title">导出对话与任务</string>
     <string name="settings_export_subtitle">将本地对话与任务导出为 JSON（不含 API 密钥）</string>
     <string name="settings_autobackup_title">自动本地备份（.zip）</string>
-    <string name="settings_autobackup_empty_sub">通过 Android SAF 选择文件夹以保存每日滚动 .zip 快照</string>
+    <string name="settings_autobackup_empty_sub">选择一个文件夹，每天保存 .zip 备份</string>
     <string name="settings_autobackup_folder_sub">文件夹：%1$s</string>
     <string name="settings_autobackup_folder_last_sub">文件夹：%1$s · 上次：%2$s</string>
     <string name="settings_autobackup_choose_folder">选择文件夹</string>
     <string name="settings_autobackup_change_folder">更改文件夹</string>
     <string name="settings_autobackup_now">立即备份</string>
-    <string name="settings_autobackup_keep_n">保留 %1$d 份</string>
-    <string name="settings_quarantine_title">已隔离的损坏记录（%1$d 条）</string>
-    <string name="settings_quarantine_subtitle">启动时已安全隔离异常 JSON 记录 · 点击清除日志</string>
+    <string name="settings_autobackup_keep_n">保留最近 %1$d 份</string>
+    <string name="settings_quarantine_title">无法读取的记录（%1$d 条）</string>
+    <string name="settings_quarantine_subtitle">部分已保存的数据已损坏，为保证应用正常运行已跳过 · 点击清除</string>
     <string name="settings_clear_cache_title">清除缓存</string>
-    <string name="settings_clear_cache_subtitle">清理临时导出文件与附件缓存</string>
+    <string name="settings_clear_cache_subtitle">清理导出和附件产生的临时文件</string>
     <string name="settings_wipe_title">清除所有本地数据</string>
     <string name="settings_wipe_subtitle">永久删除所有对话、图片、密钥、任务、偏好设置和已下载的模型</string>
     <string name="settings_wipe_dialog_title">清除所有本地数据？</string>
@@ -235,51 +230,51 @@
     <string name="mcp_server_unreachable_cached">无法连接 %1$s，正在使用其上次已知的工具。</string>
     <string name="mcp_server_unreachable_no_tools">无法连接 %1$s，其工具暂时不可用。</string>
     <string name="network_redirect_blocked">服务器尝试重定向到 %1$s。为保护您的消息和密钥，未向该地址发送任何内容。如果您信任此地址，请将其填写为服务器 URL。</string>
-    <string name="settings_footer">Agent Mesh Android · Roboto &amp; JetBrains Mono\n密钥经由 DataStore + Tink（Android Keystore）加密</string>
+    <string name="settings_footer">Agent Mesh Android 版\n您的 API 密钥已加密保存在此设备上（Android Keystore）</string>
 
     <!-- MCP 与本地浏览器 -->
     <string name="mcp_sheet_title">MCP 服务器</string>
     <plurals name="mcp_tools_count">
         <item quantity="other">%1$d 个工具</item>
     </plurals>
-    <string name="mcp_tap_to_configure">%1$s · 点击配置</string>
-    <string name="mcp_policy_title">工具审批策略</string>
-    <string name="mcp_policy_readonly">仅只读</string>
-    <string name="mcp_policy_always_ask">每次询问</string>
-    <string name="mcp_policy_full_auto">全自动</string>
-    <string name="mcp_save_policy">保存权限策略</string>
-    <string name="mcp_browser_guardrails_title">本地浏览器安全护栏</string>
-    <string name="mcp_browser_step_cap">单轮步数上限（%1$d 步）</string>
-    <string name="mcp_browser_keep_cookies_title">关闭时保留会话 Cookie</string>
-    <string name="mcp_browser_keep_cookies_sub">默认关闭：关闭浏览器面板时自动清理 Cookie 与 DOM 存储</string>
+    <string name="mcp_tap_to_configure">运行前询问：%1$s · 点击更改</string>
+    <string name="mcp_policy_title">运行工具前询问我</string>
+    <string name="mcp_policy_readonly">有更改时</string>
+    <string name="mcp_policy_always_ask">每次</string>
+    <string name="mcp_policy_full_auto">从不</string>
+    <string name="mcp_save_policy">保存</string>
+    <string name="mcp_browser_guardrails_title">本地浏览器安全设置</string>
+    <string name="mcp_browser_step_cap">每条消息的浏览器最大步数：%1$d</string>
+    <string name="mcp_browser_keep_cookies_title">保持网站登录状态</string>
+    <string name="mcp_browser_keep_cookies_sub">关闭此项后，每次关闭浏览器都会删除 Cookie 和网站数据</string>
     <string name="local_models_recommended_badge">最适合本设备</string>
-    <string name="local_models_cpu_fallback_title">已启用 CPU 回退模式</string>
+    <string name="local_models_cpu_fallback_title">正在使用 CPU 运行（较慢）</string>
     <string name="local_models_verify_access">验证访问权限</string>
     <string name="local_models_verifying">正在验证…</string>
     <string name="local_models_open_license">同意许可协议</string>
     <string name="local_models_hf_token_hint">请在 Hugging Face 页面同意该模型许可协议，并输入具备 \"Read access to contents of all public gated repos you can access\" 权限的令牌。</string>
 
     <!-- 关于 -->
-    <string name="about_tagline">您的对话、API 密钥、MCP 服务器和定时任务均在设备本地加密保存。无开发者后端、无广告、无需注册账号。</string>
-    <string name="about_badge_local">本地优先</string>
-    <string name="about_badge_zero_telemetry">零遥测</string>
+    <string name="about_tagline">您的对话、MCP 服务器和定时任务保存在设备上，API 密钥经过加密。无开发者服务器、无广告、无需注册账号。</string>
+    <string name="about_badge_local">保存在设备上</string>
+    <string name="about_badge_zero_telemetry">无跟踪</string>
     <string name="about_badge_keystore">Android Keystore</string>
     <string name="about_section_tip">支持开发者</string>
     <string name="about_tip_title">打赏开发者</string>
-    <string name="about_tip_subtitle">通过 Google Play 提供的 100% 自愿一次性打赏，所有功能均已免费开放。</string>
+    <string name="about_tip_subtitle" formatted="false">通过 Google Play 提供的 100% 自愿一次性打赏，所有功能均已免费开放。</string>
     <string name="about_section_legal">法律信息与许可</string>
     <string name="about_privacy_title">隐私政策</string>
     <string name="about_contact_title">联系与支持</string>
     <string name="about_licenses_title">开源许可证</string>
     <string name="about_licenses_subtitle">包含 %1$d 个开源库与内置字体（Apache 2.0、BSD-2、SIL OFL）</string>
-    <string name="about_model_licenses_title">端侧模型许可证</string>
+    <string name="about_model_licenses_title">设备端模型许可证</string>
     <string name="about_model_licenses_body">可选下载的 .litertlm 模型权重受各自上游协议约束（Qwen 2.5：Apache-2.0；Gemma 3：Gemma 使用条款；Llama 3.2：Llama 社区许可）。</string>
 
     <!-- 本地浏览器 (mcp://device.browser) -->
     <string name="browser_pill_action_needed">需要操作 · %1$s</string>
     <string name="browser_pill_takeover">已由您接管 · %1$s</string>
     <string name="browser_pill_browsing">智能体正在浏览 · %1$s</string>
-    <string name="browser_domain_approval_title">允许浏览器访问？</string>
+    <string name="browser_domain_approval_title">允许智能体打开此网站？</string>
     <string name="browser_allow_once">仅一次</string>
     <string name="browser_allow_session">本次会话</string>
     <string name="browser_take_over">接管控制</string>
@@ -308,12 +303,14 @@
     <string name="image_missing_placeholder">图像不可用</string>
     <string name="models_filter_image">图像</string>
     <string name="settings_autobackup_include_images_title">包含生成的图像</string>
-    <string name="settings_autobackup_include_images_sub">将聊天中生成的图像打包到备份存档中</string>
+    <string name="settings_autobackup_include_images_sub">同时将对话中生成的图像保存到备份</string>
     <string name="backup_images_dialog_export_title">导出备份</string>
-    <string name="backup_images_dialog_snapshot_title">创建备份快照</string>
-    <string name="backup_images_dialog_body">您有 %1$d 张生成的图像（%2$s）。请选择是否将其包含在本次备份中。</string>
+    <string name="backup_images_dialog_snapshot_title">创建备份</string>
+    <plurals name="backup_images_dialog_body">
+        <item quantity="other">您有 %1$d 张生成的图像（%2$s）。请选择是否将其包含在本次备份中。</item>
+    </plurals>
     <string name="backup_images_dialog_toggle">包含生成的图像（%1$s）</string>
-    <string name="backup_images_dialog_json_hint">不包含图像时，仅导出轻量的聊天文本和元数据。</string>
+    <string name="backup_images_dialog_json_hint">不包含图像时，仅导出对话文本和任务。</string>
     <string name="backup_images_dialog_zip_hint">包含图像时，将创建包含聊天记录和图像文件的 ZIP 压缩包。</string>
     <string name="backup_images_dialog_confirm_export">导出</string>
     <string name="backup_images_dialog_confirm_backup">立即备份</string>
@@ -325,9 +322,9 @@
     <string name="local_model_error_insufficient_ram">设备内存不足，无法安全运行此本地模型（需要 %1$s GB 内存；当前可用 %2$s / %3$s GB）。请切换到更小的模型或云端服务商。</string>
     <string name="local_model_error_oom">运行此本地模型时设备内存耗尽。请关闭其他应用，或切换到更小的模型或云端服务商。</string>
     <string name="local_model_error_empty_response">本地模型已停止且未返回内容。请重试或切换其他模型。</string>
-    <string name="local_models_device_memory">设备内存</string>
+    <string name="local_models_device_memory">内存 (RAM)</string>
     <string name="local_models_ram_available">可用 %1$s / %2$s GB 内存</string>
-    <string name="local_models_cpu_fallback_default">此设备不支持 GPU/NPU 加速或初始化失败；当前使用 CPU 运行。</string>
+    <string name="local_models_cpu_fallback_default">此设备无法使用图形芯片（GPU/NPU）进行更快的处理。</string>
     <string name="local_models_gpu_active">硬件加速：GPU 已启用</string>
     <string name="local_models_section_installed">已安装 (LITERT-LM)</string>
     <string name="local_models_section_available">可下载模型</string>
@@ -357,4 +354,360 @@
     <string name="models_meta_offline_ready">离线就绪 · %1$s · %2$s</string>
     <string name="models_unavailable_offline">离线不可用</string>
     <string name="models_cd_selected">已选择</string>
+
+    <!-- Shared labels -->
+    <string name="action_edit">编辑</string>
+    <string name="action_copied">已复制</string>
+    <string name="action_edit_named">编辑 %1$s</string>
+    <string name="action_add_named">添加 %1$s</string>
+    <string name="cd_remove_named">移除 %1$s</string>
+    <string name="cd_expand">展开</string>
+    <string name="cd_collapse">收起</string>
+    <string name="field_display_name">显示名称</string>
+    <string name="field_optional">可选</string>
+    <string name="label_models">模型：%1$d</string>
+    <string name="label_tokens">令牌：%1$d</string>
+    <string name="label_images">图像：%1$d</string>
+    <string name="label_mcp_calls">MCP 调用：%1$d</string>
+    <string name="status_success">成功</string>
+    <string name="status_error">错误</string>
+    <string name="status_failed">失败</string>
+    <string name="status_denied">已拒绝</string>
+    <string name="status_blocked">已阻止</string>
+    <string name="status_paused">已暂停</string>
+    <string name="status_ready">就绪</string>
+    <string name="status_stopped">已停止</string>
+    <string name="status_offline">离线</string>
+    <string name="status_approval_needed">需要批准</string>
+    <string name="status_needs_foreground">需要打开应用</string>
+    <string name="runtime_local">本地</string>
+    <string name="runtime_local_cpu">本地（CPU）</string>
+    <string name="runtime_on_device">设备端</string>
+
+    <!-- Notices -->
+    <string name="snack_copied">已复制到剪贴板</string>
+    <string name="snack_calendar_enabled">已开启 Android 日历工具</string>
+    <string name="snack_calendar_denied">日历权限被拒绝，Android 日历工具保持关闭。</string>
+    <string name="snack_notifications_disabled">通知已关闭，任务结果仍会保存在聊天记录中。</string>
+    <string name="folder_selected_fallback">所选文件夹</string>
+    <string name="share_response_title">分享回复</string>
+    <string name="snack_signin_browser_failed">无法打开浏览器进行登录</string>
+    <string name="snack_provider_ready">%1$s 已就绪（%2$s）</string>
+    <string name="provider_manual_setup">手动设置</string>
+    <string name="snack_provider_removed">已移除服务商</string>
+    <string name="snack_openrouter_ready">已通过 OpenRouter 登录 · %1$s</string>
+    <string name="snack_thread_renamed">聊天已重命名</string>
+    <string name="snack_thread_deleted">聊天已删除</string>
+    <string name="snack_attached">已附加 %1$s</string>
+    <string name="snack_folder_restored">文件夹访问权限已恢复</string>
+    <string name="snack_folder_attached">已附加文件夹：%1$s（%2$s）</string>
+    <string name="snack_folder_needs_tool_model">已附加文件夹：%1$s（%2$s）。如需处理其中的文件，请切换到支持工具的模型。</string>
+    <string name="snack_folder_detached">已从聊天中移除文件夹</string>
+    <string name="snack_cloud_offline">离线时无法使用云端模型</string>
+    <string name="snack_active_model">当前模型：%1$s（%2$s）</string>
+    <string name="snack_incognito_on">无痕聊天已开启，不会保存任何内容。</string>
+    <string name="snack_incognito_off">无痕聊天已关闭</string>
+    <string name="snack_offline_sim_on">离线模拟已开启</string>
+    <string name="snack_offline_sim_off">离线模拟已关闭</string>
+    <string name="snack_prompt_saved">系统提示词已保存</string>
+    <string name="snack_context_cap">每个聊天的上下文上限：%1$s</string>
+    <string name="snack_generation_stopped">已停止生成</string>
+    <string name="snack_mcp_connected">%1$s 已连接（%2$s）</string>
+    <string name="snack_mcp_removed">已移除 MCP 服务器</string>
+    <string name="snack_download_started">下载已开始，进度会显示在通知中。</string>
+    <string name="download_cancelled">下载已取消</string>
+    <string name="snack_importing_model">正在导入本地模型…</string>
+    <string name="snack_imported">已导入 %1$s（%2$s）</string>
+    <string name="snack_task_scheduled">已安排：%1$s</string>
+    <string name="snack_task_paused">已暂停：%1$s</string>
+    <string name="snack_task_running">正在后台运行：%1$s</string>
+    <string name="snack_task_updated">任务已更新：%1$s</string>
+    <string name="snack_task_deleted">任务已删除：%1$s</string>
+    <string name="snack_export_needs_chat">请先开始一个会保存的聊天，再导出为 Markdown</string>
+    <string name="export_thread_title">导出聊天 (.md)</string>
+    <string name="export_thread_failed">无法导出聊天</string>
+    <string name="export_backup_title">导出 Agent Mesh 备份</string>
+    <string name="export_user">用户</string>
+    <string name="export_assistant">助手</string>
+    <string name="export_model">模型</string>
+    <string name="export_date">导出时间</string>
+    <string name="export_reasoning">推理</string>
+    <string name="export_image">生成的图像</string>
+    <string name="snack_backup_choose_folder">请先选择备份文件夹</string>
+    <string name="snack_autobackup_on">每日自动备份已开启</string>
+    <string name="snack_autobackup_off">自动备份已暂停</string>
+    <string name="snack_autobackup_folder">备份文件夹：%1$s</string>
+    <string name="snack_autobackup_keep">保留的备份数：%1$d</string>
+    <string name="snack_backup_saved">已保存 %1$s</string>
+    <string name="snack_backup_pruned">已删除旧备份：%1$d</string>
+    <string name="backup_failed">备份失败，请重新选择备份文件夹后重试。</string>
+    <string name="snack_quarantine_cleared">已清除损坏记录日志</string>
+    <string name="snack_browser_closed">本地浏览器已关闭，会话已清除</string>
+    <string name="snack_browser_step_cap">每次回复的本地浏览器步骤：最多 %1$d</string>
+    <string name="snack_cookies_kept">关闭浏览器时保留 Cookie</string>
+    <string name="snack_cookies_cleared">关闭浏览器时删除 Cookie 和网站数据</string>
+    <string name="snack_cache_cleared">已删除临时文件</string>
+
+    <!-- Chat, code and tables -->
+    <string name="image_file_type">图像</string>
+    <string name="chat_tool_step_limit">已达到 %1$d 步 MCP 工具上限，已停止。</string>
+    <string name="code_label">代码</string>
+    <string name="table_label">表格 · %1$d × %2$d</string>
+
+    <!-- Error buttons and missing provider -->
+    <string name="error_action_connect_provider">连接服务商</string>
+    <string name="error_action_manage_local">管理本地模型</string>
+    <string name="error_action_configure_mcp">设置 MCP</string>
+    <string name="no_provider_title">未连接服务商</string>
+    <string name="no_provider_short">连接 AI</string>
+    <string name="no_provider_sub">点击添加服务商</string>
+    <string name="setup_required">需要设置</string>
+    <string name="chat_error_no_provider">连接 AI 服务商即可开始聊天。一键登录 OpenRouter（Claude、Gemini 和 GPT），或添加 API 密钥。</string>
+    <string name="chat_error_provider_not_connected">%1$s 尚未连接。请立即连接或切换到其他模型。</string>
+    <string name="chat_error_offline">您已离线。请切换到设备端模型，或重新联网以使用云端服务商。</string>
+    <string name="chat_error_local_not_installed">此设备端模型尚未下载。请在“本地模型”中下载或导入 .litertlm 文件。</string>
+
+    <!-- Provider setup -->
+    <string name="byok_empty_title">尚未设置服务商</string>
+    <string name="byok_empty_body">添加 OpenRouter（一键登录）、Anthropic、Google Gemini、OpenAI，或您自己的 LiteLLM、Ollama 端点。</string>
+    <string name="byok_add_provider">添加服务商</string>
+    <string name="byok_preset_intro">选择服务商或连接您自己的端点。LiteLLM、Ollama、vLLM、OpenAI 和 Anthropic 会自动识别。</string>
+    <string name="byok_configured">已设置</string>
+    <string name="byok_connected">已连接</string>
+    <string name="byok_key_saved">密钥已保存</string>
+    <string name="byok_detecting">正在检测…</string>
+    <string name="preset_openrouter_sub">一键登录 · Claude、Gemini、GPT 和 DeepSeek</string>
+    <string name="preset_custom_title">自定义端点</string>
+    <string name="preset_custom_sub">自动识别 LiteLLM、Ollama、vLLM 和 Anthropic 代理</string>
+    <string name="preset_anthropic_sub">直接使用 Anthropic 的 Claude</string>
+    <string name="preset_gemini_sub">Gemini API · 支持 Google AI Pro 额度</string>
+    <string name="preset_openai_sub">直接使用 OpenAI 的 GPT</string>
+    <string name="byok_get_key">获取密钥</string>
+    <string name="byok_signin_openrouter">使用 OpenRouter 登录</string>
+    <string name="byok_reconnect_openrouter">重新连接 OpenRouter</string>
+    <string name="byok_paste_manually">或粘贴 OpenRouter API 密钥</string>
+    <string name="byok_endpoint_url">端点 URL</string>
+    <string name="byok_endpoint_hint">LiteLLM、Ollama、vLLM 或局域网服务器（例如 http://192.168.1.10:4000）</string>
+    <string name="byok_base_url">API 基础 URL</string>
+    <string name="byok_base_url_hint">替换服务商的默认地址</string>
+    <string name="byok_reset_url">恢复默认 URL</string>
+    <string name="byok_api_key">API 密钥</string>
+    <string name="byok_paste_key">粘贴 API 密钥</string>
+    <string name="byok_keep_key">留空可保留已保存的密钥</string>
+    <string name="byok_key_optional">本地服务器可不填</string>
+    <string name="byok_name_example">例如：家中 Ollama</string>
+    <string name="byok_name_hint">可选。留空则使用端点名称。</string>
+    <string name="byok_use_custom_url">使用自定义 URL 或代理</string>
+    <string name="byok_advanced_section">API 格式和模型（可选）</string>
+    <string name="byok_custom_model">自定义模型 ID</string>
+    <string name="byok_custom_model_example">例如：%1$s</string>
+    <string name="byok_custom_model_hint">可选。服务商的模型 ID 或 LiteLLM 别名。</string>
+    <string name="byok_tls_title">允许自签名证书（局域网）</string>
+    <string name="byok_tls_sub">仅信任本地网络中的自签名 HTTPS 服务器</string>
+    <string name="byok_http11_title">强制使用 HTTP/1.1</string>
+    <string name="byok_http11_sub">使用代理时长回复中断，可尝试开启</string>
+    <string name="byok_advanced_toggle">高级：协议、TLS、HTTP/1.1 或模型 ID</string>
+    <string name="byok_loading_models">正在连接并加载模型…</string>
+    <string name="byok_save_refresh">保存并刷新模型</string>
+    <string name="byok_connect">连接并加载模型</string>
+    <string name="byok_remove">移除服务商</string>
+    <string name="settings_system_prompt_save">保存系统提示词</string>
+
+    <!-- MCP server setup -->
+    <string name="mcp_add_server">添加 MCP 服务器</string>
+    <string name="mcp_server_url">服务器 URL</string>
+    <string name="mcp_server_url_hint">Streamable HTTP (/mcp) 或 SSE (/sse)，也支持局域网</string>
+    <string name="mcp_token">Bearer 令牌</string>
+    <string name="mcp_paste_token">粘贴令牌</string>
+    <string name="mcp_keep_token">留空可保留已保存的令牌</string>
+    <string name="mcp_token_hint">可选。仅在服务器要求登录时需要。</string>
+    <string name="mcp_name_example">例如：工作文档</string>
+    <string name="mcp_connecting">正在连接并加载工具…</string>
+    <string name="mcp_save_refresh">保存并刷新工具</string>
+    <string name="mcp_connect">连接并加载工具</string>
+    <string name="mcp_remove">移除 MCP 服务器</string>
+    <string name="mcp_builtin_time">设备时间</string>
+    <string name="mcp_builtin_files">应用文件</string>
+    <string name="mcp_builtin_fetch">网页</string>
+    <string name="mcp_builtin_calendar">Android 日历</string>
+    <string name="mcp_builtin_browser">本地浏览器</string>
+
+    <!-- Planned tasks: list, editor and run log -->
+    <string name="tasks_empty_title">尚无定时任务</string>
+    <string name="tasks_empty_body">让助手按计划工作。在此创建任务，或在聊天中提出要求。</string>
+    <string name="tasks_edit">编辑任务</string>
+    <string name="tasks_delete">删除任务</string>
+    <string name="tasks_name_example">例如：晚间收件箱摘要</string>
+    <string name="tasks_select_model">选择模型</string>
+    <string name="tasks_select_model_sub">点击选择您的模型</string>
+    <string name="tasks_default_title">我的任务</string>
+    <string name="tasks_default_prompt">使用所选工具，总结有哪些新内容。</string>
+    <string name="tasks_save_changes">保存更改</string>
+    <string name="tasks_not_run_yet">尚未运行</string>
+    <string name="tasks_summary_empty">暂无结果。点击“立即运行”可马上试运行该任务。</string>
+    <string name="task_error_model_missing">此设备未安装本地模型 %1$s。</string>
+    <string name="task_error_no_provider">未找到 %1$s 对应的已连接服务商。</string>
+    <string name="task_no_output">任务已完成，但没有结果。</string>
+
+    <!-- Schedule picker and summaries -->
+    <string name="schedule_once">一次</string>
+    <string name="schedule_hourly">按小时</string>
+    <string name="schedule_daily">每天</string>
+    <string name="schedule_weekly">每周</string>
+    <string name="schedule_monthly">每月</string>
+    <string name="schedule_manual">手动</string>
+    <string name="schedule_weekdays">工作日</string>
+    <string name="schedule_weekends">周末</string>
+    <string name="schedule_every_hour">每小时</string>
+    <string name="schedule_every_day">每天</string>
+    <string name="schedule_every_week">每周</string>
+    <string name="schedule_every_month">每月</string>
+    <string name="schedule_day_number">%1$d 日</string>
+    <string name="schedule_until">至 %1$s</string>
+    <string name="schedule_manual_next">仅在您手动启动时运行</string>
+    <string name="schedule_in_past">所选日期和时间已过</string>
+    <string name="schedule_no_upcoming">没有后续运行（已过结束日期）</string>
+    <string name="schedule_next_run">下次运行：%1$s</string>
+    <string name="schedule_today">今天</string>
+    <string name="schedule_tomorrow">明天</string>
+    <string name="schedule_time">时间</string>
+    <string name="schedule_first_time">开始时间</string>
+    <string name="schedule_run_date">日期</string>
+    <string name="schedule_start_date">开始日期</string>
+    <string name="schedule_end_date">结束日期</string>
+    <string name="schedule_end_never">永不</string>
+    <string name="schedule_clear_end_date">清除结束日期</string>
+    <string name="schedule_repeat">重复</string>
+    <string name="schedule_day_of_month">每月日期</string>
+    <string name="schedule_last_day">最后一天</string>
+    <string name="schedule_short_months">较短的月份将在最后一天运行。</string>
+    <string name="schedule_select_time">选择时间</string>
+    <string name="schedule_set_time">设置时间</string>
+    <string name="schedule_cd_clock">切换到时钟</string>
+    <string name="schedule_cd_keyboard">切换到键盘</string>
+    <string name="schedule_cd_decrease">%1$s：减少</string>
+    <string name="schedule_cd_increase">%1$s：增加</string>
+    <string name="schedule_on_days">日期</string>
+
+    <!-- Local browser -->
+    <string name="browser_cd_minimize">最小化浏览器</string>
+    <string name="browser_status_step_limit">已达到步骤上限（%1$d）</string>
+    <string name="browser_status_waiting">等待您批准：%1$s</string>
+    <string name="browser_status_denied">您未允许 %1$s</string>
+    <string name="browser_status_loading">正在加载 %1$s…</string>
+    <string name="browser_status_blocked_link">已阻止非安全网页链接</string>
+    <string name="browser_status_blocked_redirect">已阻止跳转到您未批准的 %1$s</string>
+    <string name="browser_status_sensitive_field">智能体不能填写密码、付款或验证字段，请接管后自行填写。</string>
+
+    <!-- Notifications -->
+    <string name="channel_task_results">定时任务结果</string>
+    <string name="channel_task_results_desc">在定时任务完成或失败时通知您</string>
+    <string name="channel_task_running">正在运行的任务</string>
+    <string name="channel_task_running_desc">在定时任务运行期间显示</string>
+    <string name="channel_downloads">模型下载</string>
+    <string name="channel_downloads_desc">显示设备端模型的下载进度</string>
+    <string name="channel_chat">正在生成的回复</string>
+    <string name="channel_chat_desc">在生成回复或等待您批准时显示</string>
+    <string name="channel_approvals">工具批准</string>
+    <string name="channel_approvals_desc">应用在后台时，工具更改或删除内容前会先询问您</string>
+    <string name="action_approve">批准</string>
+    <string name="action_stop">停止</string>
+    <string name="notif_chip_writing">生成中</string>
+    <string name="notif_approval_title">需要批准 · %1$s</string>
+    <string name="notif_approve_destructive">允许工具删除或覆盖数据吗？</string>
+    <string name="notif_approve_tool">允许工具：%1$s</string>
+    <string name="notif_running_tool">正在运行 %1$s…</string>
+    <string name="notif_task_running">正在运行定时任务</string>
+    <string name="notif_task_failed">任务失败：%1$s</string>
+    <string name="notif_downloading">正在下载 %1$s</string>
+    <string name="notif_browser_title">打开应用以完成此任务</string>
+    <string name="notif_browser_body">%1$s 需要使用本地浏览器，仅在打开 Agent Mesh 时可用。</string>
+
+    <!-- Model downloads -->
+    <string name="download_connecting">正在连接…</string>
+    <string name="download_error_not_found">该模型已不在列表中。</string>
+    <string name="download_error_no_url">无法在此下载 %1$s，请改为导入 .litertlm 文件。</string>
+    <string name="download_error_token_required">%1$s 需要 %2$s 的访问令牌。</string>
+    <string name="download_error_storage">存储空间不足（剩余 %1$s GB），请清理空间后重试。</string>
+    <string name="download_failed">下载失败，请重试。</string>
+    <string name="import_failed">无法导入此模型文件</string>
+    <string name="import_default_name">已导入的模型</string>
+    <string name="model_source_import">导入的文件</string>
+    <string name="hf_token_missing">请先输入 Hugging Face 访问令牌。</string>
+    <string name="hf_token_ok">令牌已验证，您可以下载此模型。</string>
+    <string name="hf_verify_failed">无法验证令牌：%1$s</string>
+    <string name="hf_error_403_gated">尚无权访问此受限模型 (HTTP 403)。请在 %1$s 接受模型许可，并确认令牌具有“Read access to contents of all public gated repos you can access”权限。</string>
+    <string name="hf_error_403">Hugging Face 拒绝访问 (HTTP 403)。请接受模型许可并检查令牌权限。</string>
+    <string name="hf_error_401">Hugging Face 不接受您的令牌 (HTTP 401)。请确认它以 hf_ 开头且未被撤销。</string>
+    <string name="hf_error_404">在 Hugging Face 上找不到该模型文件 (HTTP 404)。</string>
+    <string name="download_error_http">下载失败 (HTTP %1$d)。</string>
+
+    <!-- Errors -->
+    <string name="error_unexpected">出了点问题，请重试。</string>
+    <string name="error_timeout">服务器未及时响应，请重试。</string>
+    <string name="error_host_not_found">找不到服务器，请检查地址和网络连接。</string>
+    <string name="error_connection">无法连接服务器，请检查网络并确认服务器正在运行。</string>
+    <string name="error_insecure">无法建立安全连接，服务器证书不受信任。</string>
+    <string name="error_https_required">已阻止对 %1$s 的未加密 HTTP 连接。请使用 HTTPS 或局域网服务器。</string>
+    <string name="error_http_401">身份验证失败 (HTTP 401)。请重新登录或更新 API 密钥。</string>
+    <string name="error_http_403">访问被拒绝 (HTTP 403)。请检查密钥权限或切换模型。</string>
+    <string name="error_http_404">找不到模型或地址 (HTTP 404)。请选择其他模型或检查 URL。</string>
+    <string name="error_http_429">已达到速率限制或配额 (HTTP 429)，请稍后重试。</string>
+    <string name="error_http_server">服务商服务器出现问题 (HTTP %1$d)，请稍后重试。</string>
+    <string name="error_http_other">请求失败 (HTTP %1$d)。</string>
+    <string name="error_invalid_url">请输入有效地址，例如 https://example.com/v1</string>
+    <string name="error_provider_connect">无法连接，请检查地址和 API 密钥。</string>
+    <string name="error_provider_url_missing">该服务商尚未设置 URL，请在服务商设置中添加。</string>
+    <string name="error_anthropic_key">Anthropic 需要 API 密钥。您也可以通过登录 OpenRouter 使用 Claude。</string>
+    <string name="error_signin_expired">登录已过期，请重试。</string>
+    <string name="error_signin_failed">OpenRouter 登录失败，请重试。</string>
+    <string name="error_mcp_auth">MCP 服务器拒绝访问 (HTTP %1$d)，请检查 Bearer 令牌。</string>
+    <string name="error_mcp_server">MCP 服务器报告错误：%1$s</string>
+    <string name="error_mcp_connect">无法连接到 MCP 服务器，请检查地址。</string>
+    <string name="error_mcp_call_timeout">服务器未及时响应。操作可能已执行，请先确认再重试。</string>
+    <string name="error_invalid_response">服务器返回了应用无法读取的内容。</string>
+    <string name="error_image_empty">模型未返回图像，请尝试修改提示词。</string>
+    <string name="error_response_empty">模型返回了空回复，请尝试修改提示词。</string>
+    <string name="error_blocked_safety">已被服务商的安全政策阻止（%1$s）。</string>
+    <string name="error_image_failed">无法创建图像（%1$s）。</string>
+    <string name="error_image_too_large">图像过大。</string>
+    <string name="error_attach_image">无法附加此图像</string>
+    <string name="error_attach_file">无法读取此文件</string>
+    <string name="error_folder_access">无法访问所选文件夹</string>
+    <string name="local_model_error_load">无法加载本地模型：%1$s</string>
+    <string name="local_model_error_run">本地模型因错误停止：%1$s</string>
+
+    <!-- About: tips and licenses -->
+    <string name="tip_coffee_title">咖啡打赏</string>
+    <string name="tip_coffee_sub">请开发者喝杯咖啡</string>
+    <string name="tip_lunch_title">午餐打赏</string>
+    <string name="tip_lunch_sub">为一晚的改进工作加油</string>
+    <string name="tip_supporter_title">超级支持者</string>
+    <string name="tip_supporter_sub">让 Agent Mesh 保持私密、无广告</string>
+    <string name="tip_badge_popular">热门</string>
+    <string name="tip_store_unavailable">Google Play 不可用，请登录 Google Play 后再打赏。</string>
+    <string name="tip_not_available_yet">暂时无法打赏，请稍后再试。</string>
+    <string name="tip_offline">您已离线，请重新联网以加载价格。</string>
+    <string name="tip_finishing_previous">正在完成上一次打赏，请稍后再试。</string>
+    <string name="tip_failed">付款未完成，请重试。</string>
+    <string name="tip_pending">Google Play 正在确认您的打赏，谢谢！</string>
+    <string name="tip_thank_you">谢谢！您的支持让 Agent Mesh 保持私密、无广告。</string>
+    <string name="licenses_intro">Agent Mesh 使用了以下开源库和字体。</string>
+    <string name="licenses_search">搜索库或许可证…</string>
+    <string name="licenses_website">项目网站</string>
+
+    <!-- Repeat intervals -->
+    <plurals name="schedule_every_hours">
+        <item quantity="other">每 %1$d 小时</item>
+    </plurals>
+    <plurals name="schedule_every_days">
+        <item quantity="other">每 %1$d 天</item>
+    </plurals>
+    <plurals name="schedule_every_weeks">
+        <item quantity="other">每 %1$d 周</item>
+    </plurals>
+    <plurals name="schedule_every_months">
+        <item quantity="other">每 %1$d 个月</item>
+    </plurals>
+    <string name="default_system_prompt">你是 Agent Mesh，一款运行在 Android 上的简洁、准确的 AI 助手。在有帮助时，请使用 GitHub Flavored Markdown 清晰地排版回答。</string>
 </resources>

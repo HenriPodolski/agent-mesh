@@ -33,11 +33,12 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -49,6 +50,7 @@ import com.webjected.agentmesh.data.images.ImageAspectRatio
 import com.webjected.agentmesh.data.images.PersistedGeneratedImage
 import com.webjected.agentmesh.data.mcp.LocalMcpToolProvider
 import com.webjected.agentmesh.data.mcp.ToolApprovalDecision
+import com.webjected.agentmesh.data.text.AppText
 import com.webjected.agentmesh.data.worker.TaskScheduleSpec
 import com.webjected.agentmesh.data.workspace.FolderAccessMode
 import com.webjected.agentmesh.data.workspace.WorkspacePathPolicy
@@ -89,6 +91,8 @@ fun AgentMeshApp(
     viewModel: AppViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val localeTags = LocalConfiguration.current.locales.toLanguageTags()
+    LaunchedEffect(localeTags) { viewModel.onLocaleChanged(localeTags) }
     val snackbarHostState = remember { SnackbarHostState() }
     val context = LocalContext.current
     @Suppress("DEPRECATION")
@@ -135,9 +139,9 @@ fun AgentMeshApp(
     ) { granted ->
         if (granted) {
             viewModel.setMcpServerEnabled(LocalMcpToolProvider.SERVER_CALENDAR, true)
-            viewModel.emitSnackbar("Android Calendar MCP tool enabled")
+            viewModel.emitSnackbar(AppText.get(R.string.snack_calendar_enabled))
         } else {
-            viewModel.emitSnackbar("Calendar permission denied — Android Calendar tool remains off")
+            viewModel.emitSnackbar(AppText.get(R.string.snack_calendar_denied))
         }
     }
 
@@ -145,7 +149,7 @@ fun AgentMeshApp(
         contract = ActivityResultContracts.RequestPermission(),
     ) { granted ->
         if (!granted) {
-            viewModel.emitSnackbar("Notifications disabled — task results still save to History Drawer")
+            viewModel.emitSnackbar(AppText.get(R.string.snack_notifications_disabled))
         }
     }
 
@@ -167,8 +171,8 @@ fun AgentMeshApp(
             }
             val label = uri.lastPathSegment
                 ?.substringAfterLast(':')
-                ?.ifBlank { "Selected Folder" }
-                ?: "Selected Folder"
+                ?.ifBlank { AppText.get(R.string.folder_selected_fallback) }
+                ?: AppText.get(R.string.folder_selected_fallback)
             viewModel.setAutoBackupFolder(uri.toString(), label)
         }
     }
@@ -201,7 +205,7 @@ fun AgentMeshApp(
                         putExtra(Intent.EXTRA_SUBJECT, event.subject)
                         putExtra(Intent.EXTRA_TEXT, event.text)
                     }
-                    context.startActivity(Intent.createChooser(intent, "Share response"))
+                    context.startActivity(Intent.createChooser(intent, AppText.get(R.string.share_response_title)))
                 }
                 is AppUiEvent.ShareFile -> {
                     val intent = Intent(Intent.ACTION_SEND).apply {
@@ -215,7 +219,7 @@ fun AgentMeshApp(
                     runCatching {
                         context.startActivity(Intent(Intent.ACTION_VIEW, event.url.toUri()))
                     }.onFailure {
-                        snackbarHostState.showSnackbar("Could not open browser for sign-in")
+                        snackbarHostState.showSnackbar(AppText.get(R.string.snack_signin_browser_failed))
                     }
                 }
             }
@@ -285,7 +289,7 @@ fun AgentMeshApp(
         onToggleThinkingAccordion = viewModel::toggleThinkingAccordion,
         onCopyText = { text ->
             clipboard.setText(AnnotatedString(text))
-            viewModel.emitSnackbar("Copied to clipboard")
+            viewModel.emitSnackbar(AppText.get(R.string.snack_copied))
         },
         onRegenerateLast = viewModel::regenerateLastResponse,
         onShareText = viewModel::shareText,

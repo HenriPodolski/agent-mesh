@@ -118,6 +118,7 @@ fun SettingsScreen(
     onThemeModeChange: (ThemeMode) -> Unit,
     onToggleDynamicColor: () -> Unit,
     onProseFontScaleChange: (Float) -> Unit,
+    modifier: Modifier = Modifier,
     onContextTokenCapChange: (Int) -> Unit = {},
     onToggleOfflineMode: () -> Unit,
     onConnectAndSaveProvider: (
@@ -167,7 +168,6 @@ fun SettingsScreen(
     onClearCache: () -> Unit = {},
     onWipeAllData: () -> Unit = {},
     onShowMessage: (String) -> Unit,
-    modifier: Modifier = Modifier,
 ) {
     var activeSheet by remember { mutableStateOf<SettingsSheetType?>(null) }
     var showWipeConfirm by remember { mutableStateOf(false) }
@@ -767,7 +767,7 @@ private fun ByokConfiguredListView(
         modifier = Modifier.fillMaxWidth(),
     ) {
         Text(
-            text = "BYOK Providers",
+            text = stringResource(R.string.settings_byok_title),
             style = MaterialTheme.typography.titleLarge,
             color = MaterialTheme.colorScheme.onSurface,
         )
@@ -778,7 +778,7 @@ private fun ByokConfiguredListView(
         ) {
             Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(16.dp))
             Spacer(modifier = Modifier.width(4.dp))
-            Text("Add", style = MaterialTheme.typography.labelMedium)
+            Text(stringResource(R.string.action_add), style = MaterialTheme.typography.labelMedium)
         }
     }
 
@@ -797,12 +797,12 @@ private fun ByokConfiguredListView(
                     .padding(horizontal = 20.dp, vertical = 24.dp),
             ) {
                 Text(
-                    text = "No providers set up yet",
+                    text = stringResource(R.string.byok_empty_title),
                     style = MaterialTheme.typography.titleSmall,
                     color = MaterialTheme.colorScheme.onSurface,
                 )
                 Text(
-                    text = "Add OpenRouter (1-tap login), Anthropic, Google Gemini, OpenAI, or any custom LiteLLM / Ollama endpoint.",
+                    text = stringResource(R.string.byok_empty_body),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center,
@@ -813,7 +813,7 @@ private fun ByokConfiguredListView(
                 ) {
                     Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(modifier = Modifier.width(6.dp))
-                    Text("Add Provider")
+                    Text(stringResource(R.string.byok_add_provider))
                 }
             }
         }
@@ -876,7 +876,7 @@ private fun ByokConfiguredListView(
                                 color = extended.successContainer,
                             ) {
                                 Text(
-                                    text = provider.statusLabel,
+                                    text = provider.statusLabel(),
                                     style = MaterialTheme.typography.labelSmall,
                                     color = extended.success,
                                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
@@ -893,11 +893,11 @@ private fun ByokConfiguredListView(
                         ) {
                             Icon(
                                 imageVector = Icons.Rounded.Edit,
-                                contentDescription = "Edit ${provider.name}",
+                                contentDescription = stringResource(R.string.action_edit_named, provider.name),
                                 modifier = Modifier.size(15.dp),
                             )
                             Spacer(modifier = Modifier.width(4.dp))
-                            Text("Edit", style = MaterialTheme.typography.labelMedium)
+                            Text(stringResource(R.string.action_edit), style = MaterialTheme.typography.labelMedium)
                         }
                     }
                 }
@@ -919,19 +919,19 @@ private fun ByokPresetPickerView(
         IconButton(onClick = onBack, modifier = Modifier.size(36.dp)) {
             Icon(
                 imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                contentDescription = "Back",
+                contentDescription = stringResource(R.string.action_back),
             )
         }
         Spacer(modifier = Modifier.width(4.dp))
         Text(
-            text = "Add Provider",
+            text = stringResource(R.string.byok_add_provider),
             style = MaterialTheme.typography.titleLarge,
             color = MaterialTheme.colorScheme.onSurface,
         )
     }
 
     Text(
-        text = "Choose a provider preset or connect any custom endpoint (auto-detects LiteLLM, Ollama, vLLM, OpenAI & Anthropic).",
+        text = stringResource(R.string.byok_preset_intro),
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
@@ -962,7 +962,7 @@ private fun ByokPresetPickerView(
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
                             Text(
-                                text = preset.title,
+                                text = preset.displayTitle(),
                                 style = MaterialTheme.typography.titleSmall,
                                 color = MaterialTheme.colorScheme.onSurface,
                             )
@@ -972,7 +972,7 @@ private fun ByokPresetPickerView(
                                     color = AgentMeshTheme.extendedColors.successContainer,
                                 ) {
                                     Text(
-                                        text = "Configured",
+                                        text = stringResource(R.string.byok_configured),
                                         style = MaterialTheme.typography.labelSmall,
                                         color = AgentMeshTheme.extendedColors.success,
                                         modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
@@ -982,7 +982,7 @@ private fun ByokPresetPickerView(
                         }
                         Spacer(modifier = Modifier.height(2.dp))
                         Text(
-                            text = preset.subtitle,
+                            text = stringResource(preset.subtitleRes),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -1045,12 +1045,16 @@ private fun ColumnScope.ByokProviderFormView(
             IconButton(onClick = onBack, modifier = Modifier.size(36.dp)) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                    contentDescription = "Back",
+                    contentDescription = stringResource(R.string.action_back),
                 )
             }
             Spacer(modifier = Modifier.width(4.dp))
             Text(
-                text = if (isEditing) "Edit ${editing.name}" else "Add ${preset.title}",
+                text = if (isEditing) {
+                    stringResource(R.string.action_edit_named, editing.name)
+                } else {
+                    stringResource(R.string.action_add_named, preset.displayTitle())
+                },
                 style = MaterialTheme.typography.titleLarge,
                 color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,
@@ -1059,7 +1063,7 @@ private fun ColumnScope.ByokProviderFormView(
         }
         if (preset.consoleKeyUrl != null && preset != ByokPreset.OPENROUTER) {
             TextButton(onClick = { onOpenExternalUrl(preset.consoleKeyUrl) }) {
-                Text("Get Key")
+                Text(stringResource(R.string.byok_get_key))
                 Spacer(modifier = Modifier.width(3.dp))
                 Icon(
                     imageVector = Icons.AutoMirrored.Rounded.OpenInNew,
@@ -1087,7 +1091,7 @@ private fun ColumnScope.ByokProviderFormView(
             )
             Spacer(modifier = Modifier.width(8.dp))
             Text(
-                text = if (isEditing) "Reconnect with OpenRouter" else "Sign in with OpenRouter (1-Tap)",
+                text = stringResource(if (isEditing) R.string.byok_reconnect_openrouter else R.string.byok_signin_openrouter),
                 style = MaterialTheme.typography.labelLarge,
             )
         }
@@ -1097,7 +1101,7 @@ private fun ColumnScope.ByokProviderFormView(
                 onClick = { showManualKeyForOpenRouter = true },
                 modifier = Modifier.align(Alignment.CenterHorizontally),
             ) {
-                Text("Or paste an OpenRouter API key manually")
+                Text(stringResource(R.string.byok_paste_manually))
             }
         }
     }
@@ -1110,19 +1114,19 @@ private fun ColumnScope.ByokProviderFormView(
             AgentMeshOutlinedTextField(
                 value = baseUrl,
                 onValueChange = { baseUrl = it },
-                label = if (preset == ByokPreset.CUSTOM) "Endpoint URL" else "API Base URL",
+                label = stringResource(if (preset == ByokPreset.CUSTOM) R.string.byok_endpoint_url else R.string.byok_base_url),
                 placeholder = "https://api.example.com/v1",
                 supportingText = if (preset == ByokPreset.CUSTOM) {
-                    "LiteLLM, Ollama, vLLM, or LAN proxy (e.g. http://192.168.1.10:4000)"
+                    stringResource(R.string.byok_endpoint_hint)
                 } else {
-                    "Override the default provider endpoint"
+                    stringResource(R.string.byok_base_url_hint)
                 },
                 trailingIcon = if (preset.defaultBaseUrl.isNotBlank() && baseUrl.trim() != preset.defaultBaseUrl) {
                     {
                         IconButton(onClick = { baseUrl = preset.defaultBaseUrl }) {
                             Icon(
                                 imageVector = Icons.Rounded.RestartAlt,
-                                contentDescription = "Reset to default URL",
+                                contentDescription = stringResource(R.string.byok_reset_url),
                                 modifier = Modifier.size(18.dp),
                             )
                         }
@@ -1143,11 +1147,11 @@ private fun ColumnScope.ByokProviderFormView(
         AgentMeshOutlinedTextField(
             value = apiKey,
             onValueChange = { apiKey = it },
-            label = "API Key",
-            placeholder = if (isEditing && editing.hasStoredKey) "••••••••••••••••" else "Paste API key",
+            label = stringResource(R.string.byok_api_key),
+            placeholder = if (isEditing && editing.hasStoredKey) "••••••••••••••••" else stringResource(R.string.byok_paste_key),
             supportingText = when {
-                isEditing && editing.hasStoredKey -> "Leave blank to keep your saved key"
-                preset == ByokPreset.CUSTOM -> "Optional for local servers"
+                isEditing && editing.hasStoredKey -> stringResource(R.string.byok_keep_key)
+                preset == ByokPreset.CUSTOM -> stringResource(R.string.byok_key_optional)
                 else -> null
             },
             visualTransformation = PasswordVisualTransformation(),
@@ -1164,9 +1168,9 @@ private fun ColumnScope.ByokProviderFormView(
             AgentMeshOutlinedTextField(
                 value = displayName,
                 onValueChange = { displayName = it },
-                label = "Display Name",
-                placeholder = "e.g. Home Ollama",
-                supportingText = "Optional — auto-named from endpoint if blank",
+                label = stringResource(R.string.field_display_name),
+                placeholder = stringResource(R.string.byok_name_example),
+                supportingText = stringResource(R.string.byok_name_hint),
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
             )
         }
@@ -1176,7 +1180,7 @@ private fun ColumnScope.ByokProviderFormView(
                 onClick = { showCustomUrlForPreset = true },
                 contentPadding = PaddingValues(horizontal = 4.dp, vertical = 0.dp),
             ) {
-                Text("Use custom Base URL / proxy", style = MaterialTheme.typography.labelMedium)
+                Text(stringResource(R.string.byok_use_custom_url), style = MaterialTheme.typography.labelMedium)
             }
         }
 
@@ -1201,13 +1205,13 @@ private fun ColumnScope.ByokProviderFormView(
         if (revealFallback) {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
-                    text = "API FORMAT & MANUAL MODEL (OPTIONAL)",
+                    text = stringResource(R.string.byok_advanced_section),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
                     val options = listOf(
-                        null to "Auto",
+                        null to stringResource(R.string.status_auto),
                         "OPENAI_COMPATIBLE" to "OpenAI",
                         "ANTHROPIC" to "Anthropic",
                     )
@@ -1223,9 +1227,9 @@ private fun ColumnScope.ByokProviderFormView(
                 AgentMeshOutlinedTextField(
                     value = customModelId,
                     onValueChange = { customModelId = it },
-                    label = "Custom Model ID",
-                    placeholder = "e.g. claude-sonnet-4-5",
-                    supportingText = "Optional — provider model ID or LiteLLM alias",
+                    label = stringResource(R.string.byok_custom_model),
+                    placeholder = stringResource(R.string.byok_custom_model_example, "claude-sonnet-4-5"),
+                    supportingText = stringResource(R.string.byok_custom_model_hint),
                     textStyle = AgentMeshMonoStyles.toolUri,
                     keyboardOptions = KeyboardOptions(
                         keyboardType = KeyboardType.Ascii,
@@ -1240,12 +1244,12 @@ private fun ColumnScope.ByokProviderFormView(
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = "Allow self-signed TLS (LAN)",
+                            text = stringResource(R.string.byok_tls_title),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurface,
                         )
                         Text(
-                            text = "Trust self-signed HTTPS certs on local/LAN hosts",
+                            text = stringResource(R.string.byok_tls_sub),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -1262,12 +1266,12 @@ private fun ColumnScope.ByokProviderFormView(
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = "Force HTTP/1.1",
+                            text = stringResource(R.string.byok_http11_title),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurface,
                         )
                         Text(
-                            text = "Avoids HTTP/2 stream resets on long-context proxies",
+                            text = stringResource(R.string.byok_http11_sub),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -1283,7 +1287,7 @@ private fun ColumnScope.ByokProviderFormView(
                 onClick = { showAdvancedFallback = true },
                 contentPadding = PaddingValues(horizontal = 4.dp, vertical = 0.dp),
             ) {
-                Text("Advanced: protocol, TLS, HTTP/1.1 or model ID", style = MaterialTheme.typography.labelMedium)
+                Text(stringResource(R.string.byok_advanced_toggle), style = MaterialTheme.typography.labelMedium)
             }
         }
 
@@ -1317,14 +1321,10 @@ private fun ColumnScope.ByokProviderFormView(
                     modifier = Modifier.size(18.dp),
                 )
                 Spacer(modifier = Modifier.width(8.dp))
-                Text("Detecting & Fetching Models…", style = MaterialTheme.typography.labelLarge)
+                Text(stringResource(R.string.byok_loading_models), style = MaterialTheme.typography.labelLarge)
             } else {
                 Text(
-                    text = when {
-                        isEditing -> "Save & Refresh Models"
-                        preset == ByokPreset.CUSTOM -> "Connect & Auto-Detect"
-                        else -> "Connect & Fetch Models"
-                    },
+                    text = stringResource(if (isEditing) R.string.byok_save_refresh else R.string.byok_connect),
                     style = MaterialTheme.typography.labelLarge,
                 )
             }
@@ -1344,7 +1344,7 @@ private fun ColumnScope.ByokProviderFormView(
                 modifier = Modifier.size(16.dp),
             )
             Spacer(modifier = Modifier.width(6.dp))
-            Text("Remove Provider", color = MaterialTheme.colorScheme.error)
+            Text(stringResource(R.string.byok_remove), color = MaterialTheme.colorScheme.error)
         }
     }
 }
@@ -1382,7 +1382,7 @@ private fun SystemPromptSheet(
                 .padding(bottom = 24.dp),
         ) {
             Text(
-                text = "Default System Prompt",
+                text = stringResource(R.string.settings_system_prompt_title),
                 style = MaterialTheme.typography.titleLarge,
                 color = MaterialTheme.colorScheme.onSurface,
             )
@@ -1401,7 +1401,7 @@ private fun SystemPromptSheet(
                     .fillMaxWidth()
                     .height(48.dp),
             ) {
-                Text("Save System Prompt")
+                Text(stringResource(R.string.settings_system_prompt_save))
             }
         }
     }
@@ -1664,7 +1664,7 @@ private fun McpServersSheet(
                                     )
                                     Spacer(modifier = Modifier.height(4.dp))
                                     Text(
-                                        text = stringResource(R.string.mcp_tap_to_configure, server.permissionMode.label),
+                                        text = stringResource(R.string.mcp_tap_to_configure, stringResource(server.permissionMode.labelRes)),
                                         style = MaterialTheme.typography.labelSmall,
                                         color = MaterialTheme.colorScheme.primary,
                                     )
@@ -1733,14 +1733,14 @@ private fun ColumnScope.McpServerFormView(
         modifier = Modifier.fillMaxWidth(),
     ) {
         IconButton(onClick = onBack, modifier = Modifier.size(36.dp)) {
-            Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back")
+            Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.action_back))
         }
         Spacer(modifier = Modifier.width(4.dp))
         Text(
             text = when {
                 isBuiltIn -> editing.name
-                editing != null -> "Edit ${editing.name}"
-                else -> "Add MCP Server"
+                editing != null -> stringResource(R.string.action_edit_named, editing.name)
+                else -> stringResource(R.string.mcp_add_server)
             },
             style = MaterialTheme.typography.titleLarge,
             color = MaterialTheme.colorScheme.onSurface,
@@ -1751,9 +1751,9 @@ private fun ColumnScope.McpServerFormView(
         AgentMeshOutlinedTextField(
             value = url,
             onValueChange = { url = it },
-            label = "Server URL",
+            label = stringResource(R.string.mcp_server_url),
             placeholder = "https://mcp.example.com/mcp",
-            supportingText = "Streamable HTTP (/mcp) or SSE (/sse), including LAN URLs",
+            supportingText = stringResource(R.string.mcp_server_url_hint),
             textStyle = AgentMeshMonoStyles.toolUri,
             keyboardOptions = KeyboardOptions(
                 keyboardType = KeyboardType.Uri,
@@ -1765,12 +1765,12 @@ private fun ColumnScope.McpServerFormView(
         AgentMeshOutlinedTextField(
             value = bearerToken,
             onValueChange = { bearerToken = it },
-            label = "Bearer Token",
-            placeholder = if (editing?.hasStoredToken == true) "••••••••••••••••" else "Paste token",
+            label = stringResource(R.string.mcp_token),
+            placeholder = if (editing?.hasStoredToken == true) "••••••••••••••••" else stringResource(R.string.mcp_paste_token),
             supportingText = if (editing?.hasStoredToken == true) {
-                "Leave blank to keep your saved token"
+                stringResource(R.string.mcp_keep_token)
             } else {
-                "Optional Authorization header token"
+                stringResource(R.string.mcp_token_hint)
             },
             visualTransformation = PasswordVisualTransformation(),
             textStyle = AgentMeshMonoStyles.toolUri,
@@ -1785,9 +1785,9 @@ private fun ColumnScope.McpServerFormView(
             AgentMeshOutlinedTextField(
                 value = name,
                 onValueChange = { name = it },
-                label = "Display Name",
-                placeholder = "e.g. Work Docs MCP",
-                supportingText = "Optional",
+                label = stringResource(R.string.field_display_name),
+                placeholder = stringResource(R.string.mcp_name_example),
+                supportingText = stringResource(R.string.field_optional),
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
             )
         }
@@ -1932,13 +1932,13 @@ private fun ColumnScope.McpServerFormView(
                 modifier = Modifier.size(18.dp),
             )
             Spacer(modifier = Modifier.width(8.dp))
-            Text("Connecting & Discovering Tools…")
+            Text(stringResource(R.string.mcp_connecting))
         } else {
             Text(
                 text = when {
                     isBuiltIn -> stringResource(R.string.mcp_save_policy)
-                    editing != null -> "Save & Refresh Tools"
-                    else -> "Connect & Discover Tools"
+                    editing != null -> stringResource(R.string.mcp_save_refresh)
+                    else -> stringResource(R.string.mcp_connect)
                 },
             )
         }
@@ -1957,7 +1957,7 @@ private fun ColumnScope.McpServerFormView(
                 modifier = Modifier.size(16.dp),
             )
             Spacer(modifier = Modifier.width(6.dp))
-            Text("Remove MCP Server", color = MaterialTheme.colorScheme.error)
+            Text(stringResource(R.string.mcp_remove), color = MaterialTheme.colorScheme.error)
         }
     }
 }

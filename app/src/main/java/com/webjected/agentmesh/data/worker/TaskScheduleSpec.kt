@@ -1,9 +1,8 @@
 package com.webjected.agentmesh.data.worker
 
+import com.webjected.agentmesh.R
 import com.webjected.agentmesh.data.local.db.ScheduledTaskEntity
-import kotlinx.serialization.Serializable
-import kotlinx.serialization.encodeToString
-import kotlinx.serialization.json.Json
+import com.webjected.agentmesh.data.text.AppText
 import java.time.DayOfWeek
 import java.time.Duration
 import java.time.Instant
@@ -12,10 +11,14 @@ import java.time.YearMonth
 import java.time.ZoneId
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
 import java.time.format.TextStyle
 import java.time.temporal.ChronoUnit
 import java.time.temporal.TemporalAdjusters
 import java.util.Locale
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
 
 @Serializable
 enum class TaskFrequency {
@@ -260,75 +263,57 @@ data class TaskScheduleSpec(
     /**
      * Concise, human-readable summary displayed on task cards and in the schedule hero banner.
      * Examples:
-     * - "Mon, Wed · every 2 weeks · 09:00"
+     * - "Mon, Wed · Every 2 weeks · 09:00"
      * - "Weekdays · 07:30"
      * - "Once · Dec 28, 2026 · 14:30"
-     * - "Monthly on the 15th · 09:00"
+     * - "Monthly · day 15 · 09:00"
      */
     fun formatSummary(locale: Locale = Locale.getDefault()): String {
         val norm = normalized()
         val timeText = "%02d:%02d".format(Locale.US, norm.hour, norm.minute)
-        val dateFmt = DateTimeFormatter.ofPattern("MMM d, yyyy", locale)
-        val shortDateFmt = DateTimeFormatter.ofPattern("MMM d", locale)
+        val dateFmt = DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(locale)
+        val interval = formatInterval(norm.frequency, norm.interval)
 
-        val core = when (norm.frequency) {
-            TaskFrequency.MANUAL -> "Manual only"
+        val parts = when (norm.frequency) {
+            TaskFrequency.MANUAL -> listOf(AppText.get(R.string.schedule_manual))
 
-            TaskFrequency.ONCE -> {
-                val date = parseIsoDate(norm.startDateIso)
-                val datePart = date?.format(dateFmt) ?: "Scheduled"
-                "Once · $datePart · $timeText"
-            }
+            TaskFrequency.ONCE -> listOfNotNull(
+                AppText.get(R.string.schedule_once),
+                parseIsoDate(norm.startDateIso)?.format(dateFmt),
+                timeText,
+            )
 
-            TaskFrequency.HOURLY -> {
-                if (norm.interval == 1) {
-                    if (norm.minute == 0) "Every hour" else "Every hour · :%02d".format(Locale.US, norm.minute)
-                } else {
-                    "Every ${norm.interval} hours · :%02d".format(Locale.US, norm.minute)
-                }
-            }
+            TaskFrequency.HOURLY -> listOfNotNull(
+                interval,
+                ":%02d".format(Locale.US, norm.minute).takeUnless { norm.interval == 1 && norm.minute == 0 },
+            )
 
-            TaskFrequency.DAILY -> {
-                if (norm.interval == 1) {
-                    "Daily · $timeText"
-                } else {
-                    "Every ${norm.interval} days · $timeText"
-                }
-            }
+            TaskFrequency.DAILY -> listOf(
+                if (norm.interval == 1) AppText.get(R.string.schedule_daily) else interval,
+                timeText,
+            )
 
-            TaskFrequency.WEEKLY -> {
-                val days = norm.daysOfWeek
-                val dayPart = when {
-                    days == WEEKDAY_ISO_DAYS -> "Weekdays"
-                    days == WEEKEND_ISO_DAYS -> "Weekends"
-                    days == ALL_ISO_DAYS -> "Every day"
-                    else -> days.joinToString(", ") { iso ->
+            TaskFrequency.WEEKLY -> listOfNotNull(
+                when (norm.daysOfWeek) {
+                    WEEKDAY_ISO_DAYS -> AppText.get(R.string.schedule_weekdays)
+                    WEEKEND_ISO_DAYS -> AppText.get(R.string.schedule_weekends)
+                    ALL_ISO_DAYS -> AppText.get(R.string.schedule_every_day)
+                    else -> norm.daysOfWeek.joinToString(", ") { iso ->
                         DayOfWeek.of(iso).getDisplayName(TextStyle.SHORT, locale)
                     }
-                }
-                if (norm.interval == 1) {
-                    "$dayPart · $timeText"
-                } else {
-                    "$dayPart · every ${norm.interval} weeks · $timeText"
-                }
-            }
+                },
+                interval.takeIf { norm.interval > 1 },
+                timeText,
+            )
 
-            TaskFrequency.MONTHLY -> {
-                val ordinal = formatOrdinal(norm.dayOfMonth ?: 1)
-                if (norm.interval == 1) {
-                    "Monthly on the $ordinal · $timeText"
-                } else {
-                    "Every ${norm.interval} months on the $ordinal · $timeText"
-                }
-            }
+            TaskFrequency.MONTHLY -> listOf(
+                if (norm.interval == 1) AppText.get(R.string.schedule_monthly) else interval,
+                AppText.get(R.string.schedule_day_number, norm.dayOfMonth ?: 1),
+                timeText,
+            )
         }
-
-        val endDate = parseIsoDate(norm.endDateIso)
-        return if (endDate != null) {
-            "$core · until ${endDate.format(shortDateFmt)}"
-        } else {
-            core
-        }
+        val until = parseIsoDate(norm.endDateIso)?.let { AppText.get(R.string.schedule_until, it.format(dateFmt)) }
+        return (parts + listOfNotNull(until)).joinToString(" · ")
     }
 
     fun formatNextRun(
@@ -336,24 +321,20 @@ data class TaskScheduleSpec(
         zoneId: ZoneId = ZoneId.systemDefault(),
         locale: Locale = Locale.getDefault(),
     ): String {
-        if (frequency == TaskFrequency.MANUAL) return "Runs only when triggered manually"
+        if (frequency == TaskFrequency.MANUAL) return AppText.get(R.string.schedule_manual_next)
         val next = computeNextRun(nowMillis, zoneId)
-            ?: return if (frequency == TaskFrequency.ONCE) {
-                "Selected date & time is in the past"
-            } else {
-                "No upcoming runs (past end date)"
-            }
+            ?: return AppText.get(
+                if (frequency == TaskFrequency.ONCE) R.string.schedule_in_past else R.string.schedule_no_upcoming,
+            )
         val nowDate = ZonedDateTime.ofInstant(Instant.ofEpochMilli(nowMillis), zoneId).toLocalDate()
-        val timeFmt = DateTimeFormatter.ofPattern("HH:mm", locale)
         val dayPart = when (next.toLocalDate()) {
-            nowDate -> "Today"
-            nowDate.plusDays(1) -> "Tomorrow"
-            else -> {
-                val pattern = if (next.year == nowDate.year) "EEE, MMM d" else "EEE, MMM d, yyyy"
-                next.format(DateTimeFormatter.ofPattern(pattern, locale))
-            }
+            nowDate -> AppText.get(R.string.schedule_today)
+            nowDate.plusDays(1) -> AppText.get(R.string.schedule_tomorrow)
+            else -> next.dayOfWeek.getDisplayName(TextStyle.SHORT, locale) + ", " +
+                next.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(locale))
         }
-        return "Next run: $dayPart at ${next.format(timeFmt)}"
+        val time = "%02d:%02d".format(Locale.US, next.hour, next.minute)
+        return AppText.get(R.string.schedule_next_run, "$dayPart · $time")
     }
 
     companion object {
@@ -442,18 +423,16 @@ data class TaskScheduleSpec(
             )
         }
 
-        fun formatOrdinal(day: Int): String {
-            val suffix = if (day in 11..13) {
-                "th"
-            } else {
-                when (day % 10) {
-                    1 -> "st"
-                    2 -> "nd"
-                    3 -> "rd"
-                    else -> "th"
-                }
+        /** "Every day", "Every 3 days", and so on. Empty for schedules that do not repeat. */
+        fun formatInterval(frequency: TaskFrequency, interval: Int): String {
+            val (single, many) = when (frequency) {
+                TaskFrequency.HOURLY -> R.string.schedule_every_hour to R.plurals.schedule_every_hours
+                TaskFrequency.DAILY -> R.string.schedule_every_day to R.plurals.schedule_every_days
+                TaskFrequency.WEEKLY -> R.string.schedule_every_week to R.plurals.schedule_every_weeks
+                TaskFrequency.MONTHLY -> R.string.schedule_every_month to R.plurals.schedule_every_months
+                TaskFrequency.ONCE, TaskFrequency.MANUAL -> return ""
             }
-            return "$day$suffix"
+            return if (interval == 1) AppText.get(single) else AppText.quantity(many, interval)
         }
     }
 }

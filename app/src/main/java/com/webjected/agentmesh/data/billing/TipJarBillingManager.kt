@@ -2,6 +2,7 @@ package com.webjected.agentmesh.data.billing
 
 import android.app.Activity
 import android.content.Context
+import androidx.annotation.StringRes
 import com.android.billingclient.api.BillingClient
 import com.android.billingclient.api.BillingClientStateListener
 import com.android.billingclient.api.BillingFlowParams
@@ -13,6 +14,8 @@ import com.android.billingclient.api.Purchase
 import com.android.billingclient.api.PurchasesUpdatedListener
 import com.android.billingclient.api.QueryProductDetailsParams
 import com.android.billingclient.api.QueryPurchasesParams
+import com.webjected.agentmesh.R
+import com.webjected.agentmesh.data.text.AppText
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -28,18 +31,18 @@ enum class TipJarConnectionState {
 
 data class TipTierSpec(
     val productId: String,
-    val title: String,
-    val subtitle: String,
+    @param:StringRes val titleRes: Int,
+    @param:StringRes val subtitleRes: Int,
     val fallbackPrice: String,
-    val badge: String? = null,
+    val isPopular: Boolean = false,
 )
 
 data class TipProductUi(
     val productId: String,
-    val title: String,
-    val subtitle: String,
+    @param:StringRes val titleRes: Int,
+    @param:StringRes val subtitleRes: Int,
     val formattedPrice: String,
-    val badge: String? = null,
+    val isPopular: Boolean = false,
     val isAvailableInPlayStore: Boolean = false,
 )
 
@@ -48,15 +51,15 @@ data class TipJarState(
     val products: List<TipProductUi> = TipJarBillingManager.DEFAULT_TIERS.map {
         TipProductUi(
             productId = it.productId,
-            title = it.title,
-            subtitle = it.subtitle,
+            titleRes = it.titleRes,
+            subtitleRes = it.subtitleRes,
             formattedPrice = it.fallbackPrice,
-            badge = it.badge,
+            isPopular = it.isPopular,
             isAvailableInPlayStore = false,
         )
     },
     val purchasingProductId: String? = null,
-    val thankYouMessage: String? = null,
+    val showThankYou: Boolean = false,
     val statusMessage: String? = null,
     val tipsCompletedCount: Int = 0,
 )
@@ -91,7 +94,7 @@ class TipJarBillingManager(
                     it.copy(
                         purchasingProductId = null,
                         connectionState = TipJarConnectionState.STORE_UNAVAILABLE,
-                        statusMessage = "Google Play Billing is unavailable on this device or account.",
+                        statusMessage = AppText.get(R.string.tip_store_unavailable),
                     )
                 }
             }
@@ -101,7 +104,7 @@ class TipJarBillingManager(
                 _state.update {
                     it.copy(
                         purchasingProductId = null,
-                        statusMessage = "Completing a previous tip… please try again in a moment.",
+                        statusMessage = AppText.get(R.string.tip_finishing_previous),
                     )
                 }
             }
@@ -109,9 +112,7 @@ class TipJarBillingManager(
                 _state.update {
                     it.copy(
                         purchasingProductId = null,
-                        statusMessage = billingResult.debugMessage.ifBlank {
-                            "Could not complete Play Store purchase (code ${billingResult.responseCode})."
-                        },
+                        statusMessage = AppText.get(R.string.tip_failed),
                     )
                 }
             }
@@ -171,14 +172,14 @@ class TipJarBillingManager(
         if (details == null) {
             val currentConn = _state.value.connectionState
             return if (currentConn == TipJarConnectionState.STORE_UNAVAILABLE) {
-                "Google Play Billing isn't active on this device. Sign in to Google Play to leave an optional tip."
+                AppText.get(R.string.tip_store_unavailable)
             } else {
                 refreshStoreProducts()
-                "Tip products aren't live from Google Play yet. Publish the one-time products in Play Console to test live checkout."
+                AppText.get(R.string.tip_not_available_yet)
             }
         }
 
-        _state.update { it.copy(purchasingProductId = productId, statusMessage = null, thankYouMessage = null) }
+        _state.update { it.copy(purchasingProductId = productId, statusMessage = null, showThankYou = false) }
 
         val offerToken = (
             details.oneTimePurchaseOfferDetailsList?.firstOrNull()
@@ -197,13 +198,13 @@ class TipJarBillingManager(
         val result = billingClient.launchBillingFlow(activity, flowParams)
         if (result.responseCode != BillingClient.BillingResponseCode.OK) {
             _state.update { it.copy(purchasingProductId = null) }
-            return result.debugMessage.ifBlank { "Unable to launch Google Play checkout (code ${result.responseCode})." }
+            return AppText.get(R.string.tip_failed)
         }
         return null
     }
 
     fun clearThankYouBanner() {
-        _state.update { it.copy(thankYouMessage = null) }
+        _state.update { it.copy(showThankYou = false) }
     }
 
     private fun queryTipProducts() {
@@ -246,7 +247,7 @@ class TipJarBillingManager(
                     statusMessage = if (anyLive) {
                         null
                     } else {
-                        "Tip products (${DEFAULT_TIERS.joinToString { t -> t.productId }}) will activate once created in Google Play Console."
+                        AppText.get(R.string.tip_not_available_yet)
                     },
                 )
             }
@@ -270,13 +271,11 @@ class TipJarBillingManager(
                 _state.update {
                     it.copy(
                         purchasingProductId = null,
-                        statusMessage = "Tip payment is pending confirmation in Google Play. Thank you!",
+                        statusMessage = AppText.get(R.string.tip_pending),
                     )
                 }
             }
             Purchase.PurchaseState.PURCHASED -> {
-                val matchedProductId = purchase.productsList.firstOrNull()?.productId
-                val tierTitle = DEFAULT_TIERS.firstOrNull { it.productId == matchedProductId }?.title ?: "Tip"
                 val consumeParams = ConsumeParams.newBuilder()
                     .setPurchaseToken(purchase.purchaseToken)
                     .build()
@@ -286,7 +285,7 @@ class TipJarBillingManager(
                             it.copy(
                                 purchasingProductId = null,
                                 statusMessage = null,
-                                thankYouMessage = "Thank you for your $tierTitle! Your support keeps Agent Mesh private, local-first, and ad-free.",
+                                showThankYou = true,
                                 tipsCompletedCount = it.tipsCompletedCount + 1,
                             )
                         }
@@ -294,7 +293,7 @@ class TipJarBillingManager(
                         _state.update {
                             it.copy(
                                 purchasingProductId = null,
-                                statusMessage = "Purchase received — finalizing consumption (code ${consumeResult.responseCode}).",
+                                statusMessage = AppText.get(R.string.tip_pending),
                             )
                         }
                     }
@@ -314,21 +313,21 @@ class TipJarBillingManager(
         val DEFAULT_TIERS: List<TipTierSpec> = listOf(
             TipTierSpec(
                 productId = PRODUCT_TIP_COFFEE,
-                title = "Coffee Tip",
-                subtitle = "Buy the developer a coffee",
+                titleRes = R.string.tip_coffee_title,
+                subtitleRes = R.string.tip_coffee_sub,
                 fallbackPrice = "$2.99",
             ),
             TipTierSpec(
                 productId = PRODUCT_TIP_LUNCH,
-                title = "Lunch Tip",
-                subtitle = "Fuel an evening of MCP & Compose polish",
+                titleRes = R.string.tip_lunch_title,
+                subtitleRes = R.string.tip_lunch_sub,
                 fallbackPrice = "$5.99",
-                badge = "Popular",
+                isPopular = true,
             ),
             TipTierSpec(
                 productId = PRODUCT_TIP_SUPPORTER,
-                title = "Super Supporter",
-                subtitle = "Keep Agent Mesh 100% local-first & ad-free",
+                titleRes = R.string.tip_supporter_title,
+                subtitleRes = R.string.tip_supporter_sub,
                 fallbackPrice = "$14.99",
             ),
         )
@@ -337,11 +336,11 @@ class TipJarBillingManager(
             BillingClient.BillingResponseCode.BILLING_UNAVAILABLE,
             BillingClient.BillingResponseCode.SERVICE_DISCONNECTED,
             BillingClient.BillingResponseCode.SERVICE_UNAVAILABLE,
-            -> "Google Play Store isn't active on this device right now. Optional tipping works automatically once signed in to Google Play."
+            -> AppText.get(R.string.tip_store_unavailable)
             BillingClient.BillingResponseCode.NETWORK_ERROR ->
-                "You're offline. Reconnect to load Google Play tip prices."
+                AppText.get(R.string.tip_offline)
             else ->
-                "Google Play Billing is temporarily unavailable. Tap Refresh to try again."
+                AppText.get(R.string.tip_not_available_yet)
         }
 
         fun mergeProductCatalog(
@@ -356,10 +355,10 @@ class TipJarBillingManager(
                 val price = offer?.formattedPrice ?: tier.fallbackPrice
                 TipProductUi(
                     productId = tier.productId,
-                    title = details?.name?.takeIf { it.isNotBlank() } ?: tier.title,
-                    subtitle = details?.description?.takeIf { it.isNotBlank() } ?: tier.subtitle,
+                    titleRes = tier.titleRes,
+                    subtitleRes = tier.subtitleRes,
                     formattedPrice = price,
-                    badge = tier.badge,
+                    isPopular = tier.isPopular,
                     isAvailableInPlayStore = details != null,
                 )
             }

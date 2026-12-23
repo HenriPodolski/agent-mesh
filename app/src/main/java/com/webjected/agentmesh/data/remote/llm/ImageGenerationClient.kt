@@ -1,9 +1,14 @@
 package com.webjected.agentmesh.data.remote.llm
 
+import com.webjected.agentmesh.R
 import com.webjected.agentmesh.data.images.GeneratedImagePayload
 import com.webjected.agentmesh.data.images.ImageAspectRatio
 import com.webjected.agentmesh.data.images.ImageGenerationPolicy
 import com.webjected.agentmesh.data.network.LlmHttpClientFactory
+import com.webjected.agentmesh.data.text.AppText
+import java.io.ByteArrayOutputStream
+import java.io.IOException
+import java.util.Base64
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.awaitClose
@@ -27,9 +32,6 @@ import okhttp3.MultipartBody
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
-import java.io.ByteArrayOutputStream
-import java.io.IOException
-import java.util.Base64
 
 /**
  * Dedicated client for non-OpenRouter image generation endpoints and secure remote URL materialization:
@@ -57,7 +59,7 @@ class ImageGenerationClient(
         if (normalizedUrl.isBlank()) {
             send(
                 LlmStreamEvent.Error(
-                    message = "Provider endpoint URL is not configured yet.",
+                    message = AppText.get(R.string.error_provider_url_missing),
                     actionType = com.webjected.agentmesh.ui.model.ErrorActionType.OPEN_BYOK_PROVIDERS,
                 ),
             )
@@ -81,7 +83,7 @@ class ImageGenerationClient(
             reqBuilder.build()
         } catch (t: Throwable) {
             if (t is CancellationException) throw t
-            send(LlmStreamEvent.Error(message = t.message ?: "Failed to prepare image generation request."))
+            send(LlmStreamEvent.Error(message = AppText.forError(t)))
             return@channelFlow
         }
 
@@ -101,7 +103,7 @@ class ImageGenerationClient(
                     if (parsed.isEmpty()) {
                         send(
                             LlmStreamEvent.Error(
-                                message = "The model returned no image data. Try refining your prompt.",
+                                message = AppText.get(R.string.error_image_empty),
                             ),
                         )
                         return@launch
@@ -118,13 +120,13 @@ class ImageGenerationClient(
                 if (!call.isCanceled()) {
                     send(
                         LlmStreamEvent.Error(
-                            message = "Network error during image generation: ${e.message ?: "Connection interrupted"}",
+                            message = AppText.forError(e, R.string.error_connection),
                             retryable = true,
                         ),
                     )
                 }
             } catch (e: Exception) {
-                send(LlmStreamEvent.Error(message = e.message ?: "Unexpected image generation error"))
+                send(LlmStreamEvent.Error(message = AppText.forError(e)))
             } finally {
                 close()
             }
@@ -177,13 +179,13 @@ class ImageGenerationClient(
                 if (!call.isCanceled()) {
                     send(
                         LlmStreamEvent.Error(
-                            message = "Network error during Gemini image generation: ${e.message ?: "Connection interrupted"}",
+                            message = AppText.forError(e, R.string.error_connection),
                             retryable = true,
                         ),
                     )
                 }
             } catch (e: Exception) {
-                send(LlmStreamEvent.Error(message = e.message ?: "Unexpected Gemini image error"))
+                send(LlmStreamEvent.Error(message = AppText.forError(e)))
             } finally {
                 close()
             }
@@ -228,7 +230,7 @@ class ImageGenerationClient(
                     if (images.isEmpty()) {
                         send(
                             LlmStreamEvent.Error(
-                                message = "Imagen returned no images. The prompt may have been filtered by safety settings.",
+                                message = AppText.get(R.string.error_image_empty),
                             ),
                         )
                         return@launch
@@ -242,13 +244,13 @@ class ImageGenerationClient(
                 if (!call.isCanceled()) {
                     send(
                         LlmStreamEvent.Error(
-                            message = "Network error during Imagen generation: ${e.message ?: "Connection interrupted"}",
+                            message = AppText.forError(e, R.string.error_connection),
                             retryable = true,
                         ),
                     )
                 }
             } catch (e: Exception) {
-                send(LlmStreamEvent.Error(message = e.message ?: "Unexpected Imagen error"))
+                send(LlmStreamEvent.Error(message = AppText.forError(e)))
             } finally {
                 close()
             }
@@ -269,15 +271,15 @@ class ImageGenerationClient(
         runCatching {
             val inlineBytes = payload.bytes
             if (inlineBytes != null) {
-                require(inlineBytes.isNotEmpty()) { "Generated image was empty." }
+                require(inlineBytes.isNotEmpty()) { AppText.get(R.string.error_image_empty) }
                 require(inlineBytes.size <= ImageGenerationPolicy.MAX_IMAGE_BYTES) {
-                    "Generated image exceeds maximum allowed size."
+                    AppText.get(R.string.error_image_too_large)
                 }
                 return@runCatching ImageGenerationPolicy.normalizeMimeType(payload.mimeType) to inlineBytes
             }
 
             val remoteUrl = payload.remoteUrl?.takeIf { it.isNotBlank() }
-                ?: error("Generated image contained neither inline data nor a downloadable URL.")
+                ?: error(AppText.get(R.string.error_image_empty))
 
             val client = LlmHttpClientFactory.resolveClient(okHttpClient, remoteUrl, networkOptions)
             val request = Request.Builder()
@@ -287,7 +289,7 @@ class ImageGenerationClient(
 
             client.newCall(request).execute().use { response ->
                 if (!response.isSuccessful) {
-                    error("Could not download generated image (HTTP ${response.code}).")
+                    error(AppText.get(R.string.download_error_http, response.code))
                 }
                 val contentType = response.header("Content-Type")
                 val mime = if (ImageGenerationPolicy.isSupportedImageMime(contentType)) {
@@ -297,7 +299,7 @@ class ImageGenerationClient(
                 }
                 val contentLength = response.body.contentLength()
                 if (contentLength > ImageGenerationPolicy.MAX_IMAGE_BYTES) {
-                    error("Downloaded image exceeds maximum allowed size.")
+                    error(AppText.get(R.string.error_image_too_large))
                 }
 
                 val out = ByteArrayOutputStream()
@@ -309,13 +311,13 @@ class ImageGenerationClient(
                         if (read < 0) break
                         total += read
                         if (total > ImageGenerationPolicy.MAX_IMAGE_BYTES) {
-                            error("Downloaded image exceeds maximum allowed size.")
+                            error(AppText.get(R.string.error_image_too_large))
                         }
                         out.write(buf, 0, read)
                     }
                 }
                 val bytes = out.toByteArray()
-                require(bytes.isNotEmpty()) { "Downloaded image was empty." }
+                require(bytes.isNotEmpty()) { AppText.get(R.string.error_image_empty) }
                 mime to bytes
             }
         }
@@ -488,11 +490,11 @@ class ImageGenerationClient(
 
         fun parseGeminiNativeResponse(json: Json, body: String): List<LlmStreamEvent> {
             val root = runCatching { json.parseToJsonElement(body).jsonObject }.getOrNull()
-                ?: return listOf(LlmStreamEvent.Error("Invalid response from Gemini API."))
+                ?: return listOf(LlmStreamEvent.Error(AppText.get(R.string.error_invalid_response)))
 
             root["error"]?.let { errElem ->
                 val msg = (errElem as? JsonObject)?.get("message")?.jsonPrimitive?.contentOrNull
-                    ?: "Gemini API error"
+                    ?: AppText.get(R.string.error_unexpected)
                 return listOf(LlmStreamEvent.Error(msg))
             }
 
@@ -512,9 +514,9 @@ class ImageGenerationClient(
                 val blockReason = (root["promptFeedback"] as? JsonObject)
                     ?.get("blockReason")?.jsonPrimitive?.contentOrNull
                 val msg = if (!blockReason.isNullOrBlank()) {
-                    "Request was blocked by Gemini safety policy ($blockReason)."
+                    AppText.get(R.string.error_blocked_safety, blockReason)
                 } else {
-                    "Gemini returned no output. Try adjusting your prompt."
+                    AppText.get(R.string.error_response_empty)
                 }
                 return listOf(LlmStreamEvent.Error(msg))
             }
@@ -558,9 +560,9 @@ class ImageGenerationClient(
             val finishReason = (firstCandidate["finishReason"] as? JsonPrimitive)?.contentOrNull
             if (!producedAny) {
                 val msg = if (!finishReason.isNullOrBlank() && finishReason != "STOP") {
-                    "Gemini could not generate an image ($finishReason)."
+                    AppText.get(R.string.error_image_failed, finishReason)
                 } else {
-                    "Gemini returned an empty response. Try adjusting your prompt."
+                    AppText.get(R.string.error_response_empty)
                 }
                 return listOf(LlmStreamEvent.Error(msg))
             }

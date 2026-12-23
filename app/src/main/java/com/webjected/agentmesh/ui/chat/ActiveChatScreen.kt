@@ -1,9 +1,9 @@
 package com.webjected.agentmesh.ui.chat
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -67,8 +68,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -97,11 +96,14 @@ import com.webjected.agentmesh.ui.model.ToolCallUi
 import com.webjected.agentmesh.ui.theme.AgentMeshMonoStyles
 import com.webjected.agentmesh.ui.theme.AgentMeshRadius
 import com.webjected.agentmesh.ui.theme.AgentMeshTheme
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
 
 @Composable
 fun ActiveChatScreen(
     messages: List<ChatMessageUi>,
     isStreaming: Boolean,
+    modifier: Modifier = Modifier,
     pendingApproval: PendingToolApproval? = null,
     onToolApprovalDecision: (callId: String, decision: ToolApprovalDecision) -> Unit = { _, _ -> },
     onToggleToolAccordion: (String) -> Unit,
@@ -114,7 +116,6 @@ fun ActiveChatScreen(
     onErrorAction: (ErrorAction) -> Unit = {},
     onSaveGeneratedImage: (PersistedGeneratedImage) -> Unit = {},
     onShareGeneratedImage: (PersistedGeneratedImage) -> Unit = {},
-    modifier: Modifier = Modifier,
 ) {
     val listState = rememberLazyListState()
     val scope = rememberCoroutineScope()
@@ -322,13 +323,16 @@ fun ActiveChatScreen(
             onDismissRequest = { editingMessage = null },
             title = { Text(stringResource(R.string.chat_edit_message_title)) },
             text = {
-                OutlinedTextField(
-                    value = draft,
-                    onValueChange = { draft = it },
-                    minLines = 2,
-                    maxLines = 6,
-                    modifier = Modifier.fillMaxWidth(),
-                )
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text(stringResource(R.string.chat_edit_message_subtitle))
+                    OutlinedTextField(
+                        value = draft,
+                        onValueChange = { draft = it },
+                        minLines = 2,
+                        maxLines = 6,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
             },
             confirmButton = {
                 TextButton(
@@ -373,7 +377,7 @@ private fun UserMessageBubble(
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.Edit,
-                        contentDescription = "Edit message and branch",
+                        contentDescription = stringResource(R.string.cd_edit_branch),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.65f),
                         modifier = Modifier.size(14.dp),
                     )
@@ -605,7 +609,7 @@ private fun AssistantEditorialMessage(
                     IconButton(onClick = onCopy, modifier = Modifier.size(32.dp)) {
                         Icon(
                             imageVector = Icons.Rounded.ContentCopy,
-                            contentDescription = "Copy response",
+                            contentDescription = stringResource(R.string.action_copy),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.size(16.dp),
                         )
@@ -614,7 +618,7 @@ private fun AssistantEditorialMessage(
                         IconButton(onClick = onRegenerate, modifier = Modifier.size(32.dp)) {
                             Icon(
                                 imageVector = Icons.Rounded.Refresh,
-                                contentDescription = "Regenerate response",
+                                contentDescription = stringResource(R.string.cd_regenerate),
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.size(16.dp),
                             )
@@ -623,7 +627,7 @@ private fun AssistantEditorialMessage(
                     IconButton(onClick = onShare, modifier = Modifier.size(32.dp)) {
                         Icon(
                             imageVector = Icons.Rounded.Share,
-                            contentDescription = "Share response",
+                            contentDescription = stringResource(R.string.share_response_title),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.size(16.dp),
                         )
@@ -631,7 +635,7 @@ private fun AssistantEditorialMessage(
                     IconButton(onClick = onExportMarkdown, modifier = Modifier.size(32.dp)) {
                         Icon(
                             imageVector = Icons.Rounded.Description,
-                            contentDescription = "Export thread as Markdown",
+                            contentDescription = stringResource(R.string.cd_export_markdown),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.size(16.dp),
                         )
@@ -724,7 +728,7 @@ private fun ToolApprovalCard(
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     val previewArgs = approval.argumentsJson.ifBlank { "{}" }.let { raw ->
-                        if (raw.length > 2000) raw.take(2000) + "\n… (${raw.length} chars)" else raw
+                        if (raw.length > 2000) raw.take(2000) + "\n…" else raw
                     }
                     Text(
                         text = previewArgs,
@@ -738,8 +742,7 @@ private fun ToolApprovalCard(
                 }
             }
 
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
+            FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 modifier = Modifier.fillMaxWidth(),
             ) {
@@ -838,7 +841,7 @@ private fun ActionableErrorCard(
                         ),
                         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
                     ) {
-                        Text(primaryAction.label, style = MaterialTheme.typography.labelMedium)
+                        Text(stringResource(primaryAction.labelRes), style = MaterialTheme.typography.labelMedium)
                         Spacer(modifier = Modifier.width(6.dp))
                         Icon(
                             imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
@@ -912,14 +915,17 @@ private fun ThinkingAccordionCard(
                         modifier = Modifier.size(15.dp),
                     )
                     Text(
-                        text = if (isThinkingActive) "Thinking… (${seconds}s)" else "Thought for ${seconds}s",
+                        text = stringResource(
+                        if (isThinkingActive) R.string.chat_thinking_active else R.string.chat_thought_seconds,
+                        seconds,
+                    ),
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
                 Icon(
                     imageVector = Icons.Rounded.KeyboardArrowDown,
-                    contentDescription = if (expanded) "Collapse reasoning" else "Expand reasoning",
+                    contentDescription = stringResource(if (expanded) R.string.cd_collapse else R.string.cd_expand),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier
                         .size(18.dp)
@@ -1056,9 +1062,9 @@ private fun McpToolExecutionCard(
                         color = badgeBg,
                     ) {
                         val badgeText = if (toolCall.latencyLabel.isNotBlank() && toolCall.status == ToolCallStatus.SUCCESS) {
-                            "${toolCall.status.label} · ${toolCall.latencyLabel}"
+                            "${stringResource(toolCall.status.labelRes)} · ${toolCall.latencyLabel}"
                         } else {
-                            toolCall.status.label
+                            stringResource(toolCall.status.labelRes)
                         }
                         Text(
                             text = badgeText,
@@ -1069,7 +1075,7 @@ private fun McpToolExecutionCard(
                     }
                     Icon(
                         imageVector = Icons.Rounded.KeyboardArrowDown,
-                        contentDescription = if (toolCall.expanded) "Collapse tool output" else "Expand tool output",
+                        contentDescription = stringResource(if (toolCall.expanded) R.string.cd_collapse else R.string.cd_expand),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier
                             .size(18.dp)
@@ -1101,7 +1107,7 @@ private fun McpToolExecutionCard(
                     )
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text(
-                            text = "ARGUMENTS",
+                            text = stringResource(R.string.chat_tool_args),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -1124,7 +1130,7 @@ private fun McpToolExecutionCard(
                     if (!toolCall.resultJson.isNullOrBlank()) {
                         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             Text(
-                                text = "RESULT",
+                                text = stringResource(R.string.chat_tool_output),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )

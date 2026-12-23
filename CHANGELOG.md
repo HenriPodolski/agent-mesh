@@ -14,11 +14,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Added a built-in **Planned Tasks** MCP tool so language models in chat can list, create, schedule, update, pause/resume, and delete background Planned Tasks on your behalf.
 
 ### Changed
-- Tightened on-device local model RAM guardrails: corrected Qwen 2.5 1.5B memory metadata (`Q8`, `2.0 GB RAM`), blocked downloading, loading, or running local models with insufficient device RAM, added explicit confirmation warnings and reduced context length (`2048` tokens) on **Tight RAM** devices, and added a confirmation dialog before deleting downloaded local models.
+- Tightened on-device local model RAM guardrails: corrected Qwen 2.5 1.5B memory metadata (`Q8`, `2.0 GB RAM`), blocked downloading, loading, or running local models with insufficient device RAM, added explicit confirmation warnings and reduced context length (`2048` tokens) on **Low RAM** devices, and added a confirmation dialog before deleting downloaded local models.
 - Hourly Planned Tasks now run around the clock instead of stopping at midnight until the next start time. If you have hourly tasks, expect overnight runs; pause a task or pick another schedule to avoid them.
 - **Wipe All Local Data** now also deletes downloaded on-device models, agent sandbox files, chat photos, generated images, browser data, and folder permissions, and the confirmation says so.
 - **Regenerate** and **Retry** now appear only on the latest answer, so an earlier answer can no longer discard the rest of the chat; older answers keep Copy and Share.
 - An on-device model that cannot run now shows an error with **Retry** and **Switch model** instead of your message silently going to a cloud model.
+- Schedules, dates, and next-run times of Planned Tasks now follow the format of your app language, and the built-in system prompt is written in that language; prompts you wrote yourself stay as they are.
+- Reworded unclear labels in all 12 languages: for example, **BYOK Providers** is now **AI Providers**, **Unmetered Wi-Fi** is **Wi-Fi only**, and a tool server's approval setting now simply asks when to check with you first (**Changes**, **Always**, or **Never**).
+- Editing a message now warns that all later messages in the chat will be deleted, and tools that can delete or overwrite data say so before you allow them.
+- Connection, sign-in, download, and backup errors now say in plain words what went wrong and what to do.
 - Unreachable MCP servers no longer hold up a reply: after about 3 seconds the chat continues with the server's last known tools and a short notice.
 
 ### Fixed
@@ -36,7 +40,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fixed rate-limit errors (HTTP 429) hiding the provider's own explanation; the chat error card now shows quota details such as an exhausted free tier.
 - Fixed interrupted chat replies after low-memory app kills, ANRs, or `OutOfMemoryError` appearing blank or silently stopped; chats now show an actionable error notice explaining the interruption with quick **Switch model** and **Retry** actions.
 - Fixed pressing the Android system Back button on **Planned Tasks**, **Settings**, **About**, or with the navigation drawer open closing the app instead of closing the drawer or returning to chat.
-- Fixed untranslated English labels in the **Local On-Device Models** sheet, **Model Selector**, relative thread timestamps (e.g., `"3m ago"`), and History Drawer actions (`"Thread actions"`, `"Clear search"`) across all 12 app locales.
+- Fixed English text appearing when the app is set to another language: all 12 languages now cover every screen, message, error, notification, and screen-reader label, and the text switches as soon as you change the language.
 - Fixed chat auto-scrolling and the **Jump to bottom** button snapping back or stopping short on tall messages during streaming and idle states.
 - Fixed the **Stop** button not reliably interrupting active cloud or local model responses, and added an inline **Edit prompt** action alongside unlocking message editing immediately after stopping (including in Incognito chats).
 - Fixed the chat prompt input keyboard showing a Send action instead of a Newline key; Enter now inserts a new line while the send button submits the prompt.
@@ -44,6 +48,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fixed custom MCP servers showing raw internal IDs instead of their display names in the Planned Tasks editor and task cards.
 - Fixed the attachment bottom sheet (Photos, Camera, Document) opened from the composer `+` button not following the app's active theme (e.g., rendering in light mode when the app was set to dark mode).
 - Fixed single-line text inputs expanding to two lines on focus by enforcing single-line placeholders and labels, tightening overly long hints, and moving secondary guidance to supporting helper text.
+- Corrected the About text: chats are stored on your device, and it is the API keys that are encrypted.
+- Fixed failed Planned Tasks showing a green status in the run log, and **New Task** having no screen-reader label.
 
 ### Security
 - API keys are no longer forwarded when a server redirects to a different host or to an unencrypted connection.

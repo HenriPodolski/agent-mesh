@@ -8,8 +8,11 @@ import android.os.Build
 import android.os.IBinder
 import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
+import com.webjected.agentmesh.R
+import com.webjected.agentmesh.data.text.AppText
 import com.webjected.agentmesh.data.worker.TaskNotificationManager
 import dagger.hilt.android.AndroidEntryPoint
+import javax.inject.Inject
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -17,7 +20,6 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 /**
  * Lightweight ForegroundService (`FOREGROUND_SERVICE_TYPE_DATA_SYNC`) active ONLY while
@@ -52,7 +54,7 @@ class ChatStreamingService : Service() {
         promoteForeground(
             notification = notificationManager.buildChatStreamingNotification(
                 modelName = initialModel.ifBlank { "Agent Mesh" },
-                statusText = "Generating response…",
+                statusText = AppText.get(R.string.chat_generating),
                 conversationId = initialConvId,
                 isAwaitingApproval = false,
             ),
@@ -71,7 +73,7 @@ class ChatStreamingService : Service() {
                             promoteForeground(
                                 notification = notificationManager.buildChatStreamingNotification(
                                     modelName = approval.serverName,
-                                    statusText = "Approval needed: ${approval.toolName}",
+                                    statusText = AppText.get(R.string.notif_approve_tool, approval.toolName),
                                     conversationId = approval.conversationId,
                                     isAwaitingApproval = true,
                                 ),
@@ -79,10 +81,10 @@ class ChatStreamingService : Service() {
                         } else if (stream != null) {
                             val activeTool = stream.toolCalls.lastOrNull { it.status == "RUNNING" }
                             val status = when {
-                                activeTool != null -> "Running ${activeTool.toolName}…"
-                                stream.content.isNotBlank() -> "${stream.content.length / 4} tokens streamed…"
-                                stream.thinkingContent.isNotBlank() -> "Reasoning…"
-                                else -> "Generating response…"
+                                activeTool != null -> AppText.get(R.string.notif_running_tool, activeTool.toolName)
+                                stream.content.isNotBlank() -> AppText.get(R.string.label_tokens, stream.content.length / 4)
+                                stream.thinkingContent.isNotBlank() -> AppText.get(R.string.export_reasoning) + "…"
+                                else -> AppText.get(R.string.chat_generating)
                             }
                             promoteForeground(
                                 notification = notificationManager.buildChatStreamingNotification(

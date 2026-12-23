@@ -1,5 +1,6 @@
 package com.webjected.agentmesh.ui.tasks
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -60,6 +61,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.webjected.agentmesh.R
 import com.webjected.agentmesh.data.mcp.LocalMcpToolProvider
+import com.webjected.agentmesh.data.text.AppText
 import com.webjected.agentmesh.data.worker.TaskFrequency
 import com.webjected.agentmesh.data.worker.TaskScheduleSpec
 import com.webjected.agentmesh.ui.components.AgentMeshOutlinedTextField
@@ -78,6 +80,7 @@ import com.webjected.agentmesh.ui.theme.AgentMeshTheme
 fun PlannedTasksScreen(
     tasks: List<ScheduledTaskUi>,
     activeTaskCount: Int,
+    modifier: Modifier = Modifier,
     availableModels: List<ModelOptionUi> = emptyList(),
     activeModelId: String = "",
     availableMcpServers: List<McpServerUi> = emptyList(),
@@ -98,7 +101,6 @@ fun PlannedTasksScreen(
         targetConversationId: String?,
     ) -> Unit,
     onDeleteTask: (String) -> Unit = {},
-    modifier: Modifier = Modifier,
 ) {
     var selectedLogTaskId by remember { mutableStateOf<String?>(null) }
     var showCreateSheet by remember { mutableStateOf(false) }
@@ -123,7 +125,7 @@ fun PlannedTasksScreen(
                         .padding(horizontal = 4.dp, vertical = 2.dp),
                 ) {
                     Text(
-                        text = stringResource(R.string.tasks_header_workmanager, activeTaskCount),
+                        text = stringResource(R.string.drawer_active_tasks, activeTaskCount),
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -143,12 +145,12 @@ fun PlannedTasksScreen(
                             modifier = Modifier.padding(18.dp),
                         ) {
                             Text(
-                                text = "No planned tasks yet",
+                                text = stringResource(R.string.tasks_empty_title),
                                 style = MaterialTheme.typography.titleSmall,
                                 color = MaterialTheme.colorScheme.onSurface,
                             )
                             Text(
-                                text = "Schedule recurring or one-time agent prompts here, or ask your assistant in chat to set one up for you.",
+                                text = stringResource(R.string.tasks_empty_body),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -173,7 +175,8 @@ fun PlannedTasksScreen(
             containerColor = MaterialTheme.colorScheme.primary,
             contentColor = MaterialTheme.colorScheme.onPrimary,
             shape = AgentMeshRadius.ListRowShape,
-            icon = { Icon(Icons.Rounded.Add, contentDescription = null) },
+            // The button hides its text from screen readers, so the icon carries the label.
+            icon = { Icon(Icons.Rounded.Add, contentDescription = stringResource(R.string.tasks_new_task)) },
             text = { Text(stringResource(R.string.tasks_new_task), style = MaterialTheme.typography.labelLarge) },
             modifier = Modifier
                 .align(Alignment.BottomEnd)
@@ -348,7 +351,7 @@ private fun PlannedTaskCard(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
-                    val dotColor = if (task.lastStatus == "Success") {
+                    val dotColor = if (task.lastStatus.equals("SUCCESS", ignoreCase = true)) {
                         AgentMeshTheme.extendedColors.success
                     } else {
                         MaterialTheme.colorScheme.outline
@@ -400,6 +403,7 @@ private fun TaskRunLogSheet(
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val extended = AgentMeshTheme.extendedColors
+    val hasFailed = task.lastStatus.equals("FAILED", ignoreCase = true)
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -421,18 +425,18 @@ private fun TaskRunLogSheet(
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Text(
-                    text = "EXECUTION RUN LOG",
+                    text = stringResource(R.string.tasks_run_log_title),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.primary,
                 )
                 Surface(
                     shape = AgentMeshRadius.PillShape,
-                    color = extended.successContainer,
+                    color = if (hasFailed) MaterialTheme.colorScheme.errorContainer else extended.successContainer,
                 ) {
                     Text(
-                        text = task.lastStatus,
+                        text = stringResource(taskStatusRes(task.lastStatus)),
                         style = MaterialTheme.typography.labelSmall,
-                        color = extended.success,
+                        color = if (hasFailed) MaterialTheme.colorScheme.onErrorContainer else extended.success,
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
                     )
                 }
@@ -499,7 +503,7 @@ private fun TaskRunLogSheet(
                 ) {
                     Icon(Icons.Rounded.Edit, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(modifier = Modifier.width(6.dp))
-                    Text("Edit Task")
+                    Text(stringResource(R.string.tasks_edit))
                 }
                 OutlinedButton(
                     onClick = onDelete,
@@ -508,50 +512,52 @@ private fun TaskRunLogSheet(
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.DeleteOutline,
-                        contentDescription = "Delete task",
+                        contentDescription = stringResource(R.string.tasks_delete),
                         tint = MaterialTheme.colorScheme.error,
                         modifier = Modifier.size(18.dp),
                     )
                 }
             }
 
-            Spacer(modifier = Modifier.height(18.dp))
-            Text(
-                text = "MCP TOOL TRACE",
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Spacer(modifier = Modifier.height(8.dp))
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                task.runLog.calls.forEach { call ->
-                    Surface(
-                        shape = AgentMeshRadius.CodeBlockShape,
-                        color = MaterialTheme.colorScheme.surfaceContainerLow,
-                        border = BorderStroke(
-                            AgentMeshRadius.HairlineWidth,
-                            MaterialTheme.colorScheme.outlineVariant,
-                        ),
-                        modifier = Modifier.fillMaxWidth(),
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+            if (task.runLog.calls.isNotEmpty()) {
+                Spacer(modifier = Modifier.height(18.dp))
+                Text(
+                    text = stringResource(R.string.tasks_tool_trace),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    task.runLog.calls.forEach { call ->
+                        Surface(
+                            shape = AgentMeshRadius.CodeBlockShape,
+                            color = MaterialTheme.colorScheme.surfaceContainerLow,
+                            border = BorderStroke(
+                                AgentMeshRadius.HairlineWidth,
+                                MaterialTheme.colorScheme.outlineVariant,
+                            ),
+                            modifier = Modifier.fillMaxWidth(),
                         ) {
-                            Text(
-                                text = call.toolUri,
-                                style = AgentMeshMonoStyles.toolUri,
-                                color = MaterialTheme.colorScheme.onSurface,
-                                modifier = Modifier.weight(1f),
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text(
-                                text = call.latencyLabel,
-                                style = MaterialTheme.typography.labelSmall,
-                                color = extended.success,
-                            )
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                            ) {
+                                Text(
+                                    text = call.toolUri,
+                                    style = AgentMeshMonoStyles.toolUri,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                    modifier = Modifier.weight(1f),
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Text(
+                                    text = call.latencyLabel,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = extended.success,
+                                )
+                            }
                         }
                     }
                 }
@@ -632,9 +638,9 @@ private fun TaskEditorSheet(
             availableMcpServers.sortedWith(compareBy<McpServerUi> { it.isBuiltIn }.thenBy { it.name.lowercase() })
         } else {
             listOf(
-                McpServerUi(id = LocalMcpToolProvider.SERVER_DEVICE_TIME, name = "Device Time & Utilities", url = "", toolCount = 1, enabled = true, isBuiltIn = true),
-                McpServerUi(id = LocalMcpToolProvider.SERVER_SANDBOX_FILES, name = "App Sandbox Files", url = "", toolCount = 4, enabled = true, isBuiltIn = true),
-                McpServerUi(id = LocalMcpToolProvider.SERVER_WEB_FETCH, name = "Web Fetch", url = "", toolCount = 2, enabled = true, isBuiltIn = true),
+                McpServerUi(id = LocalMcpToolProvider.SERVER_DEVICE_TIME, name = AppText.get(R.string.mcp_builtin_time), url = "", toolCount = 1, enabled = true, isBuiltIn = true),
+                McpServerUi(id = LocalMcpToolProvider.SERVER_SANDBOX_FILES, name = AppText.get(R.string.mcp_builtin_files), url = "", toolCount = 4, enabled = true, isBuiltIn = true),
+                McpServerUi(id = LocalMcpToolProvider.SERVER_WEB_FETCH, name = AppText.get(R.string.mcp_builtin_fetch), url = "", toolCount = 2, enabled = true, isBuiltIn = true),
             )
         }
     }
@@ -677,6 +683,8 @@ private fun TaskEditorSheet(
         mutableStateOf(editingTask?.targetConversationId)
     }
 
+    val defaultTitle = stringResource(R.string.tasks_default_title)
+    val defaultPrompt = stringResource(R.string.tasks_default_prompt)
     val canSchedule = scheduleSpec.frequency == TaskFrequency.MANUAL ||
         scheduleSpec.computeNextRun() != null
 
@@ -696,7 +704,7 @@ private fun TaskEditorSheet(
                 .padding(bottom = 24.dp),
         ) {
             Text(
-                text = if (editingTask != null) "Edit Planned Task" else stringResource(R.string.tasks_create_title),
+                text = if (editingTask != null) stringResource(R.string.tasks_edit) else stringResource(R.string.tasks_create_title),
                 style = MaterialTheme.typography.titleLarge,
                 color = MaterialTheme.colorScheme.onSurface,
             )
@@ -705,7 +713,7 @@ private fun TaskEditorSheet(
                 value = title,
                 onValueChange = { title = it },
                 label = stringResource(R.string.tasks_field_title),
-                placeholder = "e.g. Evening Inbox Digest",
+                placeholder = stringResource(R.string.tasks_name_example),
             )
 
             OutlinedTextField(
@@ -759,11 +767,12 @@ private fun TaskEditorSheet(
                     MaterialTheme.colorScheme.primary
                 }
                 val displayName = selectedModel?.shortName
-                    ?: selectedModelKey.substringAfter("::").ifBlank { "Select Model" }
+                    ?: selectedModelKey.substringAfter("::").ifBlank { stringResource(R.string.tasks_select_model) }
                 val providerSubtext = selectedModel?.provider
-                    ?: if (selectedModelKey.isBlank()) "Tap to choose from configured models" else selectedModelKey.substringBefore("::")
-                val runtimeLabel = selectedModel?.runtime?.label
-                    ?: if (isLocalModel) ModelRuntime.LOCAL.label else ModelRuntime.BYOK.label
+                    ?: if (selectedModelKey.isBlank()) stringResource(R.string.tasks_select_model_sub) else selectedModelKey.substringBefore("::")
+                val runtimeLabel = stringResource(
+                    (selectedModel?.runtime ?: if (isLocalModel) ModelRuntime.LOCAL else ModelRuntime.BYOK).labelRes,
+                )
 
                 Surface(
                     onClick = { showModelSelector = true },
@@ -817,7 +826,7 @@ private fun TaskEditorSheet(
                         }
                         Icon(
                             imageVector = Icons.Rounded.KeyboardArrowDown,
-                            contentDescription = "Choose model",
+                            contentDescription = null,
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.size(18.dp),
                         )
@@ -948,8 +957,8 @@ private fun TaskEditorSheet(
                 onClick = {
                     onSave(
                         editingTask?.id,
-                        title.trim().ifEmpty { "Custom MCP Task" },
-                        prompt.trim().ifEmpty { "Run scheduled MCP check and summarize key updates." },
+                        title.trim().ifEmpty { defaultTitle },
+                        prompt.trim().ifEmpty { defaultPrompt },
                         scheduleSpec.normalized(),
                         selectedModelKey,
                         selectedMcp.toList(),
@@ -966,7 +975,7 @@ private fun TaskEditorSheet(
                     .height(48.dp),
             ) {
                 Text(
-                    text = if (editingTask != null) "Save Changes" else stringResource(R.string.tasks_schedule_button),
+                    text = if (editingTask != null) stringResource(R.string.tasks_save_changes) else stringResource(R.string.tasks_schedule_button),
                     style = MaterialTheme.typography.labelLarge,
                 )
             }
@@ -990,4 +999,13 @@ private fun TaskEditorSheet(
             showChatOptions = false,
         )
     }
+}
+
+@StringRes
+private fun taskStatusRes(status: String): Int = when (status.uppercase()) {
+    "SUCCESS" -> R.string.status_success
+    "FAILED" -> R.string.status_failed
+    "RUNNING" -> R.string.tasks_running
+    "PAUSED" -> R.string.status_paused
+    else -> R.string.status_ready
 }

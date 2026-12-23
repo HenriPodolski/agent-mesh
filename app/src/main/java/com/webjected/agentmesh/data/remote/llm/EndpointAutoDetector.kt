@@ -1,9 +1,11 @@
 package com.webjected.agentmesh.data.remote.llm
 
+import com.webjected.agentmesh.R
 import com.webjected.agentmesh.data.images.DiscoveredImageModel
+import com.webjected.agentmesh.data.text.AppText
+import java.net.URI
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import java.net.URI
 
 data class DetectedEndpointResult(
     val success: Boolean,
@@ -38,7 +40,7 @@ class EndpointAutoDetector(
                 providerType = forcedType ?: LlmProviderType.OPENAI_COMPATIBLE,
                 detectedLabel = "Unknown",
                 resolvedBaseUrl = "",
-                errorMessage = "Enter a valid endpoint URL (e.g., https://proxy.example.com/v1).",
+                errorMessage = AppText.get(R.string.error_invalid_url),
             )
         }
 
@@ -84,7 +86,7 @@ class EndpointAutoDetector(
         }
 
         // Neither succeeded — prefer auth/network error over generic 404
-        val preferredError = pickMoreHelpfulError(openAiResult.errorMessage, anthropicResult.errorMessage)
+        val preferredError = pickMoreHelpfulError(openAiResult, anthropicResult)
         DetectedEndpointResult(
             success = false,
             providerType = LlmProviderType.OPENAI_COMPATIBLE,
@@ -170,17 +172,11 @@ class EndpointAutoDetector(
             }
         }
 
-        private fun pickMoreHelpfulError(first: String?, second: String?): String {
-            val f = first.orEmpty()
-            val s = second.orEmpty()
-            return when {
-                f.contains("401") || f.contains("403") -> f
-                s.contains("401") || s.contains("403") -> s
-                f.contains("Cleartext") -> f
-                f.isNotBlank() -> f
-                s.isNotBlank() -> s
-                else -> "Could not connect or auto-detect API format. Check the URL and credentials."
-            }
+        private fun pickMoreHelpfulError(first: ProviderTestResult, second: ProviderTestResult): String {
+            val results = listOf(first, second)
+            val best = results.firstOrNull { it.httpCode == 401 || it.httpCode == 403 }
+                ?: results.firstOrNull { !it.errorMessage.isNullOrBlank() }
+            return best?.errorMessage ?: AppText.get(R.string.error_provider_connect)
         }
     }
 }

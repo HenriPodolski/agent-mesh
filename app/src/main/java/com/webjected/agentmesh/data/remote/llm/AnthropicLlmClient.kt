@@ -1,5 +1,8 @@
 package com.webjected.agentmesh.data.remote.llm
 
+import com.webjected.agentmesh.R
+import com.webjected.agentmesh.data.text.AppText
+import java.io.IOException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.awaitClose
@@ -23,7 +26,6 @@ import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
-import java.io.IOException
 
 /**
  * Pure, stateful SSE event parser for Anthropic Messages API streaming responses.
@@ -116,7 +118,7 @@ class AnthropicSseParser(
             "error" -> {
                 val errObj = (root["error"] as? JsonObject)
                 val msg = errObj?.get("message")?.jsonPrimitive?.contentOrNull
-                    ?: "Anthropic streaming error"
+                    ?: AppText.get(R.string.error_unexpected)
                 listOf(LlmStreamEvent.Error(message = msg, retryable = false))
             }
 
@@ -174,7 +176,7 @@ class AnthropicLlmClient(
         if (apiKey.isBlank() && !isLocalProxy) {
             send(
                 LlmStreamEvent.Error(
-                    message = "Anthropic needs an API key to respond (or sign in with OpenRouter in 1 tap to access Claude).",
+                    message = AppText.get(R.string.error_anthropic_key),
                     actionType = com.webjected.agentmesh.ui.model.ErrorActionType.OPEN_BYOK_PROVIDERS,
                 ),
             )
@@ -419,7 +421,7 @@ class AnthropicLlmClient(
                 }
                 send(
                     LlmStreamEvent.Error(
-                        message = ioe.message ?: "Network error contacting Anthropic.",
+                        message = AppText.forError(ioe, R.string.error_connection),
                         retryable = true,
                     ),
                 )
@@ -442,7 +444,7 @@ class AnthropicLlmClient(
             return@withContext ProviderTestResult(
                 success = false,
                 latencyMs = 0L,
-                errorMessage = "Enter an Anthropic API key first.",
+                errorMessage = AppText.get(R.string.error_anthropic_key),
             )
         }
 
@@ -502,6 +504,7 @@ class AnthropicLlmClient(
                                 success = false,
                                 latencyMs = latency,
                                 errorMessage = "${err.message} ($url)",
+                            httpCode = response.code,
                             )
                             lastFailure = failure
                             if (response.code == 404 && activeBase != candidateBases.last()) {
@@ -537,7 +540,7 @@ class AnthropicLlmClient(
                 return@withContext ProviderTestResult(
                     success = false,
                     latencyMs = System.currentTimeMillis() - startMs,
-                    errorMessage = "${e.message ?: "Connection failed"} ($activeBase/models)",
+                    errorMessage = "${AppText.forError(e, R.string.error_connection)} ($activeBase/models)",
                 )
             }
         }
@@ -545,7 +548,7 @@ class AnthropicLlmClient(
         lastFailure ?: ProviderTestResult(
             success = false,
             latencyMs = System.currentTimeMillis() - startMs,
-            errorMessage = "Could not fetch models from $normalizedBase.",
+            errorMessage = AppText.get(R.string.error_provider_connect),
         )
     }
 

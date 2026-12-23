@@ -1,6 +1,8 @@
 package com.webjected.agentmesh.ui.model
 
+import androidx.annotation.StringRes
 import androidx.compose.runtime.Immutable
+import com.webjected.agentmesh.R
 
 enum class ErrorActionType {
     OPEN_BYOK_PROVIDERS,
@@ -12,7 +14,7 @@ enum class ErrorActionType {
 @Immutable
 data class ErrorAction(
     val type: ErrorActionType,
-    val label: String,
+    @param:StringRes val labelRes: Int,
     val targetId: String? = null,
 ) {
     companion object {
@@ -21,16 +23,17 @@ data class ErrorAction(
             val type = runCatching { ErrorActionType.valueOf(typeName) }.getOrNull() ?: return null
             return ErrorAction(
                 type = type,
-                label = defaultLabelFor(type),
+                labelRes = labelFor(type),
                 targetId = targetId,
             )
         }
 
-        fun defaultLabelFor(type: ErrorActionType): String = when (type) {
-            ErrorActionType.OPEN_BYOK_PROVIDERS -> "Connect Provider"
-            ErrorActionType.OPEN_MODEL_SELECTOR -> "Switch Model"
-            ErrorActionType.OPEN_LOCAL_MODELS -> "Manage Local Models"
-            ErrorActionType.OPEN_MCP_SERVERS -> "Configure MCP"
+        @StringRes
+        private fun labelFor(type: ErrorActionType): Int = when (type) {
+            ErrorActionType.OPEN_BYOK_PROVIDERS -> R.string.error_action_connect_provider
+            ErrorActionType.OPEN_MODEL_SELECTOR -> R.string.folder_switch_model_action
+            ErrorActionType.OPEN_LOCAL_MODELS -> R.string.error_action_manage_local
+            ErrorActionType.OPEN_MCP_SERVERS -> R.string.error_action_configure_mcp
         }
     }
 }

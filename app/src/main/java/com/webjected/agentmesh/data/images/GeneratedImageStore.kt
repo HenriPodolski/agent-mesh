@@ -9,13 +9,15 @@ import android.os.Environment
 import android.provider.MediaStore
 import android.util.Base64
 import androidx.core.content.FileProvider
+import com.webjected.agentmesh.R
 import com.webjected.agentmesh.data.remote.llm.LlmImageAttachment
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
+import com.webjected.agentmesh.data.text.AppText
 import java.io.File
 import java.io.FileOutputStream
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 /**
  * Manages persistence, Incognito RAM isolation, Gallery export, and FileProvider sharing for
@@ -43,9 +45,9 @@ class GeneratedImageStore(
         revisedPrompt: String? = null,
         isIncognito: Boolean,
     ): PersistedGeneratedImage = withContext(Dispatchers.IO) {
-        require(bytes.isNotEmpty()) { "Generated image payload was empty." }
+        require(bytes.isNotEmpty()) { AppText.get(R.string.error_image_empty) }
         require(bytes.size <= ImageGenerationPolicy.MAX_IMAGE_BYTES) {
-            "Generated image exceeds the ${ImageGenerationPolicy.MAX_IMAGE_BYTES / (1024 * 1024)} MB safety limit."
+            AppText.get(R.string.error_image_too_large)
         }
 
         val normalizedMime = ImageGenerationPolicy.normalizeMimeType(mimeType)
@@ -147,7 +149,7 @@ class GeneratedImageStore(
      */
     suspend fun saveToGallery(image: PersistedGeneratedImage): Result<String> = withContext(Dispatchers.IO) {
         runCatching {
-            val bytes = readBytes(image) ?: error("Image file is no longer available.")
+            val bytes = readBytes(image) ?: error(AppText.get(R.string.image_missing_placeholder))
             val normalizedMime = ImageGenerationPolicy.normalizeMimeType(image.mimeType)
             val ext = ImageGenerationPolicy.extensionForMimeType(normalizedMime)
             val fileName = "agentmesh_${image.id.take(8)}.$ext"
@@ -166,13 +168,13 @@ class GeneratedImageStore(
             }
 
             val uri = resolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values)
-                ?: error("Could not create gallery entry.")
+                ?: error(AppText.get(R.string.image_save_failed))
 
             try {
                 resolver.openOutputStream(uri)?.use { out ->
                     out.write(bytes)
                     out.flush()
-                } ?: error("Could not write image to gallery.")
+                } ?: error(AppText.get(R.string.image_save_failed))
 
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                     val readyValues = ContentValues().apply {
@@ -196,14 +198,14 @@ class GeneratedImageStore(
         runCatching {
             val normalizedMime = ImageGenerationPolicy.normalizeMimeType(image.mimeType)
             val file = if (image.isInMemory) {
-                val bytes = inMemoryImages[image.id] ?: error("Incognito image is no longer in memory.")
+                val bytes = inMemoryImages[image.id] ?: error(AppText.get(R.string.image_missing_placeholder))
                 val ext = ImageGenerationPolicy.extensionForMimeType(normalizedMime)
                 val temp = File(shareCacheDir, "share_${image.id.take(8)}.$ext")
                 temp.writeBytes(bytes)
                 temp
             } else {
                 resolveStoredFile(image)?.takeIf { it.isFile }
-                    ?: error("Image file is no longer available.")
+                    ?: error(AppText.get(R.string.image_missing_placeholder))
             }
             val uri = FileProvider.getUriForFile(
                 context,

@@ -5,6 +5,7 @@ import android.content.Intent
 import android.net.Uri
 import android.provider.DocumentsContract
 import androidx.core.content.FileProvider
+import com.webjected.agentmesh.R
 import com.webjected.agentmesh.data.attachments.ChatPhotoStore
 import com.webjected.agentmesh.data.images.GeneratedImageStore
 import com.webjected.agentmesh.data.images.PersistedGeneratedImage
@@ -15,17 +16,18 @@ import com.webjected.agentmesh.data.local.prefs.SettingsDataStore
 import com.webjected.agentmesh.data.local.resilience.TolerantJson
 import com.webjected.agentmesh.data.local.security.KeyVault
 import com.webjected.agentmesh.data.mcp.LocalMcpToolProvider
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
-import kotlinx.serialization.Serializable
-import kotlinx.serialization.encodeToString
-import kotlinx.serialization.json.Json
+import com.webjected.agentmesh.data.text.AppText
 import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
 
 data class BackupSnapshotResult(
     val fileName: String,
@@ -102,17 +104,17 @@ class DataExportManager(
         val markdown = buildString {
             appendLine("# ${conv.title}")
             appendLine()
-            appendLine("- **Model:** `${conv.modelId}`")
-            appendLine("- **Exported:** ${formatIso(System.currentTimeMillis())}")
+            appendLine("- **${AppText.get(R.string.export_model)}:** `${conv.modelId}`")
+            appendLine("- **${AppText.get(R.string.export_date)}:** ${formatIso(System.currentTimeMillis())}")
             appendLine()
             appendLine("---")
             appendLine()
             messages.forEach { msg ->
-                val heading = if (msg.role == "user") "## User" else "## Assistant"
+                val heading = "## " + AppText.get(if (msg.role == "user") R.string.export_user else R.string.export_assistant)
                 appendLine(heading)
                 if (!msg.thinkingContent.isNullOrBlank()) {
                     appendLine()
-                    appendLine("<details><summary>Reasoning</summary>")
+                    appendLine("<details><summary>${AppText.get(R.string.export_reasoning)}</summary>")
                     appendLine()
                     appendLine(msg.thinkingContent)
                     appendLine()
@@ -125,9 +127,9 @@ class DataExportManager(
                     val fileName = img.relativePath.substringAfterLast('/').ifBlank { "${img.id}.png" }
                     appendLine()
                     if (!img.revisedPrompt.isNullOrBlank()) {
-                        appendLine("> *Generated image:* `$fileName` — ${img.revisedPrompt}")
+                        appendLine("> *${AppText.get(R.string.export_image)}:* `$fileName` — ${img.revisedPrompt}")
                     } else {
-                        appendLine("> *Generated image:* `$fileName`")
+                        appendLine("> *${AppText.get(R.string.export_image)}:* `$fileName`")
                     }
                 }
                 if (msg.telemetry.isNotBlank()) {
@@ -244,7 +246,7 @@ class DataExportManager(
                 parentDocUri,
                 "application/zip",
                 fileName,
-            ) ?: error("Could not create backup file in selected folder. Re-select the backup folder.")
+            ) ?: error(AppText.get(R.string.backup_failed))
 
             resolver.openOutputStream(createdUri)?.use { rawOut ->
                 writeBackupZip(
@@ -252,7 +254,7 @@ class DataExportManager(
                     jsonPayload = jsonPayload,
                     includeImages = includeImages,
                 )
-            } ?: error("Could not open output stream for backup file.")
+            } ?: error(AppText.get(R.string.backup_failed))
 
             // Enumerate managed snapshots in the SAF directory and prune beyond rolling maxSnapshots
             val childrenUri = DocumentsContract.buildChildDocumentsUriUsingTree(treeUri, treeDocId)

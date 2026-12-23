@@ -5,18 +5,22 @@ import com.webjected.agentmesh.data.mcp.LocalMcpToolProvider
 import com.webjected.agentmesh.data.mcp.McpManager
 import com.webjected.agentmesh.data.worker.TaskFrequency
 import com.webjected.agentmesh.data.worker.TaskScheduleSpec
+import java.time.LocalDate
+import java.time.ZoneOffset
+import java.time.ZonedDateTime
+import java.util.Locale
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Test
-import java.time.LocalDate
-import java.time.ZoneOffset
-import java.time.ZonedDateTime
-import java.util.Locale
 
 class TaskScheduleAndMcpTest {
+
+    @Before
+    fun installTexts() = TestTexts.installEnglish()
 
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
 
@@ -49,7 +53,7 @@ class TaskScheduleAndMcpTest {
         val thirdRun = spec.computeNextRun(afterMon, ZoneOffset.UTC)
         assertEquals(ZonedDateTime.of(2027, 1, 6, 9, 0, 0, 0, ZoneOffset.UTC), thirdRun)
 
-        assertEquals("Mon, Wed · every 2 weeks · 09:00", spec.formatSummary(Locale.US))
+        assertEquals("Mon, Wed · Every 2 weeks · 09:00", spec.formatSummary(Locale.US))
     }
 
     @Test
@@ -90,7 +94,7 @@ class TaskScheduleAndMcpTest {
             ZonedDateTime.of(2027, 2, 28, 10, 15, 0, 0, ZoneOffset.UTC),
             spec.computeNextRun(afterJan, ZoneOffset.UTC),
         )
-        assertEquals("Monthly on the 31st · 10:15", spec.formatSummary(Locale.US))
+        assertEquals("Monthly · day 31 · 10:15", spec.formatSummary(Locale.US))
     }
 
     @Test

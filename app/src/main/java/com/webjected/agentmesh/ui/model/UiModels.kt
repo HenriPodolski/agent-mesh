@@ -1,7 +1,10 @@
 package com.webjected.agentmesh.ui.model
 
+import androidx.annotation.StringRes
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
-import com.webjected.agentmesh.data.local.llm.RamCompatibility
+import androidx.compose.ui.res.stringResource
+import com.webjected.agentmesh.R
 import com.webjected.agentmesh.data.attachments.ContextBudgetStatus
 import com.webjected.agentmesh.data.billing.TipJarState
 import com.webjected.agentmesh.data.browser.BrowserSessionState
@@ -9,7 +12,9 @@ import com.webjected.agentmesh.data.images.GeneratedImagesStorageSummary
 import com.webjected.agentmesh.data.images.ImageGenerationOptions
 import com.webjected.agentmesh.data.images.PersistedGeneratedImage
 import com.webjected.agentmesh.data.local.llm.LocalRuntimeStatus
+import com.webjected.agentmesh.data.local.llm.RamCompatibility
 import com.webjected.agentmesh.data.mcp.PendingToolApproval
+import com.webjected.agentmesh.data.text.AppText
 import com.webjected.agentmesh.data.worker.TaskScheduleSpec
 import com.webjected.agentmesh.data.workspace.AttachedFolderConfig
 import com.webjected.agentmesh.data.workspace.WorkspaceInspectionSummary
@@ -24,17 +29,17 @@ enum class AppDestination {
     ABOUT,
 }
 
-enum class ModelRuntime(val label: String) {
-    LOCAL("Local"),
-    BYOK("BYOK"),
+enum class ModelRuntime(@param:StringRes val labelRes: Int) {
+    LOCAL(R.string.runtime_local),
+    BYOK(R.string.runtime_byok),
 }
 
-enum class ToolCallStatus(val label: String) {
-    AWAITING_APPROVAL("Approval Needed"),
-    RUNNING("Running"),
-    SUCCESS("Success"),
-    ERROR("Error"),
-    DENIED("Denied"),
+enum class ToolCallStatus(@param:StringRes val labelRes: Int) {
+    AWAITING_APPROVAL(R.string.status_approval_needed),
+    RUNNING(R.string.tasks_running),
+    SUCCESS(R.string.status_success),
+    ERROR(R.string.status_error),
+    DENIED(R.string.status_denied),
 }
 
 enum class MessageRole {
@@ -42,23 +47,23 @@ enum class MessageRole {
     ASSISTANT,
 }
 
-enum class ThreadGroup(val title: String) {
-    PINNED("Pinned"),
-    TODAY("Today"),
-    YESTERDAY("Yesterday"),
-    PREVIOUS_7_DAYS("Previous 7 Days"),
+enum class ThreadGroup {
+    PINNED,
+    TODAY,
+    YESTERDAY,
+    PREVIOUS_7_DAYS,
 }
 
-enum class McpPermissionMode(val label: String) {
-    AUTO_READ_ONLY("Auto-Approve Read-Only"),
-    ALWAYS_ASK("Always Ask"),
-    FULL_AUTO("Full Auto"),
+enum class McpPermissionMode(@param:StringRes val labelRes: Int) {
+    AUTO_READ_ONLY(R.string.mcp_policy_readonly),
+    ALWAYS_ASK(R.string.mcp_policy_always_ask),
+    FULL_AUTO(R.string.mcp_policy_full_auto),
 }
 
 enum class ByokPreset(
     val idPrefix: String,
     val title: String,
-    val subtitle: String,
+    @param:StringRes val subtitleRes: Int,
     val defaultBaseUrl: String,
     val consoleKeyUrl: String?,
     val fixedProtocol: String?, // null means auto-detect
@@ -67,15 +72,15 @@ enum class ByokPreset(
     OPENROUTER(
         idPrefix = "openrouter",
         title = "OpenRouter",
-        subtitle = "1-tap sign-in · Claude, Gemini, GPT & DeepSeek",
+        subtitleRes = R.string.preset_openrouter_sub,
         defaultBaseUrl = "https://openrouter.ai/api/v1",
         consoleKeyUrl = "https://openrouter.ai/settings/keys",
         fixedProtocol = "OPENAI_COMPATIBLE",
     ),
     CUSTOM(
         idPrefix = "custom",
-        title = "Custom Endpoint",
-        subtitle = "Auto-detects LiteLLM, Ollama, vLLM & Anthropic proxies",
+        title = "",
+        subtitleRes = R.string.preset_custom_sub,
         defaultBaseUrl = "",
         consoleKeyUrl = null,
         fixedProtocol = null,
@@ -84,7 +89,7 @@ enum class ByokPreset(
     ANTHROPIC(
         idPrefix = "anthropic",
         title = "Anthropic",
-        subtitle = "Direct Claude Messages API",
+        subtitleRes = R.string.preset_anthropic_sub,
         defaultBaseUrl = "https://api.anthropic.com/v1",
         consoleKeyUrl = "https://console.anthropic.com/settings/keys",
         fixedProtocol = "ANTHROPIC",
@@ -92,7 +97,7 @@ enum class ByokPreset(
     GEMINI(
         idPrefix = "gemini",
         title = "Google Gemini (AI Studio)",
-        subtitle = "Gemini API · Supports Google AI Pro credits",
+        subtitleRes = R.string.preset_gemini_sub,
         defaultBaseUrl = "https://generativelanguage.googleapis.com/v1beta/openai",
         consoleKeyUrl = "https://aistudio.google.com/apikey",
         fixedProtocol = "OPENAI_COMPATIBLE",
@@ -100,11 +105,15 @@ enum class ByokPreset(
     OPENAI(
         idPrefix = "openai",
         title = "OpenAI",
-        subtitle = "Direct OpenAI API",
+        subtitleRes = R.string.preset_openai_sub,
         defaultBaseUrl = "https://api.openai.com/v1",
         consoleKeyUrl = "https://platform.openai.com/api-keys",
         fixedProtocol = "OPENAI_COMPATIBLE",
     ),
+    ;
+
+    /** Presets are titled with their brand name, except the user's own endpoint. */
+    fun displayTitle(): String = title.ifEmpty { AppText.get(R.string.preset_custom_title) }
 }
 
 @Immutable
@@ -163,14 +172,14 @@ data class ByokProviderUi(
     val protocolLabel: String
         get() = if (providerType == "ANTHROPIC") "Anthropic" else "OpenAI-Compat"
 
-    val statusLabel: String
-        get() = when {
-            isTesting -> "Detecting…"
-            isConnected && modelCount > 0 -> "$modelCount models"
-            isConnected -> "Connected"
-            hasStoredKey -> "Key saved"
-            else -> "Configured"
-        }
+    @Composable
+    fun statusLabel(): String = when {
+        isTesting -> stringResource(R.string.byok_detecting)
+        isConnected && modelCount > 0 -> stringResource(R.string.label_models, modelCount)
+        isConnected -> stringResource(R.string.byok_connected)
+        hasStoredKey -> stringResource(R.string.byok_key_saved)
+        else -> stringResource(R.string.byok_configured)
+    }
 }
 
 @Immutable
@@ -309,6 +318,7 @@ data class ScheduledTaskUi(
     val isEnabled: Boolean = true,
     val isRunning: Boolean = false,
     val lastRunLabel: String,
+    /** Raw run status (SUCCESS, FAILED, RUNNING, PAUSED, READY); translate only when showing it. */
     val lastStatus: String,
     val runLog: TaskRunLogUi,
 )
@@ -382,11 +392,11 @@ data class AppUiState(
             ?: models.firstOrNull { it.isConfigured }?.takeUnless { activeModelId.startsWith("local::") }
             ?: ModelOptionUi(
                 id = "",
-                name = "No Provider Connected",
-                shortName = "Connect AI",
+                name = AppText.get(R.string.no_provider_title),
+                shortName = AppText.get(R.string.no_provider_short),
                 runtime = ModelRuntime.BYOK,
-                provider = "Tap to add provider",
-                speedOrLatency = "Setup",
+                provider = AppText.get(R.string.no_provider_sub),
+                speedOrLatency = AppText.get(R.string.setup_required),
                 installed = false,
                 isConfigured = false,
             )

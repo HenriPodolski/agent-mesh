@@ -17,6 +17,7 @@ import com.webjected.agentmesh.R
 import com.webjected.agentmesh.data.chat.ChatStreamingService
 import com.webjected.agentmesh.data.mcp.McpApprovalActionReceiver
 import com.webjected.agentmesh.data.mcp.PendingToolApproval
+import com.webjected.agentmesh.data.text.AppText
 
 class TaskNotificationManager(
     private val context: Context,
@@ -30,40 +31,40 @@ class TaskNotificationManager(
         val channels = listOf(
             NotificationChannel(
                 CHANNEL_TASK_RESULTS,
-                "Scheduled Task Results",
+                AppText.get(R.string.channel_task_results),
                 NotificationManager.IMPORTANCE_DEFAULT,
             ).apply {
-                description = "Alerts when a planned AI task completes or fails."
+                description = AppText.get(R.string.channel_task_results_desc)
             },
             NotificationChannel(
                 CHANNEL_TASK_RUNNING,
-                "Background Task Execution",
+                AppText.get(R.string.channel_task_running),
                 NotificationManager.IMPORTANCE_LOW,
             ).apply {
-                description = "Active status while Agent Mesh runs a scheduled task."
+                description = AppText.get(R.string.channel_task_running_desc)
             },
             NotificationChannel(
                 CHANNEL_MODEL_DOWNLOADS,
-                "Local Model Downloads",
+                AppText.get(R.string.channel_downloads),
                 NotificationManager.IMPORTANCE_LOW,
             ).apply {
-                description = "Progress notifications for on-device LiteRT-LM model downloads."
+                description = AppText.get(R.string.channel_downloads_desc)
             },
             NotificationChannel(
                 CHANNEL_CHAT_STREAMING,
-                "Active AI Generation",
+                AppText.get(R.string.channel_chat),
                 NotificationManager.IMPORTANCE_DEFAULT,
             ).apply {
-                description = "Ongoing Live Update status while streaming a response or waiting for tool approval."
+                description = AppText.get(R.string.channel_chat_desc)
                 setSound(null, null)
                 enableVibration(false)
             },
             NotificationChannel(
                 CHANNEL_MCP_APPROVALS,
-                "MCP Tool Approval Requests",
+                AppText.get(R.string.channel_approvals),
                 NotificationManager.IMPORTANCE_HIGH,
             ).apply {
-                description = "High-priority prompts when a backgrounded chat requests write or destructive MCP tool execution."
+                description = AppText.get(R.string.channel_approvals_desc)
             },
         )
         nm.createNotificationChannels(channels)
@@ -98,10 +99,10 @@ class TaskNotificationManager(
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
 
-        val shortChip = if (isAwaitingApproval) "Approve" else "Streaming"
+        val shortChip = AppText.get(if (isAwaitingApproval) R.string.action_approve else R.string.notif_chip_writing)
         val builder = NotificationCompat.Builder(context, CHANNEL_CHAT_STREAMING)
             .setSmallIcon(R.mipmap.ic_launcher)
-            .setContentTitle(if (isAwaitingApproval) "Approval needed · $modelName" else modelName)
+            .setContentTitle(if (isAwaitingApproval) AppText.get(R.string.notif_approval_title, modelName) else modelName)
             .setContentText(statusText)
             .setOngoing(true)
             .setCategory(NotificationCompat.CATEGORY_PROGRESS)
@@ -111,7 +112,7 @@ class TaskNotificationManager(
             .setRequestPromotedOngoing(true)
             .setShortCriticalText(shortChip)
             .setContentIntent(openPending)
-            .addAction(0, "Stop", stopPending)
+            .addAction(0, AppText.get(R.string.action_stop), stopPending)
             .setProgress(0, 0, !isAwaitingApproval)
 
         return builder.build()
@@ -161,9 +162,9 @@ class TaskNotificationManager(
         )
 
         val title = if (approval.isDestructive) {
-            "Approve destructive MCP action?"
+            AppText.get(R.string.notif_approve_destructive)
         } else {
-            "Approve MCP tool: ${approval.toolName}"
+            AppText.get(R.string.notif_approve_tool, approval.toolName)
         }
         val body = "${approval.serverName} · ${approval.argumentsJson.take(180)}"
 
@@ -177,8 +178,8 @@ class TaskNotificationManager(
             .setAutoCancel(false)
             .setOngoing(true)
             .setContentIntent(openPending)
-            .addAction(0, "Approve", approvePending)
-            .addAction(0, "Deny", denyPending)
+            .addAction(0, AppText.get(R.string.action_approve), approvePending)
+            .addAction(0, AppText.get(R.string.action_deny), denyPending)
             .build()
 
         runCatching {
@@ -196,7 +197,7 @@ class TaskNotificationManager(
         ensureChannels()
         return NotificationCompat.Builder(context, CHANNEL_TASK_RUNNING)
             .setSmallIcon(R.mipmap.ic_launcher)
-            .setContentTitle("Running Planned Task")
+            .setContentTitle(AppText.get(R.string.notif_task_running))
             .setContentText(taskName)
             .setOngoing(true)
             .setSilent(true)
@@ -213,10 +214,10 @@ class TaskNotificationManager(
         val indeterminate = progressPercent < 0
         return NotificationCompat.Builder(context, CHANNEL_MODEL_DOWNLOADS)
             .setSmallIcon(R.mipmap.ic_launcher)
-            .setContentTitle("Downloading $modelName")
+            .setContentTitle(AppText.get(R.string.notif_downloading, modelName))
             .setContentText(
                 detail.ifBlank {
-                    if (indeterminate) "Starting download…" else "$progressPercent% complete"
+                    if (indeterminate) AppText.get(R.string.download_connecting) else "$progressPercent%"
                 },
             )
             .setOngoing(true)
@@ -254,7 +255,7 @@ class TaskNotificationManager(
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
 
-        val title = if (isError) "Task failed: $taskName" else taskName
+        val title = if (isError) AppText.get(R.string.notif_task_failed, taskName) else taskName
         val notification = NotificationCompat.Builder(context, CHANNEL_TASK_RESULTS)
             .setSmallIcon(R.mipmap.ic_launcher)
             .setContentTitle(title)
@@ -295,10 +296,10 @@ class TaskNotificationManager(
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
 
-        val body = "'$taskName' tried to use the interactive Local Browser in the background. Open Agent Mesh to run it interactively."
+        val body = AppText.get(R.string.notif_browser_body, taskName)
         val notification = NotificationCompat.Builder(context, CHANNEL_TASK_RESULTS)
             .setSmallIcon(R.mipmap.ic_launcher)
-            .setContentTitle("Browser task needs foreground")
+            .setContentTitle(AppText.get(R.string.notif_browser_title))
             .setContentText(body)
             .setStyle(NotificationCompat.BigTextStyle().bigText(body))
             .setAutoCancel(true)

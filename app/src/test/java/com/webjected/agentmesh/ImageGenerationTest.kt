@@ -13,6 +13,7 @@ import com.webjected.agentmesh.data.remote.llm.LlmRequest
 import com.webjected.agentmesh.data.remote.llm.LlmStreamEvent
 import com.webjected.agentmesh.data.remote.llm.OpenAiCompatibleLlmClient
 import com.webjected.agentmesh.data.remote.llm.OpenAiSseParser
+import java.util.Base64
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
@@ -23,10 +24,13 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Test
-import java.util.Base64
 
 class ImageGenerationTest {
+
+    @Before
+    fun installTexts() = TestTexts.installEnglish()
 
     private val json = Json {
         ignoreUnknownKeys = true
@@ -351,6 +355,6 @@ class ImageGenerationTest {
         assertTrue(withDetail.message.contains("limit: 0"))
 
         val withoutDetail = com.webjected.agentmesh.data.remote.llm.formatHttpError(429, null)
-        assertTrue(withoutDetail.message.contains("Wait a moment and retry"))
+        assertTrue(withoutDetail.message.contains("Wait a moment and try again"))
     }
 }

@@ -2,8 +2,10 @@ package com.webjected.agentmesh.data.workspace
 
 import android.net.Uri
 import androidx.compose.runtime.Immutable
+import com.webjected.agentmesh.R
 import com.webjected.agentmesh.data.local.db.ConversationDao
 import com.webjected.agentmesh.data.local.prefs.SettingsDataStore
+import com.webjected.agentmesh.data.text.AppText
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -53,7 +55,7 @@ class ChatWorkspaceController(
             val summary = workspaceEngine.inspectFolder(uriStr)
 
             if (!granted && !summary.hasAccess) {
-                return Result.failure(IllegalStateException("Could not obtain folder access permission."))
+                return Result.failure(IllegalStateException(AppText.get(R.string.error_folder_access)))
             }
 
             // Silent reconnect is only allowed when the user re-authorized the exact same folder URI
