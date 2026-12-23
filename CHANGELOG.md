@@ -17,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Tightened on-device local model RAM guardrails: corrected Qwen 2.5 1.5B memory metadata (`Q8`, `2.0 GB RAM`), blocked downloading, loading, or running local models with insufficient device RAM, added explicit confirmation warnings and reduced context length (`2048` tokens) on **Tight RAM** devices, and added a confirmation dialog before deleting downloaded local models.
 
 ### Fixed
+- Fixed rate-limit errors (HTTP 429) hiding the provider's own explanation; the chat error card now shows quota details such as an exhausted free tier.
 - Fixed interrupted chat replies after low-memory app kills, ANRs, or `OutOfMemoryError` appearing blank or silently stopped; chats now show an actionable error notice explaining the interruption with quick **Switch model** and **Retry** actions.
 - Fixed pressing the Android system Back button on **Planned Tasks**, **Settings**, **About**, or with the navigation drawer open closing the app instead of closing the drawer or returning to chat.
 - Fixed untranslated English labels in the **Local On-Device Models** sheet, **Model Selector**, relative thread timestamps (e.g., `"3m ago"`), and History Drawer actions (`"Thread actions"`, `"Clear search"`) across all 12 app locales.

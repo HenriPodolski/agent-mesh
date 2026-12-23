@@ -129,7 +129,11 @@ internal fun formatHttpError(code: Int, bodySnippet: String?): LlmStreamEvent.Er
             actionType = ErrorActionType.OPEN_MODEL_SELECTOR,
         )
         429 -> LlmStreamEvent.Error(
-            message = "Rate limit exceeded (HTTP 429). Wait a moment and retry.",
+            message = if (cleanSnippet.isNotEmpty()) {
+                "Rate limit or quota exceeded (HTTP 429): $cleanSnippet"
+            } else {
+                "Rate limit exceeded (HTTP 429). Wait a moment and retry."
+            },
             httpCode = 429,
             retryable = true,
         )

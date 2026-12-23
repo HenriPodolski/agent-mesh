@@ -339,4 +339,18 @@ class ImageGenerationTest {
         assertEquals(5, AgentMeshDatabase.MIGRATION_5_6.startVersion)
         assertEquals(6, AgentMeshDatabase.MIGRATION_5_6.endVersion)
     }
+
+    @Test
+    fun formatHttpError_429PreservesProviderQuotaDetailWhenPresent() {
+        val withDetail = com.webjected.agentmesh.data.remote.llm.formatHttpError(
+            429,
+            "You exceeded your current quota, limit: 0 for free tier.",
+        )
+        assertEquals(429, withDetail.httpCode)
+        assertTrue(withDetail.retryable)
+        assertTrue(withDetail.message.contains("limit: 0"))
+
+        val withoutDetail = com.webjected.agentmesh.data.remote.llm.formatHttpError(429, null)
+        assertTrue(withoutDetail.message.contains("Wait a moment and retry"))
+    }
 }

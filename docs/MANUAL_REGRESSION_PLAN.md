@@ -38,6 +38,7 @@
 | **REG-09** | Allow self-signed TLS (LAN) | Enable **Allow self-signed TLS (LAN only)** on a LAN endpoint (`192.168.x.x` / `10.x.x.x` / `.local`) and test. Verify a public domain still enforces strict HTTPS TLS. | LAN self-signed endpoint connects cleanly; public hosts never bypass certificate verification. | [ ] |
 | **REG-10** | Force HTTP/1.1 | Enable **Force HTTP/1.1** on a provider behind a reverse proxy and stream a long reply. | Connection uses HTTP/1.1 without HTTP/2 stream resets; setting persists across restarts. | [ ] |
 | **REG-11** | Delete provider | Delete a configured provider from the edit view. | Provider removed from Room & Model Selector; stored API key purged from Tink Keystore. | [ ] |
+| **REG-72** | Provider rate-limit / quota detail | Send a prompt with a key whose quota is exhausted (or a mock endpoint returning HTTP 429 with an error message). | Error card shows the provider's own explanation (e.g., `limit: 0 for free tier`); without a provider message it advises waiting and retrying. | [ ] |
 
 ---
 
