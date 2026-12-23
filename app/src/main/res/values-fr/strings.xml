@@ -231,10 +231,13 @@
     <string name="settings_clear_cache_title">Vider le cache</string>
     <string name="settings_clear_cache_subtitle">Supprime les exports temporaires et le cache des pièces jointes</string>
     <string name="settings_wipe_title">Effacer toutes les données locales</string>
-    <string name="settings_wipe_subtitle">Supprime définitivement fils, clés, tâches et préférences</string>
+    <string name="settings_wipe_subtitle">Supprime définitivement chats, images, clés, tâches, préférences et modèles téléchargés</string>
     <string name="settings_wipe_dialog_title">Effacer toutes les données locales ?</string>
-    <string name="settings_wipe_dialog_body">Cette action supprime définitivement toutes les conversations, tâches planifiées, préférences et clés API chiffrées de cet appareil.</string>
+    <string name="settings_wipe_dialog_body">Cette action supprime définitivement de cet appareil toutes les conversations, les photos et images générées, les fichiers enregistrés par l’agent, les modèles téléchargés, les tâches planifiées, les préférences et les clés API chiffrées. Les modèles pèsent plusieurs Go et devront être téléchargés à nouveau. Les sauvegardes et images enregistrées hors de l’application ne sont pas supprimées.</string>
     <string name="settings_wipe_confirm">Tout effacer</string>
+    <string name="settings_wipe_done">Toutes les données locales ont été supprimées</string>
+    <string name="mcp_server_unreachable_cached">%1$s est injoignable. Ses derniers outils connus sont utilisés.</string>
+    <string name="mcp_server_unreachable_no_tools">%1$s est injoignable. Ses outils ne sont pas disponibles pour le moment.</string>
     <string name="network_redirect_blocked">Le serveur a tenté de rediriger vers %1$s. Rien n’y a été envoyé, afin de protéger vos messages et votre clé. Si vous faites confiance à cette adresse, saisissez-la comme URL du serveur.</string>
     <string name="settings_footer">Agent Mesh Android · Roboto &amp; JetBrains Mono\nClés chiffrées via DataStore + Tink (Android Keystore)</string>
 

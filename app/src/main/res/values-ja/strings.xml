@@ -227,10 +227,13 @@
     <string name="settings_clear_cache_title">キャッシュを消去</string>
     <string name="settings_clear_cache_subtitle">一時エクスポートと添付ファイルキャッシュを削除</string>
     <string name="settings_wipe_title">すべてのローカルデータを消去</string>
-    <string name="settings_wipe_subtitle">スレッド、キー、タスク、設定を完全に削除します</string>
+    <string name="settings_wipe_subtitle">チャット、画像、キー、タスク、設定、ダウンロード済みモデルを完全に削除します</string>
     <string name="settings_wipe_dialog_title">すべてのローカルデータを消去しますか？</string>
-    <string name="settings_wipe_dialog_body">保存された会話、予定タスク、設定、暗号化されたAPIキーがこの端末から完全に削除されます。</string>
+    <string name="settings_wipe_dialog_body">すべての会話、写真と生成画像、エージェントが保存したファイル、ダウンロード済みモデル、予定タスク、設定、暗号化されたAPIキーがこの端末から完全に削除されます。モデルは数GBあり、再度ダウンロードが必要です。アプリの外に保存したバックアップや画像は削除されません。</string>
     <string name="settings_wipe_confirm">すべて消去</string>
+    <string name="settings_wipe_done">すべてのローカルデータを削除しました</string>
+    <string name="mcp_server_unreachable_cached">%1$s に接続できません。前回取得したツールを使用します。</string>
+    <string name="mcp_server_unreachable_no_tools">%1$s に接続できません。現在このサーバーのツールは利用できません。</string>
     <string name="network_redirect_blocked">サーバーが %1$s へのリダイレクトを試みました。メッセージとキーを保護するため、何も送信していません。このアドレスを信頼する場合は、サーバーURLとして入力してください。</string>
     <string name="settings_footer">Agent Mesh Android · Roboto &amp; JetBrains Mono\nキーは DataStore + Tink（Android Keystore）で暗号化</string>
 

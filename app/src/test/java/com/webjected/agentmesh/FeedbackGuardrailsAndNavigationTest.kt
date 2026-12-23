@@ -147,7 +147,7 @@ class FeedbackGuardrailsAndNavigationTest {
     }
 
     @Test
-    fun resolveActiveModelId_skipsInsufficientRamLocalModels() {
+    fun resolveActiveModelId_neverReplacesAnOnDeviceChoice() {
         val insufficientLocal = ModelOptionUi(
             id = "local::qwen-2.5-1.5b-litert",
             name = "Qwen 2.5 1.5B Instruct",
@@ -169,18 +169,32 @@ class FeedbackGuardrailsAndNavigationTest {
             ramCompatibility = RamCompatibility.TIGHT,
         )
 
-        val resolvedOffline = AppViewModel.resolveActiveModelId(
-            requestedId = insufficientLocal.id,
-            models = listOf(insufficientLocal, tightLocal),
-            effectiveOffline = true,
+        val cloud = ModelOptionUi(
+            id = "openrouter::some/model",
+            name = "some/model",
+            runtime = ModelRuntime.BYOK,
+            provider = "OpenRouter",
+            speedOrLatency = "Ready",
+            isConfigured = true,
         )
-        assertEquals(tightLocal.id, resolvedOffline)
+        val models = listOf(insufficientLocal, tightLocal, cloud)
 
-        val resolvedNoUsable = AppViewModel.resolveActiveModelId(
-            requestedId = insufficientLocal.id,
-            models = listOf(insufficientLocal),
-            effectiveOffline = true,
+        // Low RAM must surface as an error in the chat, not as a silent move to the cloud.
+        listOf(true, false).forEach { offline ->
+            assertEquals(
+                insufficientLocal.id,
+                AppViewModel.resolveActiveModelId(insufficientLocal.id, models, effectiveOffline = offline),
+            )
+        }
+        assertEquals(
+            "local::deleted",
+            AppViewModel.resolveActiveModelId("local::deleted", models, effectiveOffline = false),
         )
-        assertEquals("", resolvedNoUsable)
+
+        // A cloud choice still falls back to a usable on-device model while offline...
+        assertEquals(tightLocal.id, AppViewModel.resolveActiveModelId(cloud.id, models, effectiveOffline = true))
+        // ...unless its server is on the local network.
+        val lan = cloud.copy(id = "custom_ollama::llama3", isReachableOffline = true)
+        assertEquals(lan.id, AppViewModel.resolveActiveModelId(lan.id, models + lan, effectiveOffline = true))
     }
 }

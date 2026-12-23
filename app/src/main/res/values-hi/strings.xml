@@ -229,10 +229,13 @@
     <string name="settings_clear_cache_title">कैश साफ़ करें</string>
     <string name="settings_clear_cache_subtitle">अस्थायी निर्यात और अटैचमेंट कैश हटाएँ</string>
     <string name="settings_wipe_title">सभी लोकल डेटा मिटाएँ</string>
-    <string name="settings_wipe_subtitle">सभी चैट, कुंजियाँ, कार्य और प्राथमिकताएँ स्थायी रूप से हटाएँ</string>
+    <string name="settings_wipe_subtitle">सभी चैट, चित्र, कुंजियाँ, कार्य, प्राथमिकताएँ और डाउनलोड किए गए मॉडल स्थायी रूप से हटाएँ</string>
     <string name="settings_wipe_dialog_title">सभी लोकल डेटा मिटाएँ?</string>
-    <string name="settings_wipe_dialog_body">इससे इस डिवाइस पर सहेजी गई सभी बातचीत, नियोजित कार्य, प्राथमिकताएँ और एन्क्रिप्टेड API कुंजियाँ स्थायी रूप से हट जाएँगी।</string>
+    <string name="settings_wipe_dialog_body">इससे इस डिवाइस से सभी बातचीत, फ़ोटो और जनरेट किए गए चित्र, एजेंट द्वारा सहेजी गई फ़ाइलें, डाउनलोड किए गए मॉडल, नियोजित कार्य, प्राथमिकताएँ और एन्क्रिप्टेड API कुंजियाँ स्थायी रूप से हट जाएँगी। मॉडल कई GB के होते हैं और उन्हें फिर से डाउनलोड करना होगा। ऐप के बाहर सहेजे गए बैकअप और चित्र नहीं हटाए जाएँगे।</string>
     <string name="settings_wipe_confirm">सब मिटाएँ</string>
+    <string name="settings_wipe_done">सभी स्थानीय डेटा हटा दिया गया</string>
+    <string name="mcp_server_unreachable_cached">%1$s से संपर्क नहीं हो सका। इसके पिछले ज्ञात टूल इस्तेमाल किए जा रहे हैं।</string>
+    <string name="mcp_server_unreachable_no_tools">%1$s से संपर्क नहीं हो सका। इसके टूल अभी उपलब्ध नहीं हैं।</string>
     <string name="network_redirect_blocked">सर्वर ने %1$s पर रीडायरेक्ट करने की कोशिश की। आपके संदेशों और कुंजी की सुरक्षा के लिए वहाँ कुछ नहीं भेजा गया। अगर आप इस पते पर भरोसा करते हैं, तो इसे सर्वर URL के रूप में दर्ज करें।</string>
     <string name="settings_footer">Agent Mesh Android · Roboto &amp; JetBrains Mono\nDataStore + Tink (Android Keystore) से एन्क्रिप्टेड कुंजियाँ</string>
 

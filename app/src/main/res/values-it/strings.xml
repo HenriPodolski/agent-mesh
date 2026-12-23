@@ -231,10 +231,13 @@
     <string name="settings_clear_cache_title">Svuota cache</string>
     <string name="settings_clear_cache_subtitle">Rimuove esportazioni temporanee e cache degli allegati</string>
     <string name="settings_wipe_title">Cancella tutti i dati locali</string>
-    <string name="settings_wipe_subtitle">Elimina definitivamente chat, chiavi, attività e preferenze</string>
+    <string name="settings_wipe_subtitle">Elimina definitivamente chat, immagini, chiavi, attività, preferenze e modelli scaricati</string>
     <string name="settings_wipe_dialog_title">Cancellare tutti i dati locali?</string>
-    <string name="settings_wipe_dialog_body">Questa azione elimina definitivamente tutte le conversazioni, le attività pianificate, le preferenze e le chiavi API crittografate da questo dispositivo.</string>
+    <string name="settings_wipe_dialog_body">Questa azione elimina definitivamente da questo dispositivo tutte le conversazioni, le foto e le immagini generate, i file salvati dall’agente, i modelli scaricati, le attività pianificate, le preferenze e le chiavi API crittografate. I modelli occupano diversi GB e dovranno essere scaricati di nuovo. I backup e le immagini salvati fuori dall’app non vengono eliminati.</string>
     <string name="settings_wipe_confirm">Cancella tutto</string>
+    <string name="settings_wipe_done">Tutti i dati locali sono stati eliminati</string>
+    <string name="mcp_server_unreachable_cached">Impossibile raggiungere %1$s. Vengono usati gli ultimi strumenti noti.</string>
+    <string name="mcp_server_unreachable_no_tools">Impossibile raggiungere %1$s. I suoi strumenti al momento non sono disponibili.</string>
     <string name="network_redirect_blocked">Il server ha tentato di reindirizzare a %1$s. Non è stato inviato nulla, per proteggere i tuoi messaggi e la tua chiave. Se ti fidi di questo indirizzo, inseriscilo come URL del server.</string>
     <string name="settings_footer">Agent Mesh Android · Roboto &amp; JetBrains Mono\nChiavi crittografate con DataStore + Tink (Android Keystore)</string>
 

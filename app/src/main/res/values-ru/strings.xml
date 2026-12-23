@@ -233,10 +233,13 @@
     <string name="settings_clear_cache_title">Очистить кэш</string>
     <string name="settings_clear_cache_subtitle">Удалить временные экспорты и кэш вложений</string>
     <string name="settings_wipe_title">Стереть все локальные данные</string>
-    <string name="settings_wipe_subtitle">Безвозвратно удалить чаты, ключи, задачи и настройки</string>
+    <string name="settings_wipe_subtitle">Безвозвратно удалить чаты, изображения, ключи, задачи, настройки и загруженные модели</string>
     <string name="settings_wipe_dialog_title">Стереть все локальные данные?</string>
-    <string name="settings_wipe_dialog_body">Все сохранённые чаты, задачи по расписанию, настройки и зашифрованные API-ключи будут безвозвратно удалены с устройства.</string>
+    <string name="settings_wipe_dialog_body">С устройства будут безвозвратно удалены все чаты, фото и созданные изображения, файлы, сохранённые агентом, загруженные модели, задачи по расписанию, настройки и зашифрованные API-ключи. Модели занимают несколько ГБ, их придётся загрузить заново. Резервные копии и изображения, сохранённые вне приложения, не удаляются.</string>
     <string name="settings_wipe_confirm">Удалить всё</string>
+    <string name="settings_wipe_done">Все локальные данные удалены</string>
+    <string name="mcp_server_unreachable_cached">Не удалось связаться с %1$s. Используются последние известные инструменты.</string>
+    <string name="mcp_server_unreachable_no_tools">Не удалось связаться с %1$s. Его инструменты сейчас недоступны.</string>
     <string name="network_redirect_blocked">Сервер попытался перенаправить запрос на %1$s. Чтобы защитить ваши сообщения и ключ, туда ничего не отправлено. Если вы доверяете этому адресу, укажите его как URL сервера.</string>
     <string name="settings_footer">Agent Mesh Android · Roboto &amp; JetBrains Mono\nКлючи зашифрованы через DataStore + Tink (Android Keystore)</string>
 

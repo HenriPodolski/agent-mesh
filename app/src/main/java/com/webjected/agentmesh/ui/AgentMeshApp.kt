@@ -578,7 +578,7 @@ fun AgentMeshShell(
                             onToggleIncognito = if (isChatScreen) onToggleIncognito else null,
                             onNewChatClick = if (isChatScreen) onStartNewChat else null,
                         )
-                        OfflineBanner(visible = state.offlineMode)
+                        OfflineBanner(visible = state.offlineMode && !state.activeModel.isReachableOffline)
                     }
                 },
                 bottomBar = {

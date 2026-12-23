@@ -3,12 +3,14 @@ package com.webjected.agentmesh.ui
 import android.app.Activity
 import android.content.Context
 import android.net.Uri
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import com.webjected.agentmesh.R
 import com.webjected.agentmesh.data.attachments.AttachmentManager
+import com.webjected.agentmesh.data.attachments.ChatPhotoStore
 import com.webjected.agentmesh.data.attachments.ContextBudgetEstimator
 import com.webjected.agentmesh.data.attachments.PendingAttachment
 import com.webjected.agentmesh.data.billing.TipJarBillingManager
@@ -55,6 +57,7 @@ import com.webjected.agentmesh.data.mcp.McpManager
 import com.webjected.agentmesh.data.mcp.PendingToolApproval
 import com.webjected.agentmesh.data.mcp.StreamableHttpMcpTransport
 import com.webjected.agentmesh.data.mcp.ToolApprovalDecision
+import com.webjected.agentmesh.data.network.HttpsEnforcementInterceptor
 import com.webjected.agentmesh.data.network.NetworkMonitor
 import com.webjected.agentmesh.data.remote.auth.OpenRouterAuthResult
 import com.webjected.agentmesh.data.remote.auth.OpenRouterOAuthManager
@@ -109,6 +112,7 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
@@ -173,6 +177,7 @@ class AppViewModel @Inject constructor(
     private val mcpManager: McpManager,
     private val attachmentManager: AttachmentManager,
     private val generatedImageStore: GeneratedImageStore,
+    private val chatPhotoStore: ChatPhotoStore,
     private val taskScheduler: TaskScheduler,
     private val localModelManager: LocalModelManager,
     private val deviceMemoryMonitor: DeviceMemoryMonitor,
@@ -211,6 +216,11 @@ class AppViewModel @Inject constructor(
                 database.conversationDao().observeAll()
             } else {
                 database.conversationDao().search(likeQuery = q, ftsQuery = ftsToken)
+                    .catch { err ->
+                        // A search the index cannot parse must not take the whole UI state down.
+                        Log.w(TAG, "Chat search failed", err)
+                        emit(emptyList())
+                    }
             }
         }
     }
@@ -290,6 +300,7 @@ class AppViewModel @Inject constructor(
             localModelErrors = local.localModelErrors,
             availableRamGb = memSnapshot.availableRamGb,
             totalRamGb = memSnapshot.totalRamGb,
+            simulateOffline = settings.simulateOfflineMode,
         )
 
         val resolvedModelId = resolveActiveModelId(
@@ -504,6 +515,16 @@ class AppViewModel @Inject constructor(
         viewModelScope.launch {
             openRouterOAuthManager.authCodes.collect { code ->
                 completeOpenRouterOAuth(code)
+            }
+        }
+        viewModelScope.launch {
+            chatSessionManager.unreachableMcpServers.collect { server ->
+                val text = if (server.hasCachedTools) {
+                    R.string.mcp_server_unreachable_cached
+                } else {
+                    R.string.mcp_server_unreachable_no_tools
+                }
+                emitSnackbar(appContext.getString(text, server.name))
             }
         }
         observeWorkManagerProgress()
@@ -966,6 +987,10 @@ class AppViewModel @Inject constructor(
     }
 
     fun selectThread(threadId: String) {
+        if (threadId == ChatSessionManager.INCOGNITO_THREAD_ID) {
+            openIncognitoThread()
+            return
+        }
         activeThreadIdFlow.value = threadId
         localState.update {
             it.copy(
@@ -977,6 +1002,19 @@ class AppViewModel @Inject constructor(
         viewModelScope.launch {
             val folder = database.conversationDao().getById(threadId)?.toAttachedFolderConfig()
             workspaceController.refreshInspectionFor(folder)
+        }
+    }
+
+    /** Opened from a notification. The chat only lives in memory, so it may already be gone. */
+    private fun openIncognitoThread() {
+        if (chatSessionManager.incognitoMessages.value.isEmpty()) return
+        activeThreadIdFlow.value = ChatSessionManager.INCOGNITO_THREAD_ID
+        localState.update {
+            it.copy(
+                isIncognito = true,
+                activeThreadId = ChatSessionManager.INCOGNITO_THREAD_ID,
+                destination = AppDestination.ACTIVE_CHAT,
+            )
         }
     }
 
@@ -1004,6 +1042,7 @@ class AppViewModel @Inject constructor(
             val existingFolderUri = database.conversationDao().getById(threadId)?.attachedFolderUri
             database.conversationDao().deleteById(threadId)
             generatedImageStore.deleteConversationImages(threadId)
+            chatPhotoStore.deleteConversation(threadId)
             workspaceController.onConversationDeleted(existingFolderUri)
             if (localState.value.activeThreadId == threadId) {
                 activeThreadIdFlow.value = ""
@@ -1186,14 +1225,16 @@ class AppViewModel @Inject constructor(
     fun selectModel(modelId: String) {
         val state = uiState.value
         val model = state.models.firstOrNull { it.id == modelId } ?: return
-        if (state.offlineMode && model.runtime == ModelRuntime.BYOK) {
+        if (state.offlineMode && model.runtime == ModelRuntime.BYOK && !model.isReachableOffline) {
             emitSnackbar("Cloud models are unavailable offline")
             return
         }
         if (model.runtime == ModelRuntime.LOCAL) {
             val mem = deviceMemoryMonitor.snapshot()
             val reqRam = DeviceMemoryMonitor.parseRamGbFromLabel(model.ramLabel.orEmpty())
-            if (DeviceMemoryMonitor.classifyCompatibility(reqRam, mem.availableRamGb, mem.totalRamGb) == RamCompatibility.INSUFFICIENT) {
+            if (model.ramCompatibility == RamCompatibility.INSUFFICIENT &&
+                DeviceMemoryMonitor.classifyCompatibility(reqRam, mem.availableRamGb, mem.totalRamGb) == RamCompatibility.INSUFFICIENT
+            ) {
                 emitSnackbar(appContext.getString(R.string.local_models_insufficient_ram_blocked))
                 return
             }
@@ -1681,7 +1722,7 @@ class AppViewModel @Inject constructor(
         targetConversationId: String? = null,
     ) {
         viewModelScope.launch {
-            val normalizedSpec = scheduleSpec.normalized()
+            val normalizedSpec = scheduleSpec.normalized().withStableHourlyAnchor()
             val resolvedModelKey = uiState.value.models
                 .firstOrNull { it.name.equals(modelLabel, true) || it.shortName.equals(modelLabel, true) || it.id == modelLabel }
                 ?.id
@@ -1937,13 +1978,15 @@ class AppViewModel @Inject constructor(
 
     fun wipeAllLocalData() {
         viewModelScope.launch {
-            chatSessionManager.clearIncognito()
+            chatSessionManager.stopAndClearIncognito()
+            taskScheduler.cancelAll()
+            browserController.wipeBrowsingData()
             workspaceController.clearDraftFolder()
             workspaceController.clearIncognitoFolder()
             dataExportManager.wipeAllLocalData()
             activeThreadIdFlow.value = ""
             localState.value = LocalUiOverrides(destination = AppDestination.EMPTY_CHAT)
-            emitSnackbar("All local chats, tasks, and keys wiped")
+            emitSnackbar(appContext.getString(R.string.settings_wipe_done))
         }
     }
 
@@ -1986,11 +2029,14 @@ class AppViewModel @Inject constructor(
         localModelErrors: Map<String, String>,
         availableRamGb: Float,
         totalRamGb: Float,
+        simulateOffline: Boolean,
     ): List<ModelOptionUi> {
         val localItems = localModels.map { lm ->
             val progress = downloadingProgress[lm.id]
             val reqRam = DeviceMemoryMonitor.parseRamGbFromLabel(lm.ramLabel)
+            // The loaded model already holds its RAM, so low free RAM says nothing about it.
             val compat = DeviceMemoryMonitor.classifyCompatibility(reqRam, availableRamGb, totalRamGb)
+                .let { if (it == RamCompatibility.INSUFFICIENT && liteRtLmClient.isModelLoaded(lm.localFilePath)) RamCompatibility.TIGHT else it }
             ModelOptionUi(
                 id = ChatSessionManager.buildModelKey("local", lm.id),
                 name = lm.name,
@@ -2016,6 +2062,8 @@ class AppViewModel @Inject constructor(
         val cloudItems = providers.flatMap { provider ->
             val hasKey = configuredKeys.contains(KeyVaultKeys.providerApiKey(provider.id))
             val isProviderReady = provider.isVerified || hasKey
+            val isReachableOffline = !simulateOffline &&
+                HttpsEnforcementInterceptor.isAllowedCleartextUrl(provider.baseUrl)
             val modelIds = tolerantJson.decodeOrQuarantine<List<String>>(
                 raw = provider.availableModelsJson,
                 sourceTag = "provider_configs.availableModelsJson(${provider.id})",
@@ -2047,6 +2095,7 @@ class AppViewModel @Inject constructor(
                     isConfigured = isProviderReady,
                     supportsImageGeneration = resolvedImageCap.isImageCapable,
                     canToggleImageOutput = resolvedImageCap.canToggleImageOutput,
+                    isReachableOffline = isReachableOffline,
                 )
             }
         }
@@ -2344,48 +2393,40 @@ class AppViewModel @Inject constructor(
     )
 
     internal companion object {
+        private const val TAG = "AppViewModel"
+
+        /**
+         * Picks the model to use, starting from the user's choice. An on-device choice is never
+         * replaced, even when it cannot run right now: moving a private chat to a cloud provider has
+         * to be the user's decision, so the chat shows an error with a "Switch model" action instead.
+         */
         fun resolveActiveModelId(
             requestedId: String,
             models: List<ModelOptionUi>,
             effectiveOffline: Boolean,
         ): String {
+            val requestedProvider = ChatSessionManager.parseModelKey(requestedId).providerId
+            if (requestedProvider == "local") return requestedId
             if (models.isEmpty()) return ""
+
             val requested = models.firstOrNull { it.id == requestedId }
             val isUsableLocal: (ModelOptionUi) -> Boolean = {
                 it.runtime == ModelRuntime.LOCAL &&
                     it.installed &&
                     it.ramCompatibility != RamCompatibility.INSUFFICIENT
             }
-            if (effectiveOffline) {
-                if (requested != null && isUsableLocal(requested)) {
-                    return requested.id
-                }
-                val firstUsableLocal = models.firstOrNull(isUsableLocal)
-                if (firstUsableLocal != null) return firstUsableLocal.id
+            if (effectiveOffline && requested?.isReachableOffline != true) {
+                models.firstOrNull(isUsableLocal)?.let { return it.id }
             }
 
-            val anyConfiguredByok = models.any { it.runtime == ModelRuntime.BYOK && it.isConfigured }
-            if (requested != null) {
-                if ((!anyConfiguredByok && requested.runtime == ModelRuntime.BYOK) ||
-                    (requested.runtime == ModelRuntime.BYOK && requested.isConfigured) ||
-                    isUsableLocal(requested)
-                ) {
-                    return requested.id
-                }
+            val configuredCloud = models.filter { it.runtime == ModelRuntime.BYOK && it.isConfigured }
+            if (requested != null && (requested.isConfigured || configuredCloud.isEmpty())) {
+                return requested.id
             }
-
-            val requestedProvider = ChatSessionManager.parseModelKey(requestedId).providerId
-            val sameProviderConfigured = models.firstOrNull {
-                it.runtime == ModelRuntime.BYOK &&
-                    it.isConfigured &&
-                    ChatSessionManager.parseModelKey(it.id).providerId == requestedProvider
-            }
-            if (sameProviderConfigured != null) return sameProviderConfigured.id
-
-            val anyConfiguredModel = models.firstOrNull { it.runtime == ModelRuntime.BYOK && it.isConfigured }
-            if (anyConfiguredModel != null) return anyConfiguredModel.id
-
-            return models.firstOrNull(isUsableLocal)?.id ?: ""
+            return configuredCloud.firstOrNull { ChatSessionManager.parseModelKey(it.id).providerId == requestedProvider }?.id
+                ?: configuredCloud.firstOrNull()?.id
+                ?: models.firstOrNull(isUsableLocal)?.id
+                ?: ""
         }
     }
 }

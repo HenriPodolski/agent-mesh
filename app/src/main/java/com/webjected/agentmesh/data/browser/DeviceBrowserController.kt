@@ -208,6 +208,18 @@ class DeviceBrowserController(
         closeSessionInternal(stoppedByUser = true)
     }
 
+    /** Closes the session and removes all cookies and site data, whatever the "keep cookies" setting says. */
+    suspend fun wipeBrowsingData() {
+        closeSessionInternal(stoppedByUser = true)
+        withContext(Dispatchers.Main) {
+            CookieManager.getInstance().run {
+                removeAllCookies(null)
+                flush()
+            }
+            WebStorage.getInstance().deleteAllData()
+        }
+    }
+
     private suspend fun closeSessionInternal(stoppedByUser: Boolean) {
         if (stoppedByUser) {
             isStoppedByUser = true

@@ -2,8 +2,8 @@ package com.webjected.agentmesh.data.chat
 
 import android.content.Context
 import com.webjected.agentmesh.R
-import com.webjected.agentmesh.data.attachments.AttachmentKind
 import com.webjected.agentmesh.data.attachments.AttachmentManager
+import com.webjected.agentmesh.data.attachments.ChatPhotoStore
 import com.webjected.agentmesh.data.attachments.ContextBudgetEstimator
 import com.webjected.agentmesh.data.attachments.PendingAttachment
 import com.webjected.agentmesh.data.browser.BrowserGuardrails
@@ -32,6 +32,8 @@ import com.webjected.agentmesh.data.mcp.McpServerPermissionMode
 import com.webjected.agentmesh.data.mcp.McpSessionDiscovery
 import com.webjected.agentmesh.data.mcp.PendingToolApproval
 import com.webjected.agentmesh.data.mcp.ToolApprovalDecision
+import com.webjected.agentmesh.data.mcp.UnreachableMcpServer
+import com.webjected.agentmesh.data.network.HttpsEnforcementInterceptor
 import com.webjected.agentmesh.data.worker.TaskNotificationManager
 import com.webjected.agentmesh.data.workspace.AttachedFolderMcpHandler
 import com.webjected.agentmesh.data.workspace.ChatWorkspaceController
@@ -39,7 +41,6 @@ import com.webjected.agentmesh.data.workspace.FolderAccessMode
 import com.webjected.agentmesh.data.workspace.WorkspacePathPolicy
 import com.webjected.agentmesh.data.remote.llm.AnthropicLlmClient
 import com.webjected.agentmesh.data.remote.llm.ImageGenerationClient
-import com.webjected.agentmesh.data.remote.llm.LlmImageAttachment
 import com.webjected.agentmesh.data.remote.llm.LlmMessage
 import com.webjected.agentmesh.data.remote.llm.LlmRequest
 import com.webjected.agentmesh.data.remote.llm.LlmStreamEvent
@@ -55,8 +56,11 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
@@ -130,6 +134,7 @@ class ChatSessionManager(
     private val openAiClient: OpenAiCompatibleLlmClient,
     private val imageGenerationClient: ImageGenerationClient,
     private val generatedImageStore: GeneratedImageStore,
+    private val chatPhotoStore: ChatPhotoStore,
     private val liteRtLmClient: LiteRtLmClient,
     private val notificationManager: TaskNotificationManager,
     private val browserController: DeviceBrowserController,
@@ -156,6 +161,11 @@ class ChatSessionManager(
     private val _incognitoMessages = MutableStateFlow<List<IncognitoMessage>>(emptyList())
     val incognitoMessages: StateFlow<List<IncognitoMessage>> = _incognitoMessages.asStateFlow()
 
+    private val _unreachableMcpServers = MutableSharedFlow<UnreachableMcpServer>(extraBufferCapacity = 8)
+
+    /** Emits once when an MCP server stops answering, not again for every message until it is back. */
+    val unreachableMcpServers: SharedFlow<UnreachableMcpServer> = _unreachableMcpServers.asSharedFlow()
+
     fun setAppInForeground(inForeground: Boolean) {
         isAppInForeground = inForeground
         val pending = _pendingApproval.value
@@ -171,6 +181,12 @@ class ChatSessionManager(
         threadAllowedServers.remove(INCOGNITO_THREAD_ID)
         _incognitoMessages.value = emptyList()
         generatedImageStore.clearIncognitoImages()
+    }
+
+    /** Stops any running reply and waits until its last database write is done. */
+    suspend fun stopAndClearIncognito() {
+        stopStreamingAndJoin()
+        clearIncognito()
     }
 
     fun clearThreadServerApproval(conversationId: String, serverId: String) {
@@ -225,9 +241,7 @@ class ChatSessionManager(
         val displayPrompt = trimmed.ifBlank {
             if (attachments.isNotEmpty()) "Attached ${attachments.joinToString(", ") { it.displayName }}" else ""
         }
-        val latestImages = attachments
-            .filter { it.kind == AttachmentKind.IMAGE && !it.base64Image.isNullOrBlank() }
-            .map { LlmImageAttachment(mimeType = it.mimeType, base64Data = it.base64Image!!) }
+        val hasNewImages = ChatPhotoStore.toLlmImages(attachments).isNotEmpty()
 
         if (isIncognito) {
             val userMsg = IncognitoMessage(
@@ -252,19 +266,7 @@ class ChatSessionManager(
                 ?.takeLast(ImageGenerationPolicy.MAX_FOLLOWUP_CONTEXT_IMAGES)
                 .orEmpty()
             _incognitoMessages.value = historyBefore + userMsg + assistantStub
-            val llmMessages = (historyBefore + userMsg).mapIndexed { idx, msg ->
-                val isLatest = idx == historyBefore.size
-                val contentForLlm = if (msg.attachments.isNotEmpty()) {
-                    AttachmentManager.formatAttachmentsForPrompt(msg.content, msg.attachments)
-                } else {
-                    msg.content
-                }
-                LlmMessage(
-                    role = msg.role,
-                    content = contentForLlm,
-                    images = if (isLatest) latestImages else emptyList(),
-                )
-            }
+            val llmMessages = incognitoHistory(historyBefore + userMsg)
 
             launchStream(
                 conversationId = INCOGNITO_THREAD_ID,
@@ -278,7 +280,7 @@ class ChatSessionManager(
                 isIncognito = true,
                 isOnline = isOnline,
                 imageOptions = imageOptions,
-                followupGeneratedImages = if (latestImages.isEmpty()) previousGeneratedImages else emptyList(),
+                followupGeneratedImages = if (!hasNewImages) previousGeneratedImages else emptyList(),
             )
             return INCOGNITO_THREAD_ID
         }
@@ -307,8 +309,8 @@ class ChatSessionManager(
             newId
         }
 
-        // Persist lightweight attachment metadata + extracted text (omit large base64 from Room)
-        val persistedAttachments = attachments.map { it.copy(base64Image = null) }
+        // Room gets the metadata and extracted text; photos go to app-private files.
+        val persistedAttachments = attachments.map { chatPhotoStore.persist(conversationId, it) }
         val attachmentsJson = if (persistedAttachments.isNotEmpty()) {
             json.encodeToString(persistedAttachments)
         } else {
@@ -334,23 +336,7 @@ class ChatSessionManager(
             ?.takeLast(ImageGenerationPolicy.MAX_FOLLOWUP_CONTEXT_IMAGES)
             .orEmpty()
 
-        val dbMessages = allDbMessages
-            .filter { it.role == "user" || it.role == "assistant" }
-            .filter { it.content.isNotBlank() || !it.attachmentsJson.isNullOrBlank() }
-
-        val history = dbMessages.map { entity ->
-            val entityAttachments = decodeAttachments(entity.attachmentsJson)
-            val contentWithFiles = if (entityAttachments.isNotEmpty()) {
-                AttachmentManager.formatAttachmentsForPrompt(entity.content, entityAttachments)
-            } else {
-                entity.content
-            }
-            LlmMessage(
-                role = entity.role,
-                content = contentWithFiles,
-                images = if (entity.id == userMessage.id) latestImages else emptyList(),
-            )
-        }
+        val history = savedHistory(conversationId, allDbMessages)
 
         val assistantId = UUID.randomUUID().toString()
         messageDao.upsert(
@@ -376,7 +362,7 @@ class ChatSessionManager(
             isIncognito = false,
             isOnline = isOnline,
             imageOptions = imageOptions,
-            followupGeneratedImages = if (latestImages.isEmpty()) previousGeneratedImages else emptyList(),
+            followupGeneratedImages = if (!hasNewImages) previousGeneratedImages else emptyList(),
         )
         return conversationId
     }
@@ -416,14 +402,7 @@ class ChatSessionManager(
                 content = "",
                 createdAt = now,
             )
-            val history = trimmed.map { msg ->
-                val text = if (msg.attachments.isNotEmpty()) {
-                    AttachmentManager.formatAttachmentsForPrompt(msg.content, msg.attachments)
-                } else {
-                    msg.content
-                }
-                LlmMessage(msg.role, text)
-            }
+            val history = incognitoHistory(trimmed)
             launchStream(
                 conversationId = INCOGNITO_THREAD_ID,
                 assistantMessageId = assistantId,
@@ -457,18 +436,7 @@ class ChatSessionManager(
             ?.let { decodeGeneratedImages(it.generatedImagesJson) }
             ?.takeLast(ImageGenerationPolicy.MAX_FOLLOWUP_CONTEXT_IMAGES)
             .orEmpty()
-        val history = remaining
-            .filter { it.role == "user" || it.role == "assistant" }
-            .filter { it.content.isNotBlank() || !it.attachmentsJson.isNullOrBlank() }
-            .map { entity ->
-                val atts = decodeAttachments(entity.attachmentsJson)
-                val text = if (atts.isNotEmpty()) {
-                    AttachmentManager.formatAttachmentsForPrompt(entity.content, atts)
-                } else {
-                    entity.content
-                }
-                LlmMessage(entity.role, text)
-            }
+        val history = savedHistory(conversationId, remaining)
         if (history.isEmpty()) return
 
         val assistantId = UUID.randomUUID().toString()
@@ -542,8 +510,13 @@ class ChatSessionManager(
 
         val target = messageDao.getById(messageId) ?: return
         val preservedAttachments = decodeAttachments(target.attachmentsJson)
-        val prunedImages = messageDao.getFromTimestamp(conversationId, target.createdAt)
-            .flatMap { decodeGeneratedImages(it.generatedImagesJson) }
+            .map { chatPhotoStore.restore(conversationId, it) }
+        val pruned = messageDao.getFromTimestamp(conversationId, target.createdAt)
+        chatPhotoStore.delete(
+            conversationId,
+            pruned.filter { it.id != target.id }.flatMap { decodeAttachments(it.attachmentsJson) },
+        )
+        val prunedImages = pruned.flatMap { decodeGeneratedImages(it.generatedImagesJson) }
         if (prunedImages.isNotEmpty()) {
             generatedImageStore.deleteImages(prunedImages)
         }
@@ -562,6 +535,21 @@ class ChatSessionManager(
             imageOptions = imageOptions,
         )
     }
+
+    private suspend fun savedHistory(conversationId: String, messages: List<MessageEntity>): List<LlmMessage> =
+        ChatHistoryPolicy.toLlmMessages(
+            turns = messages
+                .filter { it.role == "user" || it.role == "assistant" }
+                .filter { it.content.isNotBlank() || !it.attachmentsJson.isNullOrBlank() }
+                .map { ChatTurn(it.role, it.content, decodeAttachments(it.attachmentsJson)) },
+            loadPhoto = { chatPhotoStore.restore(conversationId, it) },
+        )
+
+    private suspend fun incognitoHistory(messages: List<IncognitoMessage>): List<LlmMessage> =
+        ChatHistoryPolicy.toLlmMessages(
+            turns = messages.map { ChatTurn(it.role, it.content, it.attachments) },
+            loadPhoto = { it },
+        )
 
     private fun launchStream(
         conversationId: String,
@@ -759,7 +747,12 @@ class ChatSessionManager(
                 return@launch
             }
 
-            if (!isOnline) {
+            val provider = providerConfigDao.getById(parsed.providerId)
+            // A LAN or on-device server (e.g. Ollama) does not need internet access.
+            val canReachLan = !currentSettings.simulateOfflineMode
+            val isLanProvider = provider != null &&
+                HttpsEnforcementInterceptor.isAllowedCleartextUrl(provider.baseUrl)
+            if (!isOnline && !(isLanProvider && canReachLan)) {
                 finalizeAssistantMessage(
                     conversationId = conversationId,
                     assistantMessageId = assistantMessageId,
@@ -778,7 +771,6 @@ class ChatSessionManager(
                 return@launch
             }
 
-            val provider = providerConfigDao.getById(parsed.providerId)
             if (provider == null) {
                 finalizeAssistantMessage(
                     conversationId = conversationId,
@@ -799,10 +791,7 @@ class ChatSessionManager(
             }
 
             val apiKey = keyVault.getSecret(KeyVaultKeys.providerApiKey(provider.id)).orEmpty()
-            val host = runCatching { java.net.URI(provider.baseUrl).host.orEmpty() }.getOrDefault("")
-            val isLocalProxy = com.webjected.agentmesh.data.network.HttpsEnforcementInterceptor
-                .isAllowedCleartextHost(host)
-            if (apiKey.isBlank() && !provider.supportsCustomBaseUrl && !isLocalProxy) {
+            if (apiKey.isBlank() && !provider.supportsCustomBaseUrl && !isLanProvider) {
                 val configuredKeys = keyVault.observeConfiguredKeys().first()
                 val anyProviderConnected = configuredKeys.any { it.startsWith("provider_api_key_") }
                 val message = if (!anyProviderConnected) {
@@ -891,9 +880,10 @@ class ChatSessionManager(
                 // Dedicated image-only models (OpenAI Images API, Imagen, Flux) do not accept
                 // MCP tool definitions; skip tool discovery so we never send unsupported tool schemas.
                 val discovery = if (mcpToolsEnabled && !isDedicatedImageOnlyModel) {
-                    runCatching { mcpManager.discoverActiveSession(allowRemote = isOnline) }
+                    runCatching { mcpManager.discoverActiveSession(allowRemote = isOnline, allowLan = canReachLan) }
                         .onFailure { if (it is CancellationException) throw it }
                         .getOrDefault(McpSessionDiscovery(emptyList(), emptyMap()))
+                        .also { found -> found.newlyUnreachable.forEach { _unreachableMcpServers.tryEmit(it) } }
                 } else {
                     McpSessionDiscovery(emptyList(), emptyMap())
                 }
@@ -1018,12 +1008,14 @@ class ChatSessionManager(
                         }
 
                         else -> {
-                            client.streamChat(
-                                request = request,
-                                baseUrl = provider.baseUrl,
-                                apiKey = apiKey,
-                                networkOptions = providerNetOpts,
-                            )
+                            ChatHistoryPolicy.streamDroppingRejectedOlderPhotos(request) { req ->
+                                client.streamChat(
+                                    request = req,
+                                    baseUrl = provider.baseUrl,
+                                    apiKey = apiKey,
+                                    networkOptions = providerNetOpts,
+                                )
+                            }
                         }
                     }
 

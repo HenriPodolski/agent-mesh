@@ -364,7 +364,7 @@ fun ModelSelectorSheet(
                     ModelOptionCard(
                         model = model,
                         selected = model.id == activeModelId,
-                        disabled = offlineMode,
+                        disabled = offlineMode && !model.isReachableOffline,
                         insufficientRam = false,
                         onClick = { onSelectModel(model.id) },
                     )

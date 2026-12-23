@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.room.Room
 import com.webjected.agentmesh.R
 import com.webjected.agentmesh.data.attachments.AttachmentManager
+import com.webjected.agentmesh.data.attachments.ChatPhotoStore
 import com.webjected.agentmesh.data.billing.TipJarBillingManager
 import com.webjected.agentmesh.data.browser.DeviceBrowserController
 import com.webjected.agentmesh.data.chat.ChatSessionManager
@@ -311,6 +312,12 @@ object AppModule {
 
     @Provides
     @Singleton
+    fun provideChatPhotoStore(
+        @ApplicationContext context: Context,
+    ): ChatPhotoStore = ChatPhotoStore(context.filesDir)
+
+    @Provides
+    @Singleton
     fun provideImageGenerationClient(
         okHttpClient: OkHttpClient,
         json: Json,
@@ -331,6 +338,7 @@ object AppModule {
         openAiClient: OpenAiCompatibleLlmClient,
         imageGenerationClient: ImageGenerationClient,
         generatedImageStore: GeneratedImageStore,
+        chatPhotoStore: ChatPhotoStore,
         liteRtLmClient: LiteRtLmClient,
         notificationManager: TaskNotificationManager,
         browserController: DeviceBrowserController,
@@ -351,6 +359,7 @@ object AppModule {
         openAiClient = openAiClient,
         imageGenerationClient = imageGenerationClient,
         generatedImageStore = generatedImageStore,
+        chatPhotoStore = chatPhotoStore,
         liteRtLmClient = liteRtLmClient,
         notificationManager = notificationManager,
         browserController = browserController,
@@ -368,6 +377,8 @@ object AppModule {
         keyVault: KeyVault,
         settingsDataStore: SettingsDataStore,
         generatedImageStore: GeneratedImageStore,
+        chatPhotoStore: ChatPhotoStore,
+        localModelManager: LocalModelManager,
         tolerantJson: TolerantJson,
         json: Json,
     ): DataExportManager = DataExportManager(
@@ -376,6 +387,8 @@ object AppModule {
         keyVault = keyVault,
         settingsDataStore = settingsDataStore,
         generatedImageStore = generatedImageStore,
+        chatPhotoStore = chatPhotoStore,
+        localModelManager = localModelManager,
         tolerantJson = tolerantJson,
         json = json,
     )

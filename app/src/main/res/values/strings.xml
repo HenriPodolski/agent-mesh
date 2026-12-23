@@ -229,10 +229,13 @@
     <string name="settings_clear_cache_title">Clear Cache</string>
     <string name="settings_clear_cache_subtitle">Remove temporary exports &amp; attachment caches</string>
     <string name="settings_wipe_title">Wipe All Local Data</string>
-    <string name="settings_wipe_subtitle">Permanently delete all threads, keys, tasks, and preferences</string>
+    <string name="settings_wipe_subtitle">Permanently delete all chats, images, keys, tasks, preferences, and downloaded models</string>
     <string name="settings_wipe_dialog_title">Wipe All Local Data?</string>
-    <string name="settings_wipe_dialog_body">This permanently deletes all saved conversations, scheduled tasks, preferences, and encrypted API keys from this device.</string>
+    <string name="settings_wipe_dialog_body">This permanently deletes all conversations, photos and generated images, files saved by the agent, downloaded models, scheduled tasks, preferences, and encrypted API keys from this device. Models are several GB and must be downloaded again. Backups and images you saved outside the app are not deleted.</string>
     <string name="settings_wipe_confirm">Wipe Everything</string>
+    <string name="settings_wipe_done">All local data has been deleted</string>
+    <string name="mcp_server_unreachable_cached">Couldn’t reach %1$s. Using its last known tools.</string>
+    <string name="mcp_server_unreachable_no_tools">Couldn’t reach %1$s. Its tools aren’t available right now.</string>
     <string name="network_redirect_blocked">The server tried to redirect to %1$s. Nothing was sent there, to protect your messages and key. If you trust this address, enter it as the server URL.</string>
     <string name="settings_footer">Agent Mesh Android · Roboto &amp; JetBrains Mono\nKeys encrypted via DataStore + Tink (Android Keystore)</string>
 

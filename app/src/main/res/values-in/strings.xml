@@ -227,10 +227,13 @@
     <string name="settings_clear_cache_title">Hapus Cache</string>
     <string name="settings_clear_cache_subtitle">Hapus ekspor sementara &amp; cache lampiran</string>
     <string name="settings_wipe_title">Hapus Semua Data Lokal</string>
-    <string name="settings_wipe_subtitle">Hapus permanen semua obrolan, kunci, tugas, dan preferensi</string>
+    <string name="settings_wipe_subtitle">Hapus permanen semua obrolan, gambar, kunci, tugas, preferensi, dan model yang diunduh</string>
     <string name="settings_wipe_dialog_title">Hapus Semua Data Lokal?</string>
-    <string name="settings_wipe_dialog_body">Tindakan ini akan menghapus permanen semua percakapan, tugas terjadwal, preferensi, dan kunci API terenkripsi dari perangkat ini.</string>
+    <string name="settings_wipe_dialog_body">Tindakan ini akan menghapus permanen semua percakapan, foto dan gambar yang dibuat, file yang disimpan agen, model yang diunduh, tugas terjadwal, preferensi, dan kunci API terenkripsi dari perangkat ini. Model berukuran beberapa GB dan harus diunduh lagi. Cadangan dan gambar yang Anda simpan di luar aplikasi tidak dihapus.</string>
     <string name="settings_wipe_confirm">Hapus Semua</string>
+    <string name="settings_wipe_done">Semua data lokal telah dihapus</string>
+    <string name="mcp_server_unreachable_cached">%1$s tidak dapat dijangkau. Menggunakan alat terakhir yang diketahui.</string>
+    <string name="mcp_server_unreachable_no_tools">%1$s tidak dapat dijangkau. Alatnya sedang tidak tersedia.</string>
     <string name="network_redirect_blocked">Server mencoba mengalihkan ke %1$s. Tidak ada yang dikirim ke sana demi melindungi pesan dan kunci Anda. Jika Anda memercayai alamat ini, masukkan sebagai URL server.</string>
     <string name="settings_footer">Agent Mesh Android · Roboto &amp; JetBrains Mono\nKunci terenkripsi via DataStore + Tink (Android Keystore)</string>
 

@@ -50,9 +50,9 @@ class LocalMcpToolProvider(
             .build()
     }
 
-    private val sandboxRoot: File by lazy {
-        File(context.filesDir, "agent_sandbox").apply { mkdirs() }
-    }
+    // Recreated on access: "Wipe All Local Data" deletes the folder while the app keeps running.
+    private val sandboxRoot: File
+        get() = File(context.filesDir, SANDBOX_DIR).apply { mkdirs() }
 
     fun isBuiltInServer(serverId: String): Boolean = serverId in BUILT_IN_SERVER_IDS
 
@@ -541,6 +541,7 @@ class LocalMcpToolProvider(
     }
 
     companion object {
+        const val SANDBOX_DIR = "agent_sandbox"
         const val SERVER_DEVICE_TIME = "device_time"
         const val SERVER_SANDBOX_FILES = "app_sandbox_files"
         const val SERVER_WEB_FETCH = "web_fetch"

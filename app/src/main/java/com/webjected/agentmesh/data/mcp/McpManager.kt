@@ -1,12 +1,24 @@
 package com.webjected.agentmesh.data.mcp
 
+import android.util.Log
 import com.webjected.agentmesh.data.local.db.McpServerDao
 import com.webjected.agentmesh.data.local.db.McpServerEntity
 import com.webjected.agentmesh.data.local.resilience.TolerantJson
 import com.webjected.agentmesh.data.local.security.KeyVault
 import com.webjected.agentmesh.data.local.security.KeyVaultKeys
+import com.webjected.agentmesh.data.network.HttpsEnforcementInterceptor
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Deferred
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
+import java.util.concurrent.ConcurrentHashMap
 
 data class ResolvedMcpTool(
     val server: McpServerEntity,
@@ -16,6 +28,13 @@ data class ResolvedMcpTool(
 data class McpSessionDiscovery(
     val tools: List<ResolvedMcpTool>,
     val serverInstructions: Map<String, String> = emptyMap(),
+    /** Servers that just stopped answering; ones already known to be down are not repeated. */
+    val newlyUnreachable: List<UnreachableMcpServer> = emptyList(),
+)
+
+data class UnreachableMcpServer(
+    val name: String,
+    val hasCachedTools: Boolean,
 )
 
 /**
@@ -30,67 +49,112 @@ class McpManager(
     private val tolerantJson: TolerantJson,
     private val json: Json,
 ) {
+    // Outlives a single message: a server too slow for this reply still refreshes the cache for the next.
+    private val refreshScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val refreshes = ConcurrentHashMap<String, Deferred<McpDiscoveryResult?>>()
+    private val unreachableUrls: MutableSet<String> = ConcurrentHashMap.newKeySet()
+
     /**
      * Collects all available tools from currently enabled MCP servers.
-     * Built-in tools resolve instantly; remote servers use live discovery with cached fallback.
+     * Built-in tools resolve instantly. Remote servers are asked in parallel and get
+     * [DISCOVERY_WAIT_MS] to answer; after that the reply goes ahead with their last known tools.
+     * A server that did not answer is only re-checked in the background until it responds again.
+     *
+     * @param allowLan whether servers on the local network may be contacted even without internet.
      */
-    suspend fun discoverActiveSession(allowRemote: Boolean = true): McpSessionDiscovery {
+    suspend fun discoverActiveSession(
+        allowRemote: Boolean = true,
+        allowLan: Boolean = allowRemote,
+    ): McpSessionDiscovery = coroutineScope {
         val servers = mcpServerDao.getAllSync().filter { it.enabled }
-        val resolved = mutableListOf<ResolvedMcpTool>()
-        val instructions = linkedMapOf<String, String>()
-
-        for (server in servers) {
-            if (server.isBuiltIn || localProvider.isBuiltInServer(server.id)) {
-                val tools = localProvider.toolsForServer(server.id)
-                val builtInInstructions = server.serverInstructions?.takeIf { it.isNotBlank() }
-                    ?: LocalMcpToolProvider.defaultInstructionsFor(server.id)
-                if (!builtInInstructions.isNullOrBlank()) {
-                    instructions[server.name] = builtInInstructions
+        val discovered = servers.map { server ->
+            async {
+                when {
+                    server.isBuiltIn || localProvider.isBuiltInServer(server.id) -> discoverBuiltIn(server)
+                    allowRemote || (allowLan && HttpsEnforcementInterceptor.isAllowedCleartextUrl(server.url)) ->
+                        discoverRemote(server)
+                    else -> null
                 }
-                if (tools.size != server.toolCount || server.serverInstructions != builtInInstructions) {
-                    runCatching {
-                        mcpServerDao.upsert(
-                            server.copy(
-                                toolCount = tools.size,
-                                cachedToolsJson = json.encodeToString(tools),
-                                serverInstructions = builtInInstructions,
-                            ),
-                        )
-                    }
-                }
-                tools.forEach { resolved += ResolvedMcpTool(server, it) }
-            } else if (allowRemote) {
-                val cached = parseCachedTools(server.cachedToolsJson)
-                val token = keyVault.getSecret(KeyVaultKeys.mcpBearerToken(server.id))
-                val live = runCatching {
-                    remoteTransport.listToolsWithInstructions(
-                        rawUrl = server.url,
-                        serverId = server.id,
-                        serverName = server.name,
-                        bearerToken = token,
-                    )
-                }.getOrNull()
-
-                val tools = live?.tools ?: cached
-                val serverInstr = live?.instructions ?: server.serverInstructions
-                if (!serverInstr.isNullOrBlank()) {
-                    instructions[server.name] = serverInstr
-                }
-                if (live != null) {
-                    runCatching {
-                        mcpServerDao.upsert(
-                            server.copy(
-                                toolCount = live.tools.size,
-                                cachedToolsJson = json.encodeToString(live.tools),
-                                serverInstructions = serverInstr,
-                            ),
-                        )
-                    }
-                }
-                tools.forEach { resolved += ResolvedMcpTool(server, it) }
             }
+        }.awaitAll().filterNotNull()
+
+        McpSessionDiscovery(
+            tools = discovered.flatMap { d -> d.tools.map { ResolvedMcpTool(d.server, it) } },
+            serverInstructions = discovered
+                .filter { !it.instructions.isNullOrBlank() }
+                .associate { it.server.name to it.instructions.orEmpty() },
+            newlyUnreachable = discovered.mapNotNull { it.newlyUnreachable },
+        )
+    }
+
+    private class ServerDiscovery(
+        val server: McpServerEntity,
+        val tools: List<McpToolDefinition>,
+        val instructions: String?,
+        val newlyUnreachable: UnreachableMcpServer? = null,
+    )
+
+    private suspend fun discoverBuiltIn(server: McpServerEntity): ServerDiscovery {
+        val tools = localProvider.toolsForServer(server.id)
+        val instructions = server.serverInstructions?.takeIf { it.isNotBlank() }
+            ?: LocalMcpToolProvider.defaultInstructionsFor(server.id)
+        if (tools.size != server.toolCount || server.serverInstructions != instructions) {
+            mcpServerDao.updateDiscovery(server.id, server.url, tools.size, json.encodeToString(tools), instructions)
         }
-        return McpSessionDiscovery(tools = resolved, serverInstructions = instructions)
+        return ServerDiscovery(server, tools, instructions)
+    }
+
+    private suspend fun discoverRemote(server: McpServerEntity): ServerDiscovery {
+        val wasUnreachable = server.url in unreachableUrls
+        val refresh = refreshInBackground(server)
+        val live = if (wasUnreachable && !refresh.isCompleted) {
+            null
+        } else {
+            withTimeoutOrNull(DISCOVERY_WAIT_MS) { refresh.await() }
+        }
+        if (live != null) {
+            return ServerDiscovery(server, live.tools, live.instructions ?: server.serverInstructions)
+        }
+        val cached = parseCachedTools(server.cachedToolsJson)
+        // The background refresh may have finished between the timeout and this line.
+        if (!refresh.isCompleted) unreachableUrls += server.url
+        return ServerDiscovery(
+            server = server,
+            tools = cached,
+            instructions = server.serverInstructions,
+            newlyUnreachable = UnreachableMcpServer(server.name, hasCachedTools = cached.isNotEmpty())
+                .takeUnless { wasUnreachable },
+        )
+    }
+
+    private fun refreshInBackground(server: McpServerEntity): Deferred<McpDiscoveryResult?> {
+        val key = "${server.id}|${server.url}"
+        refreshes[key]?.takeIf { it.isActive }?.let { return it }
+        return refreshScope.async {
+            try {
+                val live = remoteTransport.listToolsWithInstructions(
+                    rawUrl = server.url,
+                    serverId = server.id,
+                    serverName = server.name,
+                    bearerToken = keyVault.getSecret(KeyVaultKeys.mcpBearerToken(server.id)),
+                )
+                mcpServerDao.updateDiscovery(
+                    id = server.id,
+                    url = server.url,
+                    toolCount = live.tools.size,
+                    cachedToolsJson = json.encodeToString(live.tools),
+                    serverInstructions = live.instructions ?: server.serverInstructions,
+                )
+                unreachableUrls -= server.url
+                live
+            } catch (ce: CancellationException) {
+                throw ce
+            } catch (e: Exception) {
+                Log.w(TAG, "MCP discovery failed: ${e::class.simpleName}")
+                unreachableUrls += server.url
+                null
+            }
+        }.also { refreshes[key] = it }
     }
 
     suspend fun discoverActiveTools(allowRemote: Boolean = true): List<ResolvedMcpTool> =
@@ -139,6 +203,9 @@ class McpManager(
         )
 
     companion object {
+        private const val TAG = "McpManager"
+        private const val DISCOVERY_WAIT_MS = 3_000L
+
         fun appendServerInstructions(
             baseSystemPrompt: String,
             instructionsByServer: Map<String, String>,

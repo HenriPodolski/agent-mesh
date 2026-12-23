@@ -238,7 +238,8 @@ fun ActiveChatScreen(
                         onToggleThinking = { onToggleThinkingAccordion(message.id) },
                         onCopy = { onCopyMessage(message.text) },
                         onCopyCode = onCopyMessage,
-                        onRegenerate = onRegenerateLast,
+                        // Regenerating replaces the newest answer, so older ones must not offer it.
+                        onRegenerate = onRegenerateLast.takeIf { index == messages.lastIndex && !isStreaming },
                         onShare = { onShareMessage(message.text) },
                         onExportMarkdown = onExportThreadMarkdown,
                         onErrorAction = onErrorAction,
@@ -428,7 +429,7 @@ private fun AssistantEditorialMessage(
     onToggleThinking: () -> Unit,
     onCopy: () -> Unit,
     onCopyCode: (String) -> Unit,
-    onRegenerate: () -> Unit,
+    onRegenerate: (() -> Unit)?,
     onShare: () -> Unit,
     onExportMarkdown: () -> Unit,
     onErrorAction: (ErrorAction) -> Unit,
@@ -609,13 +610,15 @@ private fun AssistantEditorialMessage(
                             modifier = Modifier.size(16.dp),
                         )
                     }
-                    IconButton(onClick = onRegenerate, modifier = Modifier.size(32.dp)) {
-                        Icon(
-                            imageVector = Icons.Rounded.Refresh,
-                            contentDescription = "Regenerate response",
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.size(16.dp),
-                        )
+                    if (onRegenerate != null) {
+                        IconButton(onClick = onRegenerate, modifier = Modifier.size(32.dp)) {
+                            Icon(
+                                imageVector = Icons.Rounded.Refresh,
+                                contentDescription = "Regenerate response",
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.size(16.dp),
+                            )
+                        }
                     }
                     IconButton(onClick = onShare, modifier = Modifier.size(32.dp)) {
                         Icon(
@@ -784,7 +787,7 @@ private fun ActionableErrorCard(
     message: String,
     primaryAction: ErrorAction?,
     onPrimaryAction: (ErrorAction) -> Unit,
-    onRetry: () -> Unit,
+    onRetry: (() -> Unit)?,
 ) {
     Surface(
         shape = AgentMeshRadius.ToolCardShape,
@@ -817,6 +820,9 @@ private fun ActionableErrorCard(
                 )
             }
 
+            // An older error with nothing left to do is just a record of what happened.
+            if (primaryAction == null && onRetry == null) return@Column
+
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -840,14 +846,16 @@ private fun ActionableErrorCard(
                             modifier = Modifier.size(15.dp),
                         )
                     }
-                    TextButton(onClick = onRetry) {
-                        Text(
-                            text = stringResource(R.string.action_retry),
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onErrorContainer,
-                        )
+                    if (onRetry != null) {
+                        TextButton(onClick = onRetry) {
+                            Text(
+                                text = stringResource(R.string.action_retry),
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onErrorContainer,
+                            )
+                        }
                     }
-                } else {
+                } else if (onRetry != null) {
                     Button(
                         onClick = onRetry,
                         shape = AgentMeshRadius.PillShape,

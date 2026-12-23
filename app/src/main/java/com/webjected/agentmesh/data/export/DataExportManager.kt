@@ -1,16 +1,20 @@
 package com.webjected.agentmesh.data.export
 
 import android.content.Context
+import android.content.Intent
 import android.net.Uri
 import android.provider.DocumentsContract
 import androidx.core.content.FileProvider
+import com.webjected.agentmesh.data.attachments.ChatPhotoStore
 import com.webjected.agentmesh.data.images.GeneratedImageStore
 import com.webjected.agentmesh.data.images.PersistedGeneratedImage
 import com.webjected.agentmesh.data.local.db.AgentMeshDatabase
 import com.webjected.agentmesh.data.local.db.DatabaseSeeder
+import com.webjected.agentmesh.data.local.llm.LocalModelManager
 import com.webjected.agentmesh.data.local.prefs.SettingsDataStore
 import com.webjected.agentmesh.data.local.resilience.TolerantJson
 import com.webjected.agentmesh.data.local.security.KeyVault
+import com.webjected.agentmesh.data.mcp.LocalMcpToolProvider
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
@@ -82,6 +86,8 @@ class DataExportManager(
     private val keyVault: KeyVault,
     private val settingsDataStore: SettingsDataStore,
     private val generatedImageStore: GeneratedImageStore,
+    private val chatPhotoStore: ChatPhotoStore,
+    private val localModelManager: LocalModelManager,
     private val tolerantJson: TolerantJson,
     private val json: Json,
 ) {
@@ -303,7 +309,17 @@ class DataExportManager(
         settingsDataStore.clearAll()
         tolerantJson.clearQuarantine()
         generatedImageStore.clearAllPersistedImages()
-        clearCache()
+        chatPhotoStore.clearAll()
+        localModelManager.deleteAllModelFiles()
+        File(context.filesDir, LocalMcpToolProvider.SANDBOX_DIR).deleteRecursively()
+        // Exports, camera captures, shared images and image-loader thumbnails all live here.
+        // Folders are kept because open caches do not recreate them.
+        context.cacheDir.walkBottomUp().filter { it.isFile }.forEach { it.delete() }
+        context.contentResolver.persistedUriPermissions.forEach { grant ->
+            val flags = (if (grant.isReadPermission) Intent.FLAG_GRANT_READ_URI_PERMISSION else 0) or
+                (if (grant.isWritePermission) Intent.FLAG_GRANT_WRITE_URI_PERMISSION else 0)
+            runCatching { context.contentResolver.releasePersistableUriPermission(grant.uri, flags) }
+        }
         DatabaseSeeder.ensureSeeded(database, json)
     }
 

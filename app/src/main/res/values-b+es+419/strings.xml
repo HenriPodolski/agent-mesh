@@ -231,10 +231,13 @@
     <string name="settings_clear_cache_title">Borrar caché</string>
     <string name="settings_clear_cache_subtitle">Elimina exportaciones temporales y caché de adjuntos</string>
     <string name="settings_wipe_title">Borrar todos los datos locales</string>
-    <string name="settings_wipe_subtitle">Elimina permanentemente hilos, claves, tareas y preferencias</string>
+    <string name="settings_wipe_subtitle">Elimina permanentemente chats, imágenes, claves, tareas, preferencias y modelos descargados</string>
     <string name="settings_wipe_dialog_title">¿Borrar todos los datos locales?</string>
-    <string name="settings_wipe_dialog_body">Esto eliminará permanentemente todas las conversaciones, tareas programadas, preferencias y claves API cifradas de este dispositivo.</string>
+    <string name="settings_wipe_dialog_body">Esto eliminará permanentemente de este dispositivo todas las conversaciones, las fotos e imágenes generadas, los archivos guardados por el agente, los modelos descargados, las tareas programadas, las preferencias y las claves API cifradas. Los modelos ocupan varios GB y habrá que descargarlos de nuevo. No se eliminan las copias de seguridad ni las imágenes que guardaste fuera de la app.</string>
     <string name="settings_wipe_confirm">Borrar todo</string>
+    <string name="settings_wipe_done">Se eliminaron todos los datos locales</string>
+    <string name="mcp_server_unreachable_cached">No se pudo conectar con %1$s. Se usan sus últimas herramientas conocidas.</string>
+    <string name="mcp_server_unreachable_no_tools">No se pudo conectar con %1$s. Sus herramientas no están disponibles por ahora.</string>
     <string name="network_redirect_blocked">El servidor intentó redirigir a %1$s. No se envió nada allí para proteger tus mensajes y tu clave. Si confías en esta dirección, ingrésala como URL del servidor.</string>
     <string name="settings_footer">Agent Mesh Android · Roboto &amp; JetBrains Mono\nClaves cifradas con DataStore + Tink (Android Keystore)</string>
 

@@ -231,10 +231,13 @@
     <string name="settings_clear_cache_title">Limpar cache</string>
     <string name="settings_clear_cache_subtitle">Remove exportações temporárias e cache de anexos</string>
     <string name="settings_wipe_title">Apagar todos os dados locais</string>
-    <string name="settings_wipe_subtitle">Exclui permanentemente conversas, chaves, tarefas e preferências</string>
+    <string name="settings_wipe_subtitle">Exclui permanentemente conversas, imagens, chaves, tarefas, preferências e modelos baixados</string>
     <string name="settings_wipe_dialog_title">Apagar todos os dados locais?</string>
-    <string name="settings_wipe_dialog_body">Isso excluirá permanentemente todas as conversas salvas, tarefas agendadas, preferências e chaves de API criptografadas deste dispositivo.</string>
+    <string name="settings_wipe_dialog_body">Isso excluirá permanentemente deste dispositivo todas as conversas, fotos e imagens geradas, arquivos salvos pelo agente, modelos baixados, tarefas agendadas, preferências e chaves de API criptografadas. Os modelos têm vários GB e precisarão ser baixados novamente. Backups e imagens salvos fora do app não são excluídos.</string>
     <string name="settings_wipe_confirm">Apagar tudo</string>
+    <string name="settings_wipe_done">Todos os dados locais foram excluídos</string>
+    <string name="mcp_server_unreachable_cached">Não foi possível acessar %1$s. Usando as últimas ferramentas conhecidas.</string>
+    <string name="mcp_server_unreachable_no_tools">Não foi possível acessar %1$s. As ferramentas não estão disponíveis no momento.</string>
     <string name="network_redirect_blocked">O servidor tentou redirecionar para %1$s. Nada foi enviado para lá, para proteger suas mensagens e sua chave. Se você confia nesse endereço, informe-o como URL do servidor.</string>
     <string name="settings_footer">Agent Mesh Android · Roboto &amp; JetBrains Mono\nChaves criptografadas via DataStore + Tink (Android Keystore)</string>
 

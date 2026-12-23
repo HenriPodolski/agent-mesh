@@ -129,6 +129,8 @@ data class ModelOptionUi(
     val downloadError: String? = null,
     val supportsImageGeneration: Boolean = false,
     val canToggleImageOutput: Boolean = false,
+    /** Served from this device or the local network, so it works without internet access. */
+    val isReachableOffline: Boolean = false,
 )
 
 @Immutable
@@ -376,7 +378,8 @@ data class AppUiState(
 ) {
     val activeModel: ModelOptionUi
         get() = models.firstOrNull { it.id == activeModelId }
-            ?: models.firstOrNull { it.isConfigured }
+            // Never substitute a cloud model for a missing on-device one.
+            ?: models.firstOrNull { it.isConfigured }?.takeUnless { activeModelId.startsWith("local::") }
             ?: ModelOptionUi(
                 id = "",
                 name = "No Provider Connected",
