@@ -54,6 +54,12 @@ import com.webjected.agentmesh.data.remote.llm.ProviderNetworkOptions
 import com.webjected.agentmesh.data.worker.TaskScheduleSpec
 import com.webjected.agentmesh.data.worker.TaskScheduler
 import com.webjected.agentmesh.data.worker.TaskToolTraceRecord
+import com.webjected.agentmesh.data.workspace.AttachedFolderMcpHandler
+import com.webjected.agentmesh.data.workspace.ChatWorkspaceController
+import com.webjected.agentmesh.data.workspace.FolderAccessMode
+import com.webjected.agentmesh.data.workspace.WorkspaceControllerState
+import com.webjected.agentmesh.data.workspace.WorkspacePathPolicy
+import com.webjected.agentmesh.data.workspace.toAttachedFolderConfig
 import dagger.hilt.android.qualifiers.ApplicationContext
 import com.webjected.agentmesh.ui.model.AppDestination
 import com.webjected.agentmesh.ui.model.AppUiState
@@ -156,6 +162,7 @@ class AppViewModel @Inject constructor(
     private val tipJarBillingManager: TipJarBillingManager,
     private val chatSessionManager: ChatSessionManager,
     val browserController: DeviceBrowserController,
+    private val workspaceController: ChatWorkspaceController,
     private val dataExportManager: DataExportManager,
     private val autoBackupScheduler: AutoBackupScheduler,
     private val tolerantJson: TolerantJson,
@@ -232,9 +239,13 @@ class AppViewModel @Inject constructor(
             liveChatFlow,
             tipJarBillingManager.state,
             liteRtLmClient.runtimeStatus,
-            combine(tolerantJson.quarantinedCountFlow, browserController.state) { q, b -> q to b },
+            combine(
+                tolerantJson.quarantinedCountFlow,
+                browserController.state,
+                workspaceController.state,
+            ) { q, b, w -> Triple(q, b, w) },
         ) { tasksPair, chat, tipJar, localRuntime, extra ->
-            RuntimeBundle(tasksPair, chat, tipJar, localRuntime, extra.first, extra.second)
+            RuntimeBundle(tasksPair, chat, tipJar, localRuntime, extra.first, extra.second, extra.third)
         },
     ) { local, settings, deviceOnline, configs, runtime ->
         val tasksPair = runtime.tasksPair
@@ -243,6 +254,7 @@ class AppViewModel @Inject constructor(
         val localRuntime = runtime.localRuntime
         val quarantinedCount = runtime.quarantinedCount
         val browserState = runtime.browserState
+        val workspaceState = runtime.workspaceState
         val effectiveOffline = !deviceOnline || settings.simulateOfflineMode
 
         // Only surface providers that the user actually set up
@@ -318,8 +330,18 @@ class AppViewModel @Inject constructor(
                 group = classifyThreadGroup(conv.updatedAt),
                 isPinned = conv.isPinned,
                 isScheduled = conv.sourceTaskId != null,
+                attachedFolderName = conv.attachedFolderName,
                 messages = emptyList(),
             )
+        }
+
+        val activeAttachedFolder = when {
+            local.isIncognito -> workspaceState.incognitoFolder
+            local.activeThreadId.isBlank() -> workspaceState.draftFolder
+            else -> chat.conversations.firstOrNull { it.id == local.activeThreadId }?.toAttachedFolderConfig()
+        }
+        val matchingInspection = workspaceState.activeInspection?.takeIf {
+            activeAttachedFolder != null && it.treeUri == activeAttachedFolder.treeUri
         }
 
         val activeMessages = if (local.isIncognito) {
@@ -428,6 +450,10 @@ class AppViewModel @Inject constructor(
             pendingSettingsSheet = local.pendingSettingsSheet,
             highlightedProviderId = local.highlightedProviderId,
             showModelSelectorSheet = local.showModelSelectorSheet,
+            attachedFolder = activeAttachedFolder,
+            attachedFolderInspection = matchingInspection,
+            pendingFolderTrustPrompt = workspaceState.pendingTrustPrompt,
+            showFolderInspectorSheet = workspaceState.showInspectorSheet && activeAttachedFolder != null,
         )
     }.stateIn(
         scope = viewModelScope,
@@ -855,8 +881,13 @@ class AppViewModel @Inject constructor(
 
     fun startNewChat() {
         chatSessionManager.stopStreaming()
-        if (localState.value.isIncognito) {
-            chatSessionManager.clearIncognito()
+        viewModelScope.launch {
+            if (localState.value.isIncognito) {
+                chatSessionManager.clearIncognito()
+                workspaceController.clearIncognitoFolder()
+            } else {
+                workspaceController.clearDraftFolder()
+            }
         }
         activeThreadIdFlow.value = ""
         localState.update {
@@ -877,6 +908,10 @@ class AppViewModel @Inject constructor(
                 activeThreadId = threadId,
                 destination = AppDestination.ACTIVE_CHAT,
             )
+        }
+        viewModelScope.launch {
+            val folder = database.conversationDao().getById(threadId)?.toAttachedFolderConfig()
+            workspaceController.refreshInspectionFor(folder)
         }
     }
 
@@ -901,7 +936,9 @@ class AppViewModel @Inject constructor(
             if (chatSessionManager.activeStream.value?.conversationId == threadId) {
                 chatSessionManager.stopStreaming()
             }
+            val existingFolderUri = database.conversationDao().getById(threadId)?.attachedFolderUri
             database.conversationDao().deleteById(threadId)
+            workspaceController.onConversationDeleted(existingFolderUri)
             if (localState.value.activeThreadId == threadId) {
                 activeThreadIdFlow.value = ""
                 localState.update {
@@ -970,6 +1007,116 @@ class AppViewModel @Inject constructor(
         }
     }
 
+    fun onFolderPicked(uri: Uri, isReconnect: Boolean = false) {
+        viewModelScope.launch {
+            val snapshot = uiState.value
+            workspaceController.onFolderPicked(
+                treeUri = uri,
+                isReconnect = isReconnect,
+                currentFolder = snapshot.attachedFolder,
+                conversationId = snapshot.activeThreadId.takeIf { it.isNotBlank() },
+                isIncognito = snapshot.isIncognito,
+            ).onSuccess { silentlyReconnected ->
+                if (silentlyReconnected) {
+                    emitSnackbar("Folder access restored")
+                }
+            }.onFailure { err ->
+                emitSnackbar(err.message ?: "Could not access selected folder")
+            }
+        }
+    }
+
+    fun confirmFolderTrust(trust: Boolean) {
+        viewModelScope.launch {
+            val snapshot = uiState.value
+            val convId = snapshot.activeThreadId.takeIf { it.isNotBlank() }
+            val attached = workspaceController.confirmTrustDecision(
+                trust = trust,
+                conversationId = convId,
+                isIncognito = snapshot.isIncognito,
+            ) ?: return@launch
+            val approvalThreadKey = if (snapshot.isIncognito) {
+                ChatSessionManager.INCOGNITO_THREAD_ID
+            } else {
+                convId.orEmpty()
+            }
+            if (approvalThreadKey.isNotBlank()) {
+                chatSessionManager.clearThreadServerApproval(
+                    approvalThreadKey,
+                    AttachedFolderMcpHandler.SERVER_ATTACHED_FOLDER,
+                )
+            }
+            val modeLabel = if (attached.canWrite) "Trusted · Read & Write" else "Read-Only"
+            val modelId = snapshot.activeModel.id
+            if (modelId.isNotBlank() && !WorkspacePathPolicy.modelSupportsToolCalling(modelId)) {
+                emitSnackbar("Folder attached (${attached.displayName} · $modeLabel). Switch to a tool-capable model to read/write files.")
+            } else {
+                emitSnackbar("Folder attached: ${attached.displayName} ($modeLabel)")
+            }
+        }
+    }
+
+    fun cancelFolderTrust() {
+        viewModelScope.launch { workspaceController.cancelTrustPrompt() }
+    }
+
+    fun openFolderInspector() {
+        viewModelScope.launch {
+            workspaceController.openInspector(uiState.value.attachedFolder)
+        }
+    }
+
+    fun closeFolderInspector() {
+        workspaceController.closeInspector()
+    }
+
+    fun setAttachedFolderAccessMode(mode: FolderAccessMode) {
+        viewModelScope.launch {
+            val snapshot = uiState.value
+            val updated = workspaceController.setAccessMode(
+                mode = mode,
+                conversationId = snapshot.activeThreadId.takeIf { it.isNotBlank() },
+                isIncognito = snapshot.isIncognito,
+            ) ?: return@launch
+            val label = if (updated.canWrite) "Read & Write enabled" else "Switched to Read-Only"
+            emitSnackbar("${updated.displayName}: $label")
+        }
+    }
+
+    fun setAttachedFolderLoadAgentsMd(enabled: Boolean) {
+        viewModelScope.launch {
+            val snapshot = uiState.value
+            workspaceController.setLoadAgentsMd(
+                enabled = enabled,
+                conversationId = snapshot.activeThreadId.takeIf { it.isNotBlank() },
+                isIncognito = snapshot.isIncognito,
+            )
+        }
+    }
+
+    fun detachAttachedFolder() {
+        viewModelScope.launch {
+            val snapshot = uiState.value
+            val convId = snapshot.activeThreadId.takeIf { it.isNotBlank() }
+            workspaceController.detachFolder(
+                conversationId = convId,
+                isIncognito = snapshot.isIncognito,
+            )
+            val approvalThreadKey = if (snapshot.isIncognito) {
+                ChatSessionManager.INCOGNITO_THREAD_ID
+            } else {
+                convId.orEmpty()
+            }
+            if (approvalThreadKey.isNotBlank()) {
+                chatSessionManager.clearThreadServerApproval(
+                    approvalThreadKey,
+                    AttachedFolderMcpHandler.SERVER_ATTACHED_FOLDER,
+                )
+            }
+            emitSnackbar("Folder detached from chat")
+        }
+    }
+
     fun selectModel(modelId: String) {
         val state = uiState.value
         val model = state.models.firstOrNull { it.id == modelId } ?: return
@@ -998,6 +1145,7 @@ class AppViewModel @Inject constructor(
     fun toggleIncognito() {
         val next = !localState.value.isIncognito
         chatSessionManager.clearIncognito()
+        viewModelScope.launch { workspaceController.clearIncognitoFolder() }
         activeThreadIdFlow.value = if (next) ChatSessionManager.INCOGNITO_THREAD_ID else ""
         localState.update {
             it.copy(
@@ -1598,6 +1746,8 @@ class AppViewModel @Inject constructor(
     fun wipeAllLocalData() {
         viewModelScope.launch {
             chatSessionManager.clearIncognito()
+            workspaceController.clearDraftFolder()
+            workspaceController.clearIncognitoFolder()
             dataExportManager.wipeAllLocalData()
             activeThreadIdFlow.value = ""
             localState.value = LocalUiOverrides(destination = AppDestination.EMPTY_CHAT)
@@ -1947,6 +2097,7 @@ class AppViewModel @Inject constructor(
         val localRuntime: com.webjected.agentmesh.data.local.llm.LocalRuntimeStatus,
         val quarantinedCount: Int,
         val browserState: BrowserSessionState,
+        val workspaceState: WorkspaceControllerState,
     )
 
     private data class LiveChatSnapshot(

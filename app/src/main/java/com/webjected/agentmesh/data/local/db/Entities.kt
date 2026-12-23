@@ -21,6 +21,11 @@ data class ConversationEntity(
     val isPinned: Boolean = false,
     val isIncognito: Boolean = false,
     val sourceTaskId: String? = null,
+    val attachedFolderUri: String? = null,
+    val attachedFolderName: String? = null,
+    val attachedFolderReadOnly: Boolean = false,
+    val attachedFolderTrusted: Boolean = false,
+    val attachedFolderLoadAgentsMd: Boolean = true,
     val createdAt: Long,
     val updatedAt: Long,
 )

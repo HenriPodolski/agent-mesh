@@ -37,12 +37,12 @@ Follow iSAQB design principles (high cohesion, low coupling, information hiding,
 
 ---
 
-## Changelog & Release Preparation Process
+## Changelog, Manual Regression Plan & Release Preparation Process
 
-We maintain a disciplined, repo-backed changelog workflow so release notes are always ready across sessions without relying on chat memory.
+We maintain a disciplined, repo-backed changelog and manual regression workflow so release notes and QA checklists are always ready across sessions without relying on chat memory.
 
-### 1. Continuous Change Tracking (`CHANGELOG.md`)
-Whenever you complete a task that introduces a **user-facing** change:
+### 1. Continuous Change Tracking (`CHANGELOG.md` & `docs/MANUAL_REGRESSION_PLAN.md`)
+Whenever you complete a task that introduces a **user-facing** change, setting, UI surface, or Room schema migration:
 1. Update the root `CHANGELOG.md` under `## [Unreleased]` as part of the same task before finishing.
 2. Place each entry under the appropriate [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) subsection:
    - `### Added` — new features or capabilities
@@ -53,15 +53,18 @@ Whenever you complete a task that introduces a **user-facing** change:
    - `### Security` — security or privacy fixes
 3. Write concise, **user-facing** bullets (describe what changed for the user, not internal class names, file paths, or refactors).
 4. Do not duplicate entries: if a follow-up edit refines an already-listed `## [Unreleased]` item, update the existing bullet instead.
-5. Skip `CHANGELOG.md` for purely internal refactors, test-only updates, or build/docs housekeeping that do not affect app users (unless explicitly requested).
-6. Omit empty subsections under `## [Unreleased]`.
+5. **Update `docs/MANUAL_REGRESSION_PLAN.md` in the same task before finishing:**
+   - Add new `REG-XX` test scenarios for any new feature, workflow, guardrail, or user-visible bug fix.
+   - Update existing `REG-XX` rows and header metadata (such as current Room DB version, migration chain, and Pre-Test Setup notes) whenever existing behavior, UI, or schemas change, and remove obsolete rows if a feature is removed.
+6. Skip `CHANGELOG.md` and `docs/MANUAL_REGRESSION_PLAN.md` only for purely internal refactors, test-only updates, or build/docs housekeeping that do not affect app users or manual QA (unless explicitly requested).
+7. Omit empty subsections under `## [Unreleased]`.
 
 ### 2. Preparing a Release
 When the user asks to **prepare a release** (or asks what changed since the last release), follow this exact checklist:
 
 1. **Audit against Git history (source-of-truth cross-check)**
    - Find the last release baseline: check the latest Git tag (`git tag --sort=-creatordate`) or, if no tag exists yet, the last commit that bumped `versionCode`/`versionName` in `app/build.gradle.kts`.
-   - Inspect `git log <baseline>..HEAD --oneline` and `git status` / `git diff` to verify whether any user-facing changes were committed or modified without a matching `CHANGELOG.md` entry.
+   - Inspect `git log <baseline>..HEAD --oneline` and `git status` / `git diff` to verify whether any user-facing changes were committed or modified without matching `CHANGELOG.md` and `docs/MANUAL_REGRESSION_PLAN.md` updates.
    - Surface any discrepancy so nothing is silently missed.
 2. **Present the release summary & propose version**
    - Show the user the categorized list of changes to be included in the release.

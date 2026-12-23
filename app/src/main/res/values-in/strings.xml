@@ -78,6 +78,49 @@
     <string name="attach_camera_subtitle">Potret dengan kamera untuk model berkemampuan visi</string>
     <string name="attach_doc_title">Dokumen atau File Kode</string>
     <string name="attach_doc_subtitle">PDF, TXT, Markdown, CSV, JSON, Kotlin, Python…</string>
+    <string name="attach_folder_title">Tambah Folder</string>
+    <string name="attach_folder_subtitle">Beri chat ini akses ke folder perangkat · memuat AGENTS.md</string>
+    <string name="attach_folder_replace_title">Ganti Folder Terlampir</string>
+    <string name="attach_folder_replace_subtitle">Saat ini terlampir: %1$s</string>
+
+    <!-- Folder Terlampir -->
+    <string name="folder_trust_title">Percayai folder ini?</string>
+    <string name="folder_trust_body">Mempercayai \"%1$s\" memungkinkan model di chat ini membaca, mencari, membuat, mengedit, dan menghapus file di folder ini serta memuat instruksi AGENTS.md. Penulisan, pengeditan, dan penghapusan tetap meminta persetujuan Anda di chat.</string>
+    <string name="folder_trust_readonly_note">Membuka dalam mode Baca-Saja memblokir semua perubahan file dan melewati pemuatan otomatis AGENTS.md.</string>
+    <string name="folder_trust_agents_detected">AGENTS.md terdeteksi</string>
+    <string name="folder_trust_agents_preview_show">Pratinjau AGENTS.md</string>
+    <string name="folder_trust_agents_preview_hide">Sembunyikan pratinjau</string>
+    <string name="folder_trust_model_note">%1$s tidak mendukung alat folder langsung. Anda dapat beralih ke model yang mendukung alat setelah melampirkan.</string>
+    <string name="folder_trust_confirm">Percayai Folder</string>
+    <string name="folder_trust_readonly">Buka Baca-Saja</string>
+    <string name="folder_badge_rw">B/T</string>
+    <string name="folder_badge_ro">Baca-Saja</string>
+    <string name="folder_badge_reconnect">Hubungkan Ulang</string>
+    <string name="folder_badge_agents_md">AGENTS.md</string>
+    <string name="folder_cd_detach">Lepas folder</string>
+    <string name="folder_model_unsupported_banner">%1$s tidak dapat membaca atau mengedit file folder</string>
+    <string name="folder_switch_model_action">Ganti Model</string>
+    <string name="folder_inspector_title">Folder Terlampir</string>
+    <string name="folder_inspector_status_rw">Dipercaya · Baca &amp; Tulis</string>
+    <string name="folder_inspector_status_ro">Terbatas · Baca-Saja</string>
+    <string name="folder_inspector_status_lost">Akses Hilang</string>
+    <string name="folder_inspector_lost_body">Android mencabut izin folder ini atau folder dipindahkan. Hubungkan ulang untuk memulihkan akses.</string>
+    <string name="folder_inspector_reconnect">Hubungkan Ulang Folder</string>
+    <string name="folder_inspector_access_section">MODE AKSES</string>
+    <string name="folder_inspector_mode_rw">Baca &amp; Tulis</string>
+    <string name="folder_inspector_mode_rw_sub">Baca otomatis · tulis perlu persetujuan</string>
+    <string name="folder_inspector_mode_ro">Baca-Saja</string>
+    <string name="folder_inspector_mode_ro_sub">Hanya periksa &amp; cari · tanpa edit</string>
+    <string name="folder_inspector_agents_title">Gunakan Instruksi AGENTS.md</string>
+    <string name="folder_inspector_agents_found">Ditemukan di root folder · dimuat ke konteks chat</string>
+    <string name="folder_inspector_agents_missing">Tidak ada file AGENTS.md di root folder</string>
+    <string name="folder_inspector_agents_requires_trust">Beralih ke Baca &amp; Tulis untuk memuat AGENTS.md</string>
+    <string name="folder_inspector_guardrail_note">Pembacaan &amp; pencarian berjalan otomatis. Penulisan, pengeditan, dan penghapusan selalu meminta persetujuan sebelum dijalankan.</string>
+    <string name="folder_inspector_change">Ganti Folder</string>
+    <string name="folder_inspector_detach">Lepas Folder</string>
+    <plurals name="folder_top_level_items">
+        <item quantity="other">%1$d item</item>
+    </plurals>
 
     <!-- Obrolan Aktif & Blok Kaya -->
     <string name="chat_jump_to_bottom">Ke paling bawah</string>

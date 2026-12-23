@@ -26,6 +26,10 @@ import com.webjected.agentmesh.data.mcp.McpSessionDiscovery
 import com.webjected.agentmesh.data.mcp.PendingToolApproval
 import com.webjected.agentmesh.data.mcp.ToolApprovalDecision
 import com.webjected.agentmesh.data.worker.TaskNotificationManager
+import com.webjected.agentmesh.data.workspace.AttachedFolderMcpHandler
+import com.webjected.agentmesh.data.workspace.ChatWorkspaceController
+import com.webjected.agentmesh.data.workspace.FolderAccessMode
+import com.webjected.agentmesh.data.workspace.WorkspacePathPolicy
 import com.webjected.agentmesh.data.remote.llm.AnthropicLlmClient
 import com.webjected.agentmesh.data.remote.llm.LlmImageAttachment
 import com.webjected.agentmesh.data.remote.llm.LlmMessage
@@ -116,6 +120,8 @@ class ChatSessionManager(
     private val liteRtLmClient: LiteRtLmClient,
     private val notificationManager: TaskNotificationManager,
     private val browserController: DeviceBrowserController,
+    private val workspaceController: ChatWorkspaceController,
+    private val attachedFolderMcpHandler: AttachedFolderMcpHandler,
     private val tolerantJson: TolerantJson,
     private val json: Json,
 ) {
@@ -151,6 +157,10 @@ class ChatSessionManager(
         stopStreaming()
         threadAllowedServers.remove(INCOGNITO_THREAD_ID)
         _incognitoMessages.value = emptyList()
+    }
+
+    fun clearThreadServerApproval(conversationId: String, serverId: String) {
+        threadAllowedServers[conversationId]?.remove(serverId)
     }
 
     fun stopStreaming() {
@@ -254,6 +264,7 @@ class ChatSessionManager(
             it.isNotBlank() && it != INCOGNITO_THREAD_ID && conversationDao.getById(it) != null
         } ?: run {
             val newId = UUID.randomUUID().toString()
+            val draftFolder = workspaceController.consumeDraftFolder()
             conversationDao.upsert(
                 ConversationEntity(
                     id = newId,
@@ -261,6 +272,11 @@ class ChatSessionManager(
                     modelId = modelKey,
                     isPinned = false,
                     isIncognito = false,
+                    attachedFolderUri = draftFolder?.treeUri,
+                    attachedFolderName = draftFolder?.displayName,
+                    attachedFolderReadOnly = draftFolder?.accessMode == FolderAccessMode.READ_ONLY,
+                    attachedFolderTrusted = draftFolder?.isTrusted ?: false,
+                    attachedFolderLoadAgentsMd = draftFolder?.loadAgentsMd ?: true,
                     createdAt = now,
                     updatedAt = now,
                 ),
@@ -558,9 +574,20 @@ class ChatSessionManager(
                 var localStopped = false
 
                 try {
+                    val attachedFolder = workspaceController.resolveFolderForSession(conversationId, isIncognito)
+                    val localSystemPrompt = if (attachedFolder != null) {
+                        val agentsMd = workspaceController.loadAgentsMdForSession(attachedFolder)
+                        val folderNotice = WorkspacePathPolicy.buildNonToolModelWorkspaceNotice(
+                            folder = attachedFolder,
+                            agentsMd = agentsMd,
+                        )
+                        if (systemPrompt.isBlank()) folderNotice else "$systemPrompt\n\n$folderNotice"
+                    } else {
+                        systemPrompt
+                    }
                     val localReq = LlmRequest(
                         modelId = localModel.id,
-                        systemPrompt = systemPrompt,
+                        systemPrompt = localSystemPrompt,
                         messages = trimmedInputMessages,
                         extendedThinking = extendedThinking,
                     )
@@ -743,10 +770,35 @@ class ChatSessionManager(
                 } else {
                     McpSessionDiscovery(emptyList(), emptyMap())
                 }
-                val activeTools = discovery.tools
+
+                // An attached device folder explicitly opts this chat into folder tools and AGENTS.md
+                // instructions even if the global MCP toggle is switched off.
+                val attachedFolder = workspaceController.resolveFolderForSession(conversationId, isIncognito)
+                val combinedTools = discovery.tools.toMutableList()
+                val combinedInstructions = LinkedHashMap(discovery.serverInstructions)
+
+                if (attachedFolder != null) {
+                    val hasAccess = workspaceController.hasLiveAccess(attachedFolder)
+                    val agentsMd = if (hasAccess) {
+                        workspaceController.loadAgentsMdForSession(attachedFolder)
+                    } else {
+                        null
+                    }
+                    combinedInstructions["Attached Folder (${attachedFolder.displayName})"] =
+                        WorkspacePathPolicy.buildWorkspaceSystemInstructions(
+                            folder = attachedFolder,
+                            agentsMd = agentsMd,
+                            accessLost = !hasAccess,
+                        )
+                    if (hasAccess) {
+                        combinedTools += attachedFolderMcpHandler.resolvedToolsFor(attachedFolder)
+                    }
+                }
+
+                val activeTools = combinedTools.toList()
                 val effectiveSystemPrompt = McpManager.appendServerInstructions(
                     baseSystemPrompt = systemPrompt,
-                    instructionsByServer = discovery.serverInstructions,
+                    instructionsByServer = combinedInstructions,
                 )
                 val toolByQualifiedName = activeTools.associateBy { it.definition.qualifiedName }
                 val toolByRawName = activeTools.associateBy { it.definition.name }
@@ -832,12 +884,23 @@ class ChatSessionManager(
 
                             is LlmStreamEvent.Error -> {
                                 stepError = true
-                                streamError = event.message
-                                streamErrorActionType = event.actionType?.name
-                                streamErrorActionTarget = if (event.actionType == ErrorActionType.OPEN_BYOK_PROVIDERS) {
-                                    provider.id
+                                if (attachedFolder != null &&
+                                    WorkspacePathPolicy.isToolCallingUnsupportedError(event.httpCode, event.message)
+                                ) {
+                                    streamError = WorkspacePathPolicy.formatToolUnsupportedMessage(
+                                        modelDisplayName = modelDisplayName,
+                                        folderName = attachedFolder.displayName,
+                                    )
+                                    streamErrorActionType = ErrorActionType.OPEN_MODEL_SELECTOR.name
+                                    streamErrorActionTarget = null
                                 } else {
-                                    null
+                                    streamError = event.message
+                                    streamErrorActionType = event.actionType?.name
+                                    streamErrorActionTarget = if (event.actionType == ErrorActionType.OPEN_BYOK_PROVIDERS) {
+                                        provider.id
+                                    } else {
+                                        null
+                                    }
                                 }
                             }
 
@@ -947,17 +1010,30 @@ class ChatSessionManager(
                             pushLiveStreamUpdate()
                         }
 
-                        val toolResult = if (
+                        val toolResult = when {
+                            resolved.server.id == AttachedFolderMcpHandler.SERVER_ATTACHED_FOLDER &&
+                                attachedFolder != null -> {
+                                val res = attachedFolderMcpHandler.executeTool(
+                                    folder = attachedFolder,
+                                    toolName = resolved.definition.name,
+                                    argumentsJson = call.argumentsJson,
+                                )
+                                if (!res.isError && resolved.definition.name in AttachedFolderMcpHandler.WRITE_TOOL_NAMES) {
+                                    runCatching { workspaceController.refreshInspectionFor(attachedFolder) }
+                                }
+                                res
+                            }
                             resolved.server.id == LocalMcpToolProvider.SERVER_DEVICE_BROWSER &&
-                            !isAppInForeground
-                        ) {
-                            com.webjected.agentmesh.data.mcp.McpToolCallResult(
-                                isError = true,
-                                contentText = BrowserGuardrails.buildRequiresForegroundJson(resolved.definition.name),
-                                durationMs = 0L,
-                            )
-                        } else {
-                            mcpManager.executeTool(resolved, call.argumentsJson)
+                                !isAppInForeground -> {
+                                com.webjected.agentmesh.data.mcp.McpToolCallResult(
+                                    isError = true,
+                                    contentText = BrowserGuardrails.buildRequiresForegroundJson(resolved.definition.name),
+                                    durationMs = 0L,
+                                )
+                            }
+                            else -> {
+                                mcpManager.executeTool(resolved, call.argumentsJson)
+                            }
                         }
                         executedToolCalls[entryIndex] = executedToolCalls[entryIndex].copy(
                             status = if (toolResult.isError) "ERROR" else "SUCCESS",

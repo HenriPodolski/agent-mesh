@@ -80,6 +80,51 @@
     <string name="attach_camera_subtitle">Capture com a câmera para modelos com visão</string>
     <string name="attach_doc_title">Documento ou arquivo de código</string>
     <string name="attach_doc_subtitle">PDF, TXT, Markdown, CSV, JSON, Kotlin, Python…</string>
+    <string name="attach_folder_title">Adicionar pasta</string>
+    <string name="attach_folder_subtitle">Conceder a este chat acesso a uma pasta · carrega AGENTS.md</string>
+    <string name="attach_folder_replace_title">Alterar pasta anexada</string>
+    <string name="attach_folder_replace_subtitle">Anexada atualmente: %1$s</string>
+
+    <!-- Pasta anexada -->
+    <string name="folder_trust_title">Confiar nesta pasta?</string>
+    <string name="folder_trust_body">Confiar em \"%1$s\" permite que o modelo neste chat leia, pesquise, crie, edite e exclua arquivos desta pasta e carregue suas instruções de AGENTS.md. Escritas, edições e exclusões ainda pedirão sua aprovação no chat.</string>
+    <string name="folder_trust_readonly_note">Abrir no modo Somente leitura bloqueia todas as alterações de arquivos e ignora o carregamento automático de AGENTS.md.</string>
+    <string name="folder_trust_agents_detected">AGENTS.md detectado</string>
+    <string name="folder_trust_agents_preview_show">Visualizar AGENTS.md</string>
+    <string name="folder_trust_agents_preview_hide">Ocultar prévia</string>
+    <string name="folder_trust_model_note">%1$s não oferece suporte a ferramentas de pasta ao vivo. Você pode trocar para um modelo compatível após anexar.</string>
+    <string name="folder_trust_confirm">Confiar na pasta</string>
+    <string name="folder_trust_readonly">Abrir somente leitura</string>
+    <string name="folder_badge_rw">L/E</string>
+    <string name="folder_badge_ro">Somente leitura</string>
+    <string name="folder_badge_reconnect">Reconectar</string>
+    <string name="folder_badge_agents_md">AGENTS.md</string>
+    <string name="folder_cd_detach">Desanexar pasta</string>
+    <string name="folder_model_unsupported_banner">%1$s não consegue ler ou editar arquivos da pasta</string>
+    <string name="folder_switch_model_action">Trocar modelo</string>
+    <string name="folder_inspector_title">Pasta anexada</string>
+    <string name="folder_inspector_status_rw">Confiável · Leitura e escrita</string>
+    <string name="folder_inspector_status_ro">Restrita · Somente leitura</string>
+    <string name="folder_inspector_status_lost">Acesso perdido</string>
+    <string name="folder_inspector_lost_body">O Android revogou a permissão desta pasta ou ela foi movida. Reconecte para restaurar o acesso.</string>
+    <string name="folder_inspector_reconnect">Reconectar pasta</string>
+    <string name="folder_inspector_access_section">MODO DE ACESSO</string>
+    <string name="folder_inspector_mode_rw">Leitura e escrita</string>
+    <string name="folder_inspector_mode_rw_sub">Leituras automáticas · escritas pedem aprovação</string>
+    <string name="folder_inspector_mode_ro">Somente leitura</string>
+    <string name="folder_inspector_mode_ro_sub">Apenas inspecionar e pesquisar · sem edições</string>
+    <string name="folder_inspector_agents_title">Usar instruções de AGENTS.md</string>
+    <string name="folder_inspector_agents_found">Encontrado na raiz · carregado no contexto do chat</string>
+    <string name="folder_inspector_agents_missing">Nenhum arquivo AGENTS.md na raiz da pasta</string>
+    <string name="folder_inspector_agents_requires_trust">Mude para Leitura e escrita para confiar e carregar AGENTS.md</string>
+    <string name="folder_inspector_guardrail_note">Leituras e pesquisas executam automaticamente. Escritas, edições e exclusões sempre pedem aprovação antes de executar.</string>
+    <string name="folder_inspector_change">Alterar pasta</string>
+    <string name="folder_inspector_detach">Desanexar pasta</string>
+    <plurals name="folder_top_level_items">
+        <item quantity="one">%1$d item</item>
+        <item quantity="many">%1$d itens</item>
+        <item quantity="other">%1$d itens</item>
+    </plurals>
 
     <!-- Chat ativo e blocos enriquecidos -->
     <string name="chat_jump_to_bottom">Ir para o final</string>

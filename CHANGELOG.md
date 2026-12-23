@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Added **Add Folder** to the chat composer `+` menu so you can attach a device folder to any chat with an upfront Workspace Trust prompt (Read & Write or Read-Only), live file read/search/write/edit/delete tools with inline write approvals, automatic `AGENTS.md` instruction loading, a folder inspector sheet, and one-tap model-switch suggestions when using models without tool calling.
 - Added a flexible date, time, and recurrence picker for Planned Tasks supporting one-time runs, custom hourly/daily/weekly/monthly intervals (such as Monday & Wednesday every 2 weeks), optional end dates, live next-run previews, full searchable model selection matching the chat top bar, and editing or deleting existing tasks.
 - Added a built-in **Planned Tasks** MCP tool so language models in chat can list, create, schedule, update, pause/resume, and delete background Planned Tasks on your behalf.
 

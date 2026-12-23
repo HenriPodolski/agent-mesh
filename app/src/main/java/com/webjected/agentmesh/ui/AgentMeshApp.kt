@@ -47,6 +47,8 @@ import com.webjected.agentmesh.data.browser.DomainApprovalDecision
 import com.webjected.agentmesh.data.mcp.LocalMcpToolProvider
 import com.webjected.agentmesh.data.mcp.ToolApprovalDecision
 import com.webjected.agentmesh.data.worker.TaskScheduleSpec
+import com.webjected.agentmesh.data.workspace.FolderAccessMode
+import com.webjected.agentmesh.data.workspace.WorkspacePathPolicy
 import com.webjected.agentmesh.ui.about.AboutScreen
 import com.webjected.agentmesh.ui.browser.AgentBrowsingPill
 import com.webjected.agentmesh.ui.browser.BrowserDomainApprovalCard
@@ -68,6 +70,9 @@ import com.webjected.agentmesh.ui.settings.SettingsScreen
 import com.webjected.agentmesh.ui.tasks.PlannedTasksScreen
 import com.webjected.agentmesh.ui.theme.AgentMeshTheme
 import com.webjected.agentmesh.ui.theme.ThemeMode
+import com.webjected.agentmesh.ui.workspace.FolderInspectorSheet
+import com.webjected.agentmesh.ui.workspace.FolderModelUnsupportedBanner
+import com.webjected.agentmesh.ui.workspace.FolderTrustDialog
 import kotlinx.coroutines.launch
 
 @Composable
@@ -84,6 +89,17 @@ fun AgentMeshApp(
 
     var showAttachmentSheet by remember { mutableStateOf(false) }
     var pendingCameraUri by remember { mutableStateOf<Uri?>(null) }
+    var isFolderReconnectPick by remember { mutableStateOf(false) }
+
+    val chatFolderPickerLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenDocumentTree(),
+    ) { uri ->
+        val reconnect = isFolderReconnectPick
+        isFolderReconnectPick = false
+        if (uri != null) {
+            viewModel.onFolderPicked(uri, isReconnect = reconnect)
+        }
+    }
 
     val photoPickerLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.PickVisualMedia(),
@@ -235,6 +251,21 @@ fun AgentMeshApp(
                 ),
             )
         },
+        onPickFolder = {
+            isFolderReconnectPick = false
+            chatFolderPickerLauncher.launch(null)
+        },
+        onReconnectFolder = {
+            isFolderReconnectPick = true
+            chatFolderPickerLauncher.launch(null)
+        },
+        onConfirmFolderTrust = viewModel::confirmFolderTrust,
+        onCancelFolderTrust = viewModel::cancelFolderTrust,
+        onOpenFolderInspector = viewModel::openFolderInspector,
+        onCloseFolderInspector = viewModel::closeFolderInspector,
+        onSetFolderAccessMode = viewModel::setAttachedFolderAccessMode,
+        onSetFolderLoadAgentsMd = viewModel::setAttachedFolderLoadAgentsMd,
+        onDetachFolder = viewModel::detachAttachedFolder,
         onRemoveAttachment = viewModel::removeAttachment,
         onOpenMcpSettings = viewModel::openMcpSettings,
         onSelectModel = viewModel::selectModel,
@@ -365,6 +396,15 @@ fun AgentMeshShell(
     onPickPhotos: () -> Unit = {},
     onTakePhoto: () -> Unit = {},
     onPickDocument: () -> Unit = {},
+    onPickFolder: () -> Unit = {},
+    onReconnectFolder: () -> Unit = {},
+    onConfirmFolderTrust: (Boolean) -> Unit = {},
+    onCancelFolderTrust: () -> Unit = {},
+    onOpenFolderInspector: () -> Unit = {},
+    onCloseFolderInspector: () -> Unit = {},
+    onSetFolderAccessMode: (FolderAccessMode) -> Unit = {},
+    onSetFolderLoadAgentsMd: (Boolean) -> Unit = {},
+    onDetachFolder: () -> Unit = {},
     onRemoveAttachment: (String) -> Unit = {},
     onOpenMcpSettings: () -> Unit = {},
     onSelectModel: (String) -> Unit = {},
@@ -525,17 +565,34 @@ fun AgentMeshShell(
                                 )
                                 Spacer(modifier = Modifier.height(2.dp))
                             }
+                            if (state.showFolderModelSwitchBanner) {
+                                FolderModelUnsupportedBanner(
+                                    modelShortName = state.activeModel.shortName,
+                                    onSwitchModelClick = { onSetModelSelectorVisible(true) },
+                                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 4.dp),
+                                )
+                            }
                             ChatComposer(
                                 text = state.composerText,
                                 isStreaming = state.isStreaming,
                                 activeMcpCount = state.enabledMcpCount,
                                 mcpEnabled = state.mcpToolsEnabled,
                                 attachments = state.pendingAttachments,
+                                attachedFolder = state.attachedFolder,
+                                attachedFolderInspection = state.attachedFolderInspection,
                                 contextBudget = state.contextBudget,
                                 onTextChange = onComposerTextChange,
                                 onSendOrStop = onSendOrStop,
                                 onAttachClick = onAttachClick,
                                 onRemoveAttachment = onRemoveAttachment,
+                                onFolderPillClick = {
+                                    if (state.attachedFolderInspection?.hasAccess == false) {
+                                        onReconnectFolder()
+                                    } else {
+                                        onOpenFolderInspector()
+                                    }
+                                },
+                                onDetachFolder = onDetachFolder,
                                 onMcpPillClick = onOpenMcpSettings,
                             )
                         }
@@ -663,10 +720,39 @@ fun AgentMeshShell(
 
             if (showAttachmentSheet) {
                 AttachmentSheet(
+                    attachedFolderName = state.attachedFolder?.displayName,
                     onPickPhotos = onPickPhotos,
                     onTakePhoto = onTakePhoto,
                     onPickDocument = onPickDocument,
+                    onPickFolder = onPickFolder,
                     onDismiss = onDismissAttachmentSheet,
+                )
+            }
+
+            val trustPrompt = state.pendingFolderTrustPrompt
+            if (trustPrompt != null) {
+                FolderTrustDialog(
+                    summary = trustPrompt,
+                    activeModelShortName = state.activeModel.shortName.takeIf { state.activeModel.id.isNotBlank() },
+                    activeModelSupportsTools = state.activeModel.id.isBlank() ||
+                        WorkspacePathPolicy.modelSupportsToolCalling(state.activeModel.id),
+                    onTrustFolder = { onConfirmFolderTrust(true) },
+                    onOpenReadOnly = { onConfirmFolderTrust(false) },
+                    onCancel = onCancelFolderTrust,
+                )
+            }
+
+            val inspectedFolder = state.attachedFolder
+            if (state.showFolderInspectorSheet && inspectedFolder != null) {
+                FolderInspectorSheet(
+                    folder = inspectedFolder,
+                    inspection = state.attachedFolderInspection,
+                    onAccessModeChange = onSetFolderAccessMode,
+                    onLoadAgentsMdChange = onSetFolderLoadAgentsMd,
+                    onReconnectFolder = onReconnectFolder,
+                    onChangeFolder = onPickFolder,
+                    onDetachFolder = onDetachFolder,
+                    onDismiss = onCloseFolderInspector,
                 )
             }
         }

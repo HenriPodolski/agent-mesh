@@ -79,6 +79,50 @@
     <string name="attach_camera_subtitle">विज़न-सक्षम मॉडल के लिए कैमरे से कैप्चर करें</string>
     <string name="attach_doc_title">दस्तावेज़ या कोड फ़ाइल</string>
     <string name="attach_doc_subtitle">PDF, TXT, Markdown, CSV, JSON, Kotlin, Python…</string>
+    <string name="attach_folder_title">फ़ोल्डर जोड़ें</string>
+    <string name="attach_folder_subtitle">इस चैट को डिवाइस फ़ोल्डर की पहुँच दें · AGENTS.md लोड होता है</string>
+    <string name="attach_folder_replace_title">संलग्न फ़ोल्डर बदलें</string>
+    <string name="attach_folder_replace_subtitle">वर्तमान में संलग्न: %1$s</string>
+
+    <!-- संलग्न फ़ोल्डर -->
+    <string name="folder_trust_title">क्या इस फ़ोल्डर पर भरोसा करें?</string>
+    <string name="folder_trust_body">\"%1$s\" पर भरोसा करने से इस चैट का मॉडल फ़ाइलें पढ़, खोज, बना, संपादित और हटा सकता है तथा इसके AGENTS.md निर्देश लोड कर सकता है। फ़ाइल लिखने, संपादित करने और हटाने के लिए फिर भी आपकी अनुमति माँगी जाएगी।</string>
+    <string name="folder_trust_readonly_note">केवल-पढ़ने के मोड में सभी फ़ाइल बदलाव बंद रहते हैं और AGENTS.md स्वतः लोड नहीं होता।</string>
+    <string name="folder_trust_agents_detected">AGENTS.md मिला</string>
+    <string name="folder_trust_agents_preview_show">AGENTS.md प्रीव्यू देखें</string>
+    <string name="folder_trust_agents_preview_hide">प्रीव्यू छिपाएँ</string>
+    <string name="folder_trust_model_note">%1$s लाइव फ़ोल्डर टूल का समर्थन नहीं करता। जोड़ने के बाद आप टूल-सक्षम मॉडल चुन सकते हैं।</string>
+    <string name="folder_trust_confirm">फ़ोल्डर पर भरोसा करें</string>
+    <string name="folder_trust_readonly">केवल-पढ़ने मोड में खोलें</string>
+    <string name="folder_badge_rw">पढ़ें/लिखें</string>
+    <string name="folder_badge_ro">केवल पढ़ें</string>
+    <string name="folder_badge_reconnect">फिर जोड़ें</string>
+    <string name="folder_badge_agents_md">AGENTS.md</string>
+    <string name="folder_cd_detach">फ़ोल्डर हटाएँ</string>
+    <string name="folder_model_unsupported_banner">%1$s फ़ोल्डर की फ़ाइलें नहीं पढ़ या बदल सकता</string>
+    <string name="folder_switch_model_action">मॉडल बदलें</string>
+    <string name="folder_inspector_title">संलग्न फ़ोल्डर</string>
+    <string name="folder_inspector_status_rw">विश्वसनीय · पढ़ें और लिखें</string>
+    <string name="folder_inspector_status_ro">सीमित · केवल पढ़ें</string>
+    <string name="folder_inspector_status_lost">पहुँच समाप्त</string>
+    <string name="folder_inspector_lost_body">Android ने इस फ़ोल्डर की अनुमति हटा दी या यह स्थानांतरित हो गया। पहुँच वापस पाने के लिए इसे फिर जोड़ें।</string>
+    <string name="folder_inspector_reconnect">फ़ोल्डर फिर जोड़ें</string>
+    <string name="folder_inspector_access_section">पहुँच मोड</string>
+    <string name="folder_inspector_mode_rw">पढ़ें और लिखें</string>
+    <string name="folder_inspector_mode_rw_sub">पढ़ना स्वतः · लिखने पर अनुमति</string>
+    <string name="folder_inspector_mode_ro">केवल पढ़ें</string>
+    <string name="folder_inspector_mode_ro_sub">केवल देखें और खोजें · कोई बदलाव नहीं</string>
+    <string name="folder_inspector_agents_title">AGENTS.md निर्देश उपयोग करें</string>
+    <string name="folder_inspector_agents_found">फ़ोल्डर रूट में मिला · चैट संदर्भ में लोड किया गया</string>
+    <string name="folder_inspector_agents_missing">फ़ोल्डर रूट में AGENTS.md नहीं है</string>
+    <string name="folder_inspector_agents_requires_trust">AGENTS.md लोड करने के लिए पढ़ें और लिखें चुनें</string>
+    <string name="folder_inspector_guardrail_note">पढ़ना और खोजना स्वतः चलता है। फ़ाइल लिखने, संपादित करने और हटाने से पहले हमेशा अनुमति माँगी जाएगी।</string>
+    <string name="folder_inspector_change">फ़ोल्डर बदलें</string>
+    <string name="folder_inspector_detach">फ़ोल्डर हटाएँ</string>
+    <plurals name="folder_top_level_items">
+        <item quantity="one">%1$d आइटम</item>
+        <item quantity="other">%1$d आइटम</item>
+    </plurals>
 
     <!-- सक्रिय चैट और रिच ब्लॉक -->
     <string name="chat_jump_to_bottom">नीचे जाएँ</string>

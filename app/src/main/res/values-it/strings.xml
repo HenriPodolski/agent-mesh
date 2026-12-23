@@ -80,6 +80,51 @@
     <string name="attach_camera_subtitle">Acquisisci con la fotocamera per modelli vision</string>
     <string name="attach_doc_title">Documento o file di codice</string>
     <string name="attach_doc_subtitle">PDF, TXT, Markdown, CSV, JSON, Kotlin, Python…</string>
+    <string name="attach_folder_title">Aggiungi cartella</string>
+    <string name="attach_folder_subtitle">Concedi a questa chat accesso a una cartella · carica AGENTS.md</string>
+    <string name="attach_folder_replace_title">Cambia cartella allegata</string>
+    <string name="attach_folder_replace_subtitle">Attualmente allegata: %1$s</string>
+
+    <!-- Cartella allegata -->
+    <string name="folder_trust_title">Fidarsi di questa cartella?</string>
+    <string name="folder_trust_body">Fidandoti di \"%1$s\", il modello in questa chat può leggere, cercare, creare, modificare ed eliminare file nella cartella e caricare le istruzioni di AGENTS.md. Scritture, modifiche ed eliminazioni richiederanno comunque la tua approvazione.</string>
+    <string name="folder_trust_readonly_note">L\'apertura in sola lettura blocca tutte le modifiche ai file e salta il caricamento automatico di AGENTS.md.</string>
+    <string name="folder_trust_agents_detected">AGENTS.md rilevato</string>
+    <string name="folder_trust_agents_preview_show">Anteprima AGENTS.md</string>
+    <string name="folder_trust_agents_preview_hide">Nascondi anteprima</string>
+    <string name="folder_trust_model_note">%1$s non supporta gli strumenti cartella in tempo reale. Puoi passare a un modello compatibile dopo averla allegata.</string>
+    <string name="folder_trust_confirm">Fidati della cartella</string>
+    <string name="folder_trust_readonly">Apri in sola lettura</string>
+    <string name="folder_badge_rw">L/S</string>
+    <string name="folder_badge_ro">Sola lettura</string>
+    <string name="folder_badge_reconnect">Riconnetti</string>
+    <string name="folder_badge_agents_md">AGENTS.md</string>
+    <string name="folder_cd_detach">Scollega cartella</string>
+    <string name="folder_model_unsupported_banner">%1$s non può leggere o modificare i file della cartella</string>
+    <string name="folder_switch_model_action">Cambia modello</string>
+    <string name="folder_inspector_title">Cartella allegata</string>
+    <string name="folder_inspector_status_rw">Affidabile · Lettura e scrittura</string>
+    <string name="folder_inspector_status_ro">Limitata · Sola lettura</string>
+    <string name="folder_inspector_status_lost">Accesso perso</string>
+    <string name="folder_inspector_lost_body">Android ha revocato l\'autorizzazione per questa cartella o è stata spostata. Riconnettila per ripristinare l\'accesso.</string>
+    <string name="folder_inspector_reconnect">Riconnetti cartella</string>
+    <string name="folder_inspector_access_section">MODALITÀ DI ACCESSO</string>
+    <string name="folder_inspector_mode_rw">Lettura e scrittura</string>
+    <string name="folder_inspector_mode_rw_sub">Letture automatiche · scritture con approvazione</string>
+    <string name="folder_inspector_mode_ro">Sola lettura</string>
+    <string name="folder_inspector_mode_ro_sub">Solo ispezione e ricerca · nessuna modifica</string>
+    <string name="folder_inspector_agents_title">Usa istruzioni AGENTS.md</string>
+    <string name="folder_inspector_agents_found">Trovato nella radice · caricato nel contesto della chat</string>
+    <string name="folder_inspector_agents_missing">Nessun file AGENTS.md nella radice</string>
+    <string name="folder_inspector_agents_requires_trust">Passa a Lettura e scrittura per caricare AGENTS.md</string>
+    <string name="folder_inspector_guardrail_note">Letture e ricerche vengono eseguite automaticamente. Scritture, modifiche ed eliminazioni chiedono sempre la tua approvazione prima dell\'esecuzione.</string>
+    <string name="folder_inspector_change">Cambia cartella</string>
+    <string name="folder_inspector_detach">Scollega cartella</string>
+    <plurals name="folder_top_level_items">
+        <item quantity="one">%1$d elemento</item>
+        <item quantity="many">%1$d elementi</item>
+        <item quantity="other">%1$d elementi</item>
+    </plurals>
 
     <!-- Chat attiva e blocchi avanzati -->
     <string name="chat_jump_to_bottom">Vai in fondo</string>

@@ -80,6 +80,51 @@
     <string name="attach_camera_subtitle">Captura con la cámara para modelos con visión</string>
     <string name="attach_doc_title">Documento o código</string>
     <string name="attach_doc_subtitle">PDF, TXT, Markdown, CSV, JSON, Kotlin, Python…</string>
+    <string name="attach_folder_title">Agregar carpeta</string>
+    <string name="attach_folder_subtitle">Da acceso a una carpeta del dispositivo · carga AGENTS.md</string>
+    <string name="attach_folder_replace_title">Cambiar carpeta adjunta</string>
+    <string name="attach_folder_replace_subtitle">Adjunta actualmente: %1$s</string>
+
+    <!-- Carpeta adjunta -->
+    <string name="folder_trust_title">¿Confiar en esta carpeta?</string>
+    <string name="folder_trust_body">Confiar en \"%1$s\" permite al modelo de este chat leer, buscar, crear, editar y eliminar archivos de esta carpeta y cargar sus instrucciones de AGENTS.md. Las escrituras, ediciones y eliminaciones seguirán pidiendo tu aprobación en el chat.</string>
+    <string name="folder_trust_readonly_note">Abrir en modo de solo lectura bloquea todos los cambios de archivos y omite la carga automática de AGENTS.md.</string>
+    <string name="folder_trust_agents_detected">AGENTS.md detectado</string>
+    <string name="folder_trust_agents_preview_show">Ver vista previa de AGENTS.md</string>
+    <string name="folder_trust_agents_preview_hide">Ocultar vista previa</string>
+    <string name="folder_trust_model_note">%1$s no admite herramientas de carpeta en vivo. Puedes cambiar a un modelo compatible después de adjuntarla.</string>
+    <string name="folder_trust_confirm">Confiar en carpeta</string>
+    <string name="folder_trust_readonly">Abrir solo lectura</string>
+    <string name="folder_badge_rw">L/E</string>
+    <string name="folder_badge_ro">Solo lectura</string>
+    <string name="folder_badge_reconnect">Reconectar</string>
+    <string name="folder_badge_agents_md">AGENTS.md</string>
+    <string name="folder_cd_detach">Quitar carpeta</string>
+    <string name="folder_model_unsupported_banner">%1$s no puede leer ni editar archivos de la carpeta</string>
+    <string name="folder_switch_model_action">Cambiar modelo</string>
+    <string name="folder_inspector_title">Carpeta adjunta</string>
+    <string name="folder_inspector_status_rw">Confiable · Lectura y escritura</string>
+    <string name="folder_inspector_status_ro">Restringida · Solo lectura</string>
+    <string name="folder_inspector_status_lost">Acceso perdido</string>
+    <string name="folder_inspector_lost_body">Android revocó el permiso de esta carpeta o se movió. Reconéctala para restaurar el acceso.</string>
+    <string name="folder_inspector_reconnect">Reconectar carpeta</string>
+    <string name="folder_inspector_access_section">MODO DE ACCESO</string>
+    <string name="folder_inspector_mode_rw">Lectura y escritura</string>
+    <string name="folder_inspector_mode_rw_sub">Lectura automática · escritura con aprobación</string>
+    <string name="folder_inspector_mode_ro">Solo lectura</string>
+    <string name="folder_inspector_mode_ro_sub">Solo inspeccionar y buscar · sin cambios</string>
+    <string name="folder_inspector_agents_title">Usar instrucciones de AGENTS.md</string>
+    <string name="folder_inspector_agents_found">Encontrado en la raíz · cargado en el contexto del chat</string>
+    <string name="folder_inspector_agents_missing">No hay archivo AGENTS.md en la raíz</string>
+    <string name="folder_inspector_agents_requires_trust">Cambia a Lectura y escritura para confiar y cargar AGENTS.md</string>
+    <string name="folder_inspector_guardrail_note">La lectura y búsqueda se ejecutan automáticamente. Escribir, editar y eliminar siempre piden tu aprobación antes de ejecutarse.</string>
+    <string name="folder_inspector_change">Cambiar carpeta</string>
+    <string name="folder_inspector_detach">Quitar carpeta</string>
+    <plurals name="folder_top_level_items">
+        <item quantity="one">%1$d elemento</item>
+        <item quantity="many">%1$d elementos</item>
+        <item quantity="other">%1$d elementos</item>
+    </plurals>
 
     <!-- Chat activo y bloques enriquecidos -->
     <string name="chat_jump_to_bottom">Ir al final</string>

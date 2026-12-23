@@ -79,6 +79,50 @@
     <string name="attach_camera_subtitle">Mit der Kamera für Vision-Modelle aufnehmen</string>
     <string name="attach_doc_title">Dokument oder Code-Datei</string>
     <string name="attach_doc_subtitle">PDF, TXT, Markdown, CSV, JSON, Kotlin, Python…</string>
+    <string name="attach_folder_title">Ordner hinzufügen</string>
+    <string name="attach_folder_subtitle">Diesem Chat Zugriff auf einen Geräteordner geben · lädt AGENTS.md</string>
+    <string name="attach_folder_replace_title">Angehängten Ordner ändern</string>
+    <string name="attach_folder_replace_subtitle">Aktuell angehängt: %1$s</string>
+
+    <!-- Angehängter Ordner -->
+    <string name="folder_trust_title">Diesem Ordner vertrauen?</string>
+    <string name="folder_trust_body">Wenn du „%1$s“ vertraust, kann das Modell in diesem Chat Dateien lesen, suchen, erstellen, bearbeiten und löschen sowie die enthaltenen AGENTS.md-Anweisungen laden. Schreib-, Bearbeitungs- und Löschvorgänge erfordern weiterhin deine Freigabe im Chat.</string>
+    <string name="folder_trust_readonly_note">Im Schreibgeschützt-Modus sind alle Dateiänderungen blockiert und AGENTS.md wird nicht automatisch geladen.</string>
+    <string name="folder_trust_agents_detected">AGENTS.md erkannt</string>
+    <string name="folder_trust_agents_preview_show">AGENTS.md ansehen</string>
+    <string name="folder_trust_agents_preview_hide">Vorschau ausblenden</string>
+    <string name="folder_trust_model_note">%1$s unterstützt keine Live-Ordner-Tools. Nach dem Anhängen kannst du zu einem Tool-fähigen Modell wechseln.</string>
+    <string name="folder_trust_confirm">Ordner vertrauen</string>
+    <string name="folder_trust_readonly">Schreibgeschützt öffnen</string>
+    <string name="folder_badge_rw">L/S</string>
+    <string name="folder_badge_ro">Nur Lesen</string>
+    <string name="folder_badge_reconnect">Neu verbinden</string>
+    <string name="folder_badge_agents_md">AGENTS.md</string>
+    <string name="folder_cd_detach">Ordner trennen</string>
+    <string name="folder_model_unsupported_banner">%1$s kann keine Ordnerdateien lesen oder bearbeiten</string>
+    <string name="folder_switch_model_action">Modell wechseln</string>
+    <string name="folder_inspector_title">Angehängter Ordner</string>
+    <string name="folder_inspector_status_rw">Vertraut · Lesen &amp; Schreiben</string>
+    <string name="folder_inspector_status_ro">Eingeschränkt · Nur Lesen</string>
+    <string name="folder_inspector_status_lost">Zugriff verloren</string>
+    <string name="folder_inspector_lost_body">Android hat die Berechtigung für diesen Ordner entzogen oder er wurde verschoben. Verbinde ihn neu, um den Zugriff wiederherzustellen.</string>
+    <string name="folder_inspector_reconnect">Ordner neu verbinden</string>
+    <string name="folder_inspector_access_section">ZUGRIFFSMODUS</string>
+    <string name="folder_inspector_mode_rw">Lesen &amp; Schreiben</string>
+    <string name="folder_inspector_mode_rw_sub">Lesen automatisch · Schreiben mit Freigabe</string>
+    <string name="folder_inspector_mode_ro">Nur Lesen</string>
+    <string name="folder_inspector_mode_ro_sub">Nur ansehen &amp; suchen · keine Änderungen</string>
+    <string name="folder_inspector_agents_title">AGENTS.md-Anweisungen nutzen</string>
+    <string name="folder_inspector_agents_found">Im Ordnerstamm gefunden · im Chat-Kontext geladen</string>
+    <string name="folder_inspector_agents_missing">Keine AGENTS.md im Ordnerstamm gefunden</string>
+    <string name="folder_inspector_agents_requires_trust">Auf Lesen &amp; Schreiben umstellen, um AGENTS.md zu laden</string>
+    <string name="folder_inspector_guardrail_note">Lesen &amp; Suchen laufen automatisch. Schreiben, Bearbeiten und Löschen fragen vor der Ausführung immer nach deiner Freigabe.</string>
+    <string name="folder_inspector_change">Ordner ändern</string>
+    <string name="folder_inspector_detach">Ordner trennen</string>
+    <plurals name="folder_top_level_items">
+        <item quantity="one">%1$d Element</item>
+        <item quantity="other">%1$d Elemente</item>
+    </plurals>
 
     <!-- Aktiver Chat & Rich Blocks -->
     <string name="chat_jump_to_bottom">Nach unten</string>

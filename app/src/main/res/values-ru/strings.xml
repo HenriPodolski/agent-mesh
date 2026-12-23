@@ -81,6 +81,52 @@
     <string name="attach_camera_subtitle">Съёмка камерой для мультимодальных моделей</string>
     <string name="attach_doc_title">Документ или файл кода</string>
     <string name="attach_doc_subtitle">PDF, TXT, Markdown, CSV, JSON, Kotlin, Python…</string>
+    <string name="attach_folder_title">Добавить папку</string>
+    <string name="attach_folder_subtitle">Дать этому чату доступ к папке на устройстве · загружает AGENTS.md</string>
+    <string name="attach_folder_replace_title">Сменить прикреплённую папку</string>
+    <string name="attach_folder_replace_subtitle">Сейчас прикреплена: %1$s</string>
+
+    <!-- Прикреплённая папка -->
+    <string name="folder_trust_title">Доверять этой папке?</string>
+    <string name="folder_trust_body">Доверие к «%1$s» разрешает модели в этом чате читать, искать, создавать, изменять и удалять файлы в папке, а также загружать инструкции из AGENTS.md. Запись, правка и удаление по-прежнему требуют вашего подтверждения.</string>
+    <string name="folder_trust_readonly_note">Режим «Только чтение» блокирует любые изменения файлов и отключает автозагрузку AGENTS.md.</string>
+    <string name="folder_trust_agents_detected">Обнаружен AGENTS.md</string>
+    <string name="folder_trust_agents_preview_show">Просмотр AGENTS.md</string>
+    <string name="folder_trust_agents_preview_hide">Скрыть просмотр</string>
+    <string name="folder_trust_model_note">%1$s не поддерживает инструменты работы с папкой. После прикрепления можно переключиться на совместимую модель.</string>
+    <string name="folder_trust_confirm">Доверять папке</string>
+    <string name="folder_trust_readonly">Открыть только для чтения</string>
+    <string name="folder_badge_rw">Чт/Зап</string>
+    <string name="folder_badge_ro">Только чтение</string>
+    <string name="folder_badge_reconnect">Переподключить</string>
+    <string name="folder_badge_agents_md">AGENTS.md</string>
+    <string name="folder_cd_detach">Открепить папку</string>
+    <string name="folder_model_unsupported_banner">%1$s не может читать или изменять файлы папки</string>
+    <string name="folder_switch_model_action">Сменить модель</string>
+    <string name="folder_inspector_title">Прикреплённая папка</string>
+    <string name="folder_inspector_status_rw">Доверенная · Чтение и запись</string>
+    <string name="folder_inspector_status_ro">Ограниченная · Только чтение</string>
+    <string name="folder_inspector_status_lost">Доступ утрачен</string>
+    <string name="folder_inspector_lost_body">Android отозвал разрешение для этой папки или она была перемещена. Подключите её снова для восстановления доступа.</string>
+    <string name="folder_inspector_reconnect">Переподключить папку</string>
+    <string name="folder_inspector_access_section">РЕЖИМ ДОСТУПА</string>
+    <string name="folder_inspector_mode_rw">Чтение и запись</string>
+    <string name="folder_inspector_mode_rw_sub">Чтение автоматически · запись с подтверждением</string>
+    <string name="folder_inspector_mode_ro">Только чтение</string>
+    <string name="folder_inspector_mode_ro_sub">Только просмотр и поиск · без правок</string>
+    <string name="folder_inspector_agents_title">Использовать инструкции AGENTS.md</string>
+    <string name="folder_inspector_agents_found">Найден в корне папки · загружен в контекст чата</string>
+    <string name="folder_inspector_agents_missing">Файл AGENTS.md не найден в корне папки</string>
+    <string name="folder_inspector_agents_requires_trust">Переключитесь на Чтение и запись, чтобы загрузить AGENTS.md</string>
+    <string name="folder_inspector_guardrail_note">Чтение и поиск выполняются автоматически. Запись, правка и удаление всегда запрашивают подтверждение перед выполнением.</string>
+    <string name="folder_inspector_change">Сменить папку</string>
+    <string name="folder_inspector_detach">Открепить папку</string>
+    <plurals name="folder_top_level_items">
+        <item quantity="one">%1$d элемент</item>
+        <item quantity="few">%1$d элемента</item>
+        <item quantity="many">%1$d элементов</item>
+        <item quantity="other">%1$d элементов</item>
+    </plurals>
 
     <!-- Активный чат и блоки -->
     <string name="chat_jump_to_bottom">Вниз</string>

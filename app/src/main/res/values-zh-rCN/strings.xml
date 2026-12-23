@@ -78,6 +78,49 @@
     <string name="attach_camera_subtitle">使用相机拍摄供视觉模型分析</string>
     <string name="attach_doc_title">文档或代码文件</string>
     <string name="attach_doc_subtitle">PDF、TXT、Markdown、CSV、JSON、Kotlin、Python…</string>
+    <string name="attach_folder_title">添加文件夹</string>
+    <string name="attach_folder_subtitle">授予此对话访问设备文件夹的权限 · 自动加载 AGENTS.md</string>
+    <string name="attach_folder_replace_title">更改已关联文件夹</string>
+    <string name="attach_folder_replace_subtitle">当前已关联：%1$s</string>
+
+    <!-- 已关联文件夹 -->
+    <string name="folder_trust_title">信任此文件夹？</string>
+    <string name="folder_trust_body">信任“%1$s”后，当前对话的模型可以读取、搜索、创建、编辑和删除此文件夹中的文件，并加载其中的 AGENTS.md 说明。写入、编辑和删除操作仍会在对话中请求你的批准。</string>
+    <string name="folder_trust_readonly_note">以只读模式打开将阻止所有文件修改，并跳过自动加载 AGENTS.md。</string>
+    <string name="folder_trust_agents_detected">已检测到 AGENTS.md</string>
+    <string name="folder_trust_agents_preview_show">预览 AGENTS.md</string>
+    <string name="folder_trust_agents_preview_hide">隐藏预览</string>
+    <string name="folder_trust_model_note">%1$s 不支持实时文件夹工具。关联后可切换为支持工具调用的模型。</string>
+    <string name="folder_trust_confirm">信任文件夹</string>
+    <string name="folder_trust_readonly">以只读模式打开</string>
+    <string name="folder_badge_rw">读写</string>
+    <string name="folder_badge_ro">只读</string>
+    <string name="folder_badge_reconnect">重新连接</string>
+    <string name="folder_badge_agents_md">AGENTS.md</string>
+    <string name="folder_cd_detach">取消关联文件夹</string>
+    <string name="folder_model_unsupported_banner">%1$s 无法读取或编辑文件夹中的文件</string>
+    <string name="folder_switch_model_action">切换模型</string>
+    <string name="folder_inspector_title">已关联文件夹</string>
+    <string name="folder_inspector_status_rw">已信任 · 读写</string>
+    <string name="folder_inspector_status_ro">受限 · 只读</string>
+    <string name="folder_inspector_status_lost">访问权限已失效</string>
+    <string name="folder_inspector_lost_body">Android 已撤销此文件夹权限或文件夹已被移动。请重新连接以恢复访问。</string>
+    <string name="folder_inspector_reconnect">重新连接文件夹</string>
+    <string name="folder_inspector_access_section">访问模式</string>
+    <string name="folder_inspector_mode_rw">读写</string>
+    <string name="folder_inspector_mode_rw_sub">读取自动执行 · 写入需你批准</string>
+    <string name="folder_inspector_mode_ro">只读</string>
+    <string name="folder_inspector_mode_ro_sub">仅查看与搜索 · 禁止修改</string>
+    <string name="folder_inspector_agents_title">使用 AGENTS.md 说明</string>
+    <string name="folder_inspector_agents_found">在文件夹根目录找到 · 已加载到对话上下文</string>
+    <string name="folder_inspector_agents_missing">文件夹根目录未找到 AGENTS.md</string>
+    <string name="folder_inspector_agents_requires_trust">切换为读写模式以信任并加载 AGENTS.md</string>
+    <string name="folder_inspector_guardrail_note">读取和搜索会自动执行。文件写入、编辑和删除在执行前始终会请求你的批准。</string>
+    <string name="folder_inspector_change">更改文件夹</string>
+    <string name="folder_inspector_detach">取消关联文件夹</string>
+    <plurals name="folder_top_level_items">
+        <item quantity="other">%1$d 项</item>
+    </plurals>
 
     <!-- 对话与富文本块 -->
     <string name="chat_jump_to_bottom">回到底部</string>

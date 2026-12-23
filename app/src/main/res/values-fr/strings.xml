@@ -80,6 +80,51 @@
     <string name="attach_camera_subtitle">Capturer avec l\'appareil photo pour les modèles visuels</string>
     <string name="attach_doc_title">Document ou fichier code</string>
     <string name="attach_doc_subtitle">PDF, TXT, Markdown, CSV, JSON, Kotlin, Python…</string>
+    <string name="attach_folder_title">Ajouter un dossier</string>
+    <string name="attach_folder_subtitle">Donner accès à un dossier de l\'appareil · charge AGENTS.md</string>
+    <string name="attach_folder_replace_title">Changer le dossier joint</string>
+    <string name="attach_folder_replace_subtitle">Actuellement joint : %1$s</string>
+
+    <!-- Dossier joint -->
+    <string name="folder_trust_title">Faire confiance à ce dossier ?</string>
+    <string name="folder_trust_body">Faire confiance à « %1$s » permet au modèle de lire, rechercher, créer, modifier et supprimer des fichiers dans ce dossier et de charger ses instructions AGENTS.md. Les écritures, modifications et suppressions demandent toujours votre approbation.</string>
+    <string name="folder_trust_readonly_note">L\'ouverture en lecture seule bloque toute modification de fichier et désactive le chargement automatique d\'AGENTS.md.</string>
+    <string name="folder_trust_agents_detected">AGENTS.md détecté</string>
+    <string name="folder_trust_agents_preview_show">Aperçu d\'AGENTS.md</string>
+    <string name="folder_trust_agents_preview_hide">Masquer l\'aperçu</string>
+    <string name="folder_trust_model_note">%1$s ne prend pas en charge les outils de dossier en direct. Vous pourrez changer de modèle après l\'ajout.</string>
+    <string name="folder_trust_confirm">Faire confiance</string>
+    <string name="folder_trust_readonly">Ouvrir en lecture seule</string>
+    <string name="folder_badge_rw">L/É</string>
+    <string name="folder_badge_ro">Lecture seule</string>
+    <string name="folder_badge_reconnect">Reconnecter</string>
+    <string name="folder_badge_agents_md">AGENTS.md</string>
+    <string name="folder_cd_detach">Détacher le dossier</string>
+    <string name="folder_model_unsupported_banner">%1$s ne peut pas lire ni modifier les fichiers du dossier</string>
+    <string name="folder_switch_model_action">Changer de modèle</string>
+    <string name="folder_inspector_title">Dossier joint</string>
+    <string name="folder_inspector_status_rw">Approuvé · Lecture et écriture</string>
+    <string name="folder_inspector_status_ro">Restreint · Lecture seule</string>
+    <string name="folder_inspector_status_lost">Accès perdu</string>
+    <string name="folder_inspector_lost_body">Android a révoqué l\'autorisation pour ce dossier ou il a été déplacé. Reconnectez-le pour rétablir l\'accès.</string>
+    <string name="folder_inspector_reconnect">Reconnecter le dossier</string>
+    <string name="folder_inspector_access_section">MODE D\'ACCÈS</string>
+    <string name="folder_inspector_mode_rw">Lecture et écriture</string>
+    <string name="folder_inspector_mode_rw_sub">Lecture auto · écritures avec approbation</string>
+    <string name="folder_inspector_mode_ro">Lecture seule</string>
+    <string name="folder_inspector_mode_ro_sub">Inspection et recherche uniquement</string>
+    <string name="folder_inspector_agents_title">Utiliser les instructions AGENTS.md</string>
+    <string name="folder_inspector_agents_found">Trouvé à la racine · chargé dans le contexte du chat</string>
+    <string name="folder_inspector_agents_missing">Aucun fichier AGENTS.md à la racine</string>
+    <string name="folder_inspector_agents_requires_trust">Passez en Lecture et écriture pour charger AGENTS.md</string>
+    <string name="folder_inspector_guardrail_note">La lecture et la recherche s\'exécutent automatiquement. Les écritures, modifications et suppressions demandent toujours votre approbation.</string>
+    <string name="folder_inspector_change">Changer de dossier</string>
+    <string name="folder_inspector_detach">Détacher le dossier</string>
+    <plurals name="folder_top_level_items">
+        <item quantity="one">%1$d élément</item>
+        <item quantity="many">%1$d éléments</item>
+        <item quantity="other">%1$d éléments</item>
+    </plurals>
 
     <!-- Chat actif et blocs enrichis -->
     <string name="chat_jump_to_bottom">Aller en bas</string>

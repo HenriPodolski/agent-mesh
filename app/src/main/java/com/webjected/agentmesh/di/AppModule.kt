@@ -34,6 +34,9 @@ import com.webjected.agentmesh.data.remote.llm.EndpointAutoDetector
 import com.webjected.agentmesh.data.remote.llm.OpenAiCompatibleLlmClient
 import com.webjected.agentmesh.data.worker.TaskNotificationManager
 import com.webjected.agentmesh.data.worker.TaskScheduler
+import com.webjected.agentmesh.data.workspace.AttachedFolderMcpHandler
+import com.webjected.agentmesh.data.workspace.ChatWorkspaceController
+import com.webjected.agentmesh.data.workspace.SafFolderWorkspaceEngine
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -89,6 +92,7 @@ object AppModule {
                 AgentMeshDatabase.MIGRATION_1_2,
                 AgentMeshDatabase.MIGRATION_2_3,
                 AgentMeshDatabase.MIGRATION_3_4,
+                AgentMeshDatabase.MIGRATION_4_5,
             )
             .build()
 
@@ -266,6 +270,31 @@ object AppModule {
 
     @Provides
     @Singleton
+    fun provideSafFolderWorkspaceEngine(
+        @ApplicationContext context: Context,
+    ): SafFolderWorkspaceEngine = SafFolderWorkspaceEngine(context)
+
+    @Provides
+    @Singleton
+    fun provideAttachedFolderMcpHandler(
+        workspaceEngine: SafFolderWorkspaceEngine,
+        json: Json,
+    ): AttachedFolderMcpHandler = AttachedFolderMcpHandler(workspaceEngine, json)
+
+    @Provides
+    @Singleton
+    fun provideChatWorkspaceController(
+        workspaceEngine: SafFolderWorkspaceEngine,
+        conversationDao: ConversationDao,
+        settingsDataStore: SettingsDataStore,
+    ): ChatWorkspaceController = ChatWorkspaceController(
+        workspaceEngine = workspaceEngine,
+        conversationDao = conversationDao,
+        settingsDataStore = settingsDataStore,
+    )
+
+    @Provides
+    @Singleton
     fun provideChatSessionManager(
         @ApplicationContext context: Context,
         conversationDao: ConversationDao,
@@ -280,6 +309,8 @@ object AppModule {
         liteRtLmClient: LiteRtLmClient,
         notificationManager: TaskNotificationManager,
         browserController: DeviceBrowserController,
+        workspaceController: ChatWorkspaceController,
+        attachedFolderMcpHandler: AttachedFolderMcpHandler,
         tolerantJson: TolerantJson,
         json: Json,
     ): ChatSessionManager = ChatSessionManager(
@@ -296,6 +327,8 @@ object AppModule {
         liteRtLmClient = liteRtLmClient,
         notificationManager = notificationManager,
         browserController = browserController,
+        workspaceController = workspaceController,
+        attachedFolderMcpHandler = attachedFolderMcpHandler,
         tolerantJson = tolerantJson,
         json = json,
     )

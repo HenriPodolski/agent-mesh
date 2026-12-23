@@ -48,6 +48,31 @@ interface ConversationDao {
     @Query("UPDATE conversations SET modelId = :modelId, updatedAt = :updatedAt WHERE id = :id")
     suspend fun updateModelAndTimestamp(id: String, modelId: String, updatedAt: Long)
 
+    @Query(
+        """
+        UPDATE conversations
+        SET attachedFolderUri = :folderUri,
+            attachedFolderName = :folderName,
+            attachedFolderReadOnly = :readOnly,
+            attachedFolderTrusted = :trusted,
+            attachedFolderLoadAgentsMd = :loadAgentsMd,
+            updatedAt = :updatedAt
+        WHERE id = :id
+        """,
+    )
+    suspend fun updateAttachedFolder(
+        id: String,
+        folderUri: String?,
+        folderName: String?,
+        readOnly: Boolean,
+        trusted: Boolean,
+        loadAgentsMd: Boolean,
+        updatedAt: Long,
+    )
+
+    @Query("SELECT COUNT(*) FROM conversations WHERE attachedFolderUri = :folderUri")
+    suspend fun countByAttachedFolderUri(folderUri: String): Int
+
     @Query("DELETE FROM conversations WHERE id = :id")
     suspend fun deleteById(id: String)
 

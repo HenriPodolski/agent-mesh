@@ -79,6 +79,50 @@
     <string name="attach_camera_subtitle">Capture with camera for vision-capable models</string>
     <string name="attach_doc_title">Document or Code File</string>
     <string name="attach_doc_subtitle">PDF, TXT, Markdown, CSV, JSON, Kotlin, Python…</string>
+    <string name="attach_folder_title">Add Folder</string>
+    <string name="attach_folder_subtitle">Give this chat access to a device folder · loads AGENTS.md</string>
+    <string name="attach_folder_replace_title">Change Attached Folder</string>
+    <string name="attach_folder_replace_subtitle">Currently attached: %1$s</string>
+
+    <!-- Attached Folder Workspace -->
+    <string name="folder_trust_title">Trust this folder?</string>
+    <string name="folder_trust_body">Trusting \"%1$s\" allows the model in this chat to read, search, create, edit, and delete files in this folder and load its AGENTS.md instructions. File writes, edits, and deletes still ask for your inline approval.</string>
+    <string name="folder_trust_readonly_note">Opening in Read-Only mode blocks all file changes and skips automatic AGENTS.md loading.</string>
+    <string name="folder_trust_agents_detected">AGENTS.md detected</string>
+    <string name="folder_trust_agents_preview_show">Preview AGENTS.md</string>
+    <string name="folder_trust_agents_preview_hide">Hide preview</string>
+    <string name="folder_trust_model_note">%1$s does not support live folder tools. You can switch to a tool-capable model after attaching.</string>
+    <string name="folder_trust_confirm">Trust Folder</string>
+    <string name="folder_trust_readonly">Open Read-Only</string>
+    <string name="folder_badge_rw">R/W</string>
+    <string name="folder_badge_ro">Read-Only</string>
+    <string name="folder_badge_reconnect">Reconnect</string>
+    <string name="folder_badge_agents_md">AGENTS.md</string>
+    <string name="folder_cd_detach">Detach folder</string>
+    <string name="folder_model_unsupported_banner">%1$s can\'t read or edit folder files</string>
+    <string name="folder_switch_model_action">Switch Model</string>
+    <string name="folder_inspector_title">Attached Folder</string>
+    <string name="folder_inspector_status_rw">Trusted · Read &amp; Write</string>
+    <string name="folder_inspector_status_ro">Restricted · Read-Only</string>
+    <string name="folder_inspector_status_lost">Access Lost</string>
+    <string name="folder_inspector_lost_body">Android revoked permission for this folder or it was moved. Reconnect it to restore access.</string>
+    <string name="folder_inspector_reconnect">Reconnect Folder</string>
+    <string name="folder_inspector_access_section">ACCESS MODE</string>
+    <string name="folder_inspector_mode_rw">Read &amp; Write</string>
+    <string name="folder_inspector_mode_rw_sub">Reads auto-run · writes ask approval</string>
+    <string name="folder_inspector_mode_ro">Read-Only</string>
+    <string name="folder_inspector_mode_ro_sub">Inspect &amp; search only · no edits</string>
+    <string name="folder_inspector_agents_title">Use AGENTS.md Instructions</string>
+    <string name="folder_inspector_agents_found">Found in folder root · loaded into chat context</string>
+    <string name="folder_inspector_agents_missing">No AGENTS.md file in folder root</string>
+    <string name="folder_inspector_agents_requires_trust">Switch to Read &amp; Write to trust and load AGENTS.md</string>
+    <string name="folder_inspector_guardrail_note">Reads &amp; search run automatically. File writes, edits, and deletes always prompt inline approval before executing.</string>
+    <string name="folder_inspector_change">Change Folder</string>
+    <string name="folder_inspector_detach">Detach Folder</string>
+    <plurals name="folder_top_level_items">
+        <item quantity="one">%1$d item</item>
+        <item quantity="other">%1$d items</item>
+    </plurals>
 
     <!-- Active Chat & Rich Blocks -->
     <string name="chat_jump_to_bottom">Jump to bottom</string>

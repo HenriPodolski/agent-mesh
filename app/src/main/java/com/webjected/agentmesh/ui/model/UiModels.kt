@@ -7,6 +7,9 @@ import com.webjected.agentmesh.data.browser.BrowserSessionState
 import com.webjected.agentmesh.data.local.llm.LocalRuntimeStatus
 import com.webjected.agentmesh.data.mcp.PendingToolApproval
 import com.webjected.agentmesh.data.worker.TaskScheduleSpec
+import com.webjected.agentmesh.data.workspace.AttachedFolderConfig
+import com.webjected.agentmesh.data.workspace.WorkspaceInspectionSummary
+import com.webjected.agentmesh.data.workspace.WorkspacePathPolicy
 import com.webjected.agentmesh.ui.theme.ThemeMode
 
 enum class AppDestination {
@@ -242,6 +245,7 @@ data class ChatThreadUi(
     val group: ThreadGroup,
     val isPinned: Boolean = false,
     val isScheduled: Boolean = false,
+    val attachedFolderName: String? = null,
     val messages: List<ChatMessageUi>,
 )
 
@@ -337,6 +341,10 @@ data class AppUiState(
     val pendingSettingsSheet: String? = null,
     val highlightedProviderId: String? = null,
     val showModelSelectorSheet: Boolean = false,
+    val attachedFolder: AttachedFolderConfig? = null,
+    val attachedFolderInspection: WorkspaceInspectionSummary? = null,
+    val pendingFolderTrustPrompt: WorkspaceInspectionSummary? = null,
+    val showFolderInspectorSheet: Boolean = false,
 ) {
     val activeModel: ModelOptionUi
         get() = models.firstOrNull { it.id == activeModelId }
@@ -363,4 +371,9 @@ data class AppUiState(
 
     val activeTaskCount: Int
         get() = tasks.count { it.isEnabled }
+
+    val showFolderModelSwitchBanner: Boolean
+        get() = attachedFolder != null &&
+            activeModel.id.isNotBlank() &&
+            !WorkspacePathPolicy.modelSupportsToolCalling(activeModel.id)
 }

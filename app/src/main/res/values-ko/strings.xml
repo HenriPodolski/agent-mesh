@@ -78,6 +78,49 @@
     <string name="attach_camera_subtitle">비전 지원 모델용 카메라 촬영</string>
     <string name="attach_doc_title">문서 또는 코드 파일</string>
     <string name="attach_doc_subtitle">PDF, TXT, Markdown, CSV, JSON, Kotlin, Python…</string>
+    <string name="attach_folder_title">폴더 추가</string>
+    <string name="attach_folder_subtitle">이 채팅에 기기 폴더 접근 권한 부여 · AGENTS.md 로드</string>
+    <string name="attach_folder_replace_title">첨부 폴더 변경</string>
+    <string name="attach_folder_replace_subtitle">현재 첨부됨: %1$s</string>
+
+    <!-- 첨부 폴더 -->
+    <string name="folder_trust_title">이 폴더를 신뢰할까요?</string>
+    <string name="folder_trust_body">\"%1$s\" 폴더를 신뢰하면 이 채팅의 모델이 파일을 읽고, 검색하고, 생성, 편집, 삭제할 수 있으며 AGENTS.md 지침을 불러옵니다. 쓰기, 편집 및 삭제 전에는 계속 채팅 내 승인을 요청합니다.</string>
+    <string name="folder_trust_readonly_note">읽기 전용 모드로 열면 모든 파일 변경이 차단되며 AGENTS.md 자동 로드를 건너뜁니다.</string>
+    <string name="folder_trust_agents_detected">AGENTS.md 감지됨</string>
+    <string name="folder_trust_agents_preview_show">AGENTS.md 미리보기</string>
+    <string name="folder_trust_agents_preview_hide">미리보기 숨기기</string>
+    <string name="folder_trust_model_note">%1$s 모델은 실시간 폴더 도구를 지원하지 않습니다. 첨부 후 도구 지원 모델로 전환할 수 있습니다.</string>
+    <string name="folder_trust_confirm">폴더 신뢰</string>
+    <string name="folder_trust_readonly">읽기 전용으로 열기</string>
+    <string name="folder_badge_rw">읽기/쓰기</string>
+    <string name="folder_badge_ro">읽기 전용</string>
+    <string name="folder_badge_reconnect">다시 연결</string>
+    <string name="folder_badge_agents_md">AGENTS.md</string>
+    <string name="folder_cd_detach">폴더 분리</string>
+    <string name="folder_model_unsupported_banner">%1$s 모델은 폴더 파일을 읽거나 편집할 수 없습니다</string>
+    <string name="folder_switch_model_action">모델 전환</string>
+    <string name="folder_inspector_title">첨부된 폴더</string>
+    <string name="folder_inspector_status_rw">신뢰함 · 읽기 및 쓰기</string>
+    <string name="folder_inspector_status_ro">제한됨 · 읽기 전용</string>
+    <string name="folder_inspector_status_lost">접근 권한 손실</string>
+    <string name="folder_inspector_lost_body">Android에서 이 폴더의 권한이 철회되었거나 폴더가 이동되었습니다. 다시 연결해 접근 권한을 복원하세요.</string>
+    <string name="folder_inspector_reconnect">폴더 다시 연결</string>
+    <string name="folder_inspector_access_section">접근 모드</string>
+    <string name="folder_inspector_mode_rw">읽기 및 쓰기</string>
+    <string name="folder_inspector_mode_rw_sub">읽기 자동 실행 · 쓰기 시 승인 요청</string>
+    <string name="folder_inspector_mode_ro">읽기 전용</string>
+    <string name="folder_inspector_mode_ro_sub">조회 및 검색만 허용 · 편집 불가</string>
+    <string name="folder_inspector_agents_title">AGENTS.md 지침 사용</string>
+    <string name="folder_inspector_agents_found">폴더 루트에서 발견 · 채팅 컨텍스트에 로드됨</string>
+    <string name="folder_inspector_agents_missing">폴더 루트에 AGENTS.md 파일 없음</string>
+    <string name="folder_inspector_agents_requires_trust">AGENTS.md를 불러오려면 읽기 및 쓰기로 전환하세요</string>
+    <string name="folder_inspector_guardrail_note">읽기 및 검색은 자동으로 실행됩니다. 파일 쓰기, 편집, 삭제는 실행 전 항상 승인을 요청합니다.</string>
+    <string name="folder_inspector_change">폴더 변경</string>
+    <string name="folder_inspector_detach">폴더 분리</string>
+    <plurals name="folder_top_level_items">
+        <item quantity="other">%1$d개 항목</item>
+    </plurals>
 
     <!-- 활성 채팅 및 리치 블록 -->
     <string name="chat_jump_to_bottom">맨 아래로</string>

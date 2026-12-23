@@ -1,16 +1,17 @@
 # Agent Mesh — Manual Regression Plan
 
 > **Living Document:** Update this plan whenever a feature, setting, schema migration, or UI surface is added, modified, or removed.
-> **Last Updated:** MVP + `MVP_DELTAS1.md` (Rows 1–9) + `MVP_DELTAS2.md` (`mcp://device.browser`) + About/Privacy Policy/Play Billing.
-> **Target Package:** `com.webjected.agentmesh` (Room DB v3, `minSdk 26`, `targetSdk 37`).
+> **Last Updated:** MVP + `MVP_DELTAS1.md` (Rows 1–9) + `MVP_DELTAS2.md` (`mcp://device.browser`) + About/Privacy Policy/Play Billing + Flexible Planned Tasks & Built-in Planned Tasks MCP + Chat Scroll/Stop/Composer & HF Auth Fixes + Attached Device Folder Workspace (`+ → Add Folder` & `AGENTS.md`).
+> **Target Package:** `com.webjected.agentmesh` (Room DB v5, `minSdk 26`, `targetSdk 37`).
 
 ---
 
 ## Pre-Test Setup & Environment Matrix
 
-- [ ] **Fresh install** (clear app data / uninstall first) AND **Upgrade install** (upgrade from previous DB version to verify non-destructive Room migrations `1→2→3`).
+- [ ] **Fresh install** (clear app data / uninstall first) AND **Upgrade install** (upgrade from previous DB version to verify non-destructive Room migrations `1→2→3→4→5`).
 - [ ] Test at least one **Light** and **Dark** theme pass (plus Dynamic Color toggle on Android 12+).
 - [ ] Test with at least one **BYOK provider** (OpenRouter, Anthropic, OpenAI, or LiteLLM/Ollama) and one **offline / simulated-offline** pass.
+- [ ] Prepare a test device folder (e.g., under `Documents/AgentMeshTest`) containing a sample `AGENTS.md`, text/code files, and a `.pdf` for Attached Folder Workspace tests.
 - [ ] Confirm Android notification permission (`POST_NOTIFICATIONS`) is granted when testing foreground streaming, MCP background approvals, and Planned Tasks.
 
 ---
@@ -20,7 +21,7 @@
 | ID | Scenario | Steps | Expected Result | Pass |
 | :--- | :--- | :--- | :--- | :---: |
 | **REG-01** | Cold start & empty state | Launch on clean install. | Lands on Empty Chat with starter prompt chips, Model Selector pill, and zero crashes or ANRs. | [ ] |
-| **REG-02** | Upgrade migration (`v2 → v3`) | Install new APK over an existing v2 install containing saved threads, BYOK providers, MCP servers, and tasks. | All existing threads, messages, keys, and tasks remain intact; no crash or wipe. | [ ] |
+| **REG-02** | Upgrade migration (`v3/v4 → v5`) | Install new APK over an existing v3 or v4 install containing saved threads, BYOK providers, MCP servers, and scheduled tasks. | All existing threads, messages, keys, and tasks remain intact; `scheduleConfigJson` (v4) and `attachedFolder*` columns (v5) migrate cleanly with zero crashes or data loss. | [ ] |
 | **REG-03** | Interrupted stream recovery | Force-kill the app mid-stream, then relaunch and open the thread. | Partial assistant message is preserved with `ABORTED` status (no infinite spinner). | [ ] |
 | **REG-04** | Corrupt JSON quarantine | Corrupt a JSON column (e.g., `cachedToolsJson` or `toolCallsJson`) or verify `TolerantJson` behavior. | App launches normally without crashing; corrupt payload is quarantined and `Settings → Privacy & Data → Quarantined Corrupt Records` increments and can be cleared. | [ ] |
 
@@ -40,16 +41,18 @@
 
 ---
 
-## 3. Chat Streaming, Scroll-Yield & Live Status
+## 3. Chat Streaming, Scroll-Yield, Composer & Live Status
 
 | ID | Scenario | Steps | Expected Result | Pass |
 | :--- | :--- | :--- | :--- | :---: |
 | **REG-12** | Real-time SSE streaming & thinking | Send a prompt requiring reasoning (`Extended Thinking` enabled). | Reasoning accordion updates live with elapsed seconds; assistant prose streams token-by-token; telemetry shows tok/s and model name on completion. | [ ] |
-| **REG-13** | Scroll-yield & Jump to bottom | During a long multi-paragraph stream, drag upward to read earlier content. | Auto-scroll stops immediately on upward scroll; floating **"Jump to bottom"** pill appears. Tapping it smoothly scrolls to bottom and re-engages auto-follow. | [ ] |
+| **REG-13** | Scroll-yield & Jump to bottom (tall messages) | During a long multi-paragraph stream (and on an idle thread with tall messages), drag upward to read earlier content, then tap **Jump to bottom**. | Auto-scroll stops immediately on upward drag without snapping back; floating **"Jump to bottom"** pill appears and smoothly scrolls all the way to the true bottom (not stopping short on tall messages), re-engaging auto-follow. | [ ] |
 | **REG-14** | Background streaming (`ForegroundService`) | Start a long stream, immediately switch to another Android app or home screen for 10+ seconds, then return. | Ongoing notification (`Streaming…`) stays visible; stream continues writing directly to Room and completes without dropping tokens. | [ ] |
 | **REG-15** | Live Updates notification & Stop action | Inspect the active streaming notification in the shade (and status bar chip on Android 16+). Tap the notification body; on a second run, tap **Stop**. | Tapping body deep-links directly to the active thread; tapping **Stop** cancels the stream cleanly and dismisses the foreground service. | [ ] |
-| **REG-16** | Message actions (Edit, Regenerate, Copy, Share, Export `.md`) | Edit a user message to branch, regenerate the last assistant reply, copy text, share, and export thread as Markdown. | Branch truncates following turns cleanly; Regenerate replaces last assistant turn; Markdown export opens Android share sheet with valid `.md`. | [ ] |
-| **REG-17** | Incognito mode | Toggle Incognito (ghost icon) in top bar, send messages, then exit Incognito or close app. | Banner/indicator confirms Incognito; zero messages written to Room DB or History Drawer. | [ ] |
+| **REG-16** | In-chat Stop button & immediate Edit prompt | Start streaming on a cloud model, a local LiteRT-LM model, and an Incognito chat; tap the composer **Stop** button mid-response, then tap the inline **Edit prompt** action. | Generation stops immediately with `Response stopped` status; inline **Edit prompt** chip appears and user message editing is unlocked right away (including in Incognito). | [ ] |
+| **REG-17** | Composer Enter/Newline key & single-line inputs | Type in the chat composer and press the soft keyboard Enter key; also focus single-line inputs across Settings, Rename Thread, BYOK, MCP, and Planned Tasks dialogs. | Chat composer keyboard shows a Newline action (Enter inserts a line break; circular send button submits). Single-line text fields never expand their placeholder/label to two lines on focus. | [ ] |
+| **REG-18** | Message actions (Edit, Regenerate, Copy, Share, Export `.md`) | Edit a user message to branch, regenerate the last assistant reply, copy text, share, and export thread as Markdown. | Branch truncates following turns cleanly; Regenerate replaces last assistant turn; Markdown export opens Android share sheet with valid `.md`. | [ ] |
+| **REG-19** | Incognito mode | Toggle Incognito (ghost icon) in top bar, send messages, then exit Incognito or close app. | Banner/indicator confirms Incognito; zero messages written to Room DB or History Drawer. | [ ] |
 
 ---
 
@@ -57,8 +60,8 @@
 
 | ID | Scenario | Steps | Expected Result | Pass |
 | :--- | :--- | :--- | :--- | :---: |
-| **REG-18** | GFM Markdown & Tables | Ask for a response containing headings, bold/italic, nested lists, blockquotes, links, and a multi-column GFM table. | All Markdown elements render crisply; wide tables scroll horizontally without clipping or wrapping headers awkwardly. | [ ] |
-| **REG-19** | Code block Copy & Fullscreen Expand | Ask for a wide 40-line Kotlin/JSON snippet. Tap **Copy**, then tap the **Expand (Fullscreen)** icon in the code block header. | Copy copies raw code and shows snackbar; Fullscreen dialog opens with syntax highlighting, horizontal + vertical scrolling, Copy button, and Close button. | [ ] |
+| **REG-20** | GFM Markdown & Tables | Ask for a response containing headings, bold/italic, nested lists, blockquotes, links, and a multi-column GFM table. | All Markdown elements render crisply; wide tables scroll horizontally without clipping or wrapping headers awkwardly. | [ ] |
+| **REG-21** | Code block Copy & Fullscreen Expand | Ask for a wide 40-line Kotlin/JSON snippet. Tap **Copy**, then tap the **Expand (Fullscreen)** icon in the code block header. | Copy copies raw code and shows snackbar; Fullscreen dialog opens with syntax highlighting, horizontal + vertical scrolling, Copy button, and Close button. | [ ] |
 
 ---
 
@@ -66,9 +69,9 @@
 
 | ID | Scenario | Steps | Expected Result | Pass |
 | :--- | :--- | :--- | :--- | :---: |
-| **REG-20** | Image & Document attachments | Attach a photo/camera image and a `.pdf` or `.txt` file; remove one chip; send remaining with a prompt. | Preview chips appear above composer; image is compressed cleanly and sent; PDF text is extracted via PDFBox and included in prompt. | [ ] |
-| **REG-21** | Context budget warning (80%+) | Build a long conversation or attach a large document until usage crosses 80%. | Context warning pill appears cleanly in the composer/chat header. | [ ] |
-| **REG-22** | Per-chat context token cap | In `Settings → Appearance & Routing → Per-Chat Context Cap`, switch from `Auto` to `4K` (then `16K`). Send messages in a long thread. | Setting persists; oldest history turns are trimmed automatically to respect the configured cap while always keeping the latest user prompt. | [ ] |
+| **REG-22** | Attachment sheet theming + Image & Document attachments | Switch app theme to Dark (then Light), tap composer `+`, attach a photo/camera image and a `.pdf` or `.txt` file, remove one chip, and send remaining with a prompt. | Attachment bottom sheet matches active Light/Dark theme; preview chips appear above composer; image is compressed cleanly and sent; PDF text is extracted via PDFBox and included in prompt. | [ ] |
+| **REG-23** | Context budget warning (80%+) | Build a long conversation or attach a large document until usage crosses 80%. | Context warning pill appears cleanly in the composer/chat header. | [ ] |
+| **REG-24** | Per-chat context token cap | In `Settings → Appearance & Routing → Per-Chat Context Cap`, switch from `Auto` to `4K` (then `16K`). Send messages in a long thread. | Setting persists; oldest history turns are trimmed automatically to respect the configured cap while always keeping the latest user prompt. | [ ] |
 
 ---
 
@@ -76,21 +79,23 @@
 
 | ID | Scenario | Steps | Expected Result | Pass |
 | :--- | :--- | :--- | :--- | :---: |
-| **REG-23** | Built-in local MCP tools | Enable `device_time`, `app_sandbox_files`, `web_fetch`, and `calendar_read` (granting `READ_CALENDAR`). Ask prompts exercising each. | Tool call accordions show server URI, args, latency, and output; model synthesizes answers accurately. | [ ] |
-| **REG-24** | Remote MCP server + `instructions` forwarding | Add a remote Streamable HTTP or Legacy SSE MCP server (with optional Bearer token) that returns `instructions` in `initialize`. | Server connects, caches tool schemas & `serverInstructions` in Room, and forwards server instructions into the LLM system prompt during chat & scheduled tasks. | [ ] |
-| **REG-25** | Inline Tool Approval card | Set a server to `Ask Every Time` or trigger a write/destructive tool (e.g., `app_sandbox_files` write) while app is foregrounded. Test **Approve Once**, **Always Allow (Thread)**, and **Deny**. | Execution suspends until decision; `Always Allow` skips subsequent prompts for that server in the same thread; `Deny` informs the model gracefully. | [ ] |
-| **REG-26** | Background MCP approval notification | Trigger a write/destructive MCP tool call and immediately background the app before approval completes. Tap **Approve** (or **Deny**) directly from the high-priority notification. | High-priority notification displays tool name + Approve/Deny actions; tapping an action resolves the suspended tool call without needing to reopen the app, and cancels the notification. | [ ] |
+| **REG-25** | Built-in local MCP tools | Enable `device_time`, `app_sandbox_files`, `web_fetch`, `planned_tasks`, and `calendar_read` (granting `READ_CALENDAR`). Ask prompts exercising each. | Tool call accordions show server URI, args, latency, and output; model synthesizes answers accurately. | [ ] |
+| **REG-26** | Remote MCP server + `instructions` forwarding | Add a remote Streamable HTTP or Legacy SSE MCP server (with optional Bearer token) that returns `instructions` in `initialize`. | Server connects, caches tool schemas & `serverInstructions` in Room, displays its human-readable server name (never raw internal ID) across UI surfaces, and forwards server instructions into the LLM system prompt during chat & scheduled tasks. | [ ] |
+| **REG-27** | Inline Tool Approval card | Set a server to `Ask Every Time` or trigger a write/destructive tool (e.g., `app_sandbox_files` write) while app is foregrounded. Test **Approve Once**, **Always Allow (Thread)**, and **Deny**. | Execution suspends until decision; large argument payloads stay bounded/scrollable without pushing buttons off-screen; `Always Allow` skips subsequent non-destructive prompts for that server in the same thread; `Deny` informs the model gracefully. | [ ] |
+| **REG-28** | Background MCP approval notification | Trigger a write/destructive MCP tool call and immediately background the app before approving. Tap **Approve** or **Deny** directly from the notification action. | Notification displays tool name & server; inline action resumes or denies the paused `ChatSessionManager` tool loop without reopening the app. | [ ] |
 
 ---
 
-## 7. Planned Tasks (WorkManager) & Delivery Target
+## 7. Planned Tasks, Flexible Recurrence & Planned Tasks MCP
 
 | ID | Scenario | Steps | Expected Result | Pass |
 | :--- | :--- | :--- | :--- | :---: |
-| **REG-27** | Create task — New Thread per Run | Open `Planned Tasks → + New Task`, choose **New thread per run**, pick cadence, model, MCP tools, and save. Tap **Run Now**. | WorkManager runs in foreground (`dataSync`); creates a new `Scheduled` thread in History Drawer; Run Log sheet shows Markdown-rendered summary + tool trace + **Open Full Thread**. | [ ] |
-| **REG-28** | Create task — Reuse Single Thread | Create a task with **Reuse single thread** (`Auto-create on first run` or pick an existing thread). Tap **Run Now** twice. | Card shows `"Single thread"` badge; both runs append into the exact same conversation thread without creating duplicate History entries. | [ ] |
-| **REG-29** | Task toggle & notification deep link | Toggle a task OFF then ON; tap a completed task notification from the Android shade. | Toggling cancels/reschedules WorkManager job; tapping notification deep-links directly into the task's resulting thread. | [ ] |
-| **REG-30** | Headless write-tool safety | Run a background task whose MCP server is set to `Auto Read-Only` and prompt it to write a file. | Destructive/write call is blocked headlessly and logged as `Blocked` in Run Log trace (never hangs waiting for UI). | [ ] |
+| **REG-29** | Create task — New Thread per Run | Open `Planned Tasks → + New Task`, choose **New thread per run**, pick cadence, model, MCP tools, and save. Tap **Run Now**. | WorkManager runs in foreground (`dataSync`); creates a new `Scheduled` thread in History Drawer; Run Log sheet shows Markdown-rendered summary + tool trace + **Open Full Thread**. | [ ] |
+| **REG-30** | Create task — Reuse Single Thread | Create a task with **Reuse single thread** (`Auto-create on first run` or pick an existing thread). Tap **Run Now** twice. | Card shows `"Single thread"` badge; both runs append into the exact same conversation thread without creating duplicate History entries. | [ ] |
+| **REG-31** | Flexible recurrence picker, searchable model picker & editing | Create a task with custom recurrence (e.g., `WEEKLY`, every 2 weeks on Mon & Wed, custom start date/time and optional end date; also test `ONCE`, `HOURLY`, `DAILY`, `MONTHLY`, `MANUAL`). Pick model via the searchable model selector and select a custom MCP server. Edit and delete the task. | Live next-run preview updates accurately; searchable model picker matches the chat top bar; custom MCP server shows its display name (not raw ID); editing updates schedule cleanly; deleting cancels WorkManager job and removes task. | [ ] |
+| **REG-32** | Built-in Planned Tasks MCP from chat | With `Planned Tasks` MCP enabled, ask the chat model to create a recurring task using a relative date (e.g. "every Tuesday at 8am starting next week"), list tasks, pause/resume it, update it, and delete it. | Model calls `get_current_time` / `list_available_mcp_servers` as needed and invokes `mcp://android.builtin/planned-tasks` tools; mutations require inline approval and immediately reflect on the Planned Tasks screen. | [ ] |
+| **REG-33** | Task toggle & notification deep link | Toggle a task OFF then ON; tap a completed task notification from the Android shade. | Toggling cancels/reschedules WorkManager job; tapping notification deep-links directly into the task's resulting thread. | [ ] |
+| **REG-34** | Headless write-tool safety | Run a background task whose MCP server is set to `Auto Read-Only` and prompt it to write a file. | Destructive/write call is blocked headlessly and logged as `Blocked` in Run Log trace (never hangs waiting for UI). | [ ] |
 
 ---
 
@@ -98,9 +103,10 @@
 
 | ID | Scenario | Steps | Expected Result | Pass |
 | :--- | :--- | :--- | :--- | :---: |
-| **REG-31** | RAM badge & Recommended tag | Open `Settings → Local On-Device Models`. | Displays real device free/total RAM, `"Recommended for this device"` Glacier badge on best-fitting model(s), and RAM guard warning if a model exceeds safe memory. | [ ] |
-| **REG-32** | Download / Cancel / SAF Import / Delete | Start a model download (providing HF token if gated), verify WorkManager progress, cancel or complete, test **Import .litertlm** via SAF, and delete a model. | Progress updates live; imported `.litertlm` registers and becomes selectable; deleting removes disk file and resets status. | [ ] |
-| **REG-33** | On-device inference & CPU fallback indicator | Select an installed local model (or toggle **Simulate Offline Mode**) and send a prompt. | Runs fully offline via LiteRT-LM; if GPU/NPU fails and falls back to CPU, telemetry displays `Local (CPU fallback)` and Local Models sheet displays the **CPU Fallback Active** indicator card. | [ ] |
+| **REG-35** | RAM badge & Recommended tag | Open `Settings → Local On-Device Models`. | Displays real device free/total RAM, `"Recommended for this device"` Glacier badge on best-fitting model(s), and RAM guard warning if a model exceeds safe memory. | [ ] |
+| **REG-36** | Gated Hugging Face auth, Verify access & Accept license | Enter a fine-grained Hugging Face token, tap **Verify access**, test **Accept license** link, and download a gated model (Gemma 3 1B or Llama 3.2 3B). Also test an invalid/unaccepted token to verify diagnostics. | **Verify access** reports clear status/diagnostics; **Accept license** opens the model page; gated downloads preserve auth safely across Hugging Face redirects and complete without 401/403 errors. | [ ] |
+| **REG-37** | Download / Cancel / SAF Import / Delete | Start a model download, verify WorkManager progress, cancel or complete, test **Import .litertlm** via SAF, and delete a model. | Progress updates live; imported `.litertlm` registers and becomes selectable; deleting removes disk file and resets status. | [ ] |
+| **REG-38** | On-device inference & CPU fallback indicator | Select an installed local model (or toggle **Simulate Offline Mode**) and send a prompt. | Runs fully offline via LiteRT-LM; if GPU/NPU fails and falls back to CPU, telemetry displays `Local (CPU fallback)` and Local Models sheet displays the **CPU Fallback Active** indicator card. | [ ] |
 
 ---
 
@@ -108,11 +114,11 @@
 
 | ID | Scenario | Steps | Expected Result | Pass |
 | :--- | :--- | :--- | :--- | :---: |
-| **REG-34** | History Drawer search, pin & delete | Open drawer, search via FTS4 query, pin/unpin a thread, delete a thread. | Matching threads filter instantly; pinned threads stay grouped at top; deleted threads disappear cleanly. | [ ] |
-| **REG-35** | Appearance controls | Toggle Theme (`System / Light / Dark`), Dynamic Color, and Prose Font Scale slider (`0.9x–1.3x`). | UI updates immediately across all screens and persists after app restart. | [ ] |
-| **REG-36** | Manual JSON Export & Clear Cache | Tap `Settings → Privacy & Data → Export Chats & Tasks`, then `Clear Cache`. | Share sheet receives valid `agent-mesh-backup.json` (zero API keys/secrets included); Clear Cache removes temporary export/attachment files. | [ ] |
-| **REG-37** | Automatic SAF `.zip` Backups & Rolling Retention | Tap `Choose Folder` via Android SAF, select a directory, choose `Keep 3`, tap **Back Up Now** 4 times. | Creates timestamped `agentmesh_backup_yyyyMMdd_HHmmss.zip` containing `backup.json`; automatically prunes oldest snapshot so only the latest 3 remain; daily WorkManager schedule enabled. | [ ] |
-| **REG-38** | Wipe All Local Data | Tap `Wipe All Local Data` and confirm dialog. | Clears Room tables, Tink Keystore secrets, DataStore settings, quarantine log, and cache; re-seeds cleanly with zero crashes. | [ ] |
+| **REG-39** | History Drawer search, pin, folder badge & delete | Open drawer, search via FTS4 query, pin/unpin a thread, verify folder badge on threads with an attached folder, and delete a thread. | Matching threads filter instantly; pinned threads stay grouped at top; attached-folder threads show folder icon + name; deleted threads disappear cleanly (releasing unused SAF URI grants). | [ ] |
+| **REG-40** | Appearance controls | Toggle Theme (`System / Light / Dark`), Dynamic Color, and Prose Font Scale slider (`0.9x–1.3x`). | UI updates immediately across all screens, sheets, and dialogs and persists after app restart. | [ ] |
+| **REG-41** | Manual JSON Export & Clear Cache | Tap `Settings → Privacy & Data → Export Chats & Tasks`, then `Clear Cache`. | Share sheet receives valid `agent-mesh-backup.json` (zero API keys/secrets included); Clear Cache removes temporary export/attachment files. | [ ] |
+| **REG-42** | Automatic SAF `.zip` Backups & Rolling Retention | Tap `Choose Folder` via Android SAF, select a directory, choose `Keep 3`, tap **Back Up Now** 4 times. | Creates timestamped `agentmesh_backup_yyyyMMdd_HHmmss.zip` containing `backup.json`; automatically prunes oldest snapshot so only the latest 3 remain; daily WorkManager schedule enabled. | [ ] |
+| **REG-43** | Wipe All Local Data | Tap `Wipe All Local Data` and confirm dialog. | Clears Room tables, Tink Keystore secrets, DataStore settings, quarantine log, cache, and any draft/incognito attached folder state; re-seeds cleanly with zero crashes. | [ ] |
 
 ---
 
@@ -120,10 +126,10 @@
 
 | ID | Scenario | Steps | Expected Result | Pass |
 | :--- | :--- | :--- | :--- | :---: |
-| **REG-39** | About screen navigation & build info | Open History Drawer → **About**. | Displays Agent Mesh identity, version name/code, privacy badges (`Zero Telemetry`, `Hardware Keystore`, `Direct BYOK & On-Device`). | [ ] |
-| **REG-40** | Tip the Developer (Play Billing) | Verify the 3 consumable tip tiers (`tip_coffee`, `tip_lunch`, `tip_supporter`) load prices on a Play-signed test track (or show graceful store-unavailable message on unsigned builds). Complete a license-tester purchase. | Purchase flow launches, consumes immediately via `consumeAsync`, displays thank-you banner, and allows repeat tipping. | [ ] |
-| **REG-41** | Privacy Policy & Contact links | Tap **Privacy Policy** (`agentmesh.webjected.com/privacy`) and **Contact & Support** (`agentmesh@webjected.com`). | Privacy Policy opens `https://agentmesh.webjected.com/privacy` in browser; Contact opens email composer addressed to `agentmesh@webjected.com`. | [ ] |
-| **REG-42** | Open Source Licenses viewer | Tap **Open Source Licenses**, search for `"Room"` or `"JetBrains"`, expand an entry, tap project link. | Search filters accurately; expanded entry shows full license text and copyright; link opens cleanly. | [ ] |
+| **REG-44** | About screen navigation & build info | Open History Drawer → **About**. | Displays Agent Mesh identity, version name/code, privacy badges (`Zero Telemetry`, `Hardware Keystore`, `Direct BYOK & On-Device`). | [ ] |
+| **REG-45** | Tip the Developer (Play Billing) | Verify the 3 consumable tip tiers (`tip_coffee`, `tip_lunch`, `tip_supporter`) load prices on a Play-signed test track (or show graceful store-unavailable message on unsigned builds). Complete a license-tester purchase. | Purchase flow launches, consumes immediately via `consumeAsync`, displays thank-you banner, and allows repeat tipping. | [ ] |
+| **REG-46** | Privacy Policy & Contact links | Tap **Privacy Policy** (`agentmesh.webjected.com/privacy`) and **Contact & Support** (`agentmesh@webjected.com`). | Privacy Policy opens `https://agentmesh.webjected.com/privacy` in browser; Contact opens email composer addressed to `agentmesh@webjected.com`. | [ ] |
+| **REG-47** | Open Source Licenses viewer | Tap **Open Source Licenses**, search for `"Room"` or `"JetBrains"`, expand an entry, tap project link. | Search filters accurately; expanded entry shows full license text and copyright; link opens cleanly. | [ ] |
 
 ---
 
@@ -131,22 +137,34 @@
 
 | ID | Scenario | Steps | Expected Result | Pass |
 | :--- | :--- | :--- | :--- | :---: |
-| **REG-43** | Server registration & guardrail settings | Open `Settings → MCP Servers → Local Browser` (`mcp://device.browser`). | Lists 5 tools (`browser_open`, `browser_read_dom`, `browser_click`, `browser_type`, `browser_screenshot`), configurable **Step Cap per Turn** (`5 / 10 / 15 / 20`, default `10`), and **Keep Session Cookies on Close** switch (default OFF). | [ ] |
-| **REG-44** | Per-domain approval & HTTPS enforcement | Ask the agent to open an HTTPS page (e.g., `https://example.com`) and also attempt an `http://` or `intent://` link. | First visit to a new HTTPS origin shows inline **Allow Browser Navigation?** prompt (`Allow Once` / `Session` / `Deny`). Unsafe/cleartext schemes are blocked immediately. | [ ] |
-| **REG-45** | Live browsing pill & visible `WebView` sheet | After approving navigation, observe above the composer and tap the **"Agent is browsing · `<domain>`"** pill. | Light-blue (`primaryContainer`) pill shows domain + step counter (`1/10`). Tapping opens full-height `ModalBottomSheet` with read-only HTTPS URL bar, Back/Reload, live WebView (no white flash in Dark Mode), **Take Over**, and **Stop & Close**. | [ ] |
-| **REG-46** | DOM snapshot, click, type & screenshot tools | Ask the agent to inspect a public search/docs page, type a query, click a link, and take a screenshot. | Standard collapsible inline MCP cards render (`mcp://device.browser · browser_read_dom`, `browser_click`, etc.) with compact distilled DOM refs (`e1`, `e2`) and compressed JPEG screenshot without dumping raw HTML. | [ ] |
-| **REG-47** | CAPTCHA / login / password hard stop & Take Over | Direct the agent to a login page or password/payment field. | Tool immediately returns `{ status: "blocked", reason: "user_action_required", url }` without typing or retrying; surfaces alert banner and **Take Over** button. Tapping **Take Over** pauses the agent and hands touch control to the user; **Resume Agent** resumes cleanly. | [ ] |
-| **REG-48** | Step cap enforcement (10-step default) | Configure step cap to `5` (or default `10`) and run a multi-step browse request exceeding the cap. | Stops cleanly at the configured cap with `step_limit_reached` instead of looping indefinitely. | [ ] |
-| **REG-49** | Stop & Close + Ephemeral cookie cleanup | Tap **Stop & Close** with *Keep Session Cookies on Close* OFF (then re-test with it ON). | Aborts active tool work, destroys the `WebView` instance, dismisses the pill & sheet, and clears cookies/DOM storage when OFF (retains session cookies when ON). | [ ] |
-| **REG-50** | WorkManager background task block (`requires_foreground`) | Create a Planned Task with `device_browser` enabled and prompt it to open a website; tap **Run Now**. | Background worker strictly refuses to launch `WebView`, returns `requires_foreground` error, logs `Requires Foreground` in Run Log, and posts a notification to run manually. | [ ] |
+| **REG-48** | Server registration & guardrail settings | Open `Settings → MCP Servers → Local Browser` (`mcp://device.browser`). | Lists 5 tools (`browser_open`, `browser_read_dom`, `browser_click`, `browser_type`, `browser_screenshot`), configurable **Step Cap per Turn** (`5 / 10 / 15 / 20`, default `10`), and **Keep Session Cookies on Close** switch (default OFF). | [ ] |
+| **REG-49** | Per-domain approval & HTTPS enforcement | Ask the agent to open an HTTPS page (e.g., `https://example.com`) and also attempt an `http://` or `intent://` link. | First visit to a new HTTPS origin shows inline **Allow Browser Navigation?** prompt (`Allow Once` / `Session` / `Deny`). Unsafe/cleartext schemes are blocked immediately. | [ ] |
+| **REG-50** | Live browsing pill & visible `WebView` sheet | After approving navigation, observe above the composer and tap the **"Agent is browsing · `<domain>`"** pill. | Light-blue (`primaryContainer`) pill shows domain + step counter (`1/10`). Tapping opens full-height `ModalBottomSheet` with read-only HTTPS URL bar, Back/Reload, live WebView (no white flash in Dark Mode), **Take Over**, and **Stop & Close**. | [ ] |
+| **REG-51** | DOM snapshot, click, type & screenshot tools | Ask the agent to inspect a public search/docs page, type a query, click a link, and take a screenshot. | Standard collapsible inline MCP cards render (`mcp://device.browser · browser_read_dom`, `browser_click`, etc.) with compact distilled DOM refs (`e1`, `e2`) and compressed JPEG screenshot without dumping raw HTML. | [ ] |
+| **REG-52** | CAPTCHA / login / password hard stop & Take Over | Direct the agent to a login page or password/payment field. | Tool immediately returns `{ status: "blocked", reason: "user_action_required", url }` without typing or retrying; surfaces alert banner and **Take Over** button. Tapping **Take Over** pauses the agent and hands touch control to the user; **Resume Agent** resumes cleanly. | [ ] |
+| **REG-53** | Step cap enforcement (10-step default) | Configure step cap to `5` (or default `10`) and run a multi-step browse request exceeding the cap. | Stops cleanly at the configured cap with `step_limit_reached` instead of looping indefinitely. | [ ] |
+| **REG-54** | Stop & Close + Ephemeral cookie cleanup | Tap **Stop & Close** with *Keep Session Cookies on Close* OFF (then re-test with it ON). | Aborts active tool work, destroys the `WebView` instance, dismisses the pill & sheet, and clears cookies/DOM storage when OFF (retains session cookies when ON). | [ ] |
+| **REG-55** | WorkManager background task block (`requires_foreground`) | Create a Planned Task with `device_browser` enabled and prompt it to open a website; tap **Run Now**. | Background worker strictly refuses to launch `WebView`, returns `requires_foreground` error, logs `Requires Foreground` in Run Log, and posts a notification to run manually. | [ ] |
 
 ---
 
-## 12. Localization & Per-App Language (`12 Locales`)
+## 12. Attached Device Folder Workspace (`+ → Add Folder` & `AGENTS.md`)
 
 | ID | Scenario | Steps | Expected Result | Pass |
 | :--- | :--- | :--- | :--- | :---: |
-| **REG-51** | Android Per-App Language picker (API 33+) | Open Android `Settings → Apps → Agent Mesh → Language`. | Lists all 12 supported locales (`en-US`, `es-419`, `pt-BR`, `de-DE`, `fr-FR`, `ja-JP`, `ko-KR`, `ru-RU`, `id-ID`, `hi-IN`, `it-IT`, `zh-CN`). | [ ] |
-| **REG-52** | UI layout & truncation check in verbose & CJK locales | Switch app language to German (`de-DE`), Russian (`ru-RU`), Japanese (`ja-JP`), and Hindi (`hi-IN`); inspect Empty Chat, Drawer, Planned Tasks, Settings, MCP Servers, Local Browser, and About. | All primary labels, plurals, chips, segmented buttons, and dialogs translate naturally with zero clipped text, broken format tokens, or layout overflow. | [ ] |
+| **REG-56** | Add Folder & upfront Workspace Trust dialog | Tap composer `+` → **Add Folder** and select a device folder containing an `AGENTS.md` file via Android SAF. Inspect the **Trust this folder?** dialog, expand **Preview AGENTS.md**, and test **Cancel** first before re-selecting. | Dialog displays folder name, readable path hint, top-level item count, `AGENTS.md detected` badge with scrollable monospace preview, **Trust Folder**, **Open Read-Only**, and **Cancel**. Cancelling attaches nothing and leaves no composer pill. | [ ] |
+| **REG-57** | Restricted Read-Only mode enforcement | Pick a folder and choose **Open Read-Only**. Ask the model to list/search/read files, then ask it to create or edit a file. | Composer pill displays lock icon + `Read-Only` badge (no `AGENTS.md` badge). `folder_list`, `folder_read`, and `folder_search` succeed automatically; write/edit/delete tools are not exposed, modifications are refused, and `AGENTS.md` is not auto-loaded. | [ ] |
+| **REG-58** | Trusted Read & Write tools + inline approval guardrails | Pick a folder (or switch in Folder Inspector) to **Trust Folder (`R/W`)**. Ask a BYOK model to: (1) list files, read a text file & a `.pdf`, and search text; (2) create a file (`folder_write`) and edit it (`folder_edit`, including shorter overwrite); (3) create a subdirectory (`folder_create_dir`); (4) delete the test file (`folder_delete`). | Read/list/search tools auto-run. Write, edit, and create-dir pause for inline `ToolApprovalCard` (`Approve Once` / `Always Allow` / `Deny`); shorter overwrites truncate cleanly with no trailing garbage. `folder_delete` **always** shows the red destructive approval card (no `Always Allow`) even after thread writes were allowed. | [ ] |
+| **REG-59** | `AGENTS.md` auto-loading & Folder Inspector Sheet | With a trusted folder containing a distinctive rule in `AGENTS.md`, send a prompt and confirm the model follows the rule. Tap the attached folder pill to open **Attached Folder** inspector sheet; toggle **Read-Only / Read & Write**, toggle **Use AGENTS.md Instructions**, expand preview, test **Change Folder**, and test **Detach Folder**. | Model follows folder-scoped `AGENTS.md` guidance without bypassing approval guardrails. Inspector sheet switches modes cleanly (Read-Only disables `AGENTS.md` switch), **Change Folder** re-triggers the Trust dialog and clears prior thread write approvals, and **Detach Folder** removes the pill cleanly. | [ ] |
+| **REG-60** | Persistence across restarts, global MCP-off opt-in & Access Lost recovery | Attach a folder to a chat (including from Empty Chat before sending the first message), turn global **MCP Tools** OFF in Model Selector, switch threads and force-restart the app. Re-open the chat and ask to read a file. Also rename/delete the folder externally to test lost SAF access. | Folder persists across chat creation and app restarts, appears in History Drawer badge, and folder tools still work when global MCP is OFF. When Android access is lost, pill & inspector show `Reconnect` / `Access Lost` and **Reconnect Folder** restores access cleanly. | [ ] |
+| **REG-61** | Incognito folder isolation & Auto-Backup safety | Toggle Incognito ON, attach a folder, run a read, then exit Incognito (or tap New Chat). Separately, verify detaching/deleting a chat using the same folder as Auto-Backup does not break Auto-Backup. | Incognito folder stays strictly in memory and disappears completely on exit with zero Room persistence. Shared SAF URI grants remain valid for other chats and Auto-Backup. | [ ] |
+| **REG-62** | Non-tool-capable models & Switch Model suggestion | Attach a folder while a local LiteRT-LM model is active (or switch to a local model on a chat with an attached folder), then send a prompt asking to inspect a file. Also test a remote BYOK model that rejects tool calling (HTTP 400/404/422) if available. | Trust dialog shows model-capability note; inline warning banner above composer shows `"<model> can't read or edit folder files"` with a one-tap **Switch Model** button opening `ModelSelectorSheet`; local model answers honestly without fabricating file contents. Remote tool-unsupported errors render an actionable error card with **Switch Model**. | [ ] |
 
+---
 
+## 13. Localization & Per-App Language (`12 Locales`)
+
+| ID | Scenario | Steps | Expected Result | Pass |
+| :--- | :--- | :--- | :--- | :---: |
+| **REG-63** | Android Per-App Language picker (API 33+) | Open Android `Settings → Apps → Agent Mesh → Language`. | Lists all 12 supported locales (`en-US`, `es-419`, `pt-BR`, `de-DE`, `fr-FR`, `ja-JP`, `ko-KR`, `ru-RU`, `id-ID`, `hi-IN`, `it-IT`, `zh-CN`). | [ ] |
+| **REG-64** | UI layout & truncation check in verbose & CJK locales | Switch app language to German (`de-DE`), Russian (`ru-RU`), Japanese (`ja-JP`), and Hindi (`hi-IN`); inspect Empty Chat, Attachment Sheet (`Add Folder`), Folder Trust Dialog, Folder Inspector, Switch Model banner, Drawer, Planned Tasks recurrence picker, Settings, MCP Servers, Local Browser, and About. | All primary labels, plurals, chips, segmented buttons, banners, and dialogs translate naturally with zero clipped text, broken format tokens, or layout overflow. | [ ] |

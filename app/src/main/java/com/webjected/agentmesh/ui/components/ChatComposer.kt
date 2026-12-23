@@ -47,8 +47,11 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.webjected.agentmesh.R
 import com.webjected.agentmesh.data.attachments.ContextBudgetStatus
+import com.webjected.agentmesh.data.workspace.AttachedFolderConfig
+import com.webjected.agentmesh.data.workspace.WorkspaceInspectionSummary
 import com.webjected.agentmesh.ui.model.AttachmentChipUi
 import com.webjected.agentmesh.ui.theme.AgentMeshRadius
+import com.webjected.agentmesh.ui.workspace.AttachedFolderPill
 
 object ChatComposerDefaults {
     /**
@@ -69,11 +72,15 @@ fun ChatComposer(
     activeMcpCount: Int,
     mcpEnabled: Boolean,
     attachments: List<AttachmentChipUi>,
+    attachedFolder: AttachedFolderConfig? = null,
+    attachedFolderInspection: WorkspaceInspectionSummary? = null,
     contextBudget: ContextBudgetStatus? = null,
     onTextChange: (String) -> Unit,
     onSendOrStop: () -> Unit,
     onAttachClick: () -> Unit,
     onRemoveAttachment: (String) -> Unit,
+    onFolderPillClick: () -> Unit = {},
+    onDetachFolder: () -> Unit = {},
     onMcpPillClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -109,6 +116,16 @@ fun ChatComposer(
                         .fillMaxWidth()
                         .padding(horizontal = 12.dp, vertical = 10.dp),
                 ) {
+                    if (attachedFolder != null) {
+                        AttachedFolderPill(
+                            folder = attachedFolder,
+                            inspection = attachedFolderInspection,
+                            onClick = onFolderPillClick,
+                            onDetach = onDetachFolder,
+                            modifier = Modifier.padding(bottom = 8.dp),
+                        )
+                    }
+
                     if (attachments.isNotEmpty()) {
                         Row(
                             horizontalArrangement = Arrangement.spacedBy(8.dp),

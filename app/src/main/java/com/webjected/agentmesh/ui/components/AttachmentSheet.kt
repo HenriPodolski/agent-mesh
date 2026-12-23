@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CameraAlt
+import androidx.compose.material.icons.rounded.CreateNewFolder
 import androidx.compose.material.icons.rounded.Description
 import androidx.compose.material.icons.rounded.PhotoLibrary
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -34,9 +35,11 @@ import com.webjected.agentmesh.ui.theme.AgentMeshRadius
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AttachmentSheet(
+    attachedFolderName: String? = null,
     onPickPhotos: () -> Unit,
     onTakePhoto: () -> Unit,
     onPickDocument: () -> Unit,
+    onPickFolder: () -> Unit = {},
     onDismiss: () -> Unit,
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
@@ -93,6 +96,23 @@ fun AttachmentSheet(
                 onClick = {
                     onDismiss()
                     onPickDocument()
+                },
+            )
+            AttachmentSourceRow(
+                icon = Icons.Rounded.CreateNewFolder,
+                title = if (attachedFolderName.isNullOrBlank()) {
+                    stringResource(R.string.attach_folder_title)
+                } else {
+                    stringResource(R.string.attach_folder_replace_title)
+                },
+                subtitle = if (attachedFolderName.isNullOrBlank()) {
+                    stringResource(R.string.attach_folder_subtitle)
+                } else {
+                    stringResource(R.string.attach_folder_replace_subtitle, attachedFolderName)
+                },
+                onClick = {
+                    onDismiss()
+                    onPickFolder()
                 },
             )
         }

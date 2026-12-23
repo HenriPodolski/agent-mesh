@@ -78,6 +78,49 @@
     <string name="attach_camera_subtitle">ビジョン対応モデル用にカメラで撮影</string>
     <string name="attach_doc_title">ドキュメントまたはコード</string>
     <string name="attach_doc_subtitle">PDF、TXT、Markdown、CSV、JSON、Kotlin、Python…</string>
+    <string name="attach_folder_title">フォルダを追加</string>
+    <string name="attach_folder_subtitle">このチャットに端末フォルダへのアクセスを付与 · AGENTS.md を読み込み</string>
+    <string name="attach_folder_replace_title">添付フォルダを変更</string>
+    <string name="attach_folder_replace_subtitle">現在添付中: %1$s</string>
+
+    <!-- 添付フォルダ -->
+    <string name="folder_trust_title">このフォルダを信頼しますか？</string>
+    <string name="folder_trust_body">「%1$s」を信頼すると、このチャットのモデルがフォルダ内のファイルの読み取り・検索・作成・編集・削除を行い、AGENTS.md の指示を読み込めるようになります。書き込み・編集・削除の前には引き続きチャット内で承認を求めます。</string>
+    <string name="folder_trust_readonly_note">読み取り専用モードで開くと、ファイル変更はすべてブロックされ、AGENTS.md の自動読み込みも行われません。</string>
+    <string name="folder_trust_agents_detected">AGENTS.md を検出</string>
+    <string name="folder_trust_agents_preview_show">AGENTS.md をプレビュー</string>
+    <string name="folder_trust_agents_preview_hide">プレビューを隠す</string>
+    <string name="folder_trust_model_note">%1$s はライブフォルダツールに対応していません。添付後にツール対応モデルへ切り替えられます。</string>
+    <string name="folder_trust_confirm">フォルダを信頼</string>
+    <string name="folder_trust_readonly">読み取り専用で開く</string>
+    <string name="folder_badge_rw">読/書</string>
+    <string name="folder_badge_ro">読み取り専用</string>
+    <string name="folder_badge_reconnect">再接続</string>
+    <string name="folder_badge_agents_md">AGENTS.md</string>
+    <string name="folder_cd_detach">フォルダを解除</string>
+    <string name="folder_model_unsupported_banner">%1$s はフォルダのファイルを読み書きできません</string>
+    <string name="folder_switch_model_action">モデルを切替</string>
+    <string name="folder_inspector_title">添付フォルダ</string>
+    <string name="folder_inspector_status_rw">信頼済み · 読み書き可</string>
+    <string name="folder_inspector_status_ro">制限付き · 読み取り専用</string>
+    <string name="folder_inspector_status_lost">アクセス喪失</string>
+    <string name="folder_inspector_lost_body">Android によりこのフォルダの権限が取り消されたか、移動されました。再接続してアクセスを復元してください。</string>
+    <string name="folder_inspector_reconnect">フォルダを再接続</string>
+    <string name="folder_inspector_access_section">アクセスモード</string>
+    <string name="folder_inspector_mode_rw">読み書き可</string>
+    <string name="folder_inspector_mode_rw_sub">読み取り自動 · 書き込みは承認制</string>
+    <string name="folder_inspector_mode_ro">読み取り専用</string>
+    <string name="folder_inspector_mode_ro_sub">閲覧と検索のみ · 変更不可</string>
+    <string name="folder_inspector_agents_title">AGENTS.md の指示を使用</string>
+    <string name="folder_inspector_agents_found">フォルダ直下で検出 · チャットコンテキストに読み込み済み</string>
+    <string name="folder_inspector_agents_missing">フォルダ直下に AGENTS.md はありません</string>
+    <string name="folder_inspector_agents_requires_trust">AGENTS.md を読み込むには読み書き可に切り替えてください</string>
+    <string name="folder_inspector_guardrail_note">読み取りと検索は自動で実行されます。書き込み・編集・削除は実行前に必ず承認を求めます。</string>
+    <string name="folder_inspector_change">フォルダを変更</string>
+    <string name="folder_inspector_detach">フォルダを解除</string>
+    <plurals name="folder_top_level_items">
+        <item quantity="other">%1$d 件</item>
+    </plurals>
 
     <!-- アクティブチャットとリッチブロック -->
     <string name="chat_jump_to_bottom">最新へ移動</string>
