@@ -28,7 +28,7 @@
     <string name="cd_new_chat">नई चैट</string>
 
     <!-- हिस्ट्री ड्रॉअर -->
-    <string name="drawer_tagline">आपकी कुंजियाँ · लोकल · MCP</string>
+    <string name="drawer_tagline">AI क्लाउड में और आपके डिवाइस पर</string>
     <string name="drawer_active_tasks">%1$d सक्रिय</string>
     <string name="drawer_search_placeholder">चैट और संदेश खोजें…</string>
     <string name="drawer_pinned">पिन किए गए</string>
@@ -36,11 +36,11 @@
     <string name="drawer_yesterday">कल</string>
     <string name="drawer_previous_7_days">पिछले 7 दिन</string>
     <string name="drawer_no_chats">अभी कोई सहेजी गई चैट नहीं है</string>
-    <string name="drawer_no_matching_threads">कोई मेल खाती बातचीत नहीं मिली</string>
+    <string name="drawer_no_matching_threads">कोई मेल खाती चैट नहीं मिली</string>
     <string name="drawer_scheduled_badge">निर्धारित</string>
     <string name="drawer_rename_thread">चैट का नाम बदलें</string>
     <string name="drawer_pin">पिन करें</string>
-    <string name="drawer_unpin">अनपिन करें</string>
+    <string name="drawer_unpin">पिन हटाएँ</string>
     <string name="drawer_rename">नाम बदलें</string>
     <string name="cd_thread_actions">चैट विकल्प</string>
     <string name="cd_clear_search">खोज साफ़ करें</string>
@@ -50,24 +50,24 @@
     </plurals>
 
     <!-- खाली चैट और स्टार्टर -->
-    <string name="empty_tagline">निजी AI: अपनी API कुंजियाँ इस्तेमाल करें या मॉडल अपने डिवाइस पर चलाएँ – MCP टूल और बैकग्राउंड कार्यों के साथ।</string>
+    <string name="empty_tagline">अपनी पसंद के AI मॉडल से चैट करें, क्लाउड में या सीधे अपने डिवाइस पर। वे टूल इस्तेमाल कर सकते हैं और तय समय पर काम कर सकते हैं।</string>
     <string name="empty_incognito_badge">इनकॉग्निटो · हिस्ट्री में सहेजा नहीं जाएगा</string>
-    <string name="starter_github_label">MCP से GitHub PRs जाँचें</string>
+    <string name="starter_github_label">मेरे GitHub पुल रिक्वेस्ट जाँचें</string>
     <string name="starter_github_prompt">मेरे खुले GitHub पुल रिक्वेस्ट जाँचें और विफल हुए चेक का सारांश दें।</string>
-    <string name="starter_briefing_label">दैनिक ब्रीफ़िंग शेड्यूल करें</string>
-    <string name="starter_briefing_prompt">मेरे कैलेंडर ईवेंट और मुख्य समाचारों को मिलाकर रोज़ाना सुबह की ब्रीफ़िंग सेट करें।</string>
-    <string name="starter_local_label">लोकल मॉडल ऑफ़लाइन टेस्ट करें</string>
-    <string name="starter_local_prompt">3 बिंदुओं में बताएँ कि LiteRT-LM Android पर क्वांटाइज़्ड मॉडल को ऑफ़लाइन कैसे चलाता है।</string>
+    <string name="starter_briefing_label">हर सुबह सारांश पाएँ</string>
+    <string name="starter_briefing_prompt">हर सुबह मुझे मेरे कैलेंडर ईवेंट और मुख्य समाचारों का सारांश भेजें।</string>
+    <string name="starter_local_label">जानें AI ऑफ़लाइन कैसे चलता है</string>
+    <string name="starter_local_prompt">3 आसान बिंदुओं में समझाएँ कि AI मॉडल मेरे Android फ़ोन पर बिना इंटरनेट के कैसे चल सकते हैं।</string>
 
     <!-- ऑफ़लाइन बैनर और कंपोज़र -->
-    <string name="offline_banner">ऑफ़लाइन · डिवाइस पर स्थानीय रूप से चल रहा है</string>
+    <string name="offline_banner">ऑफ़लाइन · AI आपके डिवाइस पर चल रहा है</string>
     <string name="composer_placeholder">Agent Mesh को संदेश लिखें…</string>
     <string name="composer_mcp_count">MCP · %1$d</string>
     <string name="composer_mcp_off">MCP · बंद</string>
     <string name="cd_attach">फ़ोटो या फ़ाइल संलग्न करें</string>
     <string name="cd_send">संदेश भेजें</string>
     <string name="cd_stop_generation">जनरेशन रोकें</string>
-    <string name="context_budget_warning">कॉन्टेक्स्ट %1$d%% भरा है (~%2$dk / %3$dk टोकन) · उत्तर अधूरे रहें तो नई चैट शुरू करें</string>
+    <string name="context_budget_warning">चैट की याददाश्त %1$d%% भरी है (~%2$dk / %3$dk टोकन) · AI बातें भूले या जवाब अधूरे रहें तो नई चैट शुरू करें</string>
 
     <!-- अटैचमेंट शीट -->
     <string name="attach_title">संदेश में जोड़ें</string>
@@ -79,45 +79,45 @@
     <string name="attach_doc_title">दस्तावेज़ या कोड फ़ाइल</string>
     <string name="attach_doc_subtitle">PDF, TXT, Markdown, CSV, JSON, Kotlin, Python…</string>
     <string name="attach_folder_title">फ़ोल्डर जोड़ें</string>
-    <string name="attach_folder_subtitle">इस चैट को डिवाइस फ़ोल्डर की पहुँच दें · AGENTS.md लोड होता है</string>
+    <string name="attach_folder_subtitle">इस चैट का AI आपके डिवाइस के किसी फ़ोल्डर की फ़ाइलों पर काम कर सकता है</string>
     <string name="attach_folder_replace_title">संलग्न फ़ोल्डर बदलें</string>
     <string name="attach_folder_replace_subtitle">वर्तमान में संलग्न: %1$s</string>
 
     <!-- संलग्न फ़ोल्डर -->
     <string name="folder_trust_title">क्या इस फ़ोल्डर पर भरोसा करें?</string>
-    <string name="folder_trust_body">\"%1$s\" पर भरोसा करने से इस चैट का मॉडल फ़ाइलें पढ़, खोज, बना, संपादित और हटा सकता है तथा इसके AGENTS.md निर्देश लोड कर सकता है। फ़ाइल लिखने, संपादित करने और हटाने के लिए फिर भी आपकी अनुमति माँगी जाएगी।</string>
-    <string name="folder_trust_readonly_note">केवल-पढ़ने के मोड में सभी फ़ाइल बदलाव बंद रहते हैं और AGENTS.md स्वतः लोड नहीं होता।</string>
+    <string name="folder_trust_body">अगर आप \"%1$s\" पर भरोसा करते हैं, तो इस चैट का AI इस फ़ोल्डर की फ़ाइलें पढ़, खोज, बना, बदल और हटा सकता है और AGENTS.md के निर्देशों का पालन करता है। फ़ाइल बनाने, बदलने या हटाने से पहले वह फिर भी आपसे पूछता है।</string>
+    <string name="folder_trust_readonly_note">केवल पढ़ने के लिए खोलने पर AI कोई फ़ाइल नहीं बदल सकता और AGENTS.md अपने-आप लोड नहीं होता।</string>
     <string name="folder_trust_agents_detected">AGENTS.md मिला</string>
     <string name="folder_trust_agents_preview_show">AGENTS.md प्रीव्यू देखें</string>
     <string name="folder_trust_agents_preview_hide">प्रीव्यू छिपाएँ</string>
     <string name="folder_trust_model_note">%1$s फ़ोल्डर की फ़ाइलों के साथ काम नहीं कर सकता। फ़ोल्डर जोड़ने के बाद आप ऐसा मॉडल चुन सकते हैं जो यह कर सके।</string>
     <string name="folder_trust_confirm">फ़ोल्डर पर भरोसा करें</string>
-    <string name="folder_trust_readonly">केवल-पढ़ने मोड में खोलें</string>
+    <string name="folder_trust_readonly">केवल पढ़ने के लिए खोलें</string>
     <string name="folder_badge_rw">बदलाव संभव</string>
     <string name="folder_badge_ro">केवल पढ़ें</string>
     <string name="folder_badge_reconnect">फिर जोड़ें</string>
     <string name="folder_badge_agents_md">AGENTS.md</string>
-    <string name="folder_cd_detach">फ़ोल्डर अलग करें</string>
+    <string name="folder_cd_detach">चैट से फ़ोल्डर अलग करें</string>
     <string name="folder_model_unsupported_banner">%1$s फ़ोल्डर की फ़ाइलें नहीं पढ़ या बदल सकता</string>
     <string name="folder_switch_model_action">मॉडल बदलें</string>
     <string name="folder_inspector_title">संलग्न फ़ोल्डर</string>
     <string name="folder_inspector_status_rw">विश्वसनीय · पढ़ें और लिखें</string>
-    <string name="folder_inspector_status_ro">सीमित · केवल पढ़ें</string>
+    <string name="folder_inspector_status_ro">केवल पढ़ें</string>
     <string name="folder_inspector_status_lost">पहुँच समाप्त</string>
     <string name="folder_inspector_lost_body">Android ने इस फ़ोल्डर की अनुमति हटा दी या यह स्थानांतरित हो गया। पहुँच वापस पाने के लिए इसे फिर जोड़ें।</string>
     <string name="folder_inspector_reconnect">फ़ोल्डर फिर जोड़ें</string>
     <string name="folder_inspector_access_section">पहुँच मोड</string>
     <string name="folder_inspector_mode_rw">पढ़ें और लिखें</string>
-    <string name="folder_inspector_mode_rw_sub">पढ़ना स्वतः · लिखने पर अनुमति</string>
+    <string name="folder_inspector_mode_rw_sub">AI खुद पढ़ता है और कुछ भी बदलने से पहले पूछता है</string>
     <string name="folder_inspector_mode_ro">केवल पढ़ें</string>
-    <string name="folder_inspector_mode_ro_sub">केवल देखें और खोजें · कोई बदलाव नहीं</string>
+    <string name="folder_inspector_mode_ro_sub">AI पढ़ और खोज सकता है, पर कुछ बदल नहीं सकता</string>
     <string name="folder_inspector_agents_title">AGENTS.md निर्देश उपयोग करें</string>
     <string name="folder_inspector_agents_found">फ़ोल्डर में मिला · AI इस चैट में इसका पालन करता है</string>
     <string name="folder_inspector_agents_missing">इस फ़ोल्डर में AGENTS.md नहीं है</string>
-    <string name="folder_inspector_agents_requires_trust">AGENTS.md लोड करने के लिए पढ़ें और लिखें चुनें</string>
-    <string name="folder_inspector_guardrail_note">पढ़ना और खोजना स्वतः चलता है। फ़ाइल लिखने, संपादित करने और हटाने से पहले हमेशा अनुमति माँगी जाएगी।</string>
+    <string name="folder_inspector_agents_requires_trust">AI AGENTS.md का पालन करे, इसके लिए \"पढ़ें और लिखें\" चुनें</string>
+    <string name="folder_inspector_guardrail_note">AI फ़ाइलें खुद पढ़ और खोज सकता है। कोई फ़ाइल बनाने, बदलने या हटाने से पहले वह हमेशा आपसे पूछता है।</string>
     <string name="folder_inspector_change">फ़ोल्डर बदलें</string>
-    <string name="folder_inspector_detach">फ़ोल्डर अलग करें</string>
+    <string name="folder_inspector_detach">चैट से फ़ोल्डर अलग करें</string>
     <plurals name="folder_top_level_items">
         <item quantity="one">%1$d आइटम</item>
         <item quantity="other">%1$d आइटम</item>
@@ -147,38 +147,38 @@
     <!-- मॉडल चयनकर्ता -->
     <string name="models_sheet_title">मॉडल चुनें</string>
     <string name="models_offline_mode">ऑफ़लाइन मोड</string>
-    <string name="models_cloud_count">%1$d क्लाउड</string>
-    <string name="models_extended_thinking">विस्तृत चिंतन</string>
+    <string name="models_cloud_count">क्लाउड मॉडल: %1$d</string>
+    <string name="models_extended_thinking">गहराई से सोचें</string>
     <string name="models_mcp_tools">MCP टूल्स</string>
     <string name="models_search_placeholder">मॉडल खोजें (जैसे claude, gemini, gpt, qwen)…</string>
-    <string name="models_section_local">ऑन-डिवाइस (लोकल)</string>
+    <string name="models_section_local">इस डिवाइस पर</string>
     <string name="runtime_byok">क्लाउड</string>
-    <string name="models_section_cloud">क्लाउड (आपकी API कुंजियाँ · %1$d)</string>
+    <string name="models_section_cloud">क्लाउड (%1$d)</string>
     <string name="models_no_results">कोई मेल खाता मॉडल नहीं मिला</string>
 
     <!-- नियोजित कार्य -->
-    <string name="tasks_single_thread_badge">एक ही चैट</string>
-    <string name="tasks_last_run">अंतिम रन: %1$s</string>
+    <string name="tasks_single_thread_badge">सभी परिणाम एक चैट में</string>
+    <string name="tasks_last_run">पिछली बार चला: %1$s</string>
     <string name="tasks_run_now">अभी चलाएँ</string>
     <string name="tasks_running">चल रहा है…</string>
     <string name="tasks_new_task">नया कार्य</string>
-    <string name="tasks_run_log_title">रन लॉग</string>
+    <string name="tasks_run_log_title">पिछली बार का नतीजा</string>
     <string name="tasks_tool_trace">उपयोग किए गए टूल</string>
     <string name="tasks_summary_output">परिणाम</string>
     <string name="tasks_open_full_thread">पूरी चैट खोलें</string>
     <string name="tasks_create_title">नियोजित कार्य बनाएँ</string>
     <string name="tasks_field_title">कार्य का नाम</string>
     <string name="tasks_field_prompt">निर्देश</string>
-    <string name="tasks_field_prompt_placeholder">हर बार एजेंट को क्या करना चाहिए? जो कुछ उसे जानना ज़रूरी है, सब लिखें।</string>
+    <string name="tasks_field_prompt_placeholder">हर बार AI को क्या करना चाहिए? जो कुछ उसे जानना ज़रूरी है, सब लिखें।</string>
     <string name="tasks_section_cadence">शेड्यूल</string>
     <string name="tasks_section_model">मॉडल</string>
     <string name="tasks_section_mcp">MCP टूल्स</string>
     <string name="tasks_section_delivery">परिणाम यहाँ सहेजें</string>
-    <string name="tasks_delivery_new_thread">हर रन पर नई चैट</string>
+    <string name="tasks_delivery_new_thread">हर बार नई चैट</string>
     <string name="tasks_delivery_single_thread">हमेशा एक ही चैट</string>
     <string name="tasks_delivery_single_hint">हर परिणाम उसी चैट में जुड़ता है, ताकि आपकी चैट सूची व्यवस्थित रहे।</string>
-    <string name="tasks_delivery_auto_create">पहले रन पर स्वतः बनाएँ</string>
-    <string name="tasks_require_charging">केवल चार्जिंग पर</string>
+    <string name="tasks_delivery_auto_create">पहली बार में अपने-आप बनाएँ</string>
+    <string name="tasks_require_charging">केवल चार्ज होते समय</string>
     <string name="tasks_require_wifi">केवल Wi-Fi पर</string>
     <string name="tasks_schedule_button">कार्य शेड्यूल करें</string>
 
@@ -191,8 +191,8 @@
     <string name="settings_mcp_subtitle">%1$d सक्रिय · AI के लिए अतिरिक्त टूल</string>
     <string name="settings_local_models_title">डिवाइस पर चलने वाले मॉडल</string>
     <string name="settings_local_models_subtitle">%1$s / %2$s GB RAM उपलब्ध · %3$d इंस्टॉल</string>
-    <string name="settings_system_prompt_title">डिफ़ॉल्ट सिस्टम प्रॉम्प्ट</string>
-    <string name="settings_system_prompt_subtitle">सहायक के मुख्य निर्देश अनुकूलित करें</string>
+    <string name="settings_system_prompt_title">AI के लिए निर्देश (सिस्टम प्रॉम्प्ट)</string>
+    <string name="settings_system_prompt_subtitle">AI को बताएँ कि सभी चैट में कैसे जवाब दे</string>
 
     <string name="settings_group_appearance">दिखावट और चैट</string>
     <string name="settings_theme_title">थीम</string>
@@ -202,15 +202,15 @@
     <string name="settings_dynamic_color_title">डायनामिक कलर (Material You)</string>
     <string name="settings_dynamic_color_subtitle">ऐप के रंगों की जगह आपके वॉलपेपर के रंग इस्तेमाल करता है</string>
     <string name="settings_prose_scale_title">चैट टेक्स्ट का आकार</string>
-    <string name="settings_context_cap_title">हर चैट की कॉन्टेक्स्ट सीमा</string>
-    <string name="settings_context_cap_subtitle">लंबी चैट में AI सबसे पुराने संदेश नहीं देखता। कुछ भी हटाया नहीं जाता।</string>
-    <string name="settings_simulate_offline_title">ऑफ़लाइन मोड सिम्युलेट करें</string>
+    <string name="settings_context_cap_title">चैट की याददाश्त</string>
+    <string name="settings_context_cap_subtitle">AI चैट का कितना हिस्सा याद रखता है। लंबी चैट में वह सबसे पुराने संदेश भूल जाता है, पर कुछ भी हटाया नहीं जाता।</string>
+    <string name="settings_simulate_offline_title">ऑफ़लाइन मोड</string>
     <string name="settings_offline_online_sub">आप ऑनलाइन हैं · केवल डिवाइस के मॉडल इस्तेमाल करने के लिए चालू करें</string>
     <string name="settings_offline_offline_sub">आपका डिवाइस अभी ऑफ़लाइन है</string>
 
     <string name="settings_group_privacy">गोपनीयता और डेटा</string>
     <string name="settings_export_title">चैट और कार्य निर्यात करें</string>
-    <string name="settings_export_subtitle">सभी लोकल बातचीत व कार्य JSON में निर्यात करें (API कुंजियों के बिना)</string>
+    <string name="settings_export_subtitle">सभी चैट और कार्य JSON फ़ाइल में सहेजें (API कुंजियों के बिना)</string>
     <string name="settings_autobackup_title">स्वचालित लोकल बैकअप (.zip)</string>
     <string name="settings_autobackup_empty_sub">हर दिन .zip बैकअप सहेजने के लिए फ़ोल्डर चुनें</string>
     <string name="settings_autobackup_folder_sub">फ़ोल्डर: %1$s</string>
@@ -224,14 +224,14 @@
     <string name="settings_clear_cache_title">कैश साफ़ करें</string>
     <string name="settings_clear_cache_subtitle">निर्यात और अटैचमेंट की अस्थायी फ़ाइलें हटाएँ</string>
     <string name="settings_wipe_title">सभी लोकल डेटा मिटाएँ</string>
-    <string name="settings_wipe_subtitle">सभी चैट, चित्र, कुंजियाँ, कार्य, प्राथमिकताएँ और डाउनलोड किए गए मॉडल स्थायी रूप से हटाएँ</string>
+    <string name="settings_wipe_subtitle">सभी चैट, चित्र, API कुंजियाँ, कार्य, सेटिंग्स और डाउनलोड किए गए मॉडल स्थायी रूप से हटाएँ</string>
     <string name="settings_wipe_dialog_title">सभी लोकल डेटा मिटाएँ?</string>
     <string name="settings_wipe_dialog_body">इससे इस डिवाइस से सभी बातचीत, फ़ोटो और जनरेट किए गए चित्र, एजेंट द्वारा सहेजी गई फ़ाइलें, डाउनलोड किए गए मॉडल, नियोजित कार्य, प्राथमिकताएँ और एन्क्रिप्टेड API कुंजियाँ स्थायी रूप से हट जाएँगी। मॉडल कई GB के होते हैं और उन्हें फिर से डाउनलोड करना होगा। ऐप के बाहर सहेजे गए बैकअप और चित्र नहीं हटाए जाएँगे।</string>
     <string name="settings_wipe_confirm">सब मिटाएँ</string>
-    <string name="settings_wipe_done">सभी स्थानीय डेटा हटा दिया गया</string>
+    <string name="settings_wipe_done">सभी लोकल डेटा हटा दिया गया</string>
     <string name="mcp_server_unreachable_cached">%1$s से संपर्क नहीं हो सका। इसके पिछले ज्ञात टूल इस्तेमाल किए जा रहे हैं।</string>
     <string name="mcp_server_unreachable_no_tools">%1$s से संपर्क नहीं हो सका। इसके टूल अभी उपलब्ध नहीं हैं।</string>
-    <string name="network_redirect_blocked">सर्वर ने %1$s पर रीडायरेक्ट करने की कोशिश की। आपके संदेशों और कुंजी की सुरक्षा के लिए वहाँ कुछ नहीं भेजा गया। अगर आप इस पते पर भरोसा करते हैं, तो इसे सर्वर URL के रूप में दर्ज करें।</string>
+    <string name="network_redirect_blocked">सर्वर ने %1$s पर रीडायरेक्ट करने की कोशिश की। आपके संदेशों और API कुंजी की सुरक्षा के लिए वहाँ कुछ नहीं भेजा गया। अगर आप इस पते पर भरोसा करते हैं, तो इसे सर्वर URL के रूप में दर्ज करें।</string>
     <string name="settings_footer">Android के लिए Agent Mesh\nआपकी API कुंजियाँ इस डिवाइस पर एन्क्रिप्ट करके रखी जाती हैं (Android Keystore)</string>
 
     <!-- MCP और लोकल ब्राउज़र -->
@@ -240,9 +240,9 @@
         <item quantity="one">%1$d टूल</item>
         <item quantity="other">%1$d टूल्स</item>
     </plurals>
-    <string name="mcp_tap_to_configure">पहले पूछता है: %1$s · बदलने के लिए टैप करें</string>
-    <string name="mcp_policy_title">टूल चलाने से पहले मुझसे पूछें</string>
-    <string name="mcp_policy_readonly">बदलाव पर</string>
+    <string name="mcp_tap_to_configure">आपसे पूछता है: %1$s · सेट करने के लिए टैप करें</string>
+    <string name="mcp_policy_title">AI आपसे पहले कब पूछे?</string>
+    <string name="mcp_policy_readonly">बदलाव से पहले</string>
     <string name="mcp_policy_always_ask">हमेशा</string>
     <string name="mcp_policy_full_auto">कभी नहीं</string>
     <string name="mcp_save_policy">सहेजें</string>
@@ -251,7 +251,7 @@
     <string name="mcp_browser_keep_cookies_title">वेबसाइटों पर साइन इन रहें</string>
     <string name="mcp_browser_keep_cookies_sub">बंद होने पर, ब्राउज़र बंद करते ही कुकीज़ और वेबसाइट डेटा हटा दिए जाते हैं</string>
     <string name="local_models_recommended_badge">इस डिवाइस के लिए अनुशंसित</string>
-    <string name="local_models_cpu_fallback_title">CPU पर चल रहा है (धीमा)</string>
+    <string name="local_models_cpu_fallback_title">मुख्य प्रोसेसर पर चलता है (धीमा)</string>
     <string name="local_models_verify_access">एक्सेस जांचें</string>
     <string name="local_models_verifying">जांच हो रही है…</string>
     <string name="local_models_open_license">लाइसेंस स्वीकार करें</string>
@@ -261,17 +261,17 @@
     <string name="about_tagline">आपकी चैट, MCP सर्वर और नियोजित कार्य आपके डिवाइस पर रहते हैं और आपकी API कुंजियाँ एन्क्रिप्टेड हैं। कोई डेवलपर सर्वर नहीं, कोई विज्ञापन नहीं, कोई खाता ज़रूरी नहीं।</string>
     <string name="about_badge_local">आपके डिवाइस पर</string>
     <string name="about_badge_zero_telemetry">कोई ट्रैकिंग नहीं</string>
-    <string name="about_badge_keystore">Android Keystore</string>
+    <string name="about_badge_keystore">API कुंजियाँ एन्क्रिप्टेड</string>
     <string name="about_section_tip">डेवलपर का समर्थन करें</string>
     <string name="about_tip_title">डेवलपर को टिप दें</string>
-    <string name="about_tip_subtitle" formatted="false">Google Play के ज़रिए 100% वैकल्पिक एक-बार की टिप। सभी सुविधाएँ पहले से अनलॉक हैं।</string>
+    <string name="about_tip_subtitle" formatted="false">Google Play के ज़रिए, एक बार और पूरी तरह आपकी इच्छा पर। सभी सुविधाएँ वैसे भी मुफ़्त हैं।</string>
     <string name="about_section_legal">कानूनी जानकारी और लाइसेंस</string>
     <string name="about_privacy_title">गोपनीयता नीति</string>
     <string name="about_contact_title">संपर्क और सहायता</string>
     <string name="about_licenses_title">ओपन सोर्स लाइसेंस</string>
     <string name="about_licenses_subtitle">%1$d लाइब्रेरी और शामिल फ़ॉन्ट (Apache 2.0, BSD-2, SIL OFL)</string>
     <string name="about_model_licenses_title">ऑन-डिवाइस मॉडल लाइसेंस</string>
-    <string name="about_model_licenses_body">वैकल्पिक .litertlm मॉडल अपने मूल लाइसेंस के अधीन हैं (Qwen 2.5: Apache-2.0; Gemma 3: Gemma शर्तें; Llama 3.2: Llama कम्युनिटी लाइसेंस)।</string>
+    <string name="about_model_licenses_body">डाउनलोड किए गए मॉडल के अपने लाइसेंस होते हैं (Qwen 2.5: Apache-2.0; Gemma 3: Gemma की उपयोग की शर्तें; Llama 3.2: Llama Community License)।</string>
 
     <!-- लोकल ब्राउज़र (mcp://device.browser) -->
     <string name="browser_pill_action_needed">कार्रवाई आवश्यक · %1$s</string>
@@ -279,12 +279,12 @@
     <string name="browser_pill_browsing">एजेंट ब्राउज़ कर रहा है · %1$s</string>
     <string name="browser_domain_approval_title">एजेंट को यह वेबसाइट खोलने दें?</string>
     <string name="browser_allow_once">एक बार</string>
-    <string name="browser_allow_session">इस सेशन में</string>
+    <string name="browser_allow_session">बंद होने तक</string>
     <string name="browser_take_over">नियंत्रण लें</string>
-    <string name="browser_resume_agent">एजेंट जारी रखें</string>
+    <string name="browser_resume_agent">AI को आगे बढ़ने दें</string>
     <string name="browser_stop_and_close">रोकें और बंद करें</string>
-    <string name="browser_banner_needs_action">लॉगिन या CAPTCHA मिला — मैन्युअल रूप से पूरा करने के लिए नियंत्रण लें पर टैप करें।</string>
-    <string name="browser_banner_takeover">अब टच नियंत्रण आपके पास है। तैयार होने पर एजेंट जारी रखें पर टैप करें।</string>
+    <string name="browser_banner_needs_action">यहाँ आपको लॉगिन करना या CAPTCHA हल करना है। खुद करने के लिए \"नियंत्रण लें\" पर टैप करें।</string>
+    <string name="browser_banner_takeover">ब्राउज़र अब आप चला रहे हैं। काम पूरा होने पर \"AI को आगे बढ़ने दें\" पर टैप करें।</string>
 
     <!-- इमेज जनरेशन -->
     <string name="image_badge_label">इमेज</string>
@@ -293,7 +293,7 @@
     <string name="image_options_pill_on">इमेज</string>
     <string name="image_options_pill_off">इमेज बंद</string>
     <string name="image_options_toggle_title">इमेज बनाएं</string>
-    <string name="image_options_toggle_sub">इस मॉडल को चैट उत्तरों में इमेज बनाने की अनुमति दें</string>
+    <string name="image_options_toggle_sub">AI इस चैट में इमेज के साथ जवाब दे सकता है</string>
     <string name="image_options_aspect_ratio">आस्पेक्ट रेशियो</string>
     <string name="image_aspect_auto">ऑटो</string>
     <string name="image_action_save">सहेजें</string>
@@ -321,41 +321,41 @@
     <!-- सापेक्ष समय, स्थानीय मॉडल, रैम सुरक्षा और रिकवरी -->
     <string name="time_just_now">अभी</string>
     <string name="time_minutes_ago">%1$d मि. पहले</string>
-    <string name="chat_interrupted_low_memory">जवाब बीच में रुक गया — इस मॉडल को चलाते समय कम मेमोरी या अधिक लोड के कारण Android ने ऐप बंद कर दिया। दोबारा कोशिश करने से पहले छोटे मॉडल या क्लाउड प्रदाता पर स्विच करें।</string>
+    <string name="chat_interrupted_low_memory">जवाब बीच में रुक गया। इस मॉडल को बहुत ज़्यादा मेमोरी चाहिए थी, इसलिए Android ने ऐप बंद कर दिया। छोटे मॉडल या क्लाउड मॉडल पर स्विच करके फिर कोशिश करें।</string>
     <string name="chat_interrupted_generic">ऐप बंद होने के कारण जवाब पूरा होने से पहले रुक गया।</string>
-    <string name="local_model_error_insufficient_ram">इस स्थानीय मॉडल को सुरक्षित रूप से चलाने के लिए पर्याप्त मेमोरी नहीं है (%1$s GB RAM आवश्यक; %2$s / %3$s GB उपलब्ध)। छोटे मॉडल या क्लाउड प्रदाता पर स्विच करें।</string>
-    <string name="local_model_error_oom">यह स्थानीय मॉडल चलाते समय डिवाइस की मेमोरी खत्म हो गई। अन्य ऐप बंद करें या छोटे मॉडल/क्लाउड प्रदाता पर स्विच करें।</string>
-    <string name="local_model_error_empty_response">स्थानीय मॉडल बिना जवाब दिए रुक गया। फिर से प्रयास करें या दूसरा मॉडल चुनें।</string>
+    <string name="local_model_error_insufficient_ram">इस लोकल मॉडल को सुरक्षित रूप से चलाने के लिए पर्याप्त मेमोरी नहीं है (%1$s GB RAM आवश्यक; %2$s / %3$s GB उपलब्ध)। छोटे मॉडल या क्लाउड प्रदाता पर स्विच करें।</string>
+    <string name="local_model_error_oom">यह लोकल मॉडल चलाते समय डिवाइस की मेमोरी खत्म हो गई। अन्य ऐप बंद करें या छोटे मॉडल/क्लाउड प्रदाता पर स्विच करें।</string>
+    <string name="local_model_error_empty_response">लोकल मॉडल बिना जवाब दिए रुक गया। फिर से प्रयास करें या दूसरा मॉडल चुनें।</string>
     <string name="local_models_device_memory">मेमोरी (RAM)</string>
     <string name="local_models_ram_available">%1$s / %2$s GB RAM उपलब्ध</string>
     <string name="local_models_cpu_fallback_default">इस डिवाइस पर ग्राफ़िक्स चिप (GPU/NPU) से तेज़ प्रोसेसिंग उपलब्ध नहीं है।</string>
-    <string name="local_models_gpu_active">हार्डवेयर त्वरण: GPU सक्रिय</string>
-    <string name="local_models_section_installed">इंस्टॉल किए गए (LITERT-LM)</string>
+    <string name="local_models_gpu_active">ग्राफ़िक्स चिप (GPU) से तेज़ चलता है</string>
+    <string name="local_models_section_installed">इंस्टॉल किए गए</string>
     <string name="local_models_section_available">डाउनलोड के लिए उपलब्ध</string>
-    <string name="local_models_loaded">लोड किया गया</string>
-    <string name="local_models_load">लोड करें</string>
+    <string name="local_models_loaded">सक्रिय</string>
+    <string name="local_models_load">शुरू करें</string>
     <string name="local_models_cd_delete">%1$s हटाएं</string>
     <string name="local_models_download">डाउनलोड करें</string>
     <string name="local_models_cancel_progress">रद्द करें %1$d%%</string>
     <string name="local_models_provider_fallback">प्रदाता</string>
-    <string name="local_models_auth_required">%1$s प्रमाणीकरण आवश्यक</string>
+    <string name="local_models_auth_required">%1$s एक्सेस टोकन चाहिए</string>
     <string name="local_models_access_token_label">%1$s एक्सेस टोकन</string>
-    <string name="local_models_import_file">स्थानीय .litertlm मॉडल फ़ाइल आयात करें</string>
+    <string name="local_models_import_file">मॉडल फ़ाइल इंपोर्ट करें (.litertlm)</string>
     <string name="local_models_tight_ram_badge">कम RAM</string>
     <string name="local_models_insufficient_ram_badge">अपर्याप्त RAM</string>
     <string name="local_models_insufficient_ram_hint">इस डिवाइस पर पर्याप्त RAM नहीं है — हैंग या क्रैश रोकने के लिए अवरुद्ध।</string>
-    <string name="local_models_insufficient_ram_blocked">इस स्थानीय मॉडल के लिए इस डिवाइस पर पर्याप्त RAM नहीं है।</string>
+    <string name="local_models_insufficient_ram_blocked">इस लोकल मॉडल के लिए इस डिवाइस पर पर्याप्त RAM नहीं है।</string>
     <string name="local_models_tight_ram_download_title">कम मेमोरी होने पर भी डाउनलोड करें?</string>
-    <string name="local_models_tight_ram_load_title">कम मेमोरी होने पर भी लोड करें?</string>
-    <string name="local_models_tight_ram_warning_body">%1$s को लगभग %2$s चाहिए और इस डिवाइस पर अभी %3$s / %4$s GB RAM खाली है। जवाब धीमे हो सकते हैं, संदर्भ सीमित होगा, और भारी लोड पर Android ऐप बंद कर सकता है।</string>
+    <string name="local_models_tight_ram_load_title">कम मेमोरी होने पर भी शुरू करें?</string>
+    <string name="local_models_tight_ram_warning_body">%1$s को लगभग %2$s चाहिए और इस डिवाइस पर अभी %3$s / %4$s GB RAM खाली है। जवाब धीमे हो सकते हैं, AI चैट का कम हिस्सा याद रखेगा और Android ऐप बंद कर सकता है।</string>
     <string name="local_models_tight_ram_warning_body_short">%1$s को लगभग %2$s चाहिए, जिससे बहुत कम मेमोरी बचती है। जवाब धीमे हो सकते हैं और भारी लोड पर Android ऐप बंद कर सकता है।</string>
     <string name="local_models_tight_ram_continue">फिर भी जारी रखें</string>
-    <string name="local_models_delete_dialog_title">स्थानीय मॉडल हटाएं?</string>
+    <string name="local_models_delete_dialog_title">लोकल मॉडल हटाएं?</string>
     <string name="local_models_delete_dialog_body">इस डिवाइस से %1$s हटाएं? आप इसे बाद में फिर डाउनलोड कर सकते हैं।</string>
-    <string name="local_models_deleted_snackbar">डिवाइस से स्थानीय मॉडल फ़ाइलें हटाई गईं</string>
+    <string name="local_models_deleted_snackbar">मॉडल डिवाइस से हटाया गया</string>
     <string name="models_filter_all">सभी</string>
     <string name="models_no_match_query">\"%1$s\" से कोई मॉडल मेल नहीं खाता</string>
-    <string name="models_meta_offline_ready">ऑफ़लाइन तैयार · %1$s · %2$s</string>
+    <string name="models_meta_offline_ready">ऑफ़लाइन चलता है · %1$s · %2$s</string>
     <string name="models_unavailable_offline">ऑफ़लाइन अनुपलब्ध</string>
     <string name="models_cd_selected">चयनित</string>
 
@@ -365,14 +365,14 @@
     <string name="action_edit_named">%1$s संपादित करें</string>
     <string name="action_add_named">%1$s जोड़ें</string>
     <string name="cd_remove_named">%1$s हटाएँ</string>
-    <string name="cd_expand">विस्तार करें</string>
-    <string name="cd_collapse">संक्षिप्त करें</string>
+    <string name="cd_expand">और दिखाएँ</string>
+    <string name="cd_collapse">कम दिखाएँ</string>
     <string name="field_display_name">दिखने वाला नाम</string>
     <string name="field_optional">वैकल्पिक</string>
     <string name="label_models">मॉडल: %1$d</string>
     <string name="label_tokens">टोकन: %1$d</string>
     <string name="label_images">इमेज: %1$d</string>
-    <string name="label_mcp_calls">MCP कॉल: %1$d</string>
+    <string name="label_mcp_calls">टूल इस्तेमाल: %1$d</string>
     <string name="status_success">सफल</string>
     <string name="status_error">त्रुटि</string>
     <string name="status_failed">विफल</string>
@@ -406,15 +406,15 @@
     <string name="snack_folder_restored">फ़ोल्डर का एक्सेस वापस मिल गया</string>
     <string name="snack_folder_attached">फ़ोल्डर अटैच किया गया: %1$s (%2$s)</string>
     <string name="snack_folder_needs_tool_model">फ़ोल्डर अटैच किया गया: %1$s (%2$s)। इसकी फ़ाइलों पर काम करने के लिए टूल वाले मॉडल पर स्विच करें।</string>
-    <string name="snack_folder_detached">चैट से फ़ोल्डर हटाया गया</string>
+    <string name="snack_folder_detached">चैट से फ़ोल्डर अलग किया गया</string>
     <string name="snack_cloud_offline">क्लाउड मॉडल ऑफ़लाइन उपलब्ध नहीं हैं</string>
     <string name="snack_active_model">सक्रिय मॉडल: %1$s (%2$s)</string>
     <string name="snack_incognito_on">इनकॉग्निटो चैट चालू है। कुछ भी सेव नहीं होता।</string>
     <string name="snack_incognito_off">इनकॉग्निटो चैट बंद है</string>
-    <string name="snack_offline_sim_on">ऑफ़लाइन सिमुलेशन चालू है</string>
-    <string name="snack_offline_sim_off">ऑफ़लाइन सिमुलेशन बंद है</string>
-    <string name="snack_prompt_saved">सिस्टम प्रॉम्प्ट सेव किया गया</string>
-    <string name="snack_context_cap">हर चैट की कॉन्टेक्स्ट सीमा: %1$s</string>
+    <string name="snack_offline_sim_on">ऑफ़लाइन मोड चालू है</string>
+    <string name="snack_offline_sim_off">ऑफ़लाइन मोड बंद है</string>
+    <string name="snack_prompt_saved">निर्देश सहेजे गए</string>
+    <string name="snack_context_cap">चैट की याददाश्त: %1$s</string>
     <string name="snack_generation_stopped">जनरेशन रोका गया</string>
     <string name="snack_mcp_connected">%1$s कनेक्ट हो गया (%2$s)</string>
     <string name="snack_mcp_removed">MCP सर्वर हटाया गया</string>
@@ -435,7 +435,7 @@
     <string name="export_assistant">असिस्टेंट</string>
     <string name="export_model">मॉडल</string>
     <string name="export_date">एक्सपोर्ट किया गया</string>
-    <string name="export_reasoning">तर्क</string>
+    <string name="export_reasoning">विचार प्रक्रिया</string>
     <string name="export_image">जनरेट की गई इमेज</string>
     <string name="snack_backup_choose_folder">पहले बैकअप फ़ोल्डर चुनें</string>
     <string name="snack_autobackup_on">रोज़ाना ऑटोमैटिक बैकअप चालू हैं</string>
@@ -445,7 +445,7 @@
     <string name="snack_backup_saved">%1$s सेव किया गया</string>
     <string name="snack_backup_pruned">पुराने बैकअप हटाए गए: %1$d</string>
     <string name="backup_failed">बैकअप नहीं हो सका। बैकअप फ़ोल्डर फिर से चुनकर दोबारा कोशिश करें।</string>
-    <string name="snack_quarantine_cleared">खराब रिकॉर्ड का लॉग साफ़ किया गया</string>
+    <string name="snack_quarantine_cleared">न पढ़ी जा सकने वाली प्रविष्टियाँ हटाई गईं</string>
     <string name="snack_browser_closed">लोकल ब्राउज़र बंद किया गया और सेशन साफ़ किया गया</string>
     <string name="snack_browser_step_cap">हर जवाब में लोकल ब्राउज़र के चरण: अधिकतम %1$d</string>
     <string name="snack_cookies_kept">ब्राउज़र बंद होने पर कुकी रखी जाएँगी</string>
@@ -460,7 +460,7 @@
 
     <!-- Error buttons and missing provider -->
     <string name="error_action_connect_provider">प्रदाता कनेक्ट करें</string>
-    <string name="error_action_manage_local">लोकल मॉडल मैनेज करें</string>
+    <string name="error_action_manage_local">डिवाइस पर चलने वाले मॉडल</string>
     <string name="error_action_configure_mcp">MCP सेट अप करें</string>
     <string name="no_provider_title">कोई प्रदाता कनेक्ट नहीं है</string>
     <string name="no_provider_short">AI कनेक्ट करें</string>
@@ -469,38 +469,38 @@
     <string name="chat_error_no_provider">चैट शुरू करने के लिए AI प्रदाता कनेक्ट करें। एक टैप में OpenRouter से साइन इन करें (Claude, Gemini और GPT) या API कुंजी जोड़ें।</string>
     <string name="chat_error_provider_not_connected">%1$s अभी कनेक्ट नहीं है। इसे अभी कनेक्ट करें या दूसरे मॉडल पर स्विच करें।</string>
     <string name="chat_error_offline">आप ऑफ़लाइन हैं। डिवाइस वाले मॉडल पर स्विच करें या क्लाउड प्रदाता इस्तेमाल करने के लिए फिर से कनेक्ट करें।</string>
-    <string name="chat_error_local_not_installed">यह मॉडल अभी डाउनलोड नहीं हुआ है। लोकल मॉडल में इसे डाउनलोड करें या .litertlm फ़ाइल इंपोर्ट करें।</string>
+    <string name="chat_error_local_not_installed">यह मॉडल अभी आपके डिवाइस पर नहीं है। \"डिवाइस पर चलने वाले मॉडल\" में इसे डाउनलोड करें या .litertlm फ़ाइल इंपोर्ट करें।</string>
 
     <!-- Provider setup -->
     <string name="byok_empty_title">अभी कोई प्रदाता सेट नहीं है</string>
-    <string name="byok_empty_body">OpenRouter (एक टैप में लॉगिन), Anthropic, Google Gemini, OpenAI या अपना LiteLLM या Ollama एंडपॉइंट जोड़ें।</string>
+    <string name="byok_empty_body">OpenRouter (एक टैप में लॉगिन), Anthropic, Google Gemini, OpenAI या अपना LiteLLM या Ollama सर्वर जोड़ें।</string>
     <string name="byok_add_provider">प्रदाता जोड़ें</string>
-    <string name="byok_preset_intro">प्रदाता चुनें या अपना एंडपॉइंट कनेक्ट करें। LiteLLM, Ollama, vLLM, OpenAI और Anthropic अपने-आप पहचान लिए जाते हैं।</string>
+    <string name="byok_preset_intro">प्रदाता चुनें या अपना सर्वर कनेक्ट करें। LiteLLM, Ollama, vLLM, OpenAI और Anthropic अपने-आप पहचान लिए जाते हैं।</string>
     <string name="byok_configured">सेट है</string>
     <string name="byok_connected">कनेक्ट है</string>
-    <string name="byok_key_saved">कुंजी सेव है</string>
+    <string name="byok_key_saved">API कुंजी सहेजी गई</string>
     <string name="byok_detecting">पहचान हो रही है…</string>
     <string name="preset_openrouter_sub">एक टैप में साइन इन · Claude, Gemini, GPT और DeepSeek</string>
-    <string name="preset_custom_title">कस्टम एंडपॉइंट</string>
+    <string name="preset_custom_title">अपना सर्वर</string>
     <string name="preset_custom_sub">LiteLLM, Ollama, vLLM और Anthropic प्रॉक्सी, अपने-आप पहचान</string>
     <string name="preset_anthropic_sub">सीधे Anthropic से Claude</string>
     <string name="preset_gemini_sub">Gemini API · Google AI Pro क्रेडिट के साथ काम करता है</string>
     <string name="preset_openai_sub">सीधे OpenAI से GPT</string>
-    <string name="byok_get_key">कुंजी पाएँ</string>
+    <string name="byok_get_key">API कुंजी पाएँ</string>
     <string name="byok_signin_openrouter">OpenRouter से साइन इन करें</string>
     <string name="byok_reconnect_openrouter">OpenRouter से फिर कनेक्ट करें</string>
     <string name="byok_paste_manually">या OpenRouter API कुंजी पेस्ट करें</string>
-    <string name="byok_endpoint_url">एंडपॉइंट URL</string>
+    <string name="byok_endpoint_url">सर्वर URL</string>
     <string name="byok_endpoint_hint">LiteLLM, Ollama, vLLM या आपके नेटवर्क का सर्वर (जैसे http://192.168.1.10:4000)</string>
     <string name="byok_base_url">API बेस URL</string>
     <string name="byok_base_url_hint">प्रदाता के डिफ़ॉल्ट पते की जगह इस्तेमाल होता है</string>
     <string name="byok_reset_url">डिफ़ॉल्ट URL पर रीसेट करें</string>
     <string name="byok_api_key">API कुंजी</string>
     <string name="byok_paste_key">API कुंजी पेस्ट करें</string>
-    <string name="byok_keep_key">सेव की गई कुंजी रखने के लिए खाली छोड़ें</string>
+    <string name="byok_keep_key">सहेजी गई API कुंजी रखने के लिए खाली छोड़ें</string>
     <string name="byok_key_optional">लोकल सर्वर के लिए वैकल्पिक</string>
     <string name="byok_name_example">जैसे घर का Ollama</string>
-    <string name="byok_name_hint">वैकल्पिक। खाली छोड़ने पर एंडपॉइंट का नाम इस्तेमाल होगा।</string>
+    <string name="byok_name_hint">वैकल्पिक। खाली छोड़ने पर सर्वर का नाम इस्तेमाल होगा।</string>
     <string name="byok_use_custom_url">कस्टम URL या प्रॉक्सी इस्तेमाल करें</string>
     <string name="byok_advanced_section">API फ़ॉर्मैट और मॉडल (वैकल्पिक)</string>
     <string name="byok_custom_model">कस्टम मॉडल ID</string>
@@ -515,13 +515,13 @@
     <string name="byok_save_refresh">सेव करें और मॉडल रीफ़्रेश करें</string>
     <string name="byok_connect">कनेक्ट करें और मॉडल लोड करें</string>
     <string name="byok_remove">प्रदाता हटाएँ</string>
-    <string name="settings_system_prompt_save">सिस्टम प्रॉम्प्ट सेव करें</string>
+    <string name="settings_system_prompt_save">निर्देश सहेजें</string>
 
     <!-- MCP server setup -->
     <string name="mcp_add_server">MCP सर्वर जोड़ें</string>
     <string name="mcp_server_url">सर्वर URL</string>
     <string name="mcp_server_url_hint">Streamable HTTP (/mcp) या SSE (/sse), आपके लोकल नेटवर्क में भी</string>
-    <string name="mcp_token">Bearer टोकन</string>
+    <string name="mcp_token">एक्सेस टोकन (Bearer)</string>
     <string name="mcp_paste_token">टोकन पेस्ट करें</string>
     <string name="mcp_keep_token">सेव किया गया टोकन रखने के लिए खाली छोड़ें</string>
     <string name="mcp_token_hint">वैकल्पिक। सिर्फ़ तब ज़रूरी जब सर्वर साइन इन माँगे।</string>
@@ -555,7 +555,7 @@
 
     <!-- Schedule picker and summaries -->
     <string name="schedule_once">एक बार</string>
-    <string name="schedule_hourly">प्रति घंटा</string>
+    <string name="schedule_hourly">हर घंटे</string>
     <string name="schedule_daily">रोज़ाना</string>
     <string name="schedule_weekly">साप्ताहिक</string>
     <string name="schedule_monthly">मासिक</string>
@@ -575,7 +575,7 @@
     <string name="schedule_today">आज</string>
     <string name="schedule_tomorrow">कल</string>
     <string name="schedule_time">समय</string>
-    <string name="schedule_first_time">पहला समय</string>
+    <string name="schedule_first_time">शुरू होने का समय</string>
     <string name="schedule_run_date">तारीख</string>
     <string name="schedule_start_date">शुरू होने की तारीख</string>
     <string name="schedule_end_date">समाप्ति तारीख</string>
@@ -654,7 +654,7 @@
     <string name="error_insecure">सुरक्षित कनेक्शन नहीं बन सका। सर्वर का सर्टिफ़िकेट भरोसेमंद नहीं है।</string>
     <string name="error_https_required">%1$s के लिए बिना एन्क्रिप्शन वाला HTTP ब्लॉक है। HTTPS या अपने लोकल नेटवर्क का सर्वर इस्तेमाल करें।</string>
     <string name="error_http_401">साइन इन नहीं हो सका (HTTP 401)। फिर से साइन इन करें या API कुंजी अपडेट करें।</string>
-    <string name="error_http_403">एक्सेस नहीं मिला (HTTP 403)। कुंजी की अनुमतियाँ जाँचें या मॉडल बदलें।</string>
+    <string name="error_http_403">एक्सेस नहीं मिला (HTTP 403)। API कुंजी की अनुमतियाँ जाँचें या मॉडल बदलें।</string>
     <string name="error_http_404">मॉडल या पता नहीं मिला (HTTP 404)। दूसरा मॉडल चुनें या URL जाँचें।</string>
     <string name="error_http_429">अनुरोध सीमा या कोटा पूरा हो गया (HTTP 429)। थोड़ी देर बाद फिर कोशिश करें।</string>
     <string name="error_http_server">प्रदाता के सर्वर में समस्या है (HTTP %1$d)। थोड़ी देर में फिर कोशिश करें।</string>
@@ -665,7 +665,7 @@
     <string name="error_anthropic_key">Anthropic के लिए API कुंजी चाहिए। आप OpenRouter से साइन इन करके भी Claude इस्तेमाल कर सकते हैं।</string>
     <string name="error_signin_expired">साइन इन का समय खत्म हो गया। कृपया फिर कोशिश करें।</string>
     <string name="error_signin_failed">OpenRouter में साइन इन नहीं हो सका। कृपया फिर कोशिश करें।</string>
-    <string name="error_mcp_auth">MCP सर्वर ने एक्सेस नहीं दिया (HTTP %1$d)। Bearer टोकन जाँचें।</string>
+    <string name="error_mcp_auth">MCP सर्वर ने एक्सेस नहीं दिया (HTTP %1$d)। एक्सेस टोकन जाँचें।</string>
     <string name="error_mcp_server">MCP सर्वर ने त्रुटि बताई: %1$s</string>
     <string name="error_mcp_connect">MCP सर्वर से कनेक्ट नहीं हो सका। पता जाँचें।</string>
     <string name="error_mcp_call_timeout">सर्वर ने समय पर जवाब नहीं दिया। हो सकता है कार्रवाई हो चुकी हो, इसलिए दोबारा कोशिश करने से पहले जाँच लें।</string>
@@ -678,16 +678,16 @@
     <string name="error_attach_image">यह इमेज अटैच नहीं हो सकी</string>
     <string name="error_attach_file">यह फ़ाइल पढ़ी नहीं जा सकी</string>
     <string name="error_folder_access">चुने गए फ़ोल्डर तक पहुँच नहीं मिली</string>
-    <string name="local_model_error_load">लोकल मॉडल लोड नहीं हो सका: %1$s</string>
+    <string name="local_model_error_load">लोकल मॉडल शुरू नहीं हो सका: %1$s</string>
     <string name="local_model_error_run">लोकल मॉडल त्रुटि के कारण रुक गया: %1$s</string>
 
     <!-- About: tips and licenses -->
-    <string name="tip_coffee_title">कॉफ़ी टिप</string>
+    <string name="tip_coffee_title">एक कॉफ़ी</string>
     <string name="tip_coffee_sub">डेवलपर को एक कॉफ़ी पिलाएँ</string>
-    <string name="tip_lunch_title">लंच टिप</string>
-    <string name="tip_lunch_sub">एक शाम के सुधारों को ऊर्जा दें</string>
-    <string name="tip_supporter_title">सुपर सपोर्टर</string>
-    <string name="tip_supporter_sub">Agent Mesh को प्राइवेट और विज्ञापन-मुक्त बनाए रखें</string>
+    <string name="tip_lunch_title">एक लंच</string>
+    <string name="tip_lunch_sub">अगली कोडिंग वाली शाम के लिए ऊर्जा</string>
+    <string name="tip_supporter_title">अतिरिक्त सहयोग</string>
+    <string name="tip_supporter_sub">Agent Mesh को निजी और विज्ञापन-मुक्त रखने में मदद करें</string>
     <string name="tip_badge_popular">लोकप्रिय</string>
     <string name="tip_store_unavailable">Google Play उपलब्ध नहीं है। टिप देने के लिए Google Play में साइन इन करें।</string>
     <string name="tip_not_available_yet">टिप अभी उपलब्ध नहीं है। बाद में फिर कोशिश करें।</string>

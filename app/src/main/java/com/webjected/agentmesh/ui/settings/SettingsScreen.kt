@@ -10,6 +10,8 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -1805,7 +1807,7 @@ private fun ColumnScope.McpServerFormView(
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+        SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Max)) {
             val options = listOf(
                 McpPermissionMode.AUTO_READ_ONLY to stringResource(R.string.mcp_policy_readonly),
                 McpPermissionMode.ALWAYS_ASK to stringResource(R.string.mcp_policy_always_ask),
@@ -1816,7 +1818,9 @@ private fun ColumnScope.McpServerFormView(
                     selected = permissionMode == mode,
                     onClick = { permissionMode = mode },
                     shape = SegmentedButtonDefaults.itemShape(idx, options.size),
-                    label = { Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                    modifier = Modifier.fillMaxHeight(),
+                    icon = {}, // the check mark leaves too little room for longer translations
+                    label = { Text(label, textAlign = TextAlign.Center, style = MaterialTheme.typography.labelMedium) },
                 )
             }
         }

@@ -28,7 +28,7 @@
     <string name="cd_new_chat">Obrolan baru</string>
 
     <!-- Panel Riwayat -->
-    <string name="drawer_tagline">Kunci Anda · Lokal · MCP</string>
+    <string name="drawer_tagline">AI di cloud dan di perangkat Anda</string>
     <string name="drawer_active_tasks">%1$d aktif</string>
     <string name="drawer_search_placeholder">Cari obrolan &amp; pesan…</string>
     <string name="drawer_pinned">DISEMATKAN</string>
@@ -36,37 +36,37 @@
     <string name="drawer_yesterday">KEMARIN</string>
     <string name="drawer_previous_7_days">7 HARI TERAKHIR</string>
     <string name="drawer_no_chats">Belum ada obrolan tersimpan</string>
-    <string name="drawer_no_matching_threads">Tidak ada percakapan cocok</string>
+    <string name="drawer_no_matching_threads">Tidak ada obrolan yang cocok</string>
     <string name="drawer_scheduled_badge">Terjadwal</string>
-    <string name="drawer_rename_thread">Ubah Nama Percakapan</string>
+    <string name="drawer_rename_thread">Ubah Nama Obrolan</string>
     <string name="drawer_pin">Sematkan</string>
     <string name="drawer_unpin">Lepas sematan</string>
     <string name="drawer_rename">Ubah nama</string>
-    <string name="cd_thread_actions">Aksi percakapan</string>
+    <string name="cd_thread_actions">Opsi obrolan</string>
     <string name="cd_clear_search">Hapus pencarian</string>
     <plurals name="drawer_mcp_servers_ready">
         <item quantity="other">%1$d server MCP siap</item>
     </plurals>
 
     <!-- Obrolan Kosong & Prompt Awal -->
-    <string name="empty_tagline">AI privat: gunakan kunci API Anda sendiri atau jalankan model di perangkat, dengan alat MCP dan tugas latar belakang.</string>
+    <string name="empty_tagline">Mengobrol dengan model AI pilihan Anda, di cloud atau langsung di perangkat. Model dapat memakai alat dan mengerjakan tugas terjadwal.</string>
     <string name="empty_incognito_badge">Samaran · Tidak disimpan di Riwayat</string>
-    <string name="starter_github_label">Cek PR GitHub via MCP</string>
+    <string name="starter_github_label">Periksa pull request GitHub saya</string>
     <string name="starter_github_prompt">Periksa pull request GitHub saya yang terbuka dan ringkas pemeriksaan yang gagal.</string>
-    <string name="starter_briefing_label">Jadwalkan ringkasan harian</string>
-    <string name="starter_briefing_prompt">Buat ringkasan pagi harian yang menggabungkan jadwal kalender saya dan berita utama.</string>
-    <string name="starter_local_label">Uji model lokal secara offline</string>
-    <string name="starter_local_prompt">Jelaskan dalam 3 poin bagaimana LiteRT-LM menjalankan model terkuantisasi secara offline di Android.</string>
+    <string name="starter_briefing_label">Dapatkan ringkasan setiap pagi</string>
+    <string name="starter_briefing_prompt">Kirimi saya ringkasan jadwal kalender dan berita utama setiap pagi.</string>
+    <string name="starter_local_label">Pelajari cara AI berjalan offline</string>
+    <string name="starter_local_prompt">Jelaskan dalam 3 poin sederhana bagaimana model AI bisa berjalan di ponsel Android saya tanpa internet.</string>
 
     <!-- Banner Offline & Komposer -->
-    <string name="offline_banner">Offline · Berjalan lokal di perangkat</string>
+    <string name="offline_banner">Offline · AI berjalan di perangkat Anda</string>
     <string name="composer_placeholder">Kirim pesan ke Agent Mesh…</string>
     <string name="composer_mcp_count">MCP · %1$d</string>
     <string name="composer_mcp_off">MCP · Nonaktif</string>
     <string name="cd_attach">Lampirkan foto atau file</string>
     <string name="cd_send">Kirim pesan</string>
     <string name="cd_stop_generation">Hentikan pembuatan</string>
-    <string name="context_budget_warning">Konteks %1$d%% penuh (~%2$dk / %3$dk token) · Mulai obrolan baru jika respons terpotong</string>
+    <string name="context_budget_warning">Ingatan obrolan %1$d%% penuh (~%2$dk / %3$dk token) · Mulai obrolan baru jika AI lupa atau jawaban terpotong</string>
 
     <!-- Lampiran -->
     <string name="attach_title">Lampirkan ke Pesan</string>
@@ -78,45 +78,45 @@
     <string name="attach_doc_title">Dokumen atau File Kode</string>
     <string name="attach_doc_subtitle">PDF, TXT, Markdown, CSV, JSON, Kotlin, Python…</string>
     <string name="attach_folder_title">Tambah Folder</string>
-    <string name="attach_folder_subtitle">Beri chat ini akses ke folder perangkat · memuat AGENTS.md</string>
+    <string name="attach_folder_subtitle">AI di obrolan ini dapat mengolah file dari folder di perangkat Anda</string>
     <string name="attach_folder_replace_title">Ganti Folder Terlampir</string>
     <string name="attach_folder_replace_subtitle">Saat ini terlampir: %1$s</string>
 
     <!-- Folder Terlampir -->
     <string name="folder_trust_title">Percayai folder ini?</string>
-    <string name="folder_trust_body">Mempercayai \"%1$s\" memungkinkan model di chat ini membaca, mencari, membuat, mengedit, dan menghapus file di folder ini serta memuat instruksi AGENTS.md. Penulisan, pengeditan, dan penghapusan tetap meminta persetujuan Anda di chat.</string>
-    <string name="folder_trust_readonly_note">Membuka dalam mode Baca-Saja memblokir semua perubahan file dan melewati pemuatan otomatis AGENTS.md.</string>
+    <string name="folder_trust_body">Jika Anda memercayai \"%1$s\", AI di obrolan ini dapat membaca, mencari, membuat, mengubah, dan menghapus file di folder ini serta mengikuti instruksi AGENTS.md. AI tetap bertanya sebelum membuat, mengubah, atau menghapus file.</string>
+    <string name="folder_trust_readonly_note">Jika dibuka hanya-baca, AI tidak dapat mengubah file dan AGENTS.md tidak dimuat otomatis.</string>
     <string name="folder_trust_agents_detected">AGENTS.md terdeteksi</string>
     <string name="folder_trust_agents_preview_show">Pratinjau AGENTS.md</string>
     <string name="folder_trust_agents_preview_hide">Sembunyikan pratinjau</string>
     <string name="folder_trust_model_note">%1$s tidak dapat bekerja dengan file di folder. Setelah melampirkan, Anda dapat beralih ke model yang bisa.</string>
     <string name="folder_trust_confirm">Percayai Folder</string>
-    <string name="folder_trust_readonly">Buka Baca-Saja</string>
+    <string name="folder_trust_readonly">Buka Hanya-Baca</string>
     <string name="folder_badge_rw">Bisa diedit</string>
-    <string name="folder_badge_ro">Baca-Saja</string>
+    <string name="folder_badge_ro">Hanya-baca</string>
     <string name="folder_badge_reconnect">Hubungkan Ulang</string>
     <string name="folder_badge_agents_md">AGENTS.md</string>
-    <string name="folder_cd_detach">Lepas folder</string>
-    <string name="folder_model_unsupported_banner">%1$s tidak dapat membaca atau mengedit file folder</string>
+    <string name="folder_cd_detach">Lepas folder dari obrolan</string>
+    <string name="folder_model_unsupported_banner">%1$s tidak dapat membaca atau mengedit file di folder ini</string>
     <string name="folder_switch_model_action">Ganti Model</string>
     <string name="folder_inspector_title">Folder Terlampir</string>
     <string name="folder_inspector_status_rw">Dipercaya · Baca &amp; Tulis</string>
-    <string name="folder_inspector_status_ro">Terbatas · Baca-Saja</string>
+    <string name="folder_inspector_status_ro">Hanya-baca</string>
     <string name="folder_inspector_status_lost">Akses Hilang</string>
     <string name="folder_inspector_lost_body">Android mencabut izin folder ini atau folder dipindahkan. Hubungkan ulang untuk memulihkan akses.</string>
     <string name="folder_inspector_reconnect">Hubungkan Ulang Folder</string>
     <string name="folder_inspector_access_section">MODE AKSES</string>
     <string name="folder_inspector_mode_rw">Baca &amp; Tulis</string>
-    <string name="folder_inspector_mode_rw_sub">Baca otomatis · tulis perlu persetujuan</string>
-    <string name="folder_inspector_mode_ro">Baca-Saja</string>
-    <string name="folder_inspector_mode_ro_sub">Hanya periksa &amp; cari · tanpa edit</string>
+    <string name="folder_inspector_mode_rw_sub">AI membaca sendiri dan bertanya sebelum mengubah apa pun</string>
+    <string name="folder_inspector_mode_ro">Hanya-baca</string>
+    <string name="folder_inspector_mode_ro_sub">AI dapat membaca dan mencari, tetapi tidak mengubah apa pun</string>
     <string name="folder_inspector_agents_title">Gunakan Instruksi AGENTS.md</string>
-    <string name="folder_inspector_agents_found">Ditemukan di folder · AI mengikutinya di chat ini</string>
+    <string name="folder_inspector_agents_found">Ditemukan di folder · AI mengikutinya di obrolan ini</string>
     <string name="folder_inspector_agents_missing">Tidak ada file AGENTS.md di folder ini</string>
-    <string name="folder_inspector_agents_requires_trust">Beralih ke Baca &amp; Tulis untuk memuat AGENTS.md</string>
-    <string name="folder_inspector_guardrail_note">Pembacaan &amp; pencarian berjalan otomatis. Penulisan, pengeditan, dan penghapusan selalu meminta persetujuan sebelum dijalankan.</string>
+    <string name="folder_inspector_agents_requires_trust">Beralih ke Baca &amp; Tulis agar AI mengikuti AGENTS.md</string>
+    <string name="folder_inspector_guardrail_note">AI dapat membaca dan mencari file sendiri. AI selalu bertanya sebelum membuat, mengubah, atau menghapus file.</string>
     <string name="folder_inspector_change">Ganti Folder</string>
-    <string name="folder_inspector_detach">Lepas Folder</string>
+    <string name="folder_inspector_detach">Lepas Folder dari Obrolan</string>
     <plurals name="folder_top_level_items">
         <item quantity="other">%1$d item</item>
     </plurals>
@@ -139,43 +139,43 @@
     <string name="chat_edit_message_subtitle">Semua pesan setelah ini akan dihapus dan jawaban baru akan dibuat.</string>
     <string name="cd_edit_branch">Edit pesan</string>
     <string name="cd_regenerate">Buat ulang jawaban</string>
-    <string name="cd_export_markdown">Ekspor percakapan ke Markdown</string>
-    <string name="code_fullscreen_expand">Perluas kode layar penuh</string>
+    <string name="cd_export_markdown">Ekspor obrolan sebagai Markdown</string>
+    <string name="code_fullscreen_expand">Tampilkan kode layar penuh</string>
 
     <!-- Pemilih Model -->
     <string name="models_sheet_title">Pilih Model</string>
     <string name="models_offline_mode">Mode Offline</string>
-    <string name="models_cloud_count">%1$d Cloud</string>
-    <string name="models_extended_thinking">Penalaran Lanjutan</string>
+    <string name="models_cloud_count">Model cloud: %1$d</string>
+    <string name="models_extended_thinking">Berpikir lebih mendalam</string>
     <string name="models_mcp_tools">Alat MCP</string>
     <string name="models_search_placeholder">Cari model (mis. claude, gemini, gpt, qwen)…</string>
-    <string name="models_section_local">DI PERANGKAT (LOKAL)</string>
+    <string name="models_section_local">DI PERANGKAT INI</string>
     <string name="runtime_byok">Cloud</string>
-    <string name="models_section_cloud">CLOUD (KUNCI API ANDA · %1$d)</string>
+    <string name="models_section_cloud">CLOUD (%1$d)</string>
     <string name="models_no_results">Model yang cocok tidak ditemukan</string>
 
     <!-- Tugas Terjadwal -->
-    <string name="tasks_single_thread_badge">Obrolan sama</string>
-    <string name="tasks_last_run">Terakhir jalan: %1$s</string>
+    <string name="tasks_single_thread_badge">Semua hasil di satu obrolan</string>
+    <string name="tasks_last_run">Terakhir dijalankan: %1$s</string>
     <string name="tasks_run_now">Jalankan</string>
     <string name="tasks_running">Berjalan…</string>
     <string name="tasks_new_task">Tugas Baru</string>
-    <string name="tasks_run_log_title">Log Eksekusi</string>
+    <string name="tasks_run_log_title">TERAKHIR DIJALANKAN</string>
     <string name="tasks_tool_trace">ALAT YANG DIGUNAKAN</string>
     <string name="tasks_summary_output">HASIL</string>
-    <string name="tasks_open_full_thread">Buka Percakapan Lengkap</string>
+    <string name="tasks_open_full_thread">Buka Obrolan Lengkap</string>
     <string name="tasks_create_title">Buat Tugas Terjadwal</string>
     <string name="tasks_field_title">Nama Tugas</string>
     <string name="tasks_field_prompt">Instruksi</string>
-    <string name="tasks_field_prompt_placeholder">Apa yang harus dilakukan agen setiap kali berjalan? Sertakan semua yang perlu diketahuinya.</string>
+    <string name="tasks_field_prompt_placeholder">Apa yang harus dilakukan AI setiap kali? Sertakan semua yang perlu diketahuinya.</string>
     <string name="tasks_section_cadence">JADWAL</string>
     <string name="tasks_section_model">MODEL</string>
     <string name="tasks_section_mcp">ALAT MCP</string>
     <string name="tasks_section_delivery">SIMPAN HASIL DI</string>
-    <string name="tasks_delivery_new_thread">Obrolan baru tiap kali berjalan</string>
+    <string name="tasks_delivery_new_thread">Obrolan baru setiap kali</string>
     <string name="tasks_delivery_single_thread">Selalu obrolan yang sama</string>
     <string name="tasks_delivery_single_hint">Menambahkan setiap hasil ke obrolan yang sama agar daftar obrolan tetap rapi.</string>
-    <string name="tasks_delivery_auto_create">Buat otomatis saat pertama jalan</string>
+    <string name="tasks_delivery_auto_create">Buat otomatis saat pertama kali</string>
     <string name="tasks_require_charging">Hanya saat mengisi daya</string>
     <string name="tasks_require_wifi">Hanya Wi-Fi</string>
     <string name="tasks_schedule_button">Jadwalkan Tugas</string>
@@ -189,8 +189,8 @@
     <string name="settings_mcp_subtitle">%1$d aktif · Alat tambahan untuk AI</string>
     <string name="settings_local_models_title">Model di Perangkat</string>
     <string name="settings_local_models_subtitle">RAM tersedia %1$s / %2$s GB · %3$d terpasang</string>
-    <string name="settings_system_prompt_title">Prompt Sistem Default</string>
-    <string name="settings_system_prompt_subtitle">Sesuaikan instruksi dasar asisten</string>
+    <string name="settings_system_prompt_title">Instruksi untuk AI (prompt sistem)</string>
+    <string name="settings_system_prompt_subtitle">Beri tahu AI cara menjawab di semua obrolan</string>
 
     <string name="settings_group_appearance">TAMPILAN &amp; OBROLAN</string>
     <string name="settings_theme_title">Tema</string>
@@ -200,15 +200,15 @@
     <string name="settings_dynamic_color_title">Warna Dinamis (Material You)</string>
     <string name="settings_dynamic_color_subtitle">Memakai warna wallpaper Anda, bukan warna aplikasi</string>
     <string name="settings_prose_scale_title">Ukuran Teks Obrolan</string>
-    <string name="settings_context_cap_title">Batas Konteks per Obrolan</string>
-    <string name="settings_context_cap_subtitle">Dalam obrolan panjang, AI tidak lagi melihat pesan terlama. Tidak ada yang dihapus.</string>
-    <string name="settings_simulate_offline_title">Simulasikan Mode Offline</string>
+    <string name="settings_context_cap_title">Ingatan Obrolan</string>
+    <string name="settings_context_cap_subtitle">Seberapa banyak isi obrolan yang diingat AI. Dalam obrolan panjang, pesan terlama dilupakan, tetapi tidak ada yang dihapus.</string>
+    <string name="settings_simulate_offline_title">Mode Offline</string>
     <string name="settings_offline_online_sub">Anda online · Aktifkan untuk hanya memakai model di perangkat</string>
     <string name="settings_offline_offline_sub">Perangkat Anda sedang offline</string>
 
     <string name="settings_group_privacy">PRIVASI &amp; DATA</string>
     <string name="settings_export_title">Ekspor Obrolan &amp; Tugas</string>
-    <string name="settings_export_subtitle">Ekspor percakapan &amp; tugas lokal sebagai JSON (tanpa kunci API)</string>
+    <string name="settings_export_subtitle">Simpan semua obrolan dan tugas sebagai file JSON (tanpa kunci API)</string>
     <string name="settings_autobackup_title">Cadangan Lokal Otomatis (.zip)</string>
     <string name="settings_autobackup_empty_sub">Pilih folder untuk menyimpan cadangan .zip setiap hari</string>
     <string name="settings_autobackup_folder_sub">Folder: %1$s</string>
@@ -222,14 +222,14 @@
     <string name="settings_clear_cache_title">Hapus Cache</string>
     <string name="settings_clear_cache_subtitle">Hapus file sementara dari ekspor dan lampiran</string>
     <string name="settings_wipe_title">Hapus Semua Data Lokal</string>
-    <string name="settings_wipe_subtitle">Hapus permanen semua obrolan, gambar, kunci, tugas, preferensi, dan model yang diunduh</string>
+    <string name="settings_wipe_subtitle">Hapus permanen semua obrolan, gambar, kunci API, tugas, setelan, dan model yang diunduh</string>
     <string name="settings_wipe_dialog_title">Hapus Semua Data Lokal?</string>
     <string name="settings_wipe_dialog_body">Tindakan ini akan menghapus permanen semua percakapan, foto dan gambar yang dibuat, file yang disimpan agen, model yang diunduh, tugas terjadwal, preferensi, dan kunci API terenkripsi dari perangkat ini. Model berukuran beberapa GB dan harus diunduh lagi. Cadangan dan gambar yang Anda simpan di luar aplikasi tidak dihapus.</string>
     <string name="settings_wipe_confirm">Hapus Semua</string>
     <string name="settings_wipe_done">Semua data lokal telah dihapus</string>
     <string name="mcp_server_unreachable_cached">%1$s tidak dapat dijangkau. Menggunakan alat terakhir yang diketahui.</string>
     <string name="mcp_server_unreachable_no_tools">%1$s tidak dapat dijangkau. Alatnya sedang tidak tersedia.</string>
-    <string name="network_redirect_blocked">Server mencoba mengalihkan ke %1$s. Tidak ada yang dikirim ke sana demi melindungi pesan dan kunci Anda. Jika Anda memercayai alamat ini, masukkan sebagai URL server.</string>
+    <string name="network_redirect_blocked">Server mencoba mengalihkan ke %1$s. Tidak ada yang dikirim ke sana demi melindungi pesan dan kunci API Anda. Jika Anda memercayai alamat ini, masukkan sebagai URL server.</string>
     <string name="settings_footer">Agent Mesh untuk Android\nKunci API Anda disimpan terenkripsi di perangkat ini (Android Keystore)</string>
 
     <!-- MCP & Browser Lokal -->
@@ -237,18 +237,18 @@
     <plurals name="mcp_tools_count">
         <item quantity="other">%1$d alat</item>
     </plurals>
-    <string name="mcp_tap_to_configure">Tanya dulu: %1$s · Ketuk untuk mengubah</string>
-    <string name="mcp_policy_title">TANYA SAYA SEBELUM ALAT DIJALANKAN</string>
-    <string name="mcp_policy_readonly">Perubahan</string>
+    <string name="mcp_tap_to_configure">Bertanya: %1$s · Ketuk untuk mengatur</string>
+    <string name="mcp_policy_title">KAPAN AI HARUS BERTANYA DULU?</string>
+    <string name="mcp_policy_readonly">Sebelum perubahan</string>
     <string name="mcp_policy_always_ask">Selalu</string>
-    <string name="mcp_policy_full_auto">Jangan</string>
+    <string name="mcp_policy_full_auto">Tidak pernah</string>
     <string name="mcp_save_policy">Simpan</string>
     <string name="mcp_browser_guardrails_title">KEAMANAN BROWSER LOKAL</string>
     <string name="mcp_browser_step_cap">Maksimum langkah browser per pesan: %1$d</string>
     <string name="mcp_browser_keep_cookies_title">Tetap Masuk di Situs Web</string>
     <string name="mcp_browser_keep_cookies_sub">Jika nonaktif, cookie dan data situs dihapus setiap kali browser ditutup</string>
     <string name="local_models_recommended_badge">Direkomendasikan untuk perangkat ini</string>
-    <string name="local_models_cpu_fallback_title">Berjalan di CPU (lebih lambat)</string>
+    <string name="local_models_cpu_fallback_title">Berjalan di prosesor utama (lebih lambat)</string>
     <string name="local_models_verify_access">Verifikasi akses</string>
     <string name="local_models_verifying">Memverifikasi…</string>
     <string name="local_models_open_license">Setujui lisensi</string>
@@ -258,17 +258,17 @@
     <string name="about_tagline">Obrolan, server MCP, dan tugas terjadwal Anda disimpan di perangkat, dan kunci API Anda terenkripsi. Tanpa server pengembang, tanpa iklan, tanpa akun.</string>
     <string name="about_badge_local">Di Perangkat Anda</string>
     <string name="about_badge_zero_telemetry">Tanpa Pelacakan</string>
-    <string name="about_badge_keystore">Android Keystore</string>
+    <string name="about_badge_keystore">Kunci API Terenkripsi</string>
     <string name="about_section_tip">DUKUNG PENGEMBANG</string>
     <string name="about_tip_title">Beri Tip untuk Pengembang</string>
-    <string name="about_tip_subtitle" formatted="false">Tip satu kali 100% opsional lewat Google Play. Semua fitur sudah terbuka penuh.</string>
+    <string name="about_tip_subtitle" formatted="false">Sekali bayar dan sepenuhnya sukarela lewat Google Play. Semua fitur memang gratis.</string>
     <string name="about_section_legal">HUKUM &amp; LISENSI</string>
     <string name="about_privacy_title">Kebijakan Privasi</string>
     <string name="about_contact_title">Kontak &amp; Dukungan</string>
     <string name="about_licenses_title">Lisensi Sumber Terbuka</string>
     <string name="about_licenses_subtitle">%1$d pustaka &amp; font bawaan (Apache 2.0, BSD-2, SIL OFL)</string>
     <string name="about_model_licenses_title">Lisensi Model Lokal</string>
-    <string name="about_model_licenses_body">Bobot .litertlm opsional tunduk pada lisensi masing-masing (Qwen 2.5: Apache-2.0; Gemma 3: Ketentuan Gemma; Llama 3.2: Lisensi Komunitas Llama).</string>
+    <string name="about_model_licenses_body">Model yang Anda unduh memiliki lisensi sendiri (Qwen 2.5: Apache-2.0; Gemma 3: Ketentuan Penggunaan Gemma; Llama 3.2: Llama Community License).</string>
 
     <!-- Browser Lokal (mcp://device.browser) -->
     <string name="browser_pill_action_needed">Perlu tindakan · %1$s</string>
@@ -276,21 +276,21 @@
     <string name="browser_pill_browsing">Agen menjelajah · %1$s</string>
     <string name="browser_domain_approval_title">Izinkan agen membuka situs web ini?</string>
     <string name="browser_allow_once">Sekali</string>
-    <string name="browser_allow_session">Sesi ini</string>
+    <string name="browser_allow_session">Sampai ditutup</string>
     <string name="browser_take_over">Ambil Alih</string>
-    <string name="browser_resume_agent">Lanjutkan Agen</string>
+    <string name="browser_resume_agent">Biarkan AI Lanjut</string>
     <string name="browser_stop_and_close">Hentikan &amp; Tutup</string>
-    <string name="browser_banner_needs_action">Login atau CAPTCHA terdeteksi — ketuk Ambil Alih untuk menyelesaikan secara manual.</string>
-    <string name="browser_banner_takeover">Anda memegang kendali sentuh. Ketuk Lanjutkan Agen jika sudah selesai.</string>
+    <string name="browser_banner_needs_action">Anda perlu login atau menyelesaikan CAPTCHA di sini. Ketuk Ambil Alih untuk melakukannya sendiri.</string>
+    <string name="browser_banner_takeover">Anda sekarang mengendalikan browser. Jika sudah selesai, ketuk Biarkan AI Lanjut.</string>
 
     <!-- Pembuatan Gambar -->
     <string name="image_badge_label">Gambar</string>
     <string name="image_generating_placeholder">Membuat gambar…</string>
     <string name="image_options_title">Pembuatan gambar</string>
     <string name="image_options_pill_on">Gambar</string>
-    <string name="image_options_pill_off">Gambar mati</string>
+    <string name="image_options_pill_off">Gambar nonaktif</string>
     <string name="image_options_toggle_title">Buat gambar</string>
-    <string name="image_options_toggle_sub">Izinkan model ini menghasilkan gambar dalam balasan chat</string>
+    <string name="image_options_toggle_sub">AI dapat menjawab dengan gambar di obrolan ini</string>
     <string name="image_options_aspect_ratio">Rasio aspek</string>
     <string name="image_aspect_auto">Otomatis</string>
     <string name="image_action_save">Simpan</string>
@@ -311,13 +311,13 @@
     </plurals>
     <string name="backup_images_dialog_toggle">Sertakan gambar yang dibuat (%1$s)</string>
     <string name="backup_images_dialog_json_hint">Tanpa gambar, hanya teks obrolan dan tugas Anda yang diekspor.</string>
-    <string name="backup_images_dialog_zip_hint">Dengan gambar, arsip ZIP berisi chat dan berkas gambar akan dibuat.</string>
+    <string name="backup_images_dialog_zip_hint">Dengan gambar, arsip ZIP berisi obrolan dan berkas gambar akan dibuat.</string>
     <string name="backup_images_dialog_confirm_export">Ekspor</string>
     <string name="backup_images_dialog_confirm_backup">Cadangkan sekarang</string>
     <!-- Waktu relatif, model lokal, memori & pemulihan -->
     <string name="time_just_now">Baru saja</string>
     <string name="time_minutes_ago">%1$d mnt lalu</string>
-    <string name="chat_interrupted_low_memory">Respons terhenti — Android menutup aplikasi karena memori rendah atau beban sistem saat menjalankan model ini. Beralihlah ke model lebih kecil atau penyedia cloud sebelum mencoba lagi.</string>
+    <string name="chat_interrupted_low_memory">Jawaban terhenti. Android menutup aplikasi karena model ini membutuhkan terlalu banyak memori. Beralihlah ke model yang lebih kecil atau model cloud, lalu coba lagi.</string>
     <string name="chat_interrupted_generic">Respons terhenti sebelum selesai karena aplikasi ditutup.</string>
     <string name="local_model_error_insufficient_ram">Memori perangkat tidak cukup untuk menjalankan model lokal ini dengan aman (butuh %1$s GB RAM; %2$s / %3$s GB tersedia). Beralih ke model lebih kecil atau cloud.</string>
     <string name="local_model_error_oom">Perangkat kehabisan memori saat menjalankan model lokal ini. Tutup aplikasi lain atau beralih ke model lebih kecil atau penyedia cloud.</string>
@@ -325,33 +325,33 @@
     <string name="local_models_device_memory">Memori (RAM)</string>
     <string name="local_models_ram_available">%1$s / %2$s GB RAM tersedia</string>
     <string name="local_models_cpu_fallback_default">Pemrosesan lebih cepat dengan chip grafis (GPU/NPU) tidak tersedia di perangkat ini.</string>
-    <string name="local_models_gpu_active">Akselerasi perangkat keras: GPU aktif</string>
-    <string name="local_models_section_installed">TERPASANG (LITERT-LM)</string>
+    <string name="local_models_gpu_active">Berjalan lebih cepat dengan chip grafis (GPU)</string>
+    <string name="local_models_section_installed">TERPASANG</string>
     <string name="local_models_section_available">TERSEDIA UNTUK DIUNDUH</string>
-    <string name="local_models_loaded">Dimuat</string>
-    <string name="local_models_load">Muat</string>
+    <string name="local_models_loaded">Aktif</string>
+    <string name="local_models_load">Mulai</string>
     <string name="local_models_cd_delete">Hapus %1$s</string>
     <string name="local_models_download">Unduh</string>
     <string name="local_models_cancel_progress">Batal %1$d%%</string>
     <string name="local_models_provider_fallback">Penyedia</string>
-    <string name="local_models_auth_required">Autentikasi %1$s Diperlukan</string>
+    <string name="local_models_auth_required">Perlu token akses %1$s</string>
     <string name="local_models_access_token_label">Token Akses %1$s</string>
-    <string name="local_models_import_file">Impor file model .litertlm lokal</string>
+    <string name="local_models_import_file">Impor file model (.litertlm)</string>
     <string name="local_models_tight_ram_badge">RAM Terbatas</string>
     <string name="local_models_insufficient_ram_badge">RAM Tidak Cukup</string>
     <string name="local_models_insufficient_ram_hint">RAM tidak cukup di perangkat ini — diblokir untuk mencegah macet atau crash.</string>
     <string name="local_models_insufficient_ram_blocked">RAM perangkat tidak cukup untuk model lokal ini.</string>
     <string name="local_models_tight_ram_download_title">Unduh dengan memori terbatas?</string>
-    <string name="local_models_tight_ram_load_title">Muat dengan memori terbatas?</string>
-    <string name="local_models_tight_ram_warning_body">%1$s membutuhkan sekitar %2$s, dan perangkat ini saat ini memiliki %3$s / %4$s GB RAM kosong. Respons bisa lambat, panjang konteks dikurangi, dan Android dapat menutup aplikasi saat beban berat.</string>
+    <string name="local_models_tight_ram_load_title">Mulai dengan memori terbatas?</string>
+    <string name="local_models_tight_ram_warning_body">%1$s membutuhkan sekitar %2$s, dan perangkat ini sekarang memiliki %3$s / %4$s GB RAM kosong. Jawaban bisa lambat, AI mengingat lebih sedikit isi obrolan, dan Android dapat menutup aplikasi.</string>
     <string name="local_models_tight_ram_warning_body_short">%1$s membutuhkan sekitar %2$s, menyisakan sedikit memori bebas. Respons bisa lambat dan Android dapat menutup aplikasi saat beban berat.</string>
     <string name="local_models_tight_ram_continue">Tetap lanjutkan</string>
     <string name="local_models_delete_dialog_title">Hapus model lokal?</string>
     <string name="local_models_delete_dialog_body">Hapus %1$s dari perangkat ini? Anda dapat mengunduhnya lagi nanti.</string>
-    <string name="local_models_deleted_snackbar">File model lokal dihapus dari perangkat</string>
+    <string name="local_models_deleted_snackbar">Model dihapus dari perangkat</string>
     <string name="models_filter_all">Semua</string>
     <string name="models_no_match_query">Tidak ada model yang cocok dengan \"%1$s\"</string>
-    <string name="models_meta_offline_ready">Siap offline · %1$s · %2$s</string>
+    <string name="models_meta_offline_ready">Bisa offline · %1$s · %2$s</string>
     <string name="models_unavailable_offline">Tidak tersedia saat offline</string>
     <string name="models_cd_selected">Dipilih</string>
 
@@ -361,14 +361,14 @@
     <string name="action_edit_named">Edit %1$s</string>
     <string name="action_add_named">Tambahkan %1$s</string>
     <string name="cd_remove_named">Hapus %1$s</string>
-    <string name="cd_expand">Luaskan</string>
-    <string name="cd_collapse">Ciutkan</string>
+    <string name="cd_expand">Tampilkan lebih banyak</string>
+    <string name="cd_collapse">Tampilkan lebih sedikit</string>
     <string name="field_display_name">Nama tampilan</string>
     <string name="field_optional">Opsional</string>
     <string name="label_models">Model: %1$d</string>
     <string name="label_tokens">Token: %1$d</string>
     <string name="label_images">Gambar: %1$d</string>
-    <string name="label_mcp_calls">Panggilan MCP: %1$d</string>
+    <string name="label_mcp_calls">Alat dipakai: %1$d</string>
     <string name="status_success">Berhasil</string>
     <string name="status_error">Kesalahan</string>
     <string name="status_failed">Gagal</string>
@@ -388,7 +388,7 @@
     <string name="snack_copied">Disalin ke papan klip</string>
     <string name="snack_calendar_enabled">Alat Kalender Android diaktifkan</string>
     <string name="snack_calendar_denied">Akses kalender ditolak. Alat Kalender Android tetap nonaktif.</string>
-    <string name="snack_notifications_disabled">Notifikasi nonaktif. Hasil tugas tetap disimpan di riwayat chat Anda.</string>
+    <string name="snack_notifications_disabled">Notifikasi nonaktif. Hasil tugas tetap disimpan di riwayat obrolan Anda.</string>
     <string name="folder_selected_fallback">Folder terpilih</string>
     <string name="share_response_title">Bagikan respons</string>
     <string name="snack_signin_browser_failed">Tidak dapat membuka browser untuk masuk</string>
@@ -396,21 +396,21 @@
     <string name="provider_manual_setup">Pengaturan manual</string>
     <string name="snack_provider_removed">Penyedia dihapus</string>
     <string name="snack_openrouter_ready">Masuk dengan OpenRouter · %1$s</string>
-    <string name="snack_thread_renamed">Nama chat diubah</string>
-    <string name="snack_thread_deleted">Chat dihapus</string>
+    <string name="snack_thread_renamed">Nama obrolan diubah</string>
+    <string name="snack_thread_deleted">Obrolan dihapus</string>
     <string name="snack_attached">%1$s dilampirkan</string>
     <string name="snack_folder_restored">Akses folder dipulihkan</string>
     <string name="snack_folder_attached">Folder dilampirkan: %1$s (%2$s)</string>
     <string name="snack_folder_needs_tool_model">Folder dilampirkan: %1$s (%2$s). Beralihlah ke model yang mendukung alat untuk mengolah filenya.</string>
-    <string name="snack_folder_detached">Folder dilepas dari chat</string>
+    <string name="snack_folder_detached">Folder dilepas dari obrolan</string>
     <string name="snack_cloud_offline">Model cloud tidak tersedia saat offline</string>
     <string name="snack_active_model">Model aktif: %1$s (%2$s)</string>
-    <string name="snack_incognito_on">Chat samaran aktif. Tidak ada yang disimpan.</string>
-    <string name="snack_incognito_off">Chat samaran nonaktif</string>
-    <string name="snack_offline_sim_on">Simulasi offline aktif</string>
-    <string name="snack_offline_sim_off">Simulasi offline nonaktif</string>
-    <string name="snack_prompt_saved">Prompt sistem disimpan</string>
-    <string name="snack_context_cap">Batas konteks per chat: %1$s</string>
+    <string name="snack_incognito_on">Obrolan samaran aktif. Tidak ada yang disimpan.</string>
+    <string name="snack_incognito_off">Obrolan samaran nonaktif</string>
+    <string name="snack_offline_sim_on">Mode offline aktif</string>
+    <string name="snack_offline_sim_off">Mode offline nonaktif</string>
+    <string name="snack_prompt_saved">Instruksi disimpan</string>
+    <string name="snack_context_cap">Ingatan obrolan: %1$s</string>
     <string name="snack_generation_stopped">Pembuatan dihentikan</string>
     <string name="snack_mcp_connected">%1$s terhubung (%2$s)</string>
     <string name="snack_mcp_removed">Server MCP dihapus</string>
@@ -423,9 +423,9 @@
     <string name="snack_task_running">Berjalan di latar belakang: %1$s</string>
     <string name="snack_task_updated">Tugas diperbarui: %1$s</string>
     <string name="snack_task_deleted">Tugas dihapus: %1$s</string>
-    <string name="snack_export_needs_chat">Mulai chat tersimpan dulu untuk mengekspornya sebagai Markdown</string>
-    <string name="export_thread_title">Ekspor chat (.md)</string>
-    <string name="export_thread_failed">Tidak dapat mengekspor chat</string>
+    <string name="snack_export_needs_chat">Mulai obrolan tersimpan dulu untuk mengekspornya sebagai Markdown</string>
+    <string name="export_thread_title">Ekspor obrolan (.md)</string>
+    <string name="export_thread_failed">Tidak dapat mengekspor obrolan</string>
     <string name="export_backup_title">Ekspor cadangan Agent Mesh</string>
     <string name="export_user">Pengguna</string>
     <string name="export_assistant">Asisten</string>
@@ -441,7 +441,7 @@
     <string name="snack_backup_saved">%1$s disimpan</string>
     <string name="snack_backup_pruned">Cadangan lama dihapus: %1$d</string>
     <string name="backup_failed">Pencadangan gagal. Pilih lagi folder cadangan lalu coba lagi.</string>
-    <string name="snack_quarantine_cleared">Log data rusak dihapus</string>
+    <string name="snack_quarantine_cleared">Entri tidak terbaca dihapus</string>
     <string name="snack_browser_closed">Browser Lokal ditutup dan sesinya dihapus</string>
     <string name="snack_browser_step_cap">Langkah Browser Lokal per respons: maksimal %1$d</string>
     <string name="snack_cookies_kept">Cookie disimpan saat browser ditutup</string>
@@ -456,7 +456,7 @@
 
     <!-- Error buttons and missing provider -->
     <string name="error_action_connect_provider">Hubungkan penyedia</string>
-    <string name="error_action_manage_local">Kelola model lokal</string>
+    <string name="error_action_manage_local">Model di perangkat</string>
     <string name="error_action_configure_mcp">Siapkan MCP</string>
     <string name="no_provider_title">Belum ada penyedia terhubung</string>
     <string name="no_provider_short">Hubungkan AI</string>
@@ -465,38 +465,38 @@
     <string name="chat_error_no_provider">Hubungkan penyedia AI untuk mulai mengobrol. Masuk dengan OpenRouter sekali ketuk (Claude, Gemini, dan GPT) atau tambahkan kunci API.</string>
     <string name="chat_error_provider_not_connected">%1$s belum terhubung. Hubungkan sekarang atau beralih ke model lain.</string>
     <string name="chat_error_offline">Anda sedang offline. Beralihlah ke model di perangkat atau sambungkan kembali untuk memakai penyedia cloud.</string>
-    <string name="chat_error_local_not_installed">Model ini belum diunduh. Unduh atau impor file .litertlm di Model Lokal.</string>
+    <string name="chat_error_local_not_installed">Model ini belum ada di perangkat Anda. Unduh atau impor file .litertlm di Model di Perangkat.</string>
 
     <!-- Provider setup -->
     <string name="byok_empty_title">Belum ada penyedia yang disiapkan</string>
-    <string name="byok_empty_body">Tambahkan OpenRouter (masuk sekali ketuk), Anthropic, Google Gemini, OpenAI, atau endpoint LiteLLM maupun Ollama Anda sendiri.</string>
+    <string name="byok_empty_body">Tambahkan OpenRouter (masuk sekali ketuk), Anthropic, Google Gemini, OpenAI, atau server LiteLLM maupun Ollama Anda sendiri.</string>
     <string name="byok_add_provider">Tambahkan penyedia</string>
-    <string name="byok_preset_intro">Pilih penyedia atau hubungkan endpoint Anda sendiri. LiteLLM, Ollama, vLLM, OpenAI, dan Anthropic terdeteksi otomatis.</string>
+    <string name="byok_preset_intro">Pilih penyedia atau hubungkan server Anda sendiri. LiteLLM, Ollama, vLLM, OpenAI, dan Anthropic terdeteksi otomatis.</string>
     <string name="byok_configured">Sudah disiapkan</string>
     <string name="byok_connected">Terhubung</string>
-    <string name="byok_key_saved">Kunci tersimpan</string>
+    <string name="byok_key_saved">Kunci API tersimpan</string>
     <string name="byok_detecting">Mendeteksi…</string>
     <string name="preset_openrouter_sub">Masuk sekali ketuk · Claude, Gemini, GPT, dan DeepSeek</string>
-    <string name="preset_custom_title">Endpoint khusus</string>
+    <string name="preset_custom_title">Server sendiri</string>
     <string name="preset_custom_sub">LiteLLM, Ollama, vLLM, dan proxy Anthropic, terdeteksi otomatis</string>
     <string name="preset_anthropic_sub">Claude langsung dari Anthropic</string>
     <string name="preset_gemini_sub">Gemini API · Bisa memakai kredit Google AI Pro</string>
     <string name="preset_openai_sub">GPT langsung dari OpenAI</string>
-    <string name="byok_get_key">Dapatkan kunci</string>
+    <string name="byok_get_key">Dapatkan kunci API</string>
     <string name="byok_signin_openrouter">Masuk dengan OpenRouter</string>
     <string name="byok_reconnect_openrouter">Hubungkan ulang dengan OpenRouter</string>
     <string name="byok_paste_manually">Atau tempel kunci API OpenRouter</string>
-    <string name="byok_endpoint_url">URL endpoint</string>
+    <string name="byok_endpoint_url">URL server</string>
     <string name="byok_endpoint_hint">LiteLLM, Ollama, vLLM, atau server di jaringan Anda (mis. http://192.168.1.10:4000)</string>
     <string name="byok_base_url">URL dasar API</string>
     <string name="byok_base_url_hint">Menggantikan alamat bawaan penyedia</string>
     <string name="byok_reset_url">Setel ulang ke URL bawaan</string>
     <string name="byok_api_key">Kunci API</string>
     <string name="byok_paste_key">Tempel kunci API</string>
-    <string name="byok_keep_key">Kosongkan untuk mempertahankan kunci tersimpan</string>
+    <string name="byok_keep_key">Kosongkan untuk mempertahankan kunci API tersimpan</string>
     <string name="byok_key_optional">Opsional untuk server lokal</string>
     <string name="byok_name_example">mis. Ollama Rumah</string>
-    <string name="byok_name_hint">Opsional. Jika kosong, nama endpoint akan dipakai.</string>
+    <string name="byok_name_hint">Opsional. Jika kosong, nama server akan dipakai.</string>
     <string name="byok_use_custom_url">Gunakan URL khusus atau proxy</string>
     <string name="byok_advanced_section">FORMAT API DAN MODEL (OPSIONAL)</string>
     <string name="byok_custom_model">ID model khusus</string>
@@ -511,13 +511,13 @@
     <string name="byok_save_refresh">Simpan dan segarkan model</string>
     <string name="byok_connect">Hubungkan dan muat model</string>
     <string name="byok_remove">Hapus penyedia</string>
-    <string name="settings_system_prompt_save">Simpan prompt sistem</string>
+    <string name="settings_system_prompt_save">Simpan instruksi</string>
 
     <!-- MCP server setup -->
     <string name="mcp_add_server">Tambahkan server MCP</string>
     <string name="mcp_server_url">URL server</string>
     <string name="mcp_server_url_hint">Streamable HTTP (/mcp) atau SSE (/sse), termasuk di jaringan lokal</string>
-    <string name="mcp_token">Token Bearer</string>
+    <string name="mcp_token">Token akses (Bearer)</string>
     <string name="mcp_paste_token">Tempel token</string>
     <string name="mcp_keep_token">Kosongkan untuk mempertahankan token tersimpan</string>
     <string name="mcp_token_hint">Opsional. Hanya diperlukan jika server meminta autentikasi.</string>
@@ -534,7 +534,7 @@
 
     <!-- Planned tasks: list, editor and run log -->
     <string name="tasks_empty_title">Belum ada tugas terjadwal</string>
-    <string name="tasks_empty_body">Biarkan asisten Anda bekerja sesuai jadwal. Buat tugas di sini, atau minta lewat chat.</string>
+    <string name="tasks_empty_body">Biarkan asisten Anda bekerja sesuai jadwal. Buat tugas di sini, atau minta lewat obrolan.</string>
     <string name="tasks_edit">Edit tugas</string>
     <string name="tasks_delete">Hapus tugas</string>
     <string name="tasks_name_example">mis. Ringkasan email malam</string>
@@ -551,7 +551,7 @@
 
     <!-- Schedule picker and summaries -->
     <string name="schedule_once">Sekali</string>
-    <string name="schedule_hourly">Per jam</string>
+    <string name="schedule_hourly">Setiap jam</string>
     <string name="schedule_daily">Harian</string>
     <string name="schedule_weekly">Mingguan</string>
     <string name="schedule_monthly">Bulanan</string>
@@ -650,7 +650,7 @@
     <string name="error_insecure">Tidak dapat membuat koneksi aman. Sertifikat server tidak tepercaya.</string>
     <string name="error_https_required">HTTP tanpa enkripsi diblokir untuk %1$s. Gunakan HTTPS atau server di jaringan lokal Anda.</string>
     <string name="error_http_401">Autentikasi gagal (HTTP 401). Masuk lagi atau perbarui kunci API Anda.</string>
-    <string name="error_http_403">Akses ditolak (HTTP 403). Periksa izin kunci Anda atau ganti model.</string>
+    <string name="error_http_403">Akses ditolak (HTTP 403). Periksa izin kunci API Anda atau ganti model.</string>
     <string name="error_http_404">Model atau alamat tidak ditemukan (HTTP 404). Pilih model lain atau periksa URL.</string>
     <string name="error_http_429">Batas permintaan atau kuota tercapai (HTTP 429). Tunggu sebentar lalu coba lagi.</string>
     <string name="error_http_server">Server penyedia bermasalah (HTTP %1$d). Silakan coba lagi sebentar lagi.</string>
@@ -661,7 +661,7 @@
     <string name="error_anthropic_key">Anthropic memerlukan kunci API. Anda juga bisa memakai Claude dengan masuk lewat OpenRouter.</string>
     <string name="error_signin_expired">Proses masuk kedaluwarsa. Silakan coba lagi.</string>
     <string name="error_signin_failed">Gagal masuk ke OpenRouter. Silakan coba lagi.</string>
-    <string name="error_mcp_auth">Server MCP menolak akses (HTTP %1$d). Periksa token Bearer.</string>
+    <string name="error_mcp_auth">Server MCP menolak akses (HTTP %1$d). Periksa token akses.</string>
     <string name="error_mcp_server">Server MCP melaporkan kesalahan: %1$s</string>
     <string name="error_mcp_connect">Tidak dapat terhubung ke server MCP. Periksa alamatnya.</string>
     <string name="error_mcp_call_timeout">Server tidak merespons tepat waktu. Tindakan mungkin tetap dijalankan, jadi periksa sebelum mencoba lagi.</string>
@@ -674,16 +674,16 @@
     <string name="error_attach_image">Tidak dapat melampirkan gambar ini</string>
     <string name="error_attach_file">Tidak dapat membaca file ini</string>
     <string name="error_folder_access">Tidak dapat mengakses folder terpilih</string>
-    <string name="local_model_error_load">Model lokal tidak dapat dimuat: %1$s</string>
+    <string name="local_model_error_load">Model lokal tidak dapat dijalankan: %1$s</string>
     <string name="local_model_error_run">Model lokal berhenti karena kesalahan: %1$s</string>
 
     <!-- About: tips and licenses -->
-    <string name="tip_coffee_title">Tip kopi</string>
+    <string name="tip_coffee_title">Secangkir kopi</string>
     <string name="tip_coffee_sub">Traktir pengembang secangkir kopi</string>
-    <string name="tip_lunch_title">Tip makan siang</string>
-    <string name="tip_lunch_sub">Bekal untuk semalam perbaikan aplikasi</string>
-    <string name="tip_supporter_title">Pendukung super</string>
-    <string name="tip_supporter_sub">Jaga Agent Mesh tetap privat dan bebas iklan</string>
+    <string name="tip_lunch_title">Makan siang</string>
+    <string name="tip_lunch_sub">Tambahan tenaga untuk malam ngoding berikutnya</string>
+    <string name="tip_supporter_title">Dukungan ekstra</string>
+    <string name="tip_supporter_sub">Bantu Agent Mesh tetap privat dan bebas iklan</string>
     <string name="tip_badge_popular">Populer</string>
     <string name="tip_store_unavailable">Google Play tidak tersedia. Masuk ke Google Play untuk memberi tip.</string>
     <string name="tip_not_available_yet">Tip belum tersedia saat ini. Coba lagi nanti.</string>

@@ -20,7 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Regenerate** and **Retry** now appear only on the latest answer, so an earlier answer can no longer discard the rest of the chat; older answers keep Copy and Share.
 - An on-device model that cannot run now shows an error with **Retry** and **Switch model** instead of your message silently going to a cloud model.
 - Schedules, dates, and next-run times of Planned Tasks now follow the format of your app language, and the built-in system prompt is written in that language; prompts you wrote yourself stay as they are.
-- Reworded unclear labels in all 12 languages: for example, **BYOK Providers** is now **AI Providers**, **Unmetered Wi-Fi** is **Wi-Fi only**, and a tool server's approval setting now simply asks when to check with you first (**Changes**, **Always**, or **Never**).
+- Rewrote unclear and literally translated texts in all 12 languages so they say what a setting does: for example, **BYOK Providers** is now **AI Providers**, **Context Limit** is **Chat Memory**, **Simulate Offline Mode** is **Offline Mode**, a custom endpoint is **Custom server**, and tool servers ask when the AI should check with you first (**Before changes**, **Always**, or **Never**).
 - Editing a message now warns that all later messages in the chat will be deleted, and tools that can delete or overwrite data say so before you allow them.
 - Connection, sign-in, download, and backup errors now say in plain words what went wrong and what to do.
 - Unreachable MCP servers no longer hold up a reply: after about 3 seconds the chat continues with the server's last known tools and a short notice.

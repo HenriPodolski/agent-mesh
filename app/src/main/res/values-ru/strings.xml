@@ -28,7 +28,7 @@
     <string name="cd_new_chat">Новый чат</string>
 
     <!-- Меню истории -->
-    <string name="drawer_tagline">Ваши ключи · Локально · MCP</string>
+    <string name="drawer_tagline">ИИ в облаке и на вашем устройстве</string>
     <string name="drawer_active_tasks">Активно: %1$d</string>
     <string name="drawer_search_placeholder">Поиск чатов и сообщений…</string>
     <string name="drawer_pinned">ЗАКРЕПЛЁННЫЕ</string>
@@ -36,7 +36,7 @@
     <string name="drawer_yesterday">ВЧЕРА</string>
     <string name="drawer_previous_7_days">ЗА ПОСЛЕДНИЕ 7 ДНЕЙ</string>
     <string name="drawer_no_chats">Сохранённых чатов пока нет</string>
-    <string name="drawer_no_matching_threads">Совпадений не найдено</string>
+    <string name="drawer_no_matching_threads">Подходящих чатов не найдено</string>
     <string name="drawer_scheduled_badge">По расписанию</string>
     <string name="drawer_rename_thread">Переименовать чат</string>
     <string name="drawer_pin">Закрепить</string>
@@ -52,24 +52,24 @@
     </plurals>
 
     <!-- Пустой чат и подсказки -->
-    <string name="empty_tagline">Приватный ИИ: используйте свои API-ключи или модели прямо на устройстве – с инструментами MCP и фоновыми задачами.</string>
+    <string name="empty_tagline">Общайтесь с любыми моделями ИИ – в облаке или прямо на устройстве. Они умеют пользоваться инструментами и выполнять задачи по расписанию.</string>
     <string name="empty_incognito_badge">Инкогнито · Не сохраняется в истории</string>
-    <string name="starter_github_label">Проверить PR на GitHub через MCP</string>
+    <string name="starter_github_label">Проверить мои pull request на GitHub</string>
     <string name="starter_github_prompt">Проверь мои открытые pull request на GitHub и кратко опиши неудачные проверки.</string>
-    <string name="starter_briefing_label">Настроить утреннюю сводку</string>
-    <string name="starter_briefing_prompt">Настрой ежедневную утреннюю сводку с моими событиями календаря и главными новостями.</string>
-    <string name="starter_local_label">Проверить локальную модель офлайн</string>
-    <string name="starter_local_prompt">Объясни в 3 пунктах, как LiteRT-LM запускает квантованные модели офлайн на Android.</string>
+    <string name="starter_briefing_label">Получать сводку каждое утро</string>
+    <string name="starter_briefing_prompt">Каждое утро присылай мне сводку событий календаря и главных новостей.</string>
+    <string name="starter_local_label">Узнать, как ИИ работает офлайн</string>
+    <string name="starter_local_prompt">Объясни в 3 простых пунктах, как модели ИИ могут работать на моём Android-телефоне без интернета.</string>
 
     <!-- Баннер офлайн и ввод сообщения -->
-    <string name="offline_banner">Офлайн · Работает локально на устройстве</string>
+    <string name="offline_banner">Офлайн · ИИ работает на вашем устройстве</string>
     <string name="composer_placeholder">Написать Agent Mesh…</string>
     <string name="composer_mcp_count">MCP · %1$d</string>
     <string name="composer_mcp_off">MCP · Выкл</string>
     <string name="cd_attach">Прикрепить фото или файл</string>
     <string name="cd_send">Отправить сообщение</string>
     <string name="cd_stop_generation">Остановить генерацию</string>
-    <string name="context_budget_warning">Контекст заполнен на %1$d%% (~%2$dk / %3$dk токенов) · Начните новый чат, если ответы обрываются</string>
+    <string name="context_budget_warning">Память чата заполнена на %1$d%% (~%2$dk / %3$dk токенов) · Начните новый чат, если ИИ что-то забывает или ответы обрываются</string>
 
     <!-- Вложения -->
     <string name="attach_title">Прикрепить к сообщению</string>
@@ -81,14 +81,14 @@
     <string name="attach_doc_title">Документ или файл кода</string>
     <string name="attach_doc_subtitle">PDF, TXT, Markdown, CSV, JSON, Kotlin, Python…</string>
     <string name="attach_folder_title">Добавить папку</string>
-    <string name="attach_folder_subtitle">Дать этому чату доступ к папке на устройстве · загружает AGENTS.md</string>
+    <string name="attach_folder_subtitle">ИИ в этом чате сможет работать с файлами из папки на устройстве</string>
     <string name="attach_folder_replace_title">Сменить прикреплённую папку</string>
     <string name="attach_folder_replace_subtitle">Сейчас прикреплена: %1$s</string>
 
     <!-- Прикреплённая папка -->
     <string name="folder_trust_title">Доверять этой папке?</string>
-    <string name="folder_trust_body">Доверие к «%1$s» разрешает модели в этом чате читать, искать, создавать, изменять и удалять файлы в папке, а также загружать инструкции из AGENTS.md. Запись, правка и удаление по-прежнему требуют вашего подтверждения.</string>
-    <string name="folder_trust_readonly_note">Режим «Только чтение» блокирует любые изменения файлов и отключает автозагрузку AGENTS.md.</string>
+    <string name="folder_trust_body">Если вы доверяете папке «%1$s», ИИ в этом чате сможет читать, искать, создавать, изменять и удалять в ней файлы и будет следовать инструкциям из AGENTS.md. Перед созданием, изменением или удалением файла он всё равно спросит вас.</string>
+    <string name="folder_trust_readonly_note">Если открыть только для чтения, ИИ не сможет менять файлы, а AGENTS.md не загрузится автоматически.</string>
     <string name="folder_trust_agents_detected">Обнаружен AGENTS.md</string>
     <string name="folder_trust_agents_preview_show">Просмотр AGENTS.md</string>
     <string name="folder_trust_agents_preview_hide">Скрыть просмотр</string>
@@ -99,27 +99,27 @@
     <string name="folder_badge_ro">Только чтение</string>
     <string name="folder_badge_reconnect">Переподключить</string>
     <string name="folder_badge_agents_md">AGENTS.md</string>
-    <string name="folder_cd_detach">Открепить папку</string>
-    <string name="folder_model_unsupported_banner">%1$s не может читать или изменять файлы папки</string>
+    <string name="folder_cd_detach">Открепить папку от чата</string>
+    <string name="folder_model_unsupported_banner">%1$s не может читать или изменять файлы в папке</string>
     <string name="folder_switch_model_action">Сменить модель</string>
     <string name="folder_inspector_title">Прикреплённая папка</string>
     <string name="folder_inspector_status_rw">Доверенная · Чтение и запись</string>
-    <string name="folder_inspector_status_ro">Ограниченная · Только чтение</string>
+    <string name="folder_inspector_status_ro">Только чтение</string>
     <string name="folder_inspector_status_lost">Доступ утрачен</string>
     <string name="folder_inspector_lost_body">Android отозвал разрешение для этой папки или она была перемещена. Подключите её снова для восстановления доступа.</string>
     <string name="folder_inspector_reconnect">Переподключить папку</string>
     <string name="folder_inspector_access_section">РЕЖИМ ДОСТУПА</string>
     <string name="folder_inspector_mode_rw">Чтение и запись</string>
-    <string name="folder_inspector_mode_rw_sub">Чтение автоматически · запись с подтверждением</string>
+    <string name="folder_inspector_mode_rw_sub">ИИ читает сам и спрашивает перед любым изменением</string>
     <string name="folder_inspector_mode_ro">Только чтение</string>
-    <string name="folder_inspector_mode_ro_sub">Только просмотр и поиск · без правок</string>
+    <string name="folder_inspector_mode_ro_sub">ИИ может читать и искать, но ничего не меняет</string>
     <string name="folder_inspector_agents_title">Использовать инструкции AGENTS.md</string>
     <string name="folder_inspector_agents_found">Найден в папке · ИИ следует ему в этом чате</string>
     <string name="folder_inspector_agents_missing">В этой папке нет файла AGENTS.md</string>
-    <string name="folder_inspector_agents_requires_trust">Переключитесь на Чтение и запись, чтобы загрузить AGENTS.md</string>
-    <string name="folder_inspector_guardrail_note">Чтение и поиск выполняются автоматически. Запись, правка и удаление всегда запрашивают подтверждение перед выполнением.</string>
+    <string name="folder_inspector_agents_requires_trust">Переключитесь на «Чтение и запись», чтобы ИИ следовал AGENTS.md</string>
+    <string name="folder_inspector_guardrail_note">ИИ может сам читать файлы и искать в них. Перед созданием, изменением или удалением файла он всегда спрашивает вас.</string>
     <string name="folder_inspector_change">Сменить папку</string>
-    <string name="folder_inspector_detach">Открепить папку</string>
+    <string name="folder_inspector_detach">Открепить папку от чата</string>
     <plurals name="folder_top_level_items">
         <item quantity="one">%1$d элемент</item>
         <item quantity="few">%1$d элемента</item>
@@ -151,37 +151,37 @@
     <!-- Выбор модели -->
     <string name="models_sheet_title">Выбор модели</string>
     <string name="models_offline_mode">Офлайн-режим</string>
-    <string name="models_cloud_count">Облако: %1$d</string>
-    <string name="models_extended_thinking">Расширенное мышление</string>
+    <string name="models_cloud_count">Облачных моделей: %1$d</string>
+    <string name="models_extended_thinking">Думать подробнее</string>
     <string name="models_mcp_tools">Инструменты MCP</string>
     <string name="models_search_placeholder">Поиск моделей (claude, gemini, gpt, qwen)…</string>
-    <string name="models_section_local">НА УСТРОЙСТВЕ (ЛОКАЛЬНО)</string>
+    <string name="models_section_local">НА ЭТОМ УСТРОЙСТВЕ</string>
     <string name="runtime_byok">Облако</string>
-    <string name="models_section_cloud">ОБЛАКО (ВАШИ API-КЛЮЧИ · %1$d)</string>
+    <string name="models_section_cloud">ОБЛАКО (%1$d)</string>
     <string name="models_no_results">Подходящие модели не найдены</string>
 
     <!-- Задачи по расписанию -->
-    <string name="tasks_single_thread_badge">Один чат</string>
+    <string name="tasks_single_thread_badge">Все результаты в одном чате</string>
     <string name="tasks_last_run">Последний запуск: %1$s</string>
     <string name="tasks_run_now">Запустить</string>
     <string name="tasks_running">Выполняется…</string>
     <string name="tasks_new_task">Новая задача</string>
-    <string name="tasks_run_log_title">Журнал выполнения</string>
+    <string name="tasks_run_log_title">ПОСЛЕДНИЙ ЗАПУСК</string>
     <string name="tasks_tool_trace">ИСПОЛЬЗОВАННЫЕ ИНСТРУМЕНТЫ</string>
     <string name="tasks_summary_output">РЕЗУЛЬТАТ</string>
     <string name="tasks_open_full_thread">Открыть весь чат</string>
     <string name="tasks_create_title">Создать задачу</string>
     <string name="tasks_field_title">Название задачи</string>
     <string name="tasks_field_prompt">Инструкции</string>
-    <string name="tasks_field_prompt_placeholder">Что агент должен делать при каждом запуске? Укажите всё, что ему нужно знать.</string>
+    <string name="tasks_field_prompt_placeholder">Что ИИ должен делать каждый раз? Укажите всё, что ему нужно знать.</string>
     <string name="tasks_section_cadence">РАСПИСАНИЕ</string>
     <string name="tasks_section_model">МОДЕЛЬ</string>
     <string name="tasks_section_mcp">ИНСТРУМЕНТЫ MCP</string>
     <string name="tasks_section_delivery">КУДА СОХРАНЯТЬ РЕЗУЛЬТАТЫ</string>
-    <string name="tasks_delivery_new_thread">Новый чат при каждом запуске</string>
+    <string name="tasks_delivery_new_thread">Каждый раз новый чат</string>
     <string name="tasks_delivery_single_thread">Всегда один и тот же чат</string>
     <string name="tasks_delivery_single_hint">Каждый результат добавляется в один чат, чтобы список чатов оставался аккуратным.</string>
-    <string name="tasks_delivery_auto_create">Создать при первом запуске</string>
+    <string name="tasks_delivery_auto_create">Создать автоматически в первый раз</string>
     <string name="tasks_require_charging">Только на зарядке</string>
     <string name="tasks_require_wifi">Только по Wi-Fi</string>
     <string name="tasks_schedule_button">Запланировать</string>
@@ -195,8 +195,8 @@
     <string name="settings_mcp_subtitle">Активно: %1$d · Дополнительные инструменты для ИИ</string>
     <string name="settings_local_models_title">Модели на устройстве</string>
     <string name="settings_local_models_subtitle">Свободно %1$s / %2$s ГБ ОЗУ · установлено: %3$d</string>
-    <string name="settings_system_prompt_title">Системный промпт по умолчанию</string>
-    <string name="settings_system_prompt_subtitle">Настройте базовые инструкции ассистента</string>
+    <string name="settings_system_prompt_title">Инструкции для ИИ (системный промпт)</string>
+    <string name="settings_system_prompt_subtitle">Укажите, как ИИ должен отвечать во всех чатах</string>
 
     <string name="settings_group_appearance">ВНЕШНИЙ ВИД И ЧАТ</string>
     <string name="settings_theme_title">Тема</string>
@@ -206,15 +206,15 @@
     <string name="settings_dynamic_color_title">Динамические цвета (Material You)</string>
     <string name="settings_dynamic_color_subtitle">Использует цвета ваших обоев вместо цветов приложения</string>
     <string name="settings_prose_scale_title">Размер текста в чате</string>
-    <string name="settings_context_cap_title">Лимит контекста на чат</string>
-    <string name="settings_context_cap_subtitle">В длинных чатах ИИ больше не видит самые старые сообщения. Ничего не удаляется.</string>
-    <string name="settings_simulate_offline_title">Симуляция офлайн-режима</string>
+    <string name="settings_context_cap_title">Память чата</string>
+    <string name="settings_context_cap_subtitle">Сколько ИИ помнит из чата. В длинных чатах он забывает самые старые сообщения, но ничего не удаляется.</string>
+    <string name="settings_simulate_offline_title">Офлайн-режим</string>
     <string name="settings_offline_online_sub">Вы в сети · Включите, чтобы использовать только модели на устройстве</string>
     <string name="settings_offline_offline_sub">Устройство сейчас не в сети</string>
 
     <string name="settings_group_privacy">КОНФИДЕНЦИАЛЬНОСТЬ И ДАННЫЕ</string>
     <string name="settings_export_title">Экспорт чатов и задач</string>
-    <string name="settings_export_subtitle">Экспорт локальных диалогов и задач в JSON (без API-ключей)</string>
+    <string name="settings_export_subtitle">Сохраняет все чаты и задачи в файл JSON (без API-ключей)</string>
     <string name="settings_autobackup_title">Автоматические копии на устройстве (.zip)</string>
     <string name="settings_autobackup_empty_sub">Выберите папку, чтобы ежедневно сохранять копию .zip</string>
     <string name="settings_autobackup_folder_sub">Папка: %1$s</string>
@@ -228,14 +228,14 @@
     <string name="settings_clear_cache_title">Очистить кэш</string>
     <string name="settings_clear_cache_subtitle">Удалить временные файлы экспорта и вложений</string>
     <string name="settings_wipe_title">Стереть все локальные данные</string>
-    <string name="settings_wipe_subtitle">Безвозвратно удалить чаты, изображения, ключи, задачи, настройки и загруженные модели</string>
+    <string name="settings_wipe_subtitle">Безвозвратно удалить чаты, изображения, API-ключи, задачи, настройки и загруженные модели</string>
     <string name="settings_wipe_dialog_title">Стереть все локальные данные?</string>
     <string name="settings_wipe_dialog_body">С устройства будут безвозвратно удалены все чаты, фото и созданные изображения, файлы, сохранённые агентом, загруженные модели, задачи по расписанию, настройки и зашифрованные API-ключи. Модели занимают несколько ГБ, их придётся загрузить заново. Резервные копии и изображения, сохранённые вне приложения, не удаляются.</string>
     <string name="settings_wipe_confirm">Удалить всё</string>
     <string name="settings_wipe_done">Все локальные данные удалены</string>
     <string name="mcp_server_unreachable_cached">Не удалось связаться с %1$s. Используются последние известные инструменты.</string>
     <string name="mcp_server_unreachable_no_tools">Не удалось связаться с %1$s. Его инструменты сейчас недоступны.</string>
-    <string name="network_redirect_blocked">Сервер попытался перенаправить запрос на %1$s. Чтобы защитить ваши сообщения и ключ, туда ничего не отправлено. Если вы доверяете этому адресу, укажите его как URL сервера.</string>
+    <string name="network_redirect_blocked">Сервер попытался перенаправить запрос на %1$s. Чтобы защитить ваши сообщения и API-ключ, туда ничего не отправлено. Если вы доверяете этому адресу, укажите его как URL сервера.</string>
     <string name="settings_footer">Agent Mesh для Android\nВаши API-ключи хранятся на этом устройстве в зашифрованном виде (Android Keystore)</string>
 
     <!-- MCP и локальный браузер -->
@@ -246,9 +246,9 @@
         <item quantity="many">%1$d инструментов</item>
         <item quantity="other">%1$d инструментов</item>
     </plurals>
-    <string name="mcp_tap_to_configure">Спрашивает: %1$s · Нажмите, чтобы изменить</string>
-    <string name="mcp_policy_title">СПРАШИВАТЬ ПЕРЕД ЗАПУСКОМ ИНСТРУМЕНТА</string>
-    <string name="mcp_policy_readonly">Изменения</string>
+    <string name="mcp_tap_to_configure">Спрашивает: %1$s · Нажмите, чтобы настроить</string>
+    <string name="mcp_policy_title">КОГДА ИИ ДОЛЖЕН СПРАШИВАТЬ ВАС?</string>
+    <string name="mcp_policy_readonly">Перед изменениями</string>
     <string name="mcp_policy_always_ask">Всегда</string>
     <string name="mcp_policy_full_auto">Никогда</string>
     <string name="mcp_save_policy">Сохранить</string>
@@ -257,7 +257,7 @@
     <string name="mcp_browser_keep_cookies_title">Не выходить из аккаунтов на сайтах</string>
     <string name="mcp_browser_keep_cookies_sub">Если выключено, cookie и данные сайтов удаляются при каждом закрытии браузера</string>
     <string name="local_models_recommended_badge">Рекомендуется для устройства</string>
-    <string name="local_models_cpu_fallback_title">Работает на CPU (медленнее)</string>
+    <string name="local_models_cpu_fallback_title">Работает на основном процессоре (медленнее)</string>
     <string name="local_models_verify_access">Проверить доступ</string>
     <string name="local_models_verifying">Проверка…</string>
     <string name="local_models_open_license">Принять лицензию</string>
@@ -267,17 +267,17 @@
     <string name="about_tagline">Ваши чаты, MCP-серверы и задачи хранятся на устройстве, а API-ключи зашифрованы. Без сервера разработчика, рекламы и регистрации.</string>
     <string name="about_badge_local">На устройстве</string>
     <string name="about_badge_zero_telemetry">Без отслеживания</string>
-    <string name="about_badge_keystore">Android Keystore</string>
+    <string name="about_badge_keystore">API-ключи зашифрованы</string>
     <string name="about_section_tip">ПОДДЕРЖАТЬ РАЗРАБОТЧИКА</string>
     <string name="about_tip_title">Чаевые разработчику</string>
-    <string name="about_tip_subtitle" formatted="false">Полностью добровольные разовые чаевые через Google Play. Все функции уже открыты.</string>
+    <string name="about_tip_subtitle" formatted="false">Разово и полностью добровольно через Google Play. Все функции и так бесплатны.</string>
     <string name="about_section_legal">ПРАВОВАЯ ИНФОРМАЦИЯ И ЛИЦЕНЗИИ</string>
     <string name="about_privacy_title">Политика конфиденциальности</string>
     <string name="about_contact_title">Контакты и поддержка</string>
     <string name="about_licenses_title">Лицензии открытого ПО</string>
     <string name="about_licenses_subtitle">Библиотеки и встроенные шрифты: %1$d (Apache 2.0, BSD-2, SIL OFL)</string>
     <string name="about_model_licenses_title">Лицензии моделей на устройстве</string>
-    <string name="about_model_licenses_body">Загружаемые модели .litertlm регулируются лицензиями авторов (Qwen 2.5: Apache-2.0; Gemma 3: Условия Gemma; Llama 3.2: Llama Community License).</string>
+    <string name="about_model_licenses_body">У загруженных моделей собственные лицензии (Qwen 2.5: Apache-2.0; Gemma 3: Условия использования Gemma; Llama 3.2: Llama Community License).</string>
 
     <!-- Локальный браузер (mcp://device.browser) -->
     <string name="browser_pill_action_needed">Требуется действие · %1$s</string>
@@ -285,12 +285,12 @@
     <string name="browser_pill_browsing">Агент в браузере · %1$s</string>
     <string name="browser_domain_approval_title">Разрешить агенту открыть этот сайт?</string>
     <string name="browser_allow_once">Один раз</string>
-    <string name="browser_allow_session">На эту сессию</string>
+    <string name="browser_allow_session">До закрытия</string>
     <string name="browser_take_over">Взять управление</string>
-    <string name="browser_resume_agent">Продолжить агента</string>
+    <string name="browser_resume_agent">Пусть ИИ продолжит</string>
     <string name="browser_stop_and_close">Остановить и закрыть</string>
-    <string name="browser_banner_needs_action">Нужен вход или решение CAPTCHA – нажмите «Взять управление», чтобы завершить вручную.</string>
-    <string name="browser_banner_takeover">Вы управляете браузером. Нажмите «Продолжить агента», когда будете готовы.</string>
+    <string name="browser_banner_needs_action">Здесь нужно войти или решить CAPTCHA. Нажмите «Взять управление», чтобы сделать это самому.</string>
+    <string name="browser_banner_takeover">Сейчас браузером управляете вы. Когда закончите, нажмите «Пусть ИИ продолжит».</string>
 
     <!-- Генерация изображений -->
     <string name="image_badge_label">Изображение</string>
@@ -299,7 +299,7 @@
     <string name="image_options_pill_on">Изображение</string>
     <string name="image_options_pill_off">Без изображений</string>
     <string name="image_options_toggle_title">Генерировать изображения</string>
-    <string name="image_options_toggle_sub">Разрешить этой модели создавать изображения в ответах чата</string>
+    <string name="image_options_toggle_sub">ИИ может отвечать в этом чате картинками</string>
     <string name="image_options_aspect_ratio">Соотношение сторон</string>
     <string name="image_aspect_auto">Авто</string>
     <string name="image_action_save">Сохранить</string>
@@ -329,7 +329,7 @@
     <!-- Относительное время, локальные модели, память и восстановление -->
     <string name="time_just_now">Только что</string>
     <string name="time_minutes_ago">%1$d мин. назад</string>
-    <string name="chat_interrupted_low_memory">Ответ прерван — Android закрыл приложение из-за нехватки памяти или высокой нагрузки при работе этой модели. Перед повтором переключитесь на меньшую модель или облачного провайдера.</string>
+    <string name="chat_interrupted_low_memory">Ответ прерван. Android закрыл приложение, потому что этой модели нужно слишком много памяти. Выберите модель поменьше или облачную и повторите попытку.</string>
     <string name="chat_interrupted_generic">Ответ был прерван до завершения, так как приложение закрылось.</string>
     <string name="local_model_error_insufficient_ram">Недостаточно оперативной памяти для безопасного запуска этой локальной модели (нужно %1$s ГБ ОЗУ; доступно %2$s / %3$s ГБ). Выберите меньшую модель или облачный провайдер.</string>
     <string name="local_model_error_oom">На устройстве закончилась память при работе локальной модели. Закройте другие приложения или переключитесь на меньшую модель или облако.</string>
@@ -337,33 +337,33 @@
     <string name="local_models_device_memory">Оперативная память (ОЗУ)</string>
     <string name="local_models_ram_available">Доступно %1$s / %2$s ГБ ОЗУ</string>
     <string name="local_models_cpu_fallback_default">Быстрая обработка на графическом чипе (GPU/NPU) недоступна на этом устройстве.</string>
-    <string name="local_models_gpu_active">Аппаратное ускорение: GPU активен</string>
-    <string name="local_models_section_installed">УСТАНОВЛЕНЫ (LITERT-LM)</string>
+    <string name="local_models_gpu_active">Работает быстрее на графическом чипе (GPU)</string>
+    <string name="local_models_section_installed">УСТАНОВЛЕНЫ</string>
     <string name="local_models_section_available">ДОСТУПНЫ ДЛЯ СКАЧИВАНИЯ</string>
-    <string name="local_models_loaded">Запущена</string>
+    <string name="local_models_loaded">Активна</string>
     <string name="local_models_load">Запустить</string>
     <string name="local_models_cd_delete">Удалить %1$s</string>
     <string name="local_models_download">Скачать</string>
     <string name="local_models_cancel_progress">Отмена %1$d%%</string>
     <string name="local_models_provider_fallback">Провайдер</string>
-    <string name="local_models_auth_required">Требуется авторизация %1$s</string>
+    <string name="local_models_auth_required">Нужен токен доступа %1$s</string>
     <string name="local_models_access_token_label">Токен доступа %1$s</string>
-    <string name="local_models_import_file">Импортировать локальный файл .litertlm</string>
+    <string name="local_models_import_file">Импортировать файл модели (.litertlm)</string>
     <string name="local_models_tight_ram_badge">Мало ОЗУ</string>
     <string name="local_models_insufficient_ram_badge">Недостаточно ОЗУ</string>
     <string name="local_models_insufficient_ram_hint">Недостаточно ОЗУ на этом устройстве — заблокировано для предотвращения зависаний и вылетов.</string>
     <string name="local_models_insufficient_ram_blocked">На устройстве недостаточно ОЗУ для этой локальной модели.</string>
     <string name="local_models_tight_ram_download_title">Скачать при нехватке ОЗУ?</string>
     <string name="local_models_tight_ram_load_title">Запустить при нехватке ОЗУ?</string>
-    <string name="local_models_tight_ram_warning_body">%1$s требует около %2$s, а сейчас на устройстве свободно %3$s / %4$s ГБ ОЗУ. Ответы могут быть медленными, контекст будет уменьшен, и Android может закрыть приложение при нагрузке.</string>
+    <string name="local_models_tight_ram_warning_body">%1$s требует около %2$s, а сейчас на устройстве свободно %3$s / %4$s ГБ ОЗУ. Ответы могут быть медленными, ИИ будет помнить меньше из чата, и Android может закрыть приложение.</string>
     <string name="local_models_tight_ram_warning_body_short">%1$s требует около %2$s, оставляя мало свободной памяти. Ответы могут быть медленными, и Android может закрыть приложение при нагрузке.</string>
     <string name="local_models_tight_ram_continue">Всё равно продолжить</string>
     <string name="local_models_delete_dialog_title">Удалить локальную модель?</string>
     <string name="local_models_delete_dialog_body">Удалить %1$s с этого устройства? Её можно скачать снова позже.</string>
-    <string name="local_models_deleted_snackbar">Файлы локальной модели удалены с устройства</string>
+    <string name="local_models_deleted_snackbar">Модель удалена с устройства</string>
     <string name="models_filter_all">Все</string>
     <string name="models_no_match_query">Нет моделей по запросу «%1$s»</string>
-    <string name="models_meta_offline_ready">Готово офлайн · %1$s · %2$s</string>
+    <string name="models_meta_offline_ready">Работает офлайн · %1$s · %2$s</string>
     <string name="models_unavailable_offline">Недоступно офлайн</string>
     <string name="models_cd_selected">Выбрано</string>
 
@@ -380,7 +380,7 @@
     <string name="label_models">Моделей: %1$d</string>
     <string name="label_tokens">Токенов: %1$d</string>
     <string name="label_images">Изображений: %1$d</string>
-    <string name="label_mcp_calls">Вызовов MCP: %1$d</string>
+    <string name="label_mcp_calls">Инструментов: %1$d</string>
     <string name="status_success">Успешно</string>
     <string name="status_error">Ошибка</string>
     <string name="status_failed">Сбой</string>
@@ -419,10 +419,10 @@
     <string name="snack_active_model">Активная модель: %1$s (%2$s)</string>
     <string name="snack_incognito_on">Чат инкогнито включён. Ничего не сохраняется.</string>
     <string name="snack_incognito_off">Чат инкогнито выключен</string>
-    <string name="snack_offline_sim_on">Имитация офлайн-режима включена</string>
-    <string name="snack_offline_sim_off">Имитация офлайн-режима выключена</string>
-    <string name="snack_prompt_saved">Системный промпт сохранён</string>
-    <string name="snack_context_cap">Лимит контекста на чат: %1$s</string>
+    <string name="snack_offline_sim_on">Офлайн-режим включён</string>
+    <string name="snack_offline_sim_off">Офлайн-режим выключен</string>
+    <string name="snack_prompt_saved">Инструкции сохранены</string>
+    <string name="snack_context_cap">Память чата: %1$s</string>
     <string name="snack_generation_stopped">Генерация остановлена</string>
     <string name="snack_mcp_connected">%1$s: подключено (%2$s)</string>
     <string name="snack_mcp_removed">MCP-сервер удалён</string>
@@ -453,7 +453,7 @@
     <string name="snack_backup_saved">Сохранено: %1$s</string>
     <string name="snack_backup_pruned">Удалено старых копий: %1$d</string>
     <string name="backup_failed">Не удалось создать копию. Выберите папку заново и повторите попытку.</string>
-    <string name="snack_quarantine_cleared">Журнал повреждённых записей очищен</string>
+    <string name="snack_quarantine_cleared">Нечитаемые записи удалены</string>
     <string name="snack_browser_closed">Локальный браузер закрыт, сеанс очищен</string>
     <string name="snack_browser_step_cap">Шагов локального браузера на ответ: до %1$d</string>
     <string name="snack_cookies_kept">Cookie сохраняются при закрытии браузера</string>
@@ -468,7 +468,7 @@
 
     <!-- Error buttons and missing provider -->
     <string name="error_action_connect_provider">Подключить провайдера</string>
-    <string name="error_action_manage_local">Управление локальными моделями</string>
+    <string name="error_action_manage_local">Модели на устройстве</string>
     <string name="error_action_configure_mcp">Настроить MCP</string>
     <string name="no_provider_title">Провайдер не подключён</string>
     <string name="no_provider_short">Подключить ИИ</string>
@@ -477,38 +477,38 @@
     <string name="chat_error_no_provider">Чтобы начать чат, подключите ИИ-провайдера. Войдите через OpenRouter одним нажатием (Claude, Gemini и GPT) или добавьте API-ключ.</string>
     <string name="chat_error_provider_not_connected">%1$s ещё не подключён. Подключите его или выберите другую модель.</string>
     <string name="chat_error_offline">Нет подключения. Выберите модель на устройстве или подключитесь к сети, чтобы использовать облачных провайдеров.</string>
-    <string name="chat_error_local_not_installed">Эта модель ещё не загружена. Загрузите её или импортируйте файл .litertlm в разделе «Локальные модели».</string>
+    <string name="chat_error_local_not_installed">Этой модели ещё нет на устройстве. Загрузите её или импортируйте файл .litertlm в разделе «Модели на устройстве».</string>
 
     <!-- Provider setup -->
     <string name="byok_empty_title">Провайдеры ещё не настроены</string>
-    <string name="byok_empty_body">Добавьте OpenRouter (вход одним нажатием), Anthropic, Google Gemini, OpenAI или собственный адрес LiteLLM либо Ollama.</string>
+    <string name="byok_empty_body">Добавьте OpenRouter (вход одним нажатием), Anthropic, Google Gemini, OpenAI или собственный сервер LiteLLM либо Ollama.</string>
     <string name="byok_add_provider">Добавить провайдера</string>
-    <string name="byok_preset_intro">Выберите провайдера или подключите свой адрес. LiteLLM, Ollama, vLLM, OpenAI и Anthropic определяются автоматически.</string>
+    <string name="byok_preset_intro">Выберите провайдера или подключите свой сервер. LiteLLM, Ollama, vLLM, OpenAI и Anthropic определяются автоматически.</string>
     <string name="byok_configured">Настроено</string>
     <string name="byok_connected">Подключено</string>
-    <string name="byok_key_saved">Ключ сохранён</string>
+    <string name="byok_key_saved">API-ключ сохранён</string>
     <string name="byok_detecting">Определение…</string>
     <string name="preset_openrouter_sub">Вход одним нажатием · Claude, Gemini, GPT и DeepSeek</string>
-    <string name="preset_custom_title">Свой адрес</string>
+    <string name="preset_custom_title">Свой сервер</string>
     <string name="preset_custom_sub">LiteLLM, Ollama, vLLM и прокси Anthropic, определяются автоматически</string>
     <string name="preset_anthropic_sub">Claude напрямую от Anthropic</string>
     <string name="preset_gemini_sub">Gemini API · Поддерживает кредиты Google AI Pro</string>
     <string name="preset_openai_sub">GPT напрямую от OpenAI</string>
-    <string name="byok_get_key">Получить ключ</string>
+    <string name="byok_get_key">Получить API-ключ</string>
     <string name="byok_signin_openrouter">Войти через OpenRouter</string>
     <string name="byok_reconnect_openrouter">Переподключить OpenRouter</string>
     <string name="byok_paste_manually">Или вставьте API-ключ OpenRouter</string>
-    <string name="byok_endpoint_url">URL-адрес</string>
+    <string name="byok_endpoint_url">URL сервера</string>
     <string name="byok_endpoint_hint">LiteLLM, Ollama, vLLM или сервер в вашей сети (например, http://192.168.1.10:4000)</string>
     <string name="byok_base_url">Базовый URL API</string>
     <string name="byok_base_url_hint">Заменяет стандартный адрес провайдера</string>
     <string name="byok_reset_url">Вернуть URL по умолчанию</string>
     <string name="byok_api_key">API-ключ</string>
     <string name="byok_paste_key">Вставьте API-ключ</string>
-    <string name="byok_keep_key">Оставьте пустым, чтобы сохранить текущий ключ</string>
+    <string name="byok_keep_key">Оставьте пустым, чтобы сохранить текущий API-ключ</string>
     <string name="byok_key_optional">Необязательно для локальных серверов</string>
     <string name="byok_name_example">например, домашний Ollama</string>
-    <string name="byok_name_hint">Необязательно. Если не заполнить, будет использовано имя адреса.</string>
+    <string name="byok_name_hint">Необязательно. Если не заполнить, будет использовано имя сервера.</string>
     <string name="byok_use_custom_url">Использовать свой URL или прокси</string>
     <string name="byok_advanced_section">ФОРМАТ API И МОДЕЛЬ (НЕОБЯЗАТЕЛЬНО)</string>
     <string name="byok_custom_model">ID своей модели</string>
@@ -523,13 +523,13 @@
     <string name="byok_save_refresh">Сохранить и обновить модели</string>
     <string name="byok_connect">Подключить и загрузить модели</string>
     <string name="byok_remove">Удалить провайдера</string>
-    <string name="settings_system_prompt_save">Сохранить системный промпт</string>
+    <string name="settings_system_prompt_save">Сохранить инструкции</string>
 
     <!-- MCP server setup -->
     <string name="mcp_add_server">Добавить MCP-сервер</string>
     <string name="mcp_server_url">URL сервера</string>
     <string name="mcp_server_url_hint">Streamable HTTP (/mcp) или SSE (/sse), в том числе в локальной сети</string>
-    <string name="mcp_token">Bearer-токен</string>
+    <string name="mcp_token">Токен доступа (Bearer)</string>
     <string name="mcp_paste_token">Вставьте токен</string>
     <string name="mcp_keep_token">Оставьте пустым, чтобы сохранить текущий токен</string>
     <string name="mcp_token_hint">Необязательно. Нужен, только если сервер требует вход.</string>
@@ -662,7 +662,7 @@
     <string name="error_insecure">Не удалось установить защищённое соединение. Сертификат сервера не является доверенным.</string>
     <string name="error_https_required">Незашифрованный HTTP для %1$s заблокирован. Используйте HTTPS или сервер в локальной сети.</string>
     <string name="error_http_401">Ошибка входа (HTTP 401). Войдите снова или обновите API-ключ.</string>
-    <string name="error_http_403">Доступ запрещён (HTTP 403). Проверьте права ключа или смените модель.</string>
+    <string name="error_http_403">Доступ запрещён (HTTP 403). Проверьте права API-ключа или смените модель.</string>
     <string name="error_http_404">Модель или адрес не найдены (HTTP 404). Выберите другую модель или проверьте URL.</string>
     <string name="error_http_429">Достигнут лимит запросов или квота (HTTP 429). Подождите немного и повторите попытку.</string>
     <string name="error_http_server">Проблема на сервере провайдера (HTTP %1$d). Повторите попытку чуть позже.</string>
@@ -673,7 +673,7 @@
     <string name="error_anthropic_key">Для Anthropic нужен API-ключ. Claude можно использовать и через вход в OpenRouter.</string>
     <string name="error_signin_expired">Время входа истекло. Повторите попытку.</string>
     <string name="error_signin_failed">Не удалось войти через OpenRouter. Повторите попытку.</string>
-    <string name="error_mcp_auth">MCP-сервер отказал в доступе (HTTP %1$d). Проверьте Bearer-токен.</string>
+    <string name="error_mcp_auth">MCP-сервер отказал в доступе (HTTP %1$d). Проверьте токен доступа.</string>
     <string name="error_mcp_server">MCP-сервер сообщил об ошибке: %1$s</string>
     <string name="error_mcp_connect">Не удалось подключиться к MCP-серверу. Проверьте адрес.</string>
     <string name="error_mcp_call_timeout">Сервер не ответил вовремя. Действие могло быть выполнено, поэтому проверьте это перед повтором.</string>
@@ -686,16 +686,16 @@
     <string name="error_attach_image">Не удалось прикрепить изображение</string>
     <string name="error_attach_file">Не удалось прочитать файл</string>
     <string name="error_folder_access">Нет доступа к выбранной папке</string>
-    <string name="local_model_error_load">Не удалось загрузить локальную модель: %1$s</string>
+    <string name="local_model_error_load">Не удалось запустить локальную модель: %1$s</string>
     <string name="local_model_error_run">Локальная модель остановлена из-за ошибки: %1$s</string>
 
     <!-- About: tips and licenses -->
     <string name="tip_coffee_title">На кофе</string>
     <string name="tip_coffee_sub">Угостите разработчика кофе</string>
     <string name="tip_lunch_title">На обед</string>
-    <string name="tip_lunch_sub">Силы на вечер улучшений</string>
-    <string name="tip_supporter_title">Суперподдержка</string>
-    <string name="tip_supporter_sub">Пусть Agent Mesh остаётся приватным и без рекламы</string>
+    <string name="tip_lunch_sub">Силы на следующий вечер за кодом</string>
+    <string name="tip_supporter_title">Особая поддержка</string>
+    <string name="tip_supporter_sub">Помогите Agent Mesh оставаться приватным и без рекламы</string>
     <string name="tip_badge_popular">Популярно</string>
     <string name="tip_store_unavailable">Google Play недоступен. Войдите в Google Play, чтобы оставить чаевые.</string>
     <string name="tip_not_available_yet">Чаевые сейчас недоступны. Попробуйте позже.</string>

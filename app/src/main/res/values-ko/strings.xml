@@ -28,7 +28,7 @@
     <string name="cd_new_chat">새 채팅</string>
 
     <!-- 기록 서랍 -->
-    <string name="drawer_tagline">내 키 · 로컬 · MCP</string>
+    <string name="drawer_tagline">클라우드와 내 기기에서 쓰는 AI</string>
     <string name="drawer_active_tasks">%1$d개 활성</string>
     <string name="drawer_search_placeholder">채팅 및 메시지 검색…</string>
     <string name="drawer_pinned">고정됨</string>
@@ -36,37 +36,37 @@
     <string name="drawer_yesterday">어제</string>
     <string name="drawer_previous_7_days">지난 7일</string>
     <string name="drawer_no_chats">저장된 채팅이 없습니다</string>
-    <string name="drawer_no_matching_threads">일치하는 대화가 없습니다</string>
+    <string name="drawer_no_matching_threads">일치하는 채팅이 없습니다</string>
     <string name="drawer_scheduled_badge">예약됨</string>
-    <string name="drawer_rename_thread">대화 이름 변경</string>
+    <string name="drawer_rename_thread">채팅 이름 변경</string>
     <string name="drawer_pin">고정</string>
     <string name="drawer_unpin">고정 해제</string>
     <string name="drawer_rename">이름 변경</string>
-    <string name="cd_thread_actions">대화 작업</string>
+    <string name="cd_thread_actions">채팅 옵션</string>
     <string name="cd_clear_search">검색어 지우기</string>
     <plurals name="drawer_mcp_servers_ready">
         <item quantity="other">MCP 서버 %1$d개 준비됨</item>
     </plurals>
 
     <!-- 빈 채팅 및 시작 프롬프트 -->
-    <string name="empty_tagline">내 API 키를 쓰거나 기기에서 모델을 직접 실행하는 프라이빗 AI. MCP 도구와 백그라운드 작업도 지원합니다.</string>
+    <string name="empty_tagline">원하는 AI 모델과 클라우드 또는 기기에서 바로 채팅하세요. 도구를 사용하고 예약된 작업도 처리합니다.</string>
     <string name="empty_incognito_badge">시크릿 · 기록에 저장되지 않음</string>
-    <string name="starter_github_label">MCP로 GitHub PR 확인</string>
+    <string name="starter_github_label">내 GitHub 풀 리퀘스트 확인</string>
     <string name="starter_github_prompt">열려 있는 내 GitHub 풀 리퀘스트를 확인하고 실패한 체크 항목을 요약해 주세요.</string>
-    <string name="starter_briefing_label">매일 아침 브리핑 예약</string>
-    <string name="starter_briefing_prompt">캘린더 일정과 주요 뉴스를 결합한 매일 아침 브리핑을 설정해 주세요.</string>
-    <string name="starter_local_label">오프라인 로컬 모델 테스트</string>
-    <string name="starter_local_prompt">LiteRT-LM이 안드로이드에서 양자화 모델을 오프라인으로 실행하는 방법을 3가지 핵심으로 설명해 주세요.</string>
+    <string name="starter_briefing_label">매일 아침 요약 받기</string>
+    <string name="starter_briefing_prompt">매일 아침 내 캘린더 일정과 주요 뉴스를 요약해서 보내 주세요.</string>
+    <string name="starter_local_label">AI가 오프라인에서 작동하는 방식 알아보기</string>
+    <string name="starter_local_prompt">AI 모델이 인터넷 없이 내 Android 휴대전화에서 어떻게 작동하는지 쉬운 3가지 요점으로 설명해 주세요.</string>
 
     <!-- 오프라인 배너 및 입력창 -->
-    <string name="offline_banner">오프라인 · 기기에서 로컬 실행 중</string>
+    <string name="offline_banner">오프라인 · AI가 기기에서 실행됩니다</string>
     <string name="composer_placeholder">Agent Mesh에 메시지 보내기…</string>
     <string name="composer_mcp_count">MCP · %1$d</string>
     <string name="composer_mcp_off">MCP · 꺼짐</string>
     <string name="cd_attach">사진 또는 파일 첨부</string>
     <string name="cd_send">메시지 전송</string>
     <string name="cd_stop_generation">생성 중지</string>
-    <string name="context_budget_warning">컨텍스트 %1$d%% 사용 중 (약 %2$dk / %3$dk 토큰) · 응답이 잘리면 새 대화를 시작하세요</string>
+    <string name="context_budget_warning">채팅 기억 %1$d%% 사용 중 (약 %2$dk / %3$dk 토큰) · AI가 내용을 잊거나 답변이 끊기면 새 채팅을 시작하세요</string>
 
     <!-- 첨부 시트 -->
     <string name="attach_title">메시지에 첨부</string>
@@ -78,14 +78,14 @@
     <string name="attach_doc_title">문서 또는 코드 파일</string>
     <string name="attach_doc_subtitle">PDF, TXT, Markdown, CSV, JSON, Kotlin, Python…</string>
     <string name="attach_folder_title">폴더 추가</string>
-    <string name="attach_folder_subtitle">이 채팅에 기기 폴더 접근 권한 부여 · AGENTS.md 로드</string>
+    <string name="attach_folder_subtitle">이 채팅의 AI가 기기 폴더의 파일을 다룰 수 있습니다</string>
     <string name="attach_folder_replace_title">첨부 폴더 변경</string>
     <string name="attach_folder_replace_subtitle">현재 첨부됨: %1$s</string>
 
     <!-- 첨부 폴더 -->
     <string name="folder_trust_title">이 폴더를 신뢰할까요?</string>
-    <string name="folder_trust_body">\"%1$s\" 폴더를 신뢰하면 이 채팅의 모델이 파일을 읽고, 검색하고, 생성, 편집, 삭제할 수 있으며 AGENTS.md 지침을 불러옵니다. 쓰기, 편집 및 삭제 전에는 계속 채팅 내 승인을 요청합니다.</string>
-    <string name="folder_trust_readonly_note">읽기 전용 모드로 열면 모든 파일 변경이 차단되며 AGENTS.md 자동 로드를 건너뜁니다.</string>
+    <string name="folder_trust_body">\"%1$s\" 폴더를 신뢰하면 이 채팅의 AI가 폴더의 파일을 읽고, 검색하고, 만들고, 변경하고, 삭제할 수 있으며 AGENTS.md의 지침을 따릅니다. 파일을 만들거나 변경하거나 삭제하기 전에는 계속 물어봅니다.</string>
+    <string name="folder_trust_readonly_note">읽기 전용으로 열면 AI가 파일을 변경할 수 없고 AGENTS.md도 자동으로 불러오지 않습니다.</string>
     <string name="folder_trust_agents_detected">AGENTS.md 감지됨</string>
     <string name="folder_trust_agents_preview_show">AGENTS.md 미리보기</string>
     <string name="folder_trust_agents_preview_hide">미리보기 숨기기</string>
@@ -96,27 +96,27 @@
     <string name="folder_badge_ro">읽기 전용</string>
     <string name="folder_badge_reconnect">다시 연결</string>
     <string name="folder_badge_agents_md">AGENTS.md</string>
-    <string name="folder_cd_detach">폴더 분리</string>
+    <string name="folder_cd_detach">채팅에서 폴더 분리</string>
     <string name="folder_model_unsupported_banner">%1$s 모델은 폴더 파일을 읽거나 편집할 수 없습니다</string>
     <string name="folder_switch_model_action">모델 전환</string>
     <string name="folder_inspector_title">첨부된 폴더</string>
     <string name="folder_inspector_status_rw">신뢰함 · 읽기 및 쓰기</string>
-    <string name="folder_inspector_status_ro">제한됨 · 읽기 전용</string>
+    <string name="folder_inspector_status_ro">읽기 전용</string>
     <string name="folder_inspector_status_lost">접근 권한 손실</string>
     <string name="folder_inspector_lost_body">Android에서 이 폴더의 권한이 철회되었거나 폴더가 이동되었습니다. 다시 연결해 접근 권한을 복원하세요.</string>
     <string name="folder_inspector_reconnect">폴더 다시 연결</string>
     <string name="folder_inspector_access_section">접근 모드</string>
     <string name="folder_inspector_mode_rw">읽기 및 쓰기</string>
-    <string name="folder_inspector_mode_rw_sub">읽기 자동 실행 · 쓰기 시 승인 요청</string>
+    <string name="folder_inspector_mode_rw_sub">AI가 스스로 읽고, 변경하기 전에 물어봅니다</string>
     <string name="folder_inspector_mode_ro">읽기 전용</string>
-    <string name="folder_inspector_mode_ro_sub">조회 및 검색만 허용 · 편집 불가</string>
+    <string name="folder_inspector_mode_ro_sub">AI가 읽고 검색할 수 있지만 변경할 수는 없습니다</string>
     <string name="folder_inspector_agents_title">AGENTS.md 지침 사용</string>
     <string name="folder_inspector_agents_found">폴더에서 발견 · 이 채팅에서 AI가 따릅니다</string>
     <string name="folder_inspector_agents_missing">이 폴더에 AGENTS.md 파일이 없습니다</string>
-    <string name="folder_inspector_agents_requires_trust">AGENTS.md를 불러오려면 읽기 및 쓰기로 전환하세요</string>
-    <string name="folder_inspector_guardrail_note">읽기 및 검색은 자동으로 실행됩니다. 파일 쓰기, 편집, 삭제는 실행 전 항상 승인을 요청합니다.</string>
+    <string name="folder_inspector_agents_requires_trust">AI가 AGENTS.md를 따르게 하려면 읽기 및 쓰기로 전환하세요</string>
+    <string name="folder_inspector_guardrail_note">AI는 파일을 스스로 읽고 검색할 수 있습니다. 파일을 만들거나 변경하거나 삭제하기 전에는 항상 물어봅니다.</string>
     <string name="folder_inspector_change">폴더 변경</string>
-    <string name="folder_inspector_detach">폴더 분리</string>
+    <string name="folder_inspector_detach">채팅에서 폴더 분리</string>
     <plurals name="folder_top_level_items">
         <item quantity="other">%1$d개 항목</item>
     </plurals>
@@ -139,43 +139,43 @@
     <string name="chat_edit_message_subtitle">이후의 모든 메시지가 삭제되고 새 응답이 생성됩니다.</string>
     <string name="cd_edit_branch">메시지 수정</string>
     <string name="cd_regenerate">응답 다시 생성</string>
-    <string name="cd_export_markdown">대화를 Markdown으로 내보내기</string>
+    <string name="cd_export_markdown">채팅을 Markdown으로 내보내기</string>
     <string name="code_fullscreen_expand">코드 전체 화면으로 보기</string>
 
     <!-- 모델 선택 -->
     <string name="models_sheet_title">모델 선택</string>
     <string name="models_offline_mode">오프라인 모드</string>
-    <string name="models_cloud_count">클라우드 %1$d개</string>
-    <string name="models_extended_thinking">확장 추론</string>
+    <string name="models_cloud_count">클라우드 모델: %1$d</string>
+    <string name="models_extended_thinking">더 깊이 생각하기</string>
     <string name="models_mcp_tools">MCP 도구</string>
     <string name="models_search_placeholder">모델 검색 (예: claude, gemini, gpt, qwen)…</string>
-    <string name="models_section_local">온디바이스 (로컬)</string>
+    <string name="models_section_local">이 기기</string>
     <string name="runtime_byok">클라우드</string>
-    <string name="models_section_cloud">클라우드 (내 API 키 · %1$d)</string>
+    <string name="models_section_cloud">클라우드 (%1$d)</string>
     <string name="models_no_results">일치하는 모델이 없습니다</string>
 
     <!-- 예약 작업 -->
-    <string name="tasks_single_thread_badge">같은 채팅</string>
+    <string name="tasks_single_thread_badge">모든 결과를 한 채팅에</string>
     <string name="tasks_last_run">최근 실행: %1$s</string>
     <string name="tasks_run_now">지금 실행</string>
     <string name="tasks_running">실행 중…</string>
     <string name="tasks_new_task">새 작업</string>
-    <string name="tasks_run_log_title">실행 로그</string>
+    <string name="tasks_run_log_title">최근 실행</string>
     <string name="tasks_tool_trace">사용한 도구</string>
     <string name="tasks_summary_output">결과</string>
-    <string name="tasks_open_full_thread">전체 대화 열기</string>
+    <string name="tasks_open_full_thread">전체 채팅 열기</string>
     <string name="tasks_create_title">예약 작업 만들기</string>
     <string name="tasks_field_title">작업 이름</string>
     <string name="tasks_field_prompt">지시 사항</string>
-    <string name="tasks_field_prompt_placeholder">실행할 때마다 에이전트가 할 일을 입력하세요. 필요한 정보를 모두 포함해 주세요.</string>
+    <string name="tasks_field_prompt_placeholder">AI가 매번 할 일을 입력하세요. 필요한 정보를 모두 포함해 주세요.</string>
     <string name="tasks_section_cadence">실행 주기</string>
     <string name="tasks_section_model">모델</string>
     <string name="tasks_section_mcp">MCP 도구</string>
     <string name="tasks_section_delivery">결과 저장 위치</string>
-    <string name="tasks_delivery_new_thread">실행마다 새 대화 생성</string>
+    <string name="tasks_delivery_new_thread">매번 새 채팅</string>
     <string name="tasks_delivery_single_thread">항상 같은 채팅</string>
     <string name="tasks_delivery_single_hint">모든 결과를 같은 채팅에 추가해 채팅 목록을 깔끔하게 유지합니다.</string>
-    <string name="tasks_delivery_auto_create">첫 실행 시 자동 생성</string>
+    <string name="tasks_delivery_auto_create">처음 실행할 때 자동으로 만들기</string>
     <string name="tasks_require_charging">충전 중일 때만</string>
     <string name="tasks_require_wifi">Wi-Fi에서만</string>
     <string name="tasks_schedule_button">작업 예약</string>
@@ -189,8 +189,8 @@
     <string name="settings_mcp_subtitle">%1$d개 활성 · AI가 쓸 수 있는 추가 도구</string>
     <string name="settings_local_models_title">기기 내 모델</string>
     <string name="settings_local_models_subtitle">사용 가능 RAM %1$s / %2$s GB · %3$d개 설치됨</string>
-    <string name="settings_system_prompt_title">기본 시스템 프롬프트</string>
-    <string name="settings_system_prompt_subtitle">어시스턴트 기본 지침 사용자화</string>
+    <string name="settings_system_prompt_title">AI에 대한 지침(시스템 프롬프트)</string>
+    <string name="settings_system_prompt_subtitle">모든 채팅에서 AI가 답하는 방식을 정합니다</string>
 
     <string name="settings_group_appearance">화면 및 채팅</string>
     <string name="settings_theme_title">테마</string>
@@ -200,15 +200,15 @@
     <string name="settings_dynamic_color_title">다이내믹 컬러 (Material You)</string>
     <string name="settings_dynamic_color_subtitle">앱 고유 색상 대신 배경화면 색상을 사용합니다</string>
     <string name="settings_prose_scale_title">채팅 글자 크기</string>
-    <string name="settings_context_cap_title">채팅별 컨텍스트 한도</string>
-    <string name="settings_context_cap_subtitle">긴 채팅에서는 AI가 가장 오래된 메시지를 더 이상 보지 않습니다. 삭제되지는 않습니다.</string>
-    <string name="settings_simulate_offline_title">오프라인 모드 시뮬레이션</string>
+    <string name="settings_context_cap_title">채팅 기억 범위</string>
+    <string name="settings_context_cap_subtitle">AI가 채팅을 얼마나 기억할지 정합니다. 긴 채팅에서는 오래된 메시지부터 잊지만 삭제되지는 않습니다.</string>
+    <string name="settings_simulate_offline_title">오프라인 모드</string>
     <string name="settings_offline_online_sub">온라인 상태 · 켜면 기기 내 모델만 사용합니다</string>
     <string name="settings_offline_offline_sub">현재 기기가 오프라인 상태입니다</string>
 
     <string name="settings_group_privacy">개인정보 및 데이터</string>
     <string name="settings_export_title">채팅 및 작업 내보내기</string>
-    <string name="settings_export_subtitle">모든 로컬 대화와 작업을 JSON으로 내보내기 (API 키 제외)</string>
+    <string name="settings_export_subtitle">모든 채팅과 작업을 JSON 파일로 저장합니다(API 키 제외)</string>
     <string name="settings_autobackup_title">자동 로컬 백업 (.zip)</string>
     <string name="settings_autobackup_empty_sub">폴더를 선택하면 매일 .zip 백업을 저장합니다</string>
     <string name="settings_autobackup_folder_sub">폴더: %1$s</string>
@@ -222,14 +222,14 @@
     <string name="settings_clear_cache_title">캐시 지우기</string>
     <string name="settings_clear_cache_subtitle">내보내기 및 첨부의 임시 파일 삭제</string>
     <string name="settings_wipe_title">모든 로컬 데이터 삭제</string>
-    <string name="settings_wipe_subtitle">모든 대화, 이미지, 키, 작업, 설정 및 다운로드한 모델을 영구적으로 삭제</string>
+    <string name="settings_wipe_subtitle">모든 대화, 이미지, API 키, 작업, 설정 및 다운로드한 모델을 영구적으로 삭제</string>
     <string name="settings_wipe_dialog_title">모든 로컬 데이터를 삭제할까요?</string>
     <string name="settings_wipe_dialog_body">이 기기에서 모든 대화, 사진과 생성된 이미지, 에이전트가 저장한 파일, 다운로드한 모델, 예약 작업, 환경설정 및 암호화된 API 키가 영구적으로 삭제됩니다. 모델은 수 GB이며 다시 다운로드해야 합니다. 앱 외부에 저장한 백업과 이미지는 삭제되지 않습니다.</string>
     <string name="settings_wipe_confirm">모두 삭제</string>
     <string name="settings_wipe_done">모든 로컬 데이터가 삭제되었습니다</string>
     <string name="mcp_server_unreachable_cached">%1$s에 연결할 수 없습니다. 마지막으로 확인된 도구를 사용합니다.</string>
     <string name="mcp_server_unreachable_no_tools">%1$s에 연결할 수 없습니다. 지금은 이 서버의 도구를 사용할 수 없습니다.</string>
-    <string name="network_redirect_blocked">서버가 %1$s(으)로 리디렉션하려고 했습니다. 메시지와 키를 보호하기 위해 아무것도 전송하지 않았습니다. 이 주소를 신뢰한다면 서버 URL로 입력하세요.</string>
+    <string name="network_redirect_blocked">서버가 %1$s(으)로 리디렉션하려고 했습니다. 메시지와 API 키를 보호하기 위해 아무것도 전송하지 않았습니다. 이 주소를 신뢰한다면 서버 URL로 입력하세요.</string>
     <string name="settings_footer">Android용 Agent Mesh\nAPI 키는 이 기기에 암호화되어 저장됩니다 (Android Keystore)</string>
 
     <!-- MCP 및 로컬 브라우저 -->
@@ -237,9 +237,9 @@
     <plurals name="mcp_tools_count">
         <item quantity="other">도구 %1$d개</item>
     </plurals>
-    <string name="mcp_tap_to_configure">실행 전 확인: %1$s · 탭하여 변경</string>
-    <string name="mcp_policy_title">도구 실행 전 확인</string>
-    <string name="mcp_policy_readonly">변경 시</string>
+    <string name="mcp_tap_to_configure">확인: %1$s · 탭하여 설정</string>
+    <string name="mcp_policy_title">AI가 언제 먼저 물어볼까요?</string>
+    <string name="mcp_policy_readonly">변경하기 전</string>
     <string name="mcp_policy_always_ask">항상</string>
     <string name="mcp_policy_full_auto">안 함</string>
     <string name="mcp_save_policy">저장</string>
@@ -248,7 +248,7 @@
     <string name="mcp_browser_keep_cookies_title">웹사이트 로그인 유지</string>
     <string name="mcp_browser_keep_cookies_sub">끄면 브라우저를 닫을 때마다 쿠키와 웹사이트 데이터가 삭제됩니다</string>
     <string name="local_models_recommended_badge">이 기기에 권장</string>
-    <string name="local_models_cpu_fallback_title">CPU로 실행 중 (느림)</string>
+    <string name="local_models_cpu_fallback_title">기본 프로세서로 실행(느림)</string>
     <string name="local_models_verify_access">액세스 확인</string>
     <string name="local_models_verifying">확인 중…</string>
     <string name="local_models_open_license">라이선스 동의</string>
@@ -258,17 +258,17 @@
     <string name="about_tagline">채팅, MCP 서버, 예약 작업은 기기에 저장되며 API 키는 암호화됩니다. 개발자 서버도, 광고도 없으며 계정도 필요 없습니다.</string>
     <string name="about_badge_local">기기에 저장</string>
     <string name="about_badge_zero_telemetry">추적 없음</string>
-    <string name="about_badge_keystore">Android Keystore</string>
+    <string name="about_badge_keystore">API 키 암호화</string>
     <string name="about_section_tip">개발자 후원</string>
     <string name="about_tip_title">개발자에게 팁 보내기</string>
-    <string name="about_tip_subtitle" formatted="false">Google Play를 통한 100% 선택형 1회성 팁입니다. 모든 기능은 이미 무료로 열려 있습니다.</string>
+    <string name="about_tip_subtitle" formatted="false">Google Play를 통한 1회성 자율 후원입니다. 모든 기능은 원래 무료입니다.</string>
     <string name="about_section_legal">법적 고지 및 라이선스</string>
     <string name="about_privacy_title">개인정보처리방침</string>
     <string name="about_contact_title">문의 및 지원</string>
     <string name="about_licenses_title">오픈소스 라이선스</string>
     <string name="about_licenses_subtitle">라이브러리 및 내장 글꼴 %1$d개 (Apache 2.0, BSD-2, SIL OFL)</string>
     <string name="about_model_licenses_title">기기 내 모델 라이선스</string>
-    <string name="about_model_licenses_body">선택형 .litertlm 모델 가중치는 각 원본 라이선스를 따릅니다 (Qwen 2.5: Apache-2.0, Gemma 3: Gemma 이용약관, Llama 3.2: Llama 커뮤니티 라이선스).</string>
+    <string name="about_model_licenses_body">다운로드한 모델에는 각각의 라이선스가 적용됩니다(Qwen 2.5: Apache-2.0, Gemma 3: Gemma 이용약관, Llama 3.2: Llama Community License).</string>
 
     <!-- 로컬 브라우저 (mcp://device.browser) -->
     <string name="browser_pill_action_needed">조치 필요 · %1$s</string>
@@ -276,12 +276,12 @@
     <string name="browser_pill_browsing">에이전트 탐색 중 · %1$s</string>
     <string name="browser_domain_approval_title">에이전트가 이 웹사이트를 열도록 허용할까요?</string>
     <string name="browser_allow_once">한 번 허용</string>
-    <string name="browser_allow_session">이번 세션</string>
+    <string name="browser_allow_session">닫을 때까지</string>
     <string name="browser_take_over">직접 제어</string>
-    <string name="browser_resume_agent">에이전트 재개</string>
+    <string name="browser_resume_agent">AI가 계속하기</string>
     <string name="browser_stop_and_close">중지 및 닫기</string>
-    <string name="browser_banner_needs_action">로그인 또는 CAPTCHA가 감지되었습니다. 직접 제어를 눌러 수동으로 완료해 주세요.</string>
-    <string name="browser_banner_takeover">직접 터치 제어 중입니다. 완료 후 에이전트 재개를 누르세요.</string>
+    <string name="browser_banner_needs_action">로그인하거나 CAPTCHA를 풀어야 합니다. ‘직접 제어’를 탭해 직접 진행하세요.</string>
+    <string name="browser_banner_takeover">이제 직접 브라우저를 조작합니다. 끝나면 ‘AI가 계속하기’를 탭하세요.</string>
 
     <!-- 이미지 생성 -->
     <string name="image_badge_label">이미지</string>
@@ -290,7 +290,7 @@
     <string name="image_options_pill_on">이미지</string>
     <string name="image_options_pill_off">이미지 끔</string>
     <string name="image_options_toggle_title">이미지 생성</string>
-    <string name="image_options_toggle_sub">이 모델이 채팅 응답에 이미지를 출력하도록 허용합니다</string>
+    <string name="image_options_toggle_sub">AI가 이 채팅에서 이미지로도 답할 수 있습니다</string>
     <string name="image_options_aspect_ratio">화면 비율</string>
     <string name="image_aspect_auto">자동</string>
     <string name="image_action_save">저장</string>
@@ -317,7 +317,7 @@
     <!-- 상대 시간, 로컬 모델, 메모리 보호 및 복구 -->
     <string name="time_just_now">방금 전</string>
     <string name="time_minutes_ago">%1$d분 전</string>
-    <string name="chat_interrupted_low_memory">응답이 중단되었습니다 — 이 모델을 실행하는 동안 메모리 부족 또는 과부하로 Android가 앱을 종료했습니다. 다시 시도하기 전에 더 작은 모델이나 클라우드 제공자로 전환하세요.</string>
+    <string name="chat_interrupted_low_memory">응답이 중단되었습니다. 이 모델에 메모리가 너무 많이 필요해 Android가 앱을 종료했습니다. 더 작은 모델이나 클라우드 모델로 전환한 후 다시 시도하세요.</string>
     <string name="chat_interrupted_generic">앱이 종료되어 응답이 완료되기 전에 중단되었습니다.</string>
     <string name="local_model_error_insufficient_ram">이 로컬 모델을 안전하게 실행할 기기 메모리가 부족합니다(필요: %1$s GB RAM, 사용 가능: %2$s / %3$s GB). 더 작은 모델이나 클라우드 제공자로 전환하세요.</string>
     <string name="local_model_error_oom">이 로컬 모델을 실행하는 중 기기 메모리가 부족해졌습니다. 다른 앱을 닫거나 더 작은 모델 또는 클라우드로 전환하세요.</string>
@@ -325,33 +325,33 @@
     <string name="local_models_device_memory">메모리 (RAM)</string>
     <string name="local_models_ram_available">%1$s / %2$s GB RAM 사용 가능</string>
     <string name="local_models_cpu_fallback_default">이 기기에서는 그래픽 칩(GPU/NPU)을 이용한 빠른 처리를 사용할 수 없습니다.</string>
-    <string name="local_models_gpu_active">하드웨어 가속: GPU 활성</string>
-    <string name="local_models_section_installed">설치됨 (LITERT-LM)</string>
+    <string name="local_models_gpu_active">그래픽 칩(GPU)으로 더 빠르게 실행 중</string>
+    <string name="local_models_section_installed">설치됨</string>
     <string name="local_models_section_available">다운로드 가능</string>
-    <string name="local_models_loaded">불러옴</string>
-    <string name="local_models_load">불러오기</string>
+    <string name="local_models_loaded">사용 중</string>
+    <string name="local_models_load">시작</string>
     <string name="local_models_cd_delete">%1$s 삭제</string>
     <string name="local_models_download">다운로드</string>
     <string name="local_models_cancel_progress">취소 %1$d%%</string>
     <string name="local_models_provider_fallback">제공자</string>
-    <string name="local_models_auth_required">%1$s 인증 필요</string>
+    <string name="local_models_auth_required">%1$s 액세스 토큰 필요</string>
     <string name="local_models_access_token_label">%1$s 액세스 토큰</string>
-    <string name="local_models_import_file">로컬 .litertlm 모델 파일 가져오기</string>
+    <string name="local_models_import_file">모델 파일 가져오기(.litertlm)</string>
     <string name="local_models_tight_ram_badge">RAM 여유 적음</string>
     <string name="local_models_insufficient_ram_badge">RAM 부족</string>
     <string name="local_models_insufficient_ram_hint">이 기기의 RAM이 부족하여 멈춤이나 충돌 방지를 위해 차단되었습니다.</string>
     <string name="local_models_insufficient_ram_blocked">이 로컬 모델에 필요한 기기 RAM이 부족합니다.</string>
     <string name="local_models_tight_ram_download_title">메모리가 부족한 상태에서 다운로드할까요?</string>
-    <string name="local_models_tight_ram_load_title">메모리가 부족한 상태에서 불러올까요?</string>
-    <string name="local_models_tight_ram_warning_body">%1$s에는 약 %2$s가 필요하며 현재 기기의 여유 메모리는 %3$s / %4$s GB입니다. 응답이 느려지고 컨텍스트 길이가 줄어들며, 부하가 높으면 Android가 앱을 종료할 수 있습니다.</string>
+    <string name="local_models_tight_ram_load_title">메모리가 부족한 상태에서 시작할까요?</string>
+    <string name="local_models_tight_ram_warning_body">%1$s에는 약 %2$s가 필요하며 현재 기기의 여유 메모리는 %3$s / %4$s GB입니다. 답변이 느려지고 AI가 기억하는 채팅 범위가 줄어들며 Android가 앱을 종료할 수 있습니다.</string>
     <string name="local_models_tight_ram_warning_body_short">%1$s에는 약 %2$s가 필요해 기기 여유 메모리가 적습니다. 응답이 느려지거나 부하가 높으면 Android가 앱을 종료할 수 있습니다.</string>
     <string name="local_models_tight_ram_continue">계속 진행</string>
     <string name="local_models_delete_dialog_title">로컬 모델을 삭제할까요?</string>
     <string name="local_models_delete_dialog_body">이 기기에서 %1$s을(를) 삭제할까요? 나중에 다시 다운로드할 수 있습니다.</string>
-    <string name="local_models_deleted_snackbar">기기에서 로컬 모델 파일이 제거되었습니다</string>
+    <string name="local_models_deleted_snackbar">기기에서 모델을 삭제했습니다</string>
     <string name="models_filter_all">전체</string>
     <string name="models_no_match_query">\"%1$s\"와 일치하는 모델이 없습니다</string>
-    <string name="models_meta_offline_ready">오프라인 준비됨 · %1$s · %2$s</string>
+    <string name="models_meta_offline_ready">오프라인 사용 가능 · %1$s · %2$s</string>
     <string name="models_unavailable_offline">오프라인에서 사용 불가</string>
     <string name="models_cd_selected">선택됨</string>
 
@@ -368,7 +368,7 @@
     <string name="label_models">모델: %1$d</string>
     <string name="label_tokens">토큰: %1$d</string>
     <string name="label_images">이미지: %1$d</string>
-    <string name="label_mcp_calls">MCP 호출: %1$d</string>
+    <string name="label_mcp_calls">도구 사용: %1$d</string>
     <string name="status_success">성공</string>
     <string name="status_error">오류</string>
     <string name="status_failed">실패</string>
@@ -407,10 +407,10 @@
     <string name="snack_active_model">활성 모델: %1$s(%2$s)</string>
     <string name="snack_incognito_on">시크릿 채팅이 켜졌습니다. 아무것도 저장되지 않습니다.</string>
     <string name="snack_incognito_off">시크릿 채팅이 꺼졌습니다</string>
-    <string name="snack_offline_sim_on">오프라인 시뮬레이션 켜짐</string>
-    <string name="snack_offline_sim_off">오프라인 시뮬레이션 꺼짐</string>
-    <string name="snack_prompt_saved">시스템 프롬프트를 저장했습니다</string>
-    <string name="snack_context_cap">채팅별 컨텍스트 한도: %1$s</string>
+    <string name="snack_offline_sim_on">오프라인 모드 켜짐</string>
+    <string name="snack_offline_sim_off">오프라인 모드 꺼짐</string>
+    <string name="snack_prompt_saved">지침을 저장했습니다</string>
+    <string name="snack_context_cap">채팅 기억 범위: %1$s</string>
     <string name="snack_generation_stopped">생성을 중지했습니다</string>
     <string name="snack_mcp_connected">%1$s 연결됨(%2$s)</string>
     <string name="snack_mcp_removed">MCP 서버를 삭제했습니다</string>
@@ -431,7 +431,7 @@
     <string name="export_assistant">어시스턴트</string>
     <string name="export_model">모델</string>
     <string name="export_date">내보낸 시간</string>
-    <string name="export_reasoning">추론</string>
+    <string name="export_reasoning">사고 과정</string>
     <string name="export_image">생성된 이미지</string>
     <string name="snack_backup_choose_folder">먼저 백업 폴더를 선택하세요</string>
     <string name="snack_autobackup_on">매일 자동 백업 켜짐</string>
@@ -441,7 +441,7 @@
     <string name="snack_backup_saved">%1$s 저장됨</string>
     <string name="snack_backup_pruned">삭제된 이전 백업: %1$d</string>
     <string name="backup_failed">백업에 실패했습니다. 백업 폴더를 다시 선택한 후 시도하세요.</string>
-    <string name="snack_quarantine_cleared">손상된 기록 로그를 지웠습니다</string>
+    <string name="snack_quarantine_cleared">읽을 수 없는 항목을 지웠습니다</string>
     <string name="snack_browser_closed">로컬 브라우저를 닫고 세션을 지웠습니다</string>
     <string name="snack_browser_step_cap">응답당 로컬 브라우저 단계: 최대 %1$d</string>
     <string name="snack_cookies_kept">브라우저를 닫아도 쿠키가 유지됩니다</string>
@@ -456,7 +456,7 @@
 
     <!-- Error buttons and missing provider -->
     <string name="error_action_connect_provider">제공자 연결</string>
-    <string name="error_action_manage_local">로컬 모델 관리</string>
+    <string name="error_action_manage_local">기기 내 모델</string>
     <string name="error_action_configure_mcp">MCP 설정</string>
     <string name="no_provider_title">연결된 제공자 없음</string>
     <string name="no_provider_short">AI 연결</string>
@@ -465,38 +465,38 @@
     <string name="chat_error_no_provider">채팅을 시작하려면 AI 제공자를 연결하세요. OpenRouter로 한 번에 로그인(Claude, Gemini, GPT)하거나 API 키를 추가하세요.</string>
     <string name="chat_error_provider_not_connected">%1$s이(가) 아직 연결되지 않았습니다. 지금 연결하거나 다른 모델로 전환하세요.</string>
     <string name="chat_error_offline">오프라인 상태입니다. 기기 내 모델로 전환하거나 다시 연결하여 클라우드 제공자를 사용하세요.</string>
-    <string name="chat_error_local_not_installed">이 모델은 아직 다운로드되지 않았습니다. 로컬 모델에서 다운로드하거나 .litertlm 파일을 가져오세요.</string>
+    <string name="chat_error_local_not_installed">이 모델은 아직 기기에 없습니다. ‘기기 내 모델’에서 다운로드하거나 .litertlm 파일을 가져오세요.</string>
 
     <!-- Provider setup -->
     <string name="byok_empty_title">아직 설정된 제공자가 없습니다</string>
-    <string name="byok_empty_body">OpenRouter(원탭 로그인), Anthropic, Google Gemini, OpenAI 또는 직접 운영하는 LiteLLM·Ollama 엔드포인트를 추가하세요.</string>
+    <string name="byok_empty_body">OpenRouter(원탭 로그인), Anthropic, Google Gemini, OpenAI 또는 직접 운영하는 LiteLLM·Ollama 서버를 추가하세요.</string>
     <string name="byok_add_provider">제공자 추가</string>
-    <string name="byok_preset_intro">제공자를 선택하거나 직접 운영하는 엔드포인트를 연결하세요. LiteLLM, Ollama, vLLM, OpenAI, Anthropic은 자동으로 감지됩니다.</string>
+    <string name="byok_preset_intro">제공자를 선택하거나 직접 운영하는 서버를 연결하세요. LiteLLM, Ollama, vLLM, OpenAI, Anthropic은 자동으로 감지됩니다.</string>
     <string name="byok_configured">설정됨</string>
     <string name="byok_connected">연결됨</string>
-    <string name="byok_key_saved">키 저장됨</string>
+    <string name="byok_key_saved">API 키 저장됨</string>
     <string name="byok_detecting">감지 중…</string>
     <string name="preset_openrouter_sub">원탭 로그인 · Claude, Gemini, GPT, DeepSeek</string>
-    <string name="preset_custom_title">사용자 지정 엔드포인트</string>
+    <string name="preset_custom_title">내 서버</string>
     <string name="preset_custom_sub">LiteLLM, Ollama, vLLM, Anthropic 프록시 자동 감지</string>
     <string name="preset_anthropic_sub">Anthropic에서 직접 제공하는 Claude</string>
     <string name="preset_gemini_sub">Gemini API · Google AI Pro 크레딧 사용 가능</string>
     <string name="preset_openai_sub">OpenAI에서 직접 제공하는 GPT</string>
-    <string name="byok_get_key">키 받기</string>
+    <string name="byok_get_key">API 키 받기</string>
     <string name="byok_signin_openrouter">OpenRouter로 로그인</string>
     <string name="byok_reconnect_openrouter">OpenRouter에 다시 연결</string>
     <string name="byok_paste_manually">또는 OpenRouter API 키 붙여넣기</string>
-    <string name="byok_endpoint_url">엔드포인트 URL</string>
+    <string name="byok_endpoint_url">서버 URL</string>
     <string name="byok_endpoint_hint">LiteLLM, Ollama, vLLM 또는 네트워크 내 서버(예: http://192.168.1.10:4000)</string>
     <string name="byok_base_url">API 기본 URL</string>
     <string name="byok_base_url_hint">제공자의 기본 주소를 대체합니다</string>
     <string name="byok_reset_url">기본 URL로 재설정</string>
     <string name="byok_api_key">API 키</string>
     <string name="byok_paste_key">API 키 붙여넣기</string>
-    <string name="byok_keep_key">비워 두면 저장된 키가 유지됩니다</string>
+    <string name="byok_keep_key">비워 두면 저장된 API 키가 유지됩니다</string>
     <string name="byok_key_optional">로컬 서버는 선택 사항</string>
     <string name="byok_name_example">예: 집 Ollama</string>
-    <string name="byok_name_hint">선택 사항. 비워 두면 엔드포인트 이름이 사용됩니다.</string>
+    <string name="byok_name_hint">선택 사항. 비워 두면 서버 이름이 사용됩니다.</string>
     <string name="byok_use_custom_url">사용자 지정 URL 또는 프록시 사용</string>
     <string name="byok_advanced_section">API 형식 및 모델(선택 사항)</string>
     <string name="byok_custom_model">사용자 지정 모델 ID</string>
@@ -511,13 +511,13 @@
     <string name="byok_save_refresh">저장하고 모델 새로고침</string>
     <string name="byok_connect">연결하고 모델 불러오기</string>
     <string name="byok_remove">제공자 삭제</string>
-    <string name="settings_system_prompt_save">시스템 프롬프트 저장</string>
+    <string name="settings_system_prompt_save">지침 저장</string>
 
     <!-- MCP server setup -->
     <string name="mcp_add_server">MCP 서버 추가</string>
     <string name="mcp_server_url">서버 URL</string>
     <string name="mcp_server_url_hint">Streamable HTTP(/mcp) 또는 SSE(/sse), 로컬 네트워크 포함</string>
-    <string name="mcp_token">Bearer 토큰</string>
+    <string name="mcp_token">액세스 토큰(Bearer)</string>
     <string name="mcp_paste_token">토큰 붙여넣기</string>
     <string name="mcp_keep_token">비워 두면 저장된 토큰이 유지됩니다</string>
     <string name="mcp_token_hint">선택 사항. 서버에 인증이 필요한 경우에만 입력하세요.</string>
@@ -551,7 +551,7 @@
 
     <!-- Schedule picker and summaries -->
     <string name="schedule_once">한 번</string>
-    <string name="schedule_hourly">시간별</string>
+    <string name="schedule_hourly">매시간</string>
     <string name="schedule_daily">매일</string>
     <string name="schedule_weekly">매주</string>
     <string name="schedule_monthly">매월</string>
@@ -650,7 +650,7 @@
     <string name="error_insecure">보안 연결을 만들 수 없습니다. 서버 인증서를 신뢰할 수 없습니다.</string>
     <string name="error_https_required">%1$s에 대한 암호화되지 않은 HTTP는 차단됩니다. HTTPS 또는 로컬 네트워크의 서버를 사용하세요.</string>
     <string name="error_http_401">인증에 실패했습니다(HTTP 401). 다시 로그인하거나 API 키를 업데이트하세요.</string>
-    <string name="error_http_403">접근이 거부되었습니다(HTTP 403). 키 권한을 확인하거나 모델을 변경하세요.</string>
+    <string name="error_http_403">접근이 거부되었습니다(HTTP 403). API 키 권한을 확인하거나 모델을 변경하세요.</string>
     <string name="error_http_404">모델 또는 주소를 찾을 수 없습니다(HTTP 404). 다른 모델을 선택하거나 URL을 확인하세요.</string>
     <string name="error_http_429">요청 한도 또는 할당량에 도달했습니다(HTTP 429). 잠시 후 다시 시도하세요.</string>
     <string name="error_http_server">제공자 서버에 문제가 있습니다(HTTP %1$d). 잠시 후 다시 시도하세요.</string>
@@ -661,7 +661,7 @@
     <string name="error_anthropic_key">Anthropic에는 API 키가 필요합니다. OpenRouter로 로그인하여 Claude를 사용할 수도 있습니다.</string>
     <string name="error_signin_expired">로그인이 만료되었습니다. 다시 시도하세요.</string>
     <string name="error_signin_failed">OpenRouter 로그인에 실패했습니다. 다시 시도하세요.</string>
-    <string name="error_mcp_auth">MCP 서버가 접근을 거부했습니다(HTTP %1$d). Bearer 토큰을 확인하세요.</string>
+    <string name="error_mcp_auth">MCP 서버가 접근을 거부했습니다(HTTP %1$d). 액세스 토큰을 확인하세요.</string>
     <string name="error_mcp_server">MCP 서버에서 오류를 보고했습니다: %1$s</string>
     <string name="error_mcp_connect">MCP 서버에 연결할 수 없습니다. 주소를 확인하세요.</string>
     <string name="error_mcp_call_timeout">서버가 제시간에 응답하지 않았습니다. 작업이 이미 실행되었을 수 있으니 다시 시도하기 전에 확인하세요.</string>
@@ -674,16 +674,16 @@
     <string name="error_attach_image">이 이미지를 첨부할 수 없습니다</string>
     <string name="error_attach_file">이 파일을 읽을 수 없습니다</string>
     <string name="error_folder_access">선택한 폴더에 접근할 수 없습니다</string>
-    <string name="local_model_error_load">로컬 모델을 불러올 수 없습니다: %1$s</string>
+    <string name="local_model_error_load">로컬 모델을 시작할 수 없습니다: %1$s</string>
     <string name="local_model_error_run">로컬 모델이 오류로 중지되었습니다: %1$s</string>
 
     <!-- About: tips and licenses -->
-    <string name="tip_coffee_title">커피 팁</string>
+    <string name="tip_coffee_title">커피 한 잔</string>
     <string name="tip_coffee_sub">개발자에게 커피 한 잔 사주기</string>
-    <string name="tip_lunch_title">점심 팁</string>
-    <string name="tip_lunch_sub">하룻저녁 개선 작업에 힘 보태기</string>
-    <string name="tip_supporter_title">슈퍼 서포터</string>
-    <string name="tip_supporter_sub">Agent Mesh를 비공개로, 광고 없이 유지하기</string>
+    <string name="tip_lunch_title">점심 한 끼</string>
+    <string name="tip_lunch_sub">다음 개발 작업을 위한 든든한 힘</string>
+    <string name="tip_supporter_title">특별 후원</string>
+    <string name="tip_supporter_sub">Agent Mesh가 개인정보를 지키고 광고 없이 유지되도록 도와주세요</string>
     <string name="tip_badge_popular">인기</string>
     <string name="tip_store_unavailable">Google Play를 사용할 수 없습니다. 팁을 보내려면 Google Play에 로그인하세요.</string>
     <string name="tip_not_available_yet">지금은 팁을 보낼 수 없습니다. 나중에 다시 시도하세요.</string>
@@ -691,7 +691,7 @@
     <string name="tip_finishing_previous">이전 팁을 처리하는 중입니다. 잠시 후 다시 시도하세요.</string>
     <string name="tip_failed">결제가 완료되지 않았습니다. 다시 시도하세요.</string>
     <string name="tip_pending">Google Play에서 팁을 확인하는 중입니다. 감사합니다!</string>
-    <string name="tip_thank_you">감사합니다! 덕분에 Agent Mesh가 비공개로, 광고 없이 유지됩니다.</string>
+    <string name="tip_thank_you">감사합니다! 덕분에 Agent Mesh가 개인정보를 지키고 광고 없이 유지됩니다.</string>
     <string name="licenses_intro">Agent Mesh는 다음 오픈소스 라이브러리와 글꼴로 만들어졌습니다.</string>
     <string name="licenses_search">라이브러리 또는 라이선스 검색…</string>
     <string name="licenses_website">프로젝트 웹사이트</string>
