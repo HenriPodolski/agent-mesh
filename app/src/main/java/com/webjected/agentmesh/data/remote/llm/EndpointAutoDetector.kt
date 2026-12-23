@@ -1,5 +1,6 @@
 package com.webjected.agentmesh.data.remote.llm
 
+import com.webjected.agentmesh.data.images.DiscoveredImageModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.net.URI
@@ -10,6 +11,7 @@ data class DetectedEndpointResult(
     val detectedLabel: String,
     val resolvedBaseUrl: String,
     val modelIds: List<String> = emptyList(),
+    val imageCapableModels: List<DiscoveredImageModel> = emptyList(),
     val latencyMs: Long = 0L,
     val errorMessage: String? = null,
 )
@@ -62,6 +64,7 @@ class EndpointAutoDetector(
                 detectedLabel = label,
                 resolvedBaseUrl = resolved,
                 modelIds = openAiResult.modelIds,
+                imageCapableModels = openAiResult.imageCapableModels,
                 latencyMs = openAiResult.latencyMs,
             )
         }
@@ -115,6 +118,7 @@ class EndpointAutoDetector(
             detectedLabel = knownLabel ?: inferCustomLabel(cleanUrl, type),
             resolvedBaseUrl = resolved,
             modelIds = result.modelIds,
+            imageCapableModels = result.imageCapableModels,
             latencyMs = result.latencyMs,
             errorMessage = result.errorMessage,
         )

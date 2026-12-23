@@ -4,6 +4,9 @@ import androidx.compose.runtime.Immutable
 import com.webjected.agentmesh.data.attachments.ContextBudgetStatus
 import com.webjected.agentmesh.data.billing.TipJarState
 import com.webjected.agentmesh.data.browser.BrowserSessionState
+import com.webjected.agentmesh.data.images.GeneratedImagesStorageSummary
+import com.webjected.agentmesh.data.images.ImageGenerationOptions
+import com.webjected.agentmesh.data.images.PersistedGeneratedImage
 import com.webjected.agentmesh.data.local.llm.LocalRuntimeStatus
 import com.webjected.agentmesh.data.mcp.PendingToolApproval
 import com.webjected.agentmesh.data.worker.TaskScheduleSpec
@@ -123,6 +126,8 @@ data class ModelOptionUi(
     val compatibilityLabel: String? = null,
     val repoPageUrl: String? = null,
     val downloadError: String? = null,
+    val supportsImageGeneration: Boolean = false,
+    val canToggleImageOutput: Boolean = false,
 )
 
 @Immutable
@@ -217,11 +222,29 @@ data class CodeBlockUi(
 )
 
 @Immutable
+data class GeneratedImageUi(
+    val ref: PersistedGeneratedImage,
+    val displayModel: Any? = null,
+) {
+    val id: String get() = ref.id
+    val width: Int get() = ref.width
+    val height: Int get() = ref.height
+    val revisedPrompt: String? get() = ref.revisedPrompt
+}
+
+enum class BackupPromptMode {
+    MANUAL_EXPORT,
+    SAF_BACKUP_NOW,
+}
+
+@Immutable
 data class ChatMessageUi(
     val id: String,
     val role: MessageRole,
     val text: String,
     val attachments: List<AttachmentChipUi> = emptyList(),
+    val generatedImages: List<GeneratedImageUi> = emptyList(),
+    val isGeneratingImage: Boolean = false,
     val thinkingText: String? = null,
     val thinkingSeconds: Int? = null,
     val thinkingExpanded: Boolean = false,
@@ -310,7 +333,11 @@ data class AppUiState(
     val autoBackupEnabled: Boolean = false,
     val autoBackupFolderLabel: String = "",
     val autoBackupMaxSnapshots: Int = 5,
+    val autoBackupIncludeImages: Boolean = false,
     val lastAutoBackupLabel: String = "",
+    val generatedImagesSummary: GeneratedImagesStorageSummary = GeneratedImagesStorageSummary(),
+    val pendingBackupPrompt: BackupPromptMode? = null,
+    val imageGenerationOptions: ImageGenerationOptions = ImageGenerationOptions(),
     val quarantinedRecordsCount: Int = 0,
     val browserMaxSteps: Int = 10,
     val browserPersistSessionCookies: Boolean = false,

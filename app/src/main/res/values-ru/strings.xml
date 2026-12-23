@@ -292,4 +292,34 @@
     <string name="browser_stop_and_close">Стоп и закрыть</string>
     <string name="browser_banner_needs_action">Обнаружен вход или CAPTCHA — нажмите «Перехватить», чтобы завершить вручную.</string>
     <string name="browser_banner_takeover">Вы управляете браузером. Нажмите «Продолжить агента», когда будете готовы.</string>
+
+    <!-- Генерация изображений -->
+    <string name="image_badge_label">Изображение</string>
+    <string name="image_generating_placeholder">Создание изображения…</string>
+    <string name="image_options_title">Генерация изображений</string>
+    <string name="image_options_pill_on">Изображение</string>
+    <string name="image_options_pill_off">Без изображений</string>
+    <string name="image_options_toggle_title">Генерировать изображения</string>
+    <string name="image_options_toggle_sub">Разрешить этой модели создавать изображения в ответах чата</string>
+    <string name="image_options_aspect_ratio">Соотношение сторон</string>
+    <string name="image_aspect_auto">Авто</string>
+    <string name="image_action_save">Сохранить</string>
+    <string name="image_action_share">Поделиться</string>
+    <string name="image_action_close">Закрыть</string>
+    <string name="image_revised_prompt_label">Использованный промпт</string>
+    <string name="image_saved_to_gallery">Сохранено в Галерею</string>
+    <string name="image_save_failed">Не удалось сохранить изображение</string>
+    <string name="image_share_chooser_title">Поделиться изображением</string>
+    <string name="image_missing_placeholder">Изображение недоступно</string>
+    <string name="models_filter_image">Изображения</string>
+    <string name="settings_autobackup_include_images_title">Включать сгенерированные изображения</string>
+    <string name="settings_autobackup_include_images_sub">Добавлять созданные в чатах изображения в архивы резервных копий</string>
+    <string name="backup_images_dialog_export_title">Экспорт резервной копии</string>
+    <string name="backup_images_dialog_snapshot_title">Создать резервную копию</string>
+    <string name="backup_images_dialog_body">У вас %1$d сгенерированных изображений (%2$s). Выберите, включать ли их в эту резервную копию.</string>
+    <string name="backup_images_dialog_toggle">Включить изображения (%1$s)</string>
+    <string name="backup_images_dialog_json_hint">Без изображений экспортируются только лёгкий текст чатов и метаданные.</string>
+    <string name="backup_images_dialog_zip_hint">С изображениями создаётся ZIP-архив с чатами и файлами изображений.</string>
+    <string name="backup_images_dialog_confirm_export">Экспортировать</string>
+    <string name="backup_images_dialog_confirm_backup">Создать сейчас</string>
 </resources>

@@ -289,4 +289,34 @@
     <string name="browser_stop_and_close">Ferma e chiudi</string>
     <string name="browser_banner_needs_action">Login o CAPTCHA rilevato — tocca Prendi il controllo per completare manualmente.</string>
     <string name="browser_banner_takeover">Hai il controllo touch. Tocca Riprendi agente quando hai terminato.</string>
+
+    <!-- Generazione immagini -->
+    <string name="image_badge_label">Immagine</string>
+    <string name="image_generating_placeholder">Generazione immagine…</string>
+    <string name="image_options_title">Generazione immagini</string>
+    <string name="image_options_pill_on">Immagine</string>
+    <string name="image_options_pill_off">Immagine off</string>
+    <string name="image_options_toggle_title">Genera immagini</string>
+    <string name="image_options_toggle_sub">Consenti a questo modello di generare immagini nelle risposte</string>
+    <string name="image_options_aspect_ratio">Proporzioni</string>
+    <string name="image_aspect_auto">Auto</string>
+    <string name="image_action_save">Salva</string>
+    <string name="image_action_share">Condividi</string>
+    <string name="image_action_close">Chiudi</string>
+    <string name="image_revised_prompt_label">Prompt usato</string>
+    <string name="image_saved_to_gallery">Salvata nella Galleria</string>
+    <string name="image_save_failed">Impossibile salvare l\'immagine</string>
+    <string name="image_share_chooser_title">Condividi immagine generata</string>
+    <string name="image_missing_placeholder">Immagine non disponibile</string>
+    <string name="models_filter_image">Immagine</string>
+    <string name="settings_autobackup_include_images_title">Includi immagini generate</string>
+    <string name="settings_autobackup_include_images_sub">Includi le immagini generate nella chat negli archivi di backup</string>
+    <string name="backup_images_dialog_export_title">Esporta backup</string>
+    <string name="backup_images_dialog_snapshot_title">Crea snapshot di backup</string>
+    <string name="backup_images_dialog_body">Hai %1$d immagini generate (%2$s). Scegli se includerle in questo backup.</string>
+    <string name="backup_images_dialog_toggle">Includi immagini generate (%1$s)</string>
+    <string name="backup_images_dialog_json_hint">Senza immagini, vengono esportati solo testo leggero e metadati delle chat.</string>
+    <string name="backup_images_dialog_zip_hint">Con le immagini, viene creato un archivio ZIP con chat e file immagine.</string>
+    <string name="backup_images_dialog_confirm_export">Esporta</string>
+    <string name="backup_images_dialog_confirm_backup">Esegui backup ora</string>
 </resources>

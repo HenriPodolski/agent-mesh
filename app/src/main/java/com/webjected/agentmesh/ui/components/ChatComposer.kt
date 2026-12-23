@@ -47,6 +47,7 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.webjected.agentmesh.R
 import com.webjected.agentmesh.data.attachments.ContextBudgetStatus
+import com.webjected.agentmesh.data.images.ImageGenerationOptions
 import com.webjected.agentmesh.data.workspace.AttachedFolderConfig
 import com.webjected.agentmesh.data.workspace.WorkspaceInspectionSummary
 import com.webjected.agentmesh.ui.model.AttachmentChipUi
@@ -75,6 +76,10 @@ fun ChatComposer(
     attachedFolder: AttachedFolderConfig? = null,
     attachedFolderInspection: WorkspaceInspectionSummary? = null,
     contextBudget: ContextBudgetStatus? = null,
+    supportsImageGeneration: Boolean = false,
+    canToggleImageOutput: Boolean = false,
+    imageGenerationOptions: ImageGenerationOptions = ImageGenerationOptions(),
+    onImageOptionsClick: () -> Unit = {},
     onTextChange: (String) -> Unit,
     onSendOrStop: () -> Unit,
     onAttachClick: () -> Unit,
@@ -254,6 +259,14 @@ fun ChatComposer(
                                         },
                                     )
                                 }
+                            }
+
+                            if (supportsImageGeneration) {
+                                ComposerImageOptionsPill(
+                                    options = imageGenerationOptions,
+                                    canToggleImageOutput = canToggleImageOutput,
+                                    onClick = onImageOptionsClick,
+                                )
                             }
                         }
 

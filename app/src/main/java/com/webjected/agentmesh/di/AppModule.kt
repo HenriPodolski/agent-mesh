@@ -8,6 +8,7 @@ import com.webjected.agentmesh.data.browser.DeviceBrowserController
 import com.webjected.agentmesh.data.chat.ChatSessionManager
 import com.webjected.agentmesh.data.export.AutoBackupScheduler
 import com.webjected.agentmesh.data.export.DataExportManager
+import com.webjected.agentmesh.data.images.GeneratedImageStore
 import com.webjected.agentmesh.data.local.db.AgentMeshDatabase
 import com.webjected.agentmesh.data.local.db.ConversationDao
 import com.webjected.agentmesh.data.local.db.LocalModelDao
@@ -31,6 +32,7 @@ import com.webjected.agentmesh.data.network.NetworkMonitor
 import com.webjected.agentmesh.data.remote.auth.OpenRouterOAuthManager
 import com.webjected.agentmesh.data.remote.llm.AnthropicLlmClient
 import com.webjected.agentmesh.data.remote.llm.EndpointAutoDetector
+import com.webjected.agentmesh.data.remote.llm.ImageGenerationClient
 import com.webjected.agentmesh.data.remote.llm.OpenAiCompatibleLlmClient
 import com.webjected.agentmesh.data.worker.TaskNotificationManager
 import com.webjected.agentmesh.data.worker.TaskScheduler
@@ -93,6 +95,7 @@ object AppModule {
                 AgentMeshDatabase.MIGRATION_2_3,
                 AgentMeshDatabase.MIGRATION_3_4,
                 AgentMeshDatabase.MIGRATION_4_5,
+                AgentMeshDatabase.MIGRATION_5_6,
             )
             .build()
 
@@ -295,6 +298,19 @@ object AppModule {
 
     @Provides
     @Singleton
+    fun provideGeneratedImageStore(
+        @ApplicationContext context: Context,
+    ): GeneratedImageStore = GeneratedImageStore(context)
+
+    @Provides
+    @Singleton
+    fun provideImageGenerationClient(
+        okHttpClient: OkHttpClient,
+        json: Json,
+    ): ImageGenerationClient = ImageGenerationClient(okHttpClient, json)
+
+    @Provides
+    @Singleton
     fun provideChatSessionManager(
         @ApplicationContext context: Context,
         conversationDao: ConversationDao,
@@ -306,6 +322,8 @@ object AppModule {
         mcpManager: McpManager,
         anthropicClient: AnthropicLlmClient,
         openAiClient: OpenAiCompatibleLlmClient,
+        imageGenerationClient: ImageGenerationClient,
+        generatedImageStore: GeneratedImageStore,
         liteRtLmClient: LiteRtLmClient,
         notificationManager: TaskNotificationManager,
         browserController: DeviceBrowserController,
@@ -324,6 +342,8 @@ object AppModule {
         mcpManager = mcpManager,
         anthropicClient = anthropicClient,
         openAiClient = openAiClient,
+        imageGenerationClient = imageGenerationClient,
+        generatedImageStore = generatedImageStore,
         liteRtLmClient = liteRtLmClient,
         notificationManager = notificationManager,
         browserController = browserController,
@@ -340,6 +360,7 @@ object AppModule {
         database: AgentMeshDatabase,
         keyVault: KeyVault,
         settingsDataStore: SettingsDataStore,
+        generatedImageStore: GeneratedImageStore,
         tolerantJson: TolerantJson,
         json: Json,
     ): DataExportManager = DataExportManager(
@@ -347,6 +368,7 @@ object AppModule {
         database = database,
         keyVault = keyVault,
         settingsDataStore = settingsDataStore,
+        generatedImageStore = generatedImageStore,
         tolerantJson = tolerantJson,
         json = json,
     )

@@ -283,4 +283,34 @@
     <string name="browser_stop_and_close">停止并关闭</string>
     <string name="browser_banner_needs_action">检测到登录或验证码 — 请点击「接管控制」手动完成。</string>
     <string name="browser_banner_takeover">您当前可手动操作页面。完成后点击「恢复智能体」。</string>
+
+    <!-- 图像生成 -->
+    <string name="image_badge_label">图像</string>
+    <string name="image_generating_placeholder">正在生成图像…</string>
+    <string name="image_options_title">图像生成</string>
+    <string name="image_options_pill_on">图像</string>
+    <string name="image_options_pill_off">关闭图像</string>
+    <string name="image_options_toggle_title">生成图像</string>
+    <string name="image_options_toggle_sub">允许此模型在聊天回复中输出图像</string>
+    <string name="image_options_aspect_ratio">宽高比</string>
+    <string name="image_aspect_auto">自动</string>
+    <string name="image_action_save">保存</string>
+    <string name="image_action_share">分享</string>
+    <string name="image_action_close">关闭</string>
+    <string name="image_revised_prompt_label">使用的提示词</string>
+    <string name="image_saved_to_gallery">已保存到相册</string>
+    <string name="image_save_failed">无法保存图像</string>
+    <string name="image_share_chooser_title">分享生成的图像</string>
+    <string name="image_missing_placeholder">图像不可用</string>
+    <string name="models_filter_image">图像</string>
+    <string name="settings_autobackup_include_images_title">包含生成的图像</string>
+    <string name="settings_autobackup_include_images_sub">将聊天中生成的图像打包到备份存档中</string>
+    <string name="backup_images_dialog_export_title">导出备份</string>
+    <string name="backup_images_dialog_snapshot_title">创建备份快照</string>
+    <string name="backup_images_dialog_body">您有 %1$d 张生成的图像（%2$s）。请选择是否将其包含在本次备份中。</string>
+    <string name="backup_images_dialog_toggle">包含生成的图像（%1$s）</string>
+    <string name="backup_images_dialog_json_hint">不包含图像时，仅导出轻量的聊天文本和元数据。</string>
+    <string name="backup_images_dialog_zip_hint">包含图像时，将创建包含聊天记录和图像文件的 ZIP 压缩包。</string>
+    <string name="backup_images_dialog_confirm_export">导出</string>
+    <string name="backup_images_dialog_confirm_backup">立即备份</string>
 </resources>

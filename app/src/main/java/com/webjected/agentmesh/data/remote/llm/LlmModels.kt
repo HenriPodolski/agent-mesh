@@ -1,5 +1,7 @@
 package com.webjected.agentmesh.data.remote.llm
 
+import com.webjected.agentmesh.data.images.DiscoveredImageModel
+import com.webjected.agentmesh.data.images.GeneratedImagePayload
 import com.webjected.agentmesh.ui.model.ErrorActionType
 import kotlinx.coroutines.flow.Flow
 
@@ -52,11 +54,14 @@ data class LlmRequest(
     val tools: List<LlmToolDefinition> = emptyList(),
     val extendedThinking: Boolean = false,
     val maxTokens: Int = 4096,
+    val modalities: List<String>? = null,
+    val imageAspectRatio: String? = null,
 )
 
 sealed interface LlmStreamEvent {
     data class ThinkingDelta(val text: String) : LlmStreamEvent
     data class ContentDelta(val text: String) : LlmStreamEvent
+    data class ImageGenerated(val payload: GeneratedImagePayload) : LlmStreamEvent
     data class ToolCallRequested(
         val callId: String,
         val toolName: String,
@@ -79,6 +84,7 @@ data class ProviderTestResult(
     val success: Boolean,
     val latencyMs: Long,
     val modelIds: List<String> = emptyList(),
+    val imageCapableModels: List<DiscoveredImageModel> = emptyList(),
     val errorMessage: String? = null,
     val resolvedBaseUrl: String? = null,
 )

@@ -286,4 +286,34 @@
     <string name="browser_stop_and_close">Stopp &amp; Schließen</string>
     <string name="browser_banner_needs_action">Login oder CAPTCHA erkannt – tippe auf Übernehmen, um manuell fortzufahren.</string>
     <string name="browser_banner_takeover">Du steuerst den Browser. Tippe auf Agent fortsetzen, wenn du fertig bist.</string>
+
+    <!-- Bildgenerierung -->
+    <string name="image_badge_label">Bild</string>
+    <string name="image_generating_placeholder">Bild wird erstellt…</string>
+    <string name="image_options_title">Bildgenerierung</string>
+    <string name="image_options_pill_on">Bild</string>
+    <string name="image_options_pill_off">Bild aus</string>
+    <string name="image_options_toggle_title">Bilder generieren</string>
+    <string name="image_options_toggle_sub">Diesem Modell erlauben, Bilder in Chat-Antworten auszugeben</string>
+    <string name="image_options_aspect_ratio">Seitenverhältnis</string>
+    <string name="image_aspect_auto">Auto</string>
+    <string name="image_action_save">Speichern</string>
+    <string name="image_action_share">Teilen</string>
+    <string name="image_action_close">Schließen</string>
+    <string name="image_revised_prompt_label">Verwendeter Prompt</string>
+    <string name="image_saved_to_gallery">In Galerie gespeichert</string>
+    <string name="image_save_failed">Bild konnte nicht gespeichert werden</string>
+    <string name="image_share_chooser_title">Generiertes Bild teilen</string>
+    <string name="image_missing_placeholder">Bild nicht verfügbar</string>
+    <string name="models_filter_image">Bild</string>
+    <string name="settings_autobackup_include_images_title">Generierte Bilder einschließen</string>
+    <string name="settings_autobackup_include_images_sub">Im Chat generierte Bilder in Backup-Archive einbinden</string>
+    <string name="backup_images_dialog_export_title">Backup exportieren</string>
+    <string name="backup_images_dialog_snapshot_title">Backup-Snapshot erstellen</string>
+    <string name="backup_images_dialog_body">Du hast %1$d generierte Bilder (%2$s). Wähle aus, ob sie in dieses Backup aufgenommen werden sollen.</string>
+    <string name="backup_images_dialog_toggle">Generierte Bilder einschließen (%1$s)</string>
+    <string name="backup_images_dialog_json_hint">Ohne Bilder werden nur schlanke Chat-Texte und Metadaten exportiert.</string>
+    <string name="backup_images_dialog_zip_hint">Mit Bildern wird ein ZIP-Archiv mit deinen Chats und Bilddateien erstellt.</string>
+    <string name="backup_images_dialog_confirm_export">Exportieren</string>
+    <string name="backup_images_dialog_confirm_backup">Jetzt sichern</string>
 </resources>

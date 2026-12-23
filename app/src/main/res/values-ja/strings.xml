@@ -283,4 +283,34 @@
     <string name="browser_stop_and_close">停止して閉じる</string>
     <string name="browser_banner_needs_action">ログインまたはCAPTCHAを検出しました。「手動で操作」をタップして完了してください。</string>
     <string name="browser_banner_takeover">手動で操作できます。完了したら「エージェントを再開」をタップしてください。</string>
+
+    <!-- 画像生成 -->
+    <string name="image_badge_label">画像</string>
+    <string name="image_generating_placeholder">画像を生成中…</string>
+    <string name="image_options_title">画像生成</string>
+    <string name="image_options_pill_on">画像</string>
+    <string name="image_options_pill_off">画像オフ</string>
+    <string name="image_options_toggle_title">画像を生成</string>
+    <string name="image_options_toggle_sub">このモデルがチャット返信で画像を出力できるようにします</string>
+    <string name="image_options_aspect_ratio">アスペクト比</string>
+    <string name="image_aspect_auto">自動</string>
+    <string name="image_action_save">保存</string>
+    <string name="image_action_share">共有</string>
+    <string name="image_action_close">閉じる</string>
+    <string name="image_revised_prompt_label">使用プロンプト</string>
+    <string name="image_saved_to_gallery">ギャラリーに保存しました</string>
+    <string name="image_save_failed">画像を保存できませんでした</string>
+    <string name="image_share_chooser_title">生成した画像を共有</string>
+    <string name="image_missing_placeholder">画像を利用できません</string>
+    <string name="models_filter_image">画像</string>
+    <string name="settings_autobackup_include_images_title">生成した画像を含める</string>
+    <string name="settings_autobackup_include_images_sub">チャットで生成した画像をバックアップに含めます</string>
+    <string name="backup_images_dialog_export_title">バックアップをエクスポート</string>
+    <string name="backup_images_dialog_snapshot_title">バックアップを作成</string>
+    <string name="backup_images_dialog_body">生成された画像が %1$d 件（%2$s）あります。このバックアップに含めるか選択してください。</string>
+    <string name="backup_images_dialog_toggle">生成した画像を含める（%1$s）</string>
+    <string name="backup_images_dialog_json_hint">画像を含めない場合、軽量なチャット本文とメタデータのみエクスポートされます。</string>
+    <string name="backup_images_dialog_zip_hint">画像を含める場合、チャットと画像ファイルをまとめたZIPアーカイブを作成します。</string>
+    <string name="backup_images_dialog_confirm_export">エクスポート</string>
+    <string name="backup_images_dialog_confirm_backup">今すぐバックアップ</string>
 </resources>

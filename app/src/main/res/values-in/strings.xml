@@ -283,4 +283,34 @@
     <string name="browser_stop_and_close">Hentikan &amp; Tutup</string>
     <string name="browser_banner_needs_action">Login atau CAPTCHA terdeteksi — ketuk Ambil Alih untuk menyelesaikan secara manual.</string>
     <string name="browser_banner_takeover">Anda memegang kendali sentuh. Ketuk Lanjutkan Agen jika sudah selesai.</string>
+
+    <!-- Pembuatan Gambar -->
+    <string name="image_badge_label">Gambar</string>
+    <string name="image_generating_placeholder">Membuat gambar…</string>
+    <string name="image_options_title">Pembuatan gambar</string>
+    <string name="image_options_pill_on">Gambar</string>
+    <string name="image_options_pill_off">Gambar mati</string>
+    <string name="image_options_toggle_title">Buat gambar</string>
+    <string name="image_options_toggle_sub">Izinkan model ini menghasilkan gambar dalam balasan chat</string>
+    <string name="image_options_aspect_ratio">Rasio aspek</string>
+    <string name="image_aspect_auto">Otomatis</string>
+    <string name="image_action_save">Simpan</string>
+    <string name="image_action_share">Bagikan</string>
+    <string name="image_action_close">Tutup</string>
+    <string name="image_revised_prompt_label">Prompt digunakan</string>
+    <string name="image_saved_to_gallery">Disimpan ke Galeri</string>
+    <string name="image_save_failed">Gagal menyimpan gambar</string>
+    <string name="image_share_chooser_title">Bagikan gambar hasil buat</string>
+    <string name="image_missing_placeholder">Gambar tidak tersedia</string>
+    <string name="models_filter_image">Gambar</string>
+    <string name="settings_autobackup_include_images_title">Sertakan gambar yang dibuat</string>
+    <string name="settings_autobackup_include_images_sub">Sertakan gambar hasil chat ke dalam arsip cadangan</string>
+    <string name="backup_images_dialog_export_title">Ekspor cadangan</string>
+    <string name="backup_images_dialog_snapshot_title">Buat snapshot cadangan</string>
+    <string name="backup_images_dialog_body">Anda memiliki %1$d gambar yang dibuat (%2$s). Pilih apakah ingin menyertakannya dalam cadangan ini.</string>
+    <string name="backup_images_dialog_toggle">Sertakan gambar yang dibuat (%1$s)</string>
+    <string name="backup_images_dialog_json_hint">Tanpa gambar, hanya teks chat ringan dan metadata yang diekspor.</string>
+    <string name="backup_images_dialog_zip_hint">Dengan gambar, arsip ZIP berisi chat dan berkas gambar akan dibuat.</string>
+    <string name="backup_images_dialog_confirm_export">Ekspor</string>
+    <string name="backup_images_dialog_confirm_backup">Cadangkan sekarang</string>
 </resources>

@@ -289,4 +289,34 @@
     <string name="browser_stop_and_close">Arrêter et fermer</string>
     <string name="browser_banner_needs_action">Connexion ou CAPTCHA détecté — touchez Prendre la main pour terminer manuellement.</string>
     <string name="browser_banner_takeover">Vous contrôlez le navigateur. Touchez Reprendre l\'agent dès que vous êtes prêt.</string>
+
+    <!-- Génération d'images -->
+    <string name="image_badge_label">Image</string>
+    <string name="image_generating_placeholder">Génération de l\'image…</string>
+    <string name="image_options_title">Génération d\'images</string>
+    <string name="image_options_pill_on">Image</string>
+    <string name="image_options_pill_off">Image désactivée</string>
+    <string name="image_options_toggle_title">Générer des images</string>
+    <string name="image_options_toggle_sub">Autoriser ce modèle à produire des images dans le chat</string>
+    <string name="image_options_aspect_ratio">Format d\'image</string>
+    <string name="image_aspect_auto">Auto</string>
+    <string name="image_action_save">Enregistrer</string>
+    <string name="image_action_share">Partager</string>
+    <string name="image_action_close">Fermer</string>
+    <string name="image_revised_prompt_label">Prompt utilisé</string>
+    <string name="image_saved_to_gallery">Enregistrée dans la galerie</string>
+    <string name="image_save_failed">Impossible d\'enregistrer l\'image</string>
+    <string name="image_share_chooser_title">Partager l\'image générée</string>
+    <string name="image_missing_placeholder">Image indisponible</string>
+    <string name="models_filter_image">Image</string>
+    <string name="settings_autobackup_include_images_title">Inclure les images générées</string>
+    <string name="settings_autobackup_include_images_sub">Inclure les images générées dans les archives de sauvegarde</string>
+    <string name="backup_images_dialog_export_title">Exporter la sauvegarde</string>
+    <string name="backup_images_dialog_snapshot_title">Créer une sauvegarde</string>
+    <string name="backup_images_dialog_body">Vous avez %1$d images générées (%2$s). Choisissez de les inclure ou non dans cette sauvegarde.</string>
+    <string name="backup_images_dialog_toggle">Inclure les images générées (%1$s)</string>
+    <string name="backup_images_dialog_json_hint">Sans images, seuls le texte léger et les métadonnées des chats sont exportés.</string>
+    <string name="backup_images_dialog_zip_hint">Avec images, une archive ZIP contenant vos chats et les fichiers image est créée.</string>
+    <string name="backup_images_dialog_confirm_export">Exporter</string>
+    <string name="backup_images_dialog_confirm_backup">Sauvegarder</string>
 </resources>

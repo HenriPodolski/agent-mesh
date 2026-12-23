@@ -1,5 +1,8 @@
 package com.webjected.agentmesh.data.remote.llm
 
+import com.webjected.agentmesh.data.images.DiscoveredImageModel
+import com.webjected.agentmesh.data.images.GeneratedImagePayload
+import com.webjected.agentmesh.data.images.ImageGenerationPolicy
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.awaitClose
@@ -11,6 +14,7 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
@@ -24,6 +28,7 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import java.io.IOException
+import java.util.Base64
 
 /**
  * Pure, stateful SSE chunk parser for OpenAI-compatible Chat Completions streams
@@ -80,10 +85,41 @@ class OpenAiSseParser(
                 events.add(LlmStreamEvent.ThinkingDelta(reasoning))
             }
 
-            // Standard content tokens
-            val content = delta["content"]?.jsonPrimitive?.contentOrNull
-            if (!content.isNullOrEmpty()) {
-                events.add(LlmStreamEvent.ContentDelta(content))
+            // Standard content tokens (string or multimodal content-part array)
+            when (val contentElem = delta["content"]) {
+                is JsonPrimitive -> {
+                    val content = contentElem.contentOrNull
+                    if (!content.isNullOrEmpty()) {
+                        events.add(LlmStreamEvent.ContentDelta(content))
+                    }
+                }
+                is JsonArray -> {
+                    contentElem.forEach { part ->
+                        val partObj = part as? JsonObject ?: return@forEach
+                        when (partObj["type"]?.jsonPrimitive?.contentOrNull) {
+                            "text", "output_text" -> {
+                                val text = partObj["text"]?.jsonPrimitive?.contentOrNull
+                                if (!text.isNullOrEmpty()) {
+                                    events.add(LlmStreamEvent.ContentDelta(text))
+                                }
+                            }
+                            "image_url", "image" -> {
+                                extractImagePayloadFromJson(partObj)?.let {
+                                    events.add(LlmStreamEvent.ImageGenerated(it))
+                                }
+                            }
+                        }
+                    }
+                }
+                else -> Unit
+            }
+
+            // OpenRouter / OpenAI-compatible streaming image deltas (`delta.images[]`)
+            (delta["images"] as? JsonArray)?.forEach { elem ->
+                val imgObj = elem as? JsonObject ?: return@forEach
+                extractImagePayloadFromJson(imgObj)?.let {
+                    events.add(LlmStreamEvent.ImageGenerated(it))
+                }
             }
 
             // Incremental tool_calls deltas
@@ -99,6 +135,15 @@ class OpenAiSseParser(
             }
         }
 
+        // Some endpoints attach generated images on the final `message.images` array
+        val messageObj = choice["message"] as? JsonObject
+        (messageObj?.get("images") as? JsonArray)?.forEach { elem ->
+            val imgObj = elem as? JsonObject ?: return@forEach
+            extractImagePayloadFromJson(imgObj)?.let {
+                events.add(LlmStreamEvent.ImageGenerated(it))
+            }
+        }
+
         val finishReason = choice["finish_reason"]?.jsonPrimitive?.contentOrNull
         if (!finishReason.isNullOrBlank()) {
             if (finishReason == "tool_calls") {
@@ -107,6 +152,51 @@ class OpenAiSseParser(
         }
 
         return events
+    }
+
+    private fun extractImagePayloadFromJson(obj: JsonObject): GeneratedImagePayload? {
+        val urlCandidate = (obj["image_url"] as? JsonObject)
+            ?.get("url")?.jsonPrimitive?.contentOrNull
+            ?: obj["image_url"]?.let { (it as? JsonPrimitive)?.contentOrNull }
+            ?: obj["url"]?.let { (it as? JsonPrimitive)?.contentOrNull }
+        val revisedPrompt = (obj["revised_prompt"] as? JsonPrimitive)?.contentOrNull
+
+        if (!urlCandidate.isNullOrBlank()) {
+            if (urlCandidate.startsWith("data:image/", ignoreCase = true)) {
+                val decoded = ImageGenerationPolicy.decodeDataImageUri(urlCandidate) ?: return null
+                return GeneratedImagePayload(
+                    mimeType = decoded.first,
+                    bytes = decoded.second,
+                    revisedPrompt = revisedPrompt,
+                )
+            }
+            if (urlCandidate.startsWith("https://", ignoreCase = true) ||
+                urlCandidate.startsWith("http://", ignoreCase = true)
+            ) {
+                return GeneratedImagePayload(
+                    mimeType = "image/png",
+                    remoteUrl = urlCandidate,
+                    revisedPrompt = revisedPrompt,
+                )
+            }
+        }
+
+        val b64 = (obj["b64_json"] as? JsonPrimitive)?.contentOrNull
+            ?: (obj["data"] as? JsonPrimitive)?.contentOrNull
+        if (!b64.isNullOrBlank()) {
+            val mime = (obj["mime_type"] as? JsonPrimitive)?.contentOrNull
+                ?: (obj["mimeType"] as? JsonPrimitive)?.contentOrNull
+                ?: "image/png"
+            val bytes = runCatching { Base64.getDecoder().decode(b64.replace(Regex("\\s+"), "")) }.getOrNull()
+            if (bytes != null && bytes.isNotEmpty() && bytes.size <= ImageGenerationPolicy.MAX_IMAGE_BYTES) {
+                return GeneratedImagePayload(
+                    mimeType = ImageGenerationPolicy.normalizeMimeType(mime),
+                    bytes = bytes,
+                    revisedPrompt = revisedPrompt,
+                )
+            }
+        }
+        return null
     }
 
     private fun flushPendingToolCalls(): List<LlmStreamEvent> {
@@ -152,6 +242,22 @@ class OpenAiCompatibleLlmClient(
             put("model", request.modelId)
             put("stream", true)
             put("max_tokens", request.maxTokens)
+            if (!request.modalities.isNullOrEmpty()) {
+                put(
+                    "modalities",
+                    buildJsonArray {
+                        request.modalities.forEach { add(JsonPrimitive(it)) }
+                    },
+                )
+                if (!request.imageAspectRatio.isNullOrBlank()) {
+                    put(
+                        "image_config",
+                        buildJsonObject {
+                            put("aspect_ratio", request.imageAspectRatio)
+                        },
+                    )
+                }
+            }
             if (request.tools.isNotEmpty()) {
                 put(
                     "tools",
@@ -436,10 +542,12 @@ class OpenAiCompatibleLlmClient(
                         }
                     } else {
                         val modelIds = extractModelIds(json, body)
+                        val imageCapableModels = extractImageCapableModels(json, body)
                         return@withContext ProviderTestResult(
                             success = true,
                             latencyMs = latency,
                             modelIds = modelIds,
+                            imageCapableModels = imageCapableModels,
                             resolvedBaseUrl = chatBaseUrl,
                         )
                     }
@@ -515,6 +623,45 @@ class OpenAiCompatibleLlmClient(
                 .map { it.trim().removePrefix("models/") }
                 .filter { it.isNotBlank() }
                 .distinct()
+        }
+
+        /**
+         * Extracts models advertising `"image"` output modality from `/models` payloads
+         * (e.g., OpenRouter's `architecture.output_modalities: ["text", "image"]` or `["image"]`).
+         */
+        fun extractImageCapableModels(json: Json, body: String): List<DiscoveredImageModel> {
+            val element = runCatching { json.parseToJsonElement(body) }.getOrNull() ?: return emptyList()
+            val entries: List<JsonObject> = when (element) {
+                is JsonArray -> element.mapNotNull { it as? JsonObject }
+                is JsonObject -> {
+                    val fromData = (element["data"] as? JsonArray)?.mapNotNull { it as? JsonObject }.orEmpty()
+                    val fromModels = (element["models"] as? JsonArray)?.mapNotNull { it as? JsonObject }.orEmpty()
+                    fromData + fromModels
+                }
+                else -> emptyList()
+            }
+
+            return entries.mapNotNull { obj ->
+                val rawId = (obj["id"] as? JsonPrimitive)?.contentOrNull
+                    ?: (obj["name"] as? JsonPrimitive)?.contentOrNull
+                    ?: return@mapNotNull null
+                val cleanId = rawId.trim().removePrefix("models/")
+                if (cleanId.isBlank()) return@mapNotNull null
+
+                val outputModalities = (obj["architecture"] as? JsonObject)
+                    ?.get("output_modalities") as? JsonArray
+                    ?: obj["output_modalities"] as? JsonArray
+                    ?: return@mapNotNull null
+
+                val modalitiesLower = outputModalities
+                    .mapNotNull { (it as? JsonPrimitive)?.contentOrNull?.lowercase() }
+                if ("image" !in modalitiesLower) return@mapNotNull null
+
+                DiscoveredImageModel(
+                    modelId = cleanId,
+                    supportsTextOutput = "text" in modalitiesLower,
+                )
+            }.distinctBy { it.modelId.lowercase() }
         }
     }
 }

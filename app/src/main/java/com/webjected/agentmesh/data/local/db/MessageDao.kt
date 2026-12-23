@@ -28,6 +28,7 @@ interface MessageDao {
             thinkingContent = :thinkingContent,
             thinkingSeconds = :thinkingSeconds,
             toolCallsJson = :toolCallsJson,
+            generatedImagesJson = :generatedImagesJson,
             telemetry = :telemetry,
             tokensPerSecond = :tokensPerSecond,
             errorMessage = :errorMessage,
@@ -43,6 +44,7 @@ interface MessageDao {
         thinkingContent: String?,
         thinkingSeconds: Int?,
         toolCallsJson: String? = null,
+        generatedImagesJson: String? = null,
         telemetry: String,
         tokensPerSecond: Float?,
         errorMessage: String?,
@@ -50,6 +52,9 @@ interface MessageDao {
         errorActionTarget: String? = null,
         status: String = "COMPLETED",
     )
+
+    @Query("SELECT * FROM messages WHERE conversationId = :conversationId AND createdAt >= :fromTimestamp")
+    suspend fun getFromTimestamp(conversationId: String, fromTimestamp: Long): List<MessageEntity>
 
     @Query("UPDATE messages SET status = 'ABORTED' WHERE status = 'STREAMING'")
     suspend fun markInterruptedStreamsAborted()

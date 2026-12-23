@@ -1,14 +1,14 @@
 # Agent Mesh — Manual Regression Plan
 
 > **Living Document:** Update this plan whenever a feature, setting, schema migration, or UI surface is added, modified, or removed.
-> **Last Updated:** MVP + `MVP_DELTAS1.md` (Rows 1–9) + `MVP_DELTAS2.md` (`mcp://device.browser`) + About/Privacy Policy/Play Billing + Flexible Planned Tasks & Built-in Planned Tasks MCP + Chat Scroll/Stop/Composer & HF Auth Fixes + Attached Device Folder Workspace (`+ → Add Folder` & `AGENTS.md`).
-> **Target Package:** `com.webjected.agentmesh` (Room DB v5, `minSdk 26`, `targetSdk 37`).
+> **Last Updated:** MVP + `MVP_DELTAS1.md` (Rows 1–9) + `MVP_DELTAS2.md` (`mcp://device.browser`) + About/Privacy Policy/Play Billing + Flexible Planned Tasks & Built-in Planned Tasks MCP + Chat Scroll/Stop/Composer & HF Auth Fixes + Attached Device Folder Workspace (`+ → Add Folder` & `AGENTS.md`) + Inline Chat Image Generation & Optional Backup Bundling.
+> **Target Package:** `com.webjected.agentmesh` (Room DB v6, `minSdk 26`, `targetSdk 37`).
 
 ---
 
 ## Pre-Test Setup & Environment Matrix
 
-- [ ] **Fresh install** (clear app data / uninstall first) AND **Upgrade install** (upgrade from previous DB version to verify non-destructive Room migrations `1→2→3→4→5`).
+- [ ] **Fresh install** (clear app data / uninstall first) AND **Upgrade install** (upgrade from previous DB version to verify non-destructive Room migrations `1→2→3→4→5→6`).
 - [ ] Test at least one **Light** and **Dark** theme pass (plus Dynamic Color toggle on Android 12+).
 - [ ] Test with at least one **BYOK provider** (OpenRouter, Anthropic, OpenAI, or LiteLLM/Ollama) and one **offline / simulated-offline** pass.
 - [ ] Prepare a test device folder (e.g., under `Documents/AgentMeshTest`) containing a sample `AGENTS.md`, text/code files, and a `.pdf` for Attached Folder Workspace tests.
@@ -21,7 +21,7 @@
 | ID | Scenario | Steps | Expected Result | Pass |
 | :--- | :--- | :--- | :--- | :---: |
 | **REG-01** | Cold start & empty state | Launch on clean install. | Lands on Empty Chat with starter prompt chips, Model Selector pill, and zero crashes or ANRs. | [ ] |
-| **REG-02** | Upgrade migration (`v3/v4 → v5`) | Install new APK over an existing v3 or v4 install containing saved threads, BYOK providers, MCP servers, and scheduled tasks. | All existing threads, messages, keys, and tasks remain intact; `scheduleConfigJson` (v4) and `attachedFolder*` columns (v5) migrate cleanly with zero crashes or data loss. | [ ] |
+| **REG-02** | Upgrade migration (`v4/v5 → v6`) | Install new APK over an existing v4 or v5 install containing saved threads, BYOK providers, MCP servers, and scheduled tasks. | All existing threads, messages, keys, and tasks remain intact; `attachedFolder*` (v5) and `messages.generatedImagesJson` / `provider_configs.imageCapableModelsJson` (v6) migrate cleanly with zero crashes or data loss. | [ ] |
 | **REG-03** | Interrupted stream recovery | Force-kill the app mid-stream, then relaunch and open the thread. | Partial assistant message is preserved with `ABORTED` status (no infinite spinner). | [ ] |
 | **REG-04** | Corrupt JSON quarantine | Corrupt a JSON column (e.g., `cachedToolsJson` or `toolCallsJson`) or verify `TolerantJson` behavior. | App launches normally without crashing; corrupt payload is quarantined and `Settings → Privacy & Data → Quarantined Corrupt Records` increments and can be cleared. | [ ] |
 
@@ -162,9 +162,22 @@
 
 ---
 
-## 13. Localization & Per-App Language (`12 Locales`)
+## 13. Inline Chat Image Generation & Optional Image Backups
 
 | ID | Scenario | Steps | Expected Result | Pass |
 | :--- | :--- | :--- | :--- | :---: |
-| **REG-63** | Android Per-App Language picker (API 33+) | Open Android `Settings → Apps → Agent Mesh → Language`. | Lists all 12 supported locales (`en-US`, `es-419`, `pt-BR`, `de-DE`, `fr-FR`, `ja-JP`, `ko-KR`, `ru-RU`, `id-ID`, `hi-IN`, `it-IT`, `zh-CN`). | [ ] |
-| **REG-64** | UI layout & truncation check in verbose & CJK locales | Switch app language to German (`de-DE`), Russian (`ru-RU`), Japanese (`ja-JP`), and Hindi (`hi-IN`); inspect Empty Chat, Attachment Sheet (`Add Folder`), Folder Trust Dialog, Folder Inspector, Switch Model banner, Drawer, Planned Tasks recurrence picker, Settings, MCP Servers, Local Browser, and About. | All primary labels, plurals, chips, segmented buttons, banners, and dialogs translate naturally with zero clipped text, broken format tokens, or layout overflow. | [ ] |
+| **REG-63** | Zero side effects on text-only models | Select standard text models (Anthropic Claude, OpenAI `gpt-4o`, OpenRouter Claude/DeepSeek, Gemini `gemini-2.5-flash`, local LiteRT-LM) and send prompts with Extended Thinking and MCP Tools enabled. | No **Image** badge on text-only models, no Image pill in the composer, and streaming/thinking/MCP tool calls behave identically with zero HTTP 400 or payload regressions. | [ ] |
+| **REG-64** | Model discovery badge, filter & Composer Image pill | Connect OpenRouter, Google Gemini AI Studio, or OpenAI. Open `ModelSelectorSheet`, tap the **Image** filter chip, select an image-capable model (e.g., `gemini-2.5-flash-image`, `gpt-image-1`, `dall-e-3`, or an OpenRouter image model), then tap the composer **Image** pill. | Image-capable models show the **Image** badge and appear under the **Image** filter. Composer displays the Image options pill; hybrid text+image models show both **Generate images** toggle and **Aspect ratio** (`Auto`, `1:1`, `16:9`, `9:16`, `4:3`, `3:4`), while dedicated image-only models show Aspect Ratio only. | [ ] |
+| **REG-65** | Inline generation, viewer, Save to Gallery & Share | Prompt an image-capable model (e.g., `"Draw a watercolor mountain cabin at dusk"`). Tap the resulting image, pinch-to-zoom and double-tap zoom, tap **Save**, and tap **Share**. Force-restart the app and reopen the thread. | Pulsing generating placeholder appears during generation; generated image renders inline with rounded corners and optional revised-prompt caption; fullscreen lightbox supports pinch/double-tap zoom; **Save** exports to `Pictures/Agent Mesh`; **Share** opens Android share sheet; image persists across restarts. | [ ] |
+| **REG-66** | Conversational follow-up editing & hybrid toggle-off | Immediately follow up with `"Now make it snowy night"` without re-attaching the image. On a hybrid model (Gemini Image / OpenRouter multimodal), toggle **Generate images** OFF in the Image pill and ask a plain text question. | Follow-up turn passes the previous generated image as bounded context and outputs an edited image. With **Generate images** OFF on a hybrid model, reply streams as normal text without requesting an image. | [ ] |
+| **REG-67** | Incognito RAM isolation & file cleanup | Toggle Incognito ON, generate an image, verify it displays, then exit Incognito (or start New Chat). In a normal thread, test **Regenerate**, **Edit & Branch**, **Delete Thread**, and **Wipe All Local Data**. | Incognito image stays strictly in memory (zero files written under `filesDir/generated_images/`) and is wiped on exit. Regenerating, branching, deleting threads, or wiping data removes corresponding stored image files cleanly. | [ ] |
+| **REG-68** | User choice for including images in backups | With at least one saved generated image, tap `Settings → Privacy & Data → Export All Data` and also tap **Back up now** under Automatic Backups. Test both unchecked (text-only `.json` / lightweight `.zip`) and checked (`.zip` with `backup.json` + `images/`). Verify the **Include generated images** Auto-Backup toggle persists. | Upfront dialog shows exact image count & total size and lets the user choose before creating the backup. Unchecked exports lightweight JSON/ZIP without image files; checked creates a ZIP archive containing `backup.json` and `images/<threadId>/...`. | [ ] |
+
+---
+
+## 14. Localization & Per-App Language (`12 Locales`)
+
+| ID | Scenario | Steps | Expected Result | Pass |
+| :--- | :--- | :--- | :--- | :---: |
+| **REG-69** | Android Per-App Language picker (API 33+) | Open Android `Settings → Apps → Agent Mesh → Language`. | Lists all 12 supported locales (`en-US`, `es-419`, `pt-BR`, `de-DE`, `fr-FR`, `ja-JP`, `ko-KR`, `ru-RU`, `id-ID`, `hi-IN`, `it-IT`, `zh-CN`). | [ ] |
+| **REG-70** | UI layout & truncation check in verbose & CJK locales | Switch app language to German (`de-DE`), Russian (`ru-RU`), Japanese (`ja-JP`), and Hindi (`hi-IN`); inspect Empty Chat, Composer Image options sheet, Generated Image actions/viewer, Backup images choice dialog, Attachment Sheet (`Add Folder`), Folder Trust Dialog, Folder Inspector, Switch Model banner, Drawer, Planned Tasks recurrence picker, Settings, MCP Servers, Local Browser, and About. | All primary labels, plurals, chips, segmented buttons, banners, and dialogs translate naturally with zero clipped text, broken format tokens, or layout overflow. | [ ] |

@@ -30,11 +30,20 @@ interface ProviderConfigDao {
     @Query(
         """
         UPDATE provider_configs
-        SET isVerified = :isVerified, availableModelsJson = :modelsJson, lastLatencyMs = :latencyMs
+        SET isVerified = :isVerified,
+            availableModelsJson = :modelsJson,
+            imageCapableModelsJson = :imageCapableModelsJson,
+            lastLatencyMs = :latencyMs
         WHERE id = :id
         """,
     )
-    suspend fun updateVerification(id: String, isVerified: Boolean, modelsJson: String, latencyMs: Long?)
+    suspend fun updateVerification(
+        id: String,
+        isVerified: Boolean,
+        modelsJson: String,
+        imageCapableModelsJson: String = "[]",
+        latencyMs: Long?,
+    )
 
     @Query("DELETE FROM provider_configs WHERE id = :id")
     suspend fun deleteById(id: String)

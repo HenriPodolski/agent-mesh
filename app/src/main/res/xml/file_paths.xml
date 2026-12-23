@@ -2,4 +2,6 @@
 <paths>
     <cache-path name="exports" path="exports/" />
     <cache-path name="camera" path="camera/" />
+    <cache-path name="shared_images" path="shared_images/" />
+    <files-path name="generated_images" path="generated_images/" />
 </paths>

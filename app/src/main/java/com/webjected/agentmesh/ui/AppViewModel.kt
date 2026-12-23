@@ -21,6 +21,13 @@ import com.webjected.agentmesh.data.chat.IncognitoMessage
 import com.webjected.agentmesh.data.chat.PersistedToolCall
 import com.webjected.agentmesh.data.export.AutoBackupScheduler
 import com.webjected.agentmesh.data.export.DataExportManager
+import com.webjected.agentmesh.data.images.DiscoveredImageModel
+import com.webjected.agentmesh.data.images.GeneratedImageStore
+import com.webjected.agentmesh.data.images.GeneratedImagesStorageSummary
+import com.webjected.agentmesh.data.images.ImageAspectRatio
+import com.webjected.agentmesh.data.images.ImageGenerationOptions
+import com.webjected.agentmesh.data.images.ImageGenerationPolicy
+import com.webjected.agentmesh.data.images.PersistedGeneratedImage
 import com.webjected.agentmesh.data.local.db.AgentMeshDatabase
 import com.webjected.agentmesh.data.local.db.ConversationEntity
 import com.webjected.agentmesh.data.local.db.DatabaseSeeder
@@ -64,12 +71,14 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import com.webjected.agentmesh.ui.model.AppDestination
 import com.webjected.agentmesh.ui.model.AppUiState
 import com.webjected.agentmesh.ui.model.AttachmentChipUi
+import com.webjected.agentmesh.ui.model.BackupPromptMode
 import com.webjected.agentmesh.ui.model.ByokPreset
 import com.webjected.agentmesh.ui.model.ByokProviderUi
 import com.webjected.agentmesh.ui.model.ChatMessageUi
 import com.webjected.agentmesh.ui.model.ChatThreadUi
 import com.webjected.agentmesh.ui.model.ErrorAction
 import com.webjected.agentmesh.ui.model.ErrorActionType
+import com.webjected.agentmesh.ui.model.GeneratedImageUi
 import com.webjected.agentmesh.ui.model.HfAuthFeedback
 import com.webjected.agentmesh.ui.model.McpFormFeedback
 import com.webjected.agentmesh.ui.model.McpPermissionMode
@@ -140,6 +149,9 @@ private data class LocalUiOverrides(
     val pendingSettingsSheet: String? = null,
     val highlightedProviderId: String? = null,
     val showModelSelectorSheet: Boolean = false,
+    val imageGenerationOptions: ImageGenerationOptions = ImageGenerationOptions(),
+    val generatedImagesSummary: GeneratedImagesStorageSummary = GeneratedImagesStorageSummary(),
+    val pendingBackupPrompt: BackupPromptMode? = null,
 )
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -155,6 +167,7 @@ class AppViewModel @Inject constructor(
     private val openRouterOAuthManager: OpenRouterOAuthManager,
     private val mcpManager: McpManager,
     private val attachmentManager: AttachmentManager,
+    private val generatedImageStore: GeneratedImageStore,
     private val taskScheduler: TaskScheduler,
     private val localModelManager: LocalModelManager,
     private val deviceMemoryMonitor: DeviceMemoryMonitor,
@@ -416,10 +429,14 @@ class AppViewModel @Inject constructor(
             autoBackupEnabled = settings.autoBackupEnabled,
             autoBackupFolderLabel = settings.autoBackupFolderLabel,
             autoBackupMaxSnapshots = settings.autoBackupMaxSnapshots,
+            autoBackupIncludeImages = settings.autoBackupIncludeImages,
             lastAutoBackupLabel = settings.lastAutoBackupAt
                 .takeIf { it > 0L }
                 ?.let(::formatRelativeTime)
                 .orEmpty(),
+            generatedImagesSummary = local.generatedImagesSummary,
+            pendingBackupPrompt = local.pendingBackupPrompt,
+            imageGenerationOptions = local.imageGenerationOptions,
             quarantinedRecordsCount = quarantinedCount,
             browserMaxSteps = settings.browserMaxSteps,
             browserPersistSessionCookies = settings.browserPersistSessionCookies,
@@ -715,6 +732,12 @@ class AppViewModel @Inject constructor(
                         keyVault.setSecret(KeyVaultKeys.providerApiKey(targetId), newApiKey.trim())
                     }
 
+                    val imageModelsJson = if (detection.imageCapableModels.isNotEmpty()) {
+                        json.encodeToString(detection.imageCapableModels)
+                    } else {
+                        existingEntity?.imageCapableModelsJson ?: "[]"
+                    }
+
                     database.providerConfigDao().upsert(
                         ProviderConfigEntity(
                             id = targetId,
@@ -722,6 +745,7 @@ class AppViewModel @Inject constructor(
                             providerType = finalType,
                             baseUrl = finalBaseUrl,
                             availableModelsJson = json.encodeToString(combinedModels),
+                            imageCapableModelsJson = imageModelsJson,
                             supportsCustomBaseUrl = preset == ByokPreset.CUSTOM || targetId.startsWith("custom_"),
                             isVerified = true,
                             lastLatencyMs = detection.latencyMs.takeIf { it > 0L },
@@ -827,6 +851,7 @@ class AppViewModel @Inject constructor(
                                 providerType = "OPENAI_COMPATIBLE",
                                 baseUrl = baseUrl,
                                 availableModelsJson = json.encodeToString(fetchedModels),
+                                imageCapableModelsJson = json.encodeToString(testResult.imageCapableModels),
                                 supportsCustomBaseUrl = false,
                                 isVerified = true,
                                 lastLatencyMs = testResult.latencyMs,
@@ -938,6 +963,7 @@ class AppViewModel @Inject constructor(
             }
             val existingFolderUri = database.conversationDao().getById(threadId)?.attachedFolderUri
             database.conversationDao().deleteById(threadId)
+            generatedImageStore.deleteConversationImages(threadId)
             workspaceController.onConversationDeleted(existingFolderUri)
             if (localState.value.activeThreadId == threadId) {
                 activeThreadIdFlow.value = ""
@@ -1246,6 +1272,7 @@ class AppViewModel @Inject constructor(
                 mcpToolsEnabled = currentUi.mcpToolsEnabled,
                 isIncognito = currentUi.isIncognito,
                 isOnline = !currentUi.offlineMode,
+                imageOptions = currentUi.imageGenerationOptions,
             )
             activeThreadIdFlow.value = threadId
             localState.update {
@@ -1254,6 +1281,50 @@ class AppViewModel @Inject constructor(
                     destination = AppDestination.ACTIVE_CHAT,
                 )
             }
+        }
+    }
+
+    fun setImageGenerationEnabled(enabled: Boolean) {
+        localState.update {
+            it.copy(imageGenerationOptions = it.imageGenerationOptions.copy(enabled = enabled))
+        }
+    }
+
+    fun setImageAspectRatio(aspectRatio: ImageAspectRatio) {
+        localState.update {
+            it.copy(imageGenerationOptions = it.imageGenerationOptions.copy(aspectRatio = aspectRatio))
+        }
+    }
+
+    fun saveGeneratedImage(image: PersistedGeneratedImage) {
+        viewModelScope.launch {
+            generatedImageStore.saveToGallery(image).fold(
+                onSuccess = {
+                    emitSnackbar(appContext.getString(com.webjected.agentmesh.R.string.image_saved_to_gallery))
+                },
+                onFailure = {
+                    emitSnackbar(appContext.getString(com.webjected.agentmesh.R.string.image_save_failed))
+                },
+            )
+        }
+    }
+
+    fun shareGeneratedImage(image: PersistedGeneratedImage) {
+        viewModelScope.launch {
+            generatedImageStore.prepareShareUri(image).fold(
+                onSuccess = { (uri, mime) ->
+                    _events.tryEmit(
+                        AppUiEvent.ShareFile(
+                            uri = uri,
+                            mimeType = mime,
+                            title = appContext.getString(com.webjected.agentmesh.R.string.image_share_chooser_title),
+                        ),
+                    )
+                },
+                onFailure = { err ->
+                    emitSnackbar(err.message ?: appContext.getString(com.webjected.agentmesh.R.string.image_save_failed))
+                },
+            )
         }
     }
 
@@ -1271,6 +1342,7 @@ class AppViewModel @Inject constructor(
                 mcpToolsEnabled = currentUi.mcpToolsEnabled,
                 isIncognito = currentUi.isIncognito,
                 isOnline = !currentUi.offlineMode,
+                imageOptions = currentUi.imageGenerationOptions,
             )
         }
     }
@@ -1291,6 +1363,7 @@ class AppViewModel @Inject constructor(
                 mcpToolsEnabled = currentUi.mcpToolsEnabled,
                 isIncognito = currentUi.isIncognito,
                 isOnline = !currentUi.offlineMode,
+                imageOptions = currentUi.imageGenerationOptions,
             )
         }
     }
@@ -1623,10 +1696,49 @@ class AppViewModel @Inject constructor(
     }
 
     fun exportAllDataJson() {
+        requestExportAllData()
+    }
+
+    fun requestExportAllData() {
         viewModelScope.launch {
-            val uri = dataExportManager.exportAllAsJson()
-            _events.tryEmit(AppUiEvent.ShareFile(uri, "application/json", "Export Agent Mesh Backup"))
+            val summary = generatedImageStore.inspectStorageSummary()
+            if (summary.hasImages) {
+                localState.update {
+                    it.copy(
+                        generatedImagesSummary = summary,
+                        pendingBackupPrompt = BackupPromptMode.MANUAL_EXPORT,
+                    )
+                }
+            } else {
+                performExportAllData(includeImages = false)
+            }
         }
+    }
+
+    fun setAutoBackupIncludeImages(includeImages: Boolean) {
+        viewModelScope.launch {
+            settingsDataStore.setAutoBackupIncludeImages(includeImages)
+        }
+    }
+
+    fun confirmBackupPrompt(includeImages: Boolean) {
+        val mode = localState.value.pendingBackupPrompt ?: return
+        localState.update { it.copy(pendingBackupPrompt = null) }
+        viewModelScope.launch {
+            when (mode) {
+                BackupPromptMode.MANUAL_EXPORT -> performExportAllData(includeImages)
+                BackupPromptMode.SAF_BACKUP_NOW -> performAutoBackupNow(includeImages)
+            }
+        }
+    }
+
+    fun dismissBackupPrompt() {
+        localState.update { it.copy(pendingBackupPrompt = null) }
+    }
+
+    private suspend fun performExportAllData(includeImages: Boolean) {
+        val (uri, mime) = dataExportManager.exportAllData(includeImages = includeImages)
+        _events.tryEmit(AppUiEvent.ShareFile(uri, mime, "Export Agent Mesh Backup"))
     }
 
     fun setAutoBackupEnabled(enabled: Boolean) {
@@ -1671,20 +1783,40 @@ class AppViewModel @Inject constructor(
                 emitSnackbar("Choose a backup folder first")
                 return@launch
             }
-            val result = dataExportManager.createSafZipSnapshot(
-                treeUri = Uri.parse(current.autoBackupTreeUri),
-                maxSnapshots = current.autoBackupMaxSnapshots,
-            )
-            result.fold(
-                onSuccess = { info ->
-                    val prunedSuffix = if (info.prunedCount > 0) " · pruned ${info.prunedCount} old" else ""
-                    emitSnackbar("Saved ${info.fileName}$prunedSuffix")
-                },
-                onFailure = { err ->
-                    emitSnackbar(err.message ?: "Backup failed — try re-selecting the backup folder")
-                },
-            )
+            val summary = generatedImageStore.inspectStorageSummary()
+            if (summary.hasImages) {
+                localState.update {
+                    it.copy(
+                        generatedImagesSummary = summary,
+                        pendingBackupPrompt = BackupPromptMode.SAF_BACKUP_NOW,
+                    )
+                }
+            } else {
+                performAutoBackupNow(includeImages = false)
+            }
         }
+    }
+
+    private suspend fun performAutoBackupNow(includeImages: Boolean) {
+        val current = settingsDataStore.settingsFlow.first()
+        if (current.autoBackupTreeUri.isBlank()) {
+            emitSnackbar("Choose a backup folder first")
+            return
+        }
+        val result = dataExportManager.createSafZipSnapshot(
+            treeUri = Uri.parse(current.autoBackupTreeUri),
+            maxSnapshots = current.autoBackupMaxSnapshots,
+            includeImages = includeImages,
+        )
+        result.fold(
+            onSuccess = { info ->
+                val prunedSuffix = if (info.prunedCount > 0) " · pruned ${info.prunedCount} old" else ""
+                emitSnackbar("Saved ${info.fileName}$prunedSuffix")
+            },
+            onFailure = { err ->
+                emitSnackbar(err.message ?: "Backup failed — try re-selecting the backup folder")
+            },
+        )
     }
 
     fun clearQuarantine() {
@@ -1829,9 +1961,21 @@ class AppViewModel @Inject constructor(
                 sourceTag = "provider_configs.availableModelsJson(${provider.id})",
                 fallback = emptyList(),
             )
+            val discoveredImageModels = tolerantJson.decodeOrQuarantine<List<DiscoveredImageModel>>(
+                raw = provider.imageCapableModelsJson,
+                sourceTag = "provider_configs.imageCapableModelsJson(${provider.id})",
+                fallback = emptyList(),
+            )
             val latencyText = provider.lastLatencyMs?.let { "${it}ms" } ?: "Ready"
             modelIds.map { rawModelId ->
                 val short = formatShortModelName(rawModelId)
+                val resolvedImageCap = ImageGenerationPolicy.resolveCapability(
+                    providerId = provider.id,
+                    providerType = provider.providerType,
+                    baseUrl = provider.baseUrl,
+                    rawModelId = rawModelId,
+                    discoveredImageModels = discoveredImageModels,
+                )
                 ModelOptionUi(
                     id = ChatSessionManager.buildModelKey(provider.id, rawModelId),
                     name = rawModelId,
@@ -1841,6 +1985,8 @@ class AppViewModel @Inject constructor(
                     speedOrLatency = latencyText,
                     installed = true,
                     isConfigured = isProviderReady,
+                    supportsImageGeneration = resolvedImageCap.isImageCapable,
+                    canToggleImageOutput = resolvedImageCap.canToggleImageOutput,
                 )
             }
         }
@@ -1864,11 +2010,24 @@ class AppViewModel @Inject constructor(
         val mappedTools = persistedTools.map { tc ->
             toToolCallUi(tc, expanded = entity.id in expandedToolIds)
         }
+        val persistedImages = if (isLive && stream.generatedImages.isNotEmpty()) {
+            stream.generatedImages
+        } else {
+            decodeGeneratedImages(entity.generatedImagesJson)
+        }
+        val mappedImages = persistedImages.map { ref ->
+            GeneratedImageUi(
+                ref = ref,
+                displayModel = generatedImageStore.resolveDisplayModel(ref),
+            )
+        }
         ChatMessageUi(
             id = entity.id,
             role = if (entity.role == "user") MessageRole.USER else MessageRole.ASSISTANT,
             text = if (isLive && stream.content.isNotEmpty()) stream.content else entity.content,
             attachments = attachments,
+            generatedImages = mappedImages,
+            isGeneratingImage = isLive && stream.isGeneratingImage,
             thinkingText = if (isLive && stream.thinkingContent.isNotEmpty()) {
                 stream.thinkingContent
             } else {
@@ -1896,6 +2055,17 @@ class AppViewModel @Inject constructor(
     ): List<ChatMessageUi> = messages.map { msg ->
         val isLive = stream != null && stream.assistantMessageId == msg.id
         val persistedTools = if (isLive && stream.toolCalls.isNotEmpty()) stream.toolCalls else msg.toolCalls
+        val persistedImages = if (isLive && stream.generatedImages.isNotEmpty()) {
+            stream.generatedImages
+        } else {
+            msg.generatedImages
+        }
+        val mappedImages = persistedImages.map { ref ->
+            GeneratedImageUi(
+                ref = ref,
+                displayModel = generatedImageStore.resolveDisplayModel(ref),
+            )
+        }
         ChatMessageUi(
             id = msg.id,
             role = if (msg.role == "user") MessageRole.USER else MessageRole.ASSISTANT,
@@ -1908,6 +2078,8 @@ class AppViewModel @Inject constructor(
                     previewUri = att.previewUri,
                 )
             },
+            generatedImages = mappedImages,
+            isGeneratingImage = isLive && stream.isGeneratingImage,
             thinkingText = if (isLive && stream.thinkingContent.isNotEmpty()) {
                 stream.thinkingContent
             } else {
@@ -1926,6 +2098,13 @@ class AppViewModel @Inject constructor(
             isStopped = msg.isStopped || (isLive && !stream.isStreaming),
         )
     }
+
+    private fun decodeGeneratedImages(raw: String?): List<PersistedGeneratedImage> =
+        tolerantJson.decodeOrQuarantine(
+            raw = raw,
+            sourceTag = "messages.generatedImagesJson",
+            fallback = emptyList(),
+        )
 
     private fun decodeAttachmentChips(messageId: String, raw: String?): List<AttachmentChipUi> {
         if (raw.isNullOrBlank()) return emptyList()

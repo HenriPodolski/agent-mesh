@@ -26,6 +26,7 @@ import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Build
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Image
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
@@ -74,6 +75,11 @@ fun ModelSelectorSheet(
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     var searchQuery by remember { mutableStateOf("") }
     var selectedProvider by remember { mutableStateOf<String?>(null) }
+    var imageOnlyFilter by remember { mutableStateOf(false) }
+
+    val hasAnyImageModels = remember(models) {
+        models.any { it.supportsImageGeneration }
+    }
 
     val providerNames = remember(models) {
         models
@@ -82,8 +88,8 @@ fun ModelSelectorSheet(
             .distinct()
     }
 
-    val filteredInstalledLocal = remember(models, activeModelId, searchQuery, selectedProvider) {
-        if (selectedProvider != null) {
+    val filteredInstalledLocal = remember(models, activeModelId, searchQuery, selectedProvider, imageOnlyFilter) {
+        if (selectedProvider != null || imageOnlyFilter) {
             emptyList()
         } else {
             val q = searchQuery.trim()
@@ -96,12 +102,13 @@ fun ModelSelectorSheet(
         }
     }
 
-    val filteredCloudByok = remember(models, activeModelId, searchQuery, selectedProvider) {
+    val filteredCloudByok = remember(models, activeModelId, searchQuery, selectedProvider, imageOnlyFilter) {
         val q = searchQuery.trim()
         models
             .filter { m ->
                 m.runtime == ModelRuntime.BYOK &&
                     (selectedProvider == null || m.provider == selectedProvider) &&
+                    (!imageOnlyFilter || m.supportsImageGeneration) &&
                     (
                         q.isEmpty() ||
                             m.name.contains(q, true) ||
@@ -254,7 +261,7 @@ fun ModelSelectorSheet(
                 }
             }
 
-            if (providerNames.size > 1) {
+            if (providerNames.size > 1 || hasAnyImageModels) {
                 Spacer(modifier = Modifier.height(8.dp))
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -262,19 +269,41 @@ fun ModelSelectorSheet(
                         .fillMaxWidth()
                         .horizontalScroll(rememberScrollState()),
                 ) {
-                    FilterChip(
-                        selected = selectedProvider == null,
-                        onClick = { selectedProvider = null },
-                        label = { Text("All") },
-                    )
-                    providerNames.forEach { provider ->
+                    if (providerNames.size > 1) {
                         FilterChip(
-                            selected = selectedProvider == provider,
+                            selected = selectedProvider == null && !imageOnlyFilter,
                             onClick = {
-                                selectedProvider = if (selectedProvider == provider) null else provider
+                                selectedProvider = null
+                                imageOnlyFilter = false
                             },
-                            label = { Text(provider) },
+                            label = { Text("All") },
                         )
+                    }
+                    if (hasAnyImageModels) {
+                        FilterChip(
+                            selected = imageOnlyFilter,
+                            onClick = { imageOnlyFilter = !imageOnlyFilter },
+                            colors = glacierChipColors,
+                            leadingIcon = {
+                                Icon(
+                                    imageVector = Icons.Rounded.Image,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(15.dp),
+                                )
+                            },
+                            label = { Text(stringResource(R.string.models_filter_image)) },
+                        )
+                    }
+                    if (providerNames.size > 1) {
+                        providerNames.forEach { provider ->
+                            FilterChip(
+                                selected = selectedProvider == provider,
+                                onClick = {
+                                    selectedProvider = if (selectedProvider == provider) null else provider
+                                },
+                                label = { Text(provider) },
+                            )
+                        }
                     }
                 }
             }
@@ -389,6 +418,30 @@ private fun ModelOptionCard(
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f, fill = false),
                     )
+                    if (model.supportsImageGeneration) {
+                        Surface(
+                            shape = AgentMeshRadius.BadgeShape,
+                            color = MaterialTheme.colorScheme.secondaryContainer,
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(3.dp),
+                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.Image,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                                    modifier = Modifier.size(11.dp),
+                                )
+                                Text(
+                                    text = stringResource(R.string.image_badge_label),
+                                    style = AgentMeshMonoStyles.badge,
+                                    color = MaterialTheme.colorScheme.onSecondaryContainer,
+                                )
+                            }
+                        }
+                    }
                     if (model.quantization != null) {
                         Surface(
                             shape = AgentMeshRadius.BadgeShape,

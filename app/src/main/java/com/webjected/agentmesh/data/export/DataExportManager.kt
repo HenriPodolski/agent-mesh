@@ -4,6 +4,8 @@ import android.content.Context
 import android.net.Uri
 import android.provider.DocumentsContract
 import androidx.core.content.FileProvider
+import com.webjected.agentmesh.data.images.GeneratedImageStore
+import com.webjected.agentmesh.data.images.PersistedGeneratedImage
 import com.webjected.agentmesh.data.local.db.AgentMeshDatabase
 import com.webjected.agentmesh.data.local.db.DatabaseSeeder
 import com.webjected.agentmesh.data.local.prefs.SettingsDataStore
@@ -44,10 +46,21 @@ private data class ExportConversation(
 )
 
 @Serializable
+private data class ExportGeneratedImage(
+    val id: String,
+    val mimeType: String,
+    val width: Int = 0,
+    val height: Int = 0,
+    val revisedPrompt: String? = null,
+    val archivePath: String? = null,
+)
+
+@Serializable
 private data class ExportMessage(
     val role: String,
     val content: String,
     val thinkingContent: String? = null,
+    val generatedImages: List<ExportGeneratedImage> = emptyList(),
     val telemetry: String = "",
     val createdAt: Long,
 )
@@ -68,6 +81,7 @@ class DataExportManager(
     private val database: AgentMeshDatabase,
     private val keyVault: KeyVault,
     private val settingsDataStore: SettingsDataStore,
+    private val generatedImageStore: GeneratedImageStore,
     private val tolerantJson: TolerantJson,
     private val json: Json,
 ) {
@@ -100,6 +114,16 @@ class DataExportManager(
                 }
                 appendLine()
                 appendLine(msg.content)
+                val genImages = decodeGeneratedImages(msg.generatedImagesJson)
+                genImages.forEach { img ->
+                    val fileName = img.relativePath.substringAfterLast('/').ifBlank { "${img.id}.png" }
+                    appendLine()
+                    if (!img.revisedPrompt.isNullOrBlank()) {
+                        appendLine("> *Generated image:* `$fileName` — ${img.revisedPrompt}")
+                    } else {
+                        appendLine("> *Generated image:* `$fileName`")
+                    }
+                }
                 if (msg.telemetry.isNotBlank()) {
                     appendLine()
                     appendLine("> *${msg.telemetry}*")
@@ -113,13 +137,25 @@ class DataExportManager(
         FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
     }
 
-    suspend fun serializeBackupJson(): String = withContext(Dispatchers.IO) {
+    suspend fun serializeBackupJson(includeImages: Boolean = false): String = withContext(Dispatchers.IO) {
         val conversations = database.conversationDao().getAllSync().map { conv ->
             val messages = database.messageDao().getByConversationSync(conv.id).map { msg ->
+                val genImages = decodeGeneratedImages(msg.generatedImagesJson).map { img ->
+                    val hasDiskFile = includeImages && generatedImageStore.resolveStoredFile(img)?.isFile == true
+                    ExportGeneratedImage(
+                        id = img.id,
+                        mimeType = img.mimeType,
+                        width = img.width,
+                        height = img.height,
+                        revisedPrompt = img.revisedPrompt,
+                        archivePath = if (hasDiskFile) "images/${img.relativePath}" else null,
+                    )
+                }
                 ExportMessage(
                     role = msg.role,
                     content = msg.content,
                     thinkingContent = msg.thinkingContent,
+                    generatedImages = genImages,
                     telemetry = msg.telemetry,
                     createdAt = msg.createdAt,
                 )
@@ -152,20 +188,42 @@ class DataExportManager(
         prettyJson.encodeToString(archive)
     }
 
-    suspend fun exportAllAsJson(): Uri = withContext(Dispatchers.IO) {
-        val serialized = serializeBackupJson()
-        val file = File(exportDir, "agent-mesh-backup.json")
-        file.writeText(serialized)
-        FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
+    suspend fun exportAllAsJson(): Uri = exportAllData(includeImages = false).first
+
+    /**
+     * Exports all local data. When [includeImages] is true, bundles `backup.json` and generated
+     * image files into `agent-mesh-backup.zip`; otherwise writes lightweight `agent-mesh-backup.json`.
+     */
+    suspend fun exportAllData(includeImages: Boolean = false): Pair<Uri, String> = withContext(Dispatchers.IO) {
+        val serialized = serializeBackupJson(includeImages = includeImages)
+        if (!includeImages) {
+            val file = File(exportDir, "agent-mesh-backup.json")
+            file.writeText(serialized)
+            val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
+            return@withContext uri to "application/json"
+        }
+
+        val zipFile = File(exportDir, "agent-mesh-backup.zip")
+        zipFile.outputStream().use { rawOut ->
+            writeBackupZip(
+                outputStream = rawOut,
+                jsonPayload = serialized,
+                includeImages = true,
+            )
+        }
+        val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", zipFile)
+        uri to "application/zip"
     }
 
     /**
-     * Writes a timestamped `.zip` snapshot containing `backup.json` into a persisted SAF folder
-     * tree and prunes older snapshots beyond [maxSnapshots].
+     * Writes a timestamped `.zip` snapshot containing `backup.json` (and optionally generated
+     * images under `images/`) into a persisted SAF folder tree and prunes older snapshots beyond
+     * [maxSnapshots].
      */
     suspend fun createSafZipSnapshot(
         treeUri: Uri,
         maxSnapshots: Int,
+        includeImages: Boolean = false,
     ): Result<BackupSnapshotResult> = withContext(Dispatchers.IO) {
         runCatching {
             val resolver = context.contentResolver
@@ -174,7 +232,7 @@ class DataExportManager(
             val stamp = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date())
             val fileName = "agentmesh_backup_$stamp.zip"
 
-            val jsonPayload = serializeBackupJson()
+            val jsonPayload = serializeBackupJson(includeImages = includeImages)
             val createdUri = DocumentsContract.createDocument(
                 resolver,
                 parentDocUri,
@@ -183,11 +241,11 @@ class DataExportManager(
             ) ?: error("Could not create backup file in selected folder. Re-select the backup folder.")
 
             resolver.openOutputStream(createdUri)?.use { rawOut ->
-                ZipOutputStream(rawOut).use { zip ->
-                    zip.putNextEntry(ZipEntry("backup.json"))
-                    zip.write(jsonPayload.toByteArray(Charsets.UTF_8))
-                    zip.closeEntry()
-                }
+                writeBackupZip(
+                    outputStream = rawOut,
+                    jsonPayload = jsonPayload,
+                    includeImages = includeImages,
+                )
             } ?: error("Could not open output stream for backup file.")
 
             // Enumerate managed snapshots in the SAF directory and prune beyond rolling maxSnapshots
@@ -244,9 +302,48 @@ class DataExportManager(
         keyVault.clearAll()
         settingsDataStore.clearAll()
         tolerantJson.clearQuarantine()
+        generatedImageStore.clearAllPersistedImages()
         clearCache()
         DatabaseSeeder.ensureSeeded(database, json)
     }
+
+    private suspend fun writeBackupZip(
+        outputStream: java.io.OutputStream,
+        jsonPayload: String,
+        includeImages: Boolean,
+    ) {
+        ZipOutputStream(outputStream).use { zip ->
+            zip.putNextEntry(ZipEntry("backup.json"))
+            zip.write(jsonPayload.toByteArray(Charsets.UTF_8))
+            zip.closeEntry()
+
+            if (includeImages) {
+                val addedEntries = hashSetOf<String>()
+                database.conversationDao().getAllSync().forEach { conv ->
+                    database.messageDao().getByConversationSync(conv.id).forEach { msg ->
+                        decodeGeneratedImages(msg.generatedImagesJson).forEach { img ->
+                            val file = generatedImageStore.resolveStoredFile(img)
+                            if (file != null && file.isFile) {
+                                val entryName = "images/${img.relativePath}"
+                                if (addedEntries.add(entryName)) {
+                                    zip.putNextEntry(ZipEntry(entryName))
+                                    file.inputStream().use { input -> input.copyTo(zip) }
+                                    zip.closeEntry()
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private fun decodeGeneratedImages(raw: String?): List<PersistedGeneratedImage> =
+        tolerantJson.decodeOrQuarantine(
+            raw = raw,
+            sourceTag = "messages.generatedImagesJson",
+            fallback = emptyList(),
+        )
 
     private fun formatIso(epochMs: Long): String =
         SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US).format(Date(epochMs))

@@ -18,7 +18,7 @@ import kotlinx.serialization.json.Json
         McpServerEntity::class,
         LocalModelEntity::class,
     ],
-    version = 5,
+    version = 6,
     exportSchema = true,
 )
 abstract class AgentMeshDatabase : RoomDatabase() {
@@ -61,6 +61,13 @@ abstract class AgentMeshDatabase : RoomDatabase() {
                 db.execSQL("ALTER TABLE conversations ADD COLUMN attachedFolderReadOnly INTEGER NOT NULL DEFAULT 0")
                 db.execSQL("ALTER TABLE conversations ADD COLUMN attachedFolderTrusted INTEGER NOT NULL DEFAULT 0")
                 db.execSQL("ALTER TABLE conversations ADD COLUMN attachedFolderLoadAgentsMd INTEGER NOT NULL DEFAULT 1")
+            }
+        }
+
+        val MIGRATION_5_6 = object : Migration(5, 6) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE messages ADD COLUMN generatedImagesJson TEXT")
+                db.execSQL("ALTER TABLE provider_configs ADD COLUMN imageCapableModelsJson TEXT NOT NULL DEFAULT '[]'")
             }
         }
     }

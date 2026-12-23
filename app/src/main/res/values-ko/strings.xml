@@ -283,4 +283,34 @@
     <string name="browser_stop_and_close">중지 및 닫기</string>
     <string name="browser_banner_needs_action">로그인 또는 CAPTCHA가 감지되었습니다. 직접 제어를 눌러 수동으로 완료해 주세요.</string>
     <string name="browser_banner_takeover">직접 터치 제어 중입니다. 완료 후 에이전트 재개를 누르세요.</string>
+
+    <!-- 이미지 생성 -->
+    <string name="image_badge_label">이미지</string>
+    <string name="image_generating_placeholder">이미지 생성 중…</string>
+    <string name="image_options_title">이미지 생성</string>
+    <string name="image_options_pill_on">이미지</string>
+    <string name="image_options_pill_off">이미지 끔</string>
+    <string name="image_options_toggle_title">이미지 생성</string>
+    <string name="image_options_toggle_sub">이 모델이 채팅 응답에 이미지를 출력하도록 허용합니다</string>
+    <string name="image_options_aspect_ratio">화면 비율</string>
+    <string name="image_aspect_auto">자동</string>
+    <string name="image_action_save">저장</string>
+    <string name="image_action_share">공유</string>
+    <string name="image_action_close">닫기</string>
+    <string name="image_revised_prompt_label">사용된 프롬프트</string>
+    <string name="image_saved_to_gallery">갤러리에 저장됨</string>
+    <string name="image_save_failed">이미지를 저장할 수 없습니다</string>
+    <string name="image_share_chooser_title">생성된 이미지 공유</string>
+    <string name="image_missing_placeholder">이미지를 사용할 수 없음</string>
+    <string name="models_filter_image">이미지</string>
+    <string name="settings_autobackup_include_images_title">생성된 이미지 포함</string>
+    <string name="settings_autobackup_include_images_sub">백업 아카이브에 채팅에서 생성된 이미지를 포함합니다</string>
+    <string name="backup_images_dialog_export_title">백업 내보내기</string>
+    <string name="backup_images_dialog_snapshot_title">백업 스냅샷 만들기</string>
+    <string name="backup_images_dialog_body">생성된 이미지 %1$d개(%2$s)가 있습니다. 이번 백업에 포함할지 선택하세요.</string>
+    <string name="backup_images_dialog_toggle">생성된 이미지 포함(%1$s)</string>
+    <string name="backup_images_dialog_json_hint">이미지를 제외하면 가벼운 채팅 텍스트와 메타데이터만 내보냅니다.</string>
+    <string name="backup_images_dialog_zip_hint">이미지를 포함하면 채팅과 이미지 파일이 담긴 ZIP 아카이브가 생성됩니다.</string>
+    <string name="backup_images_dialog_confirm_export">내보내기</string>
+    <string name="backup_images_dialog_confirm_backup">지금 백업</string>
 </resources>

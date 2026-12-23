@@ -82,8 +82,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.webjected.agentmesh.R
+import com.webjected.agentmesh.data.images.PersistedGeneratedImage
 import com.webjected.agentmesh.data.mcp.PendingToolApproval
 import com.webjected.agentmesh.data.mcp.ToolApprovalDecision
+import com.webjected.agentmesh.ui.components.GeneratedImageGallery
+import com.webjected.agentmesh.ui.components.GeneratedImagePlaceholderCard
 import com.webjected.agentmesh.ui.components.markdown.MarkdownRenderer
 import com.webjected.agentmesh.ui.components.markdown.RichCodeBlock
 import com.webjected.agentmesh.ui.model.ChatMessageUi
@@ -109,6 +112,8 @@ fun ActiveChatScreen(
     onExportThreadMarkdown: () -> Unit = {},
     onEditUserMessage: (messageId: String, newPrompt: String) -> Unit = { _, _ -> },
     onErrorAction: (ErrorAction) -> Unit = {},
+    onSaveGeneratedImage: (PersistedGeneratedImage) -> Unit = {},
+    onShareGeneratedImage: (PersistedGeneratedImage) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val listState = rememberLazyListState()
@@ -184,7 +189,9 @@ fun ActiveChatScreen(
             val last = currentMessages.lastOrNull()
             ChatScrollSnapshot(
                 messageCount = currentMessages.size,
-                lastMessageContentKey = (last?.text?.length ?: 0) + (last?.thinkingText?.length ?: 0),
+                lastMessageContentKey = (last?.text?.length ?: 0) +
+                    (last?.thinkingText?.length ?: 0) +
+                    (last?.generatedImages?.size ?: 0) * 1000,
                 lastMessageToolCount = last?.allToolCalls?.size ?: 0,
                 pendingApprovalId = latestPendingApproval.value?.callId,
                 canScrollForward = listState.canScrollForward,
@@ -235,6 +242,8 @@ fun ActiveChatScreen(
                         onShare = { onShareMessage(message.text) },
                         onExportMarkdown = onExportThreadMarkdown,
                         onErrorAction = onErrorAction,
+                        onSaveGeneratedImage = onSaveGeneratedImage,
+                        onShareGeneratedImage = onShareGeneratedImage,
                         onEditPrompt = precedingUserMessage?.let { target ->
                             { editingMessage = target }
                         },
@@ -423,6 +432,8 @@ private fun AssistantEditorialMessage(
     onShare: () -> Unit,
     onExportMarkdown: () -> Unit,
     onErrorAction: (ErrorAction) -> Unit,
+    onSaveGeneratedImage: (PersistedGeneratedImage) -> Unit,
+    onShareGeneratedImage: (PersistedGeneratedImage) -> Unit,
     onEditPrompt: (() -> Unit)? = null,
 ) {
     val isDark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
@@ -475,7 +486,13 @@ private fun AssistantEditorialMessage(
                 isStreaming = isStreaming && pendingApproval == null,
                 onCopyCode = onCopyCode,
             )
-        } else if (isStreaming && pendingApproval == null && toolCalls.isEmpty() && message.thinkingText.isNullOrBlank()) {
+        } else if (isStreaming &&
+            pendingApproval == null &&
+            toolCalls.isEmpty() &&
+            message.thinkingText.isNullOrBlank() &&
+            !message.isGeneratingImage &&
+            message.generatedImages.isEmpty()
+        ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -494,12 +511,32 @@ private fun AssistantEditorialMessage(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-        } else if (!isStreaming && message.isStopped && message.errorMessage.isNullOrBlank()) {
+        } else if (!isStreaming &&
+            message.isStopped &&
+            message.errorMessage.isNullOrBlank() &&
+            message.generatedImages.isEmpty()
+        ) {
             Text(
                 text = stringResource(R.string.chat_response_stopped),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+        }
+
+        if (message.generatedImages.isNotEmpty()) {
+            if (message.text.isNotEmpty()) {
+                Spacer(modifier = Modifier.height(10.dp))
+            }
+            GeneratedImageGallery(
+                images = message.generatedImages,
+                onSaveImage = onSaveGeneratedImage,
+                onShareImage = onShareGeneratedImage,
+            )
+        } else if (isStreaming && message.isGeneratingImage && pendingApproval == null) {
+            if (message.text.isNotEmpty()) {
+                Spacer(modifier = Modifier.height(10.dp))
+            }
+            GeneratedImagePlaceholderCard()
         }
 
         if (!isStreaming && message.isStopped && onEditPrompt != null) {

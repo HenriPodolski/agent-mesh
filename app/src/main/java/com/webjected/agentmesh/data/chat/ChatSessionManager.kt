@@ -8,6 +8,12 @@ import com.webjected.agentmesh.data.attachments.PendingAttachment
 import com.webjected.agentmesh.data.browser.BrowserGuardrails
 import com.webjected.agentmesh.data.browser.DeviceBrowserController
 import com.webjected.agentmesh.data.browser.DomainApprovalDecision
+import com.webjected.agentmesh.data.images.DiscoveredImageModel
+import com.webjected.agentmesh.data.images.GeneratedImageStore
+import com.webjected.agentmesh.data.images.ImageGenerationOptions
+import com.webjected.agentmesh.data.images.ImageGenerationPolicy
+import com.webjected.agentmesh.data.images.ImageOutputCapability
+import com.webjected.agentmesh.data.images.PersistedGeneratedImage
 import com.webjected.agentmesh.data.local.db.ConversationDao
 import com.webjected.agentmesh.data.local.db.ConversationEntity
 import com.webjected.agentmesh.data.local.db.LocalModelDao
@@ -31,6 +37,7 @@ import com.webjected.agentmesh.data.workspace.ChatWorkspaceController
 import com.webjected.agentmesh.data.workspace.FolderAccessMode
 import com.webjected.agentmesh.data.workspace.WorkspacePathPolicy
 import com.webjected.agentmesh.data.remote.llm.AnthropicLlmClient
+import com.webjected.agentmesh.data.remote.llm.ImageGenerationClient
 import com.webjected.agentmesh.data.remote.llm.LlmImageAttachment
 import com.webjected.agentmesh.data.remote.llm.LlmMessage
 import com.webjected.agentmesh.data.remote.llm.LlmRequest
@@ -80,6 +87,8 @@ data class ActiveStreamState(
     val thinkingContent: String = "",
     val thinkingSeconds: Int? = null,
     val toolCalls: List<PersistedToolCall> = emptyList(),
+    val generatedImages: List<PersistedGeneratedImage> = emptyList(),
+    val isGeneratingImage: Boolean = false,
     val isStreaming: Boolean = true,
 )
 
@@ -91,6 +100,7 @@ data class IncognitoMessage(
     val thinkingContent: String? = null,
     val thinkingSeconds: Int? = null,
     val toolCalls: List<PersistedToolCall> = emptyList(),
+    val generatedImages: List<PersistedGeneratedImage> = emptyList(),
     val telemetry: String = "",
     val errorMessage: String? = null,
     val errorActionType: String? = null,
@@ -117,6 +127,8 @@ class ChatSessionManager(
     private val mcpManager: McpManager,
     private val anthropicClient: AnthropicLlmClient,
     private val openAiClient: OpenAiCompatibleLlmClient,
+    private val imageGenerationClient: ImageGenerationClient,
+    private val generatedImageStore: GeneratedImageStore,
     private val liteRtLmClient: LiteRtLmClient,
     private val notificationManager: TaskNotificationManager,
     private val browserController: DeviceBrowserController,
@@ -157,6 +169,7 @@ class ChatSessionManager(
         stopStreaming()
         threadAllowedServers.remove(INCOGNITO_THREAD_ID)
         _incognitoMessages.value = emptyList()
+        generatedImageStore.clearIncognitoImages()
     }
 
     fun clearThreadServerApproval(conversationId: String, serverId: String) {
@@ -203,6 +216,7 @@ class ChatSessionManager(
         mcpToolsEnabled: Boolean,
         isIncognito: Boolean,
         isOnline: Boolean,
+        imageOptions: ImageGenerationOptions = ImageGenerationOptions(),
     ): String {
         stopStreamingAndJoin()
         val now = System.currentTimeMillis()
@@ -230,6 +244,12 @@ class ChatSessionManager(
                 createdAt = now + 1,
             )
             val historyBefore = _incognitoMessages.value
+            val previousGeneratedImages = historyBefore
+                .asReversed()
+                .firstOrNull { it.role == "assistant" && it.generatedImages.isNotEmpty() }
+                ?.generatedImages
+                ?.takeLast(ImageGenerationPolicy.MAX_FOLLOWUP_CONTEXT_IMAGES)
+                .orEmpty()
             _incognitoMessages.value = historyBefore + userMsg + assistantStub
             val llmMessages = (historyBefore + userMsg).mapIndexed { idx, msg ->
                 val isLatest = idx == historyBefore.size
@@ -256,6 +276,8 @@ class ChatSessionManager(
                 mcpToolsEnabled = mcpToolsEnabled,
                 isIncognito = true,
                 isOnline = isOnline,
+                imageOptions = imageOptions,
+                followupGeneratedImages = if (latestImages.isEmpty()) previousGeneratedImages else emptyList(),
             )
             return INCOGNITO_THREAD_ID
         }
@@ -303,7 +325,15 @@ class ChatSessionManager(
         messageDao.upsert(userMessage)
         conversationDao.updateModelAndTimestamp(conversationId, modelKey, now)
 
-        val dbMessages = messageDao.getByConversationSync(conversationId)
+        val allDbMessages = messageDao.getByConversationSync(conversationId)
+        val previousGeneratedImages = allDbMessages
+            .asReversed()
+            .firstOrNull { it.role == "assistant" && !it.generatedImagesJson.isNullOrBlank() }
+            ?.let { decodeGeneratedImages(it.generatedImagesJson) }
+            ?.takeLast(ImageGenerationPolicy.MAX_FOLLOWUP_CONTEXT_IMAGES)
+            .orEmpty()
+
+        val dbMessages = allDbMessages
             .filter { it.role == "user" || it.role == "assistant" }
             .filter { it.content.isNotBlank() || !it.attachmentsJson.isNullOrBlank() }
 
@@ -344,6 +374,8 @@ class ChatSessionManager(
             mcpToolsEnabled = mcpToolsEnabled,
             isIncognito = false,
             isOnline = isOnline,
+            imageOptions = imageOptions,
+            followupGeneratedImages = if (latestImages.isEmpty()) previousGeneratedImages else emptyList(),
         )
         return conversationId
     }
@@ -357,14 +389,25 @@ class ChatSessionManager(
         mcpToolsEnabled: Boolean,
         isIncognito: Boolean,
         isOnline: Boolean,
+        imageOptions: ImageGenerationOptions = ImageGenerationOptions(),
     ) {
         stopStreamingAndJoin()
         val now = System.currentTimeMillis()
 
         if (isIncognito) {
             val current = _incognitoMessages.value
-            val trimmed = if (current.lastOrNull()?.role == "assistant") current.dropLast(1) else current
+            val droppedAssistant = current.lastOrNull()?.takeIf { it.role == "assistant" }
+            if (droppedAssistant != null && droppedAssistant.generatedImages.isNotEmpty()) {
+                generatedImageStore.deleteImages(droppedAssistant.generatedImages)
+            }
+            val trimmed = if (droppedAssistant != null) current.dropLast(1) else current
             if (trimmed.none { it.role == "user" }) return
+            val previousGeneratedImages = trimmed
+                .asReversed()
+                .firstOrNull { it.role == "assistant" && it.generatedImages.isNotEmpty() }
+                ?.generatedImages
+                ?.takeLast(ImageGenerationPolicy.MAX_FOLLOWUP_CONTEXT_IMAGES)
+                .orEmpty()
             val assistantId = UUID.randomUUID().toString()
             _incognitoMessages.value = trimmed + IncognitoMessage(
                 id = assistantId,
@@ -391,6 +434,8 @@ class ChatSessionManager(
                 mcpToolsEnabled = mcpToolsEnabled,
                 isIncognito = true,
                 isOnline = isOnline,
+                imageOptions = imageOptions,
+                followupGeneratedImages = previousGeneratedImages,
             )
             return
         }
@@ -398,11 +443,22 @@ class ChatSessionManager(
         val existing = messageDao.getByConversationSync(conversationId)
         val last = existing.lastOrNull() ?: return
         if (last.role == "assistant") {
+            val staleImages = decodeGeneratedImages(last.generatedImagesJson)
+            if (staleImages.isNotEmpty()) {
+                generatedImageStore.deleteImages(staleImages)
+            }
             messageDao.deleteById(last.id)
         }
-        val history = messageDao.getByConversationSync(conversationId)
+        val remaining = messageDao.getByConversationSync(conversationId)
+        val previousGeneratedImages = remaining
+            .asReversed()
+            .firstOrNull { it.role == "assistant" && !it.generatedImagesJson.isNullOrBlank() }
+            ?.let { decodeGeneratedImages(it.generatedImagesJson) }
+            ?.takeLast(ImageGenerationPolicy.MAX_FOLLOWUP_CONTEXT_IMAGES)
+            .orEmpty()
+        val history = remaining
             .filter { it.role == "user" || it.role == "assistant" }
-            .filter { it.content.isNotBlank() }
+            .filter { it.content.isNotBlank() || !it.attachmentsJson.isNullOrBlank() }
             .map { entity ->
                 val atts = decodeAttachments(entity.attachmentsJson)
                 val text = if (atts.isNotEmpty()) {
@@ -438,6 +494,8 @@ class ChatSessionManager(
             mcpToolsEnabled = mcpToolsEnabled,
             isIncognito = false,
             isOnline = isOnline,
+            imageOptions = imageOptions,
+            followupGeneratedImages = previousGeneratedImages,
         )
     }
 
@@ -452,10 +510,18 @@ class ChatSessionManager(
         mcpToolsEnabled: Boolean,
         isIncognito: Boolean = false,
         isOnline: Boolean,
+        imageOptions: ImageGenerationOptions = ImageGenerationOptions(),
     ) {
         stopStreamingAndJoin()
         if (isIncognito) {
-            val plan = StreamLifecyclePolicy.planIncognitoEdit(_incognitoMessages.value, messageId) ?: return
+            val current = _incognitoMessages.value
+            val plan = StreamLifecyclePolicy.planIncognitoEdit(current, messageId) ?: return
+            val droppedImages = current
+                .drop(plan.preservedHistory.size)
+                .flatMap { it.generatedImages }
+            if (droppedImages.isNotEmpty()) {
+                generatedImageStore.deleteImages(droppedImages)
+            }
             _incognitoMessages.value = plan.preservedHistory
             sendMessage(
                 existingConversationId = INCOGNITO_THREAD_ID,
@@ -468,12 +534,18 @@ class ChatSessionManager(
                 mcpToolsEnabled = mcpToolsEnabled,
                 isIncognito = true,
                 isOnline = isOnline,
+                imageOptions = imageOptions,
             )
             return
         }
 
         val target = messageDao.getById(messageId) ?: return
         val preservedAttachments = decodeAttachments(target.attachmentsJson)
+        val prunedImages = messageDao.getFromTimestamp(conversationId, target.createdAt)
+            .flatMap { decodeGeneratedImages(it.generatedImagesJson) }
+        if (prunedImages.isNotEmpty()) {
+            generatedImageStore.deleteImages(prunedImages)
+        }
         messageDao.deleteFromTimestamp(conversationId, target.createdAt)
         sendMessage(
             existingConversationId = conversationId,
@@ -486,6 +558,7 @@ class ChatSessionManager(
             mcpToolsEnabled = mcpToolsEnabled,
             isIncognito = false,
             isOnline = isOnline,
+            imageOptions = imageOptions,
         )
     }
 
@@ -500,6 +573,8 @@ class ChatSessionManager(
         mcpToolsEnabled: Boolean,
         isIncognito: Boolean,
         isOnline: Boolean,
+        imageOptions: ImageGenerationOptions = ImageGenerationOptions(),
+        followupGeneratedImages: List<PersistedGeneratedImage> = emptyList(),
     ) {
         activeJob = appScope.launch {
             val startMs = System.currentTimeMillis()
@@ -740,8 +815,21 @@ class ChatSessionManager(
 
             val client = if (provider.providerType == "ANTHROPIC") anthropicClient else openAiClient
             val maxSteps = currentSettings.maxMcpSteps.coerceIn(1, 20)
+            val discoveredImageModels = decodeDiscoveredImageModels(provider.imageCapableModelsJson)
+            val resolvedImageCap = ImageGenerationPolicy.resolveCapability(
+                providerId = provider.id,
+                providerType = provider.providerType,
+                baseUrl = provider.baseUrl,
+                rawModelId = parsed.rawModelId,
+                discoveredImageModels = discoveredImageModels,
+            )
+            val effectiveImageGeneration = resolvedImageCap.isImageCapable &&
+                (imageOptions.enabled || !resolvedImageCap.supportsTextOutput)
+            val isDedicatedImageOnlyModel = effectiveImageGeneration && !resolvedImageCap.supportsTextOutput
 
             val workingMessages = trimmedInputMessages.toMutableList()
+            val generatedImages = mutableListOf<PersistedGeneratedImage>()
+            var isGeneratingImage = effectiveImageGeneration
             var streamError: String? = null
             var streamErrorActionType: String? = null
             var streamErrorActionTarget: String? = null
@@ -756,14 +844,38 @@ class ChatSessionManager(
                     thinkingContent = thinkingBuilder.toString(),
                     thinkingSeconds = thinkingDurationSec,
                     toolCalls = executedToolCalls.toList(),
+                    generatedImages = generatedImages.toList(),
+                    isGeneratingImage = isGeneratingImage && generatedImages.isEmpty(),
                     isStreaming = true,
                 )
             }
 
+            if (effectiveImageGeneration) {
+                pushLiveStreamUpdate()
+            }
+
             try {
-                // Discover active MCP tools & server-provided instructions inside try so
-                // stopping during discovery still finalizes cleanly in finally.
-                val discovery = if (mcpToolsEnabled) {
+                // Bounded conversational follow-up editing: if the user didn't attach a new photo
+                // and is continuing a thread with an image-capable model, attach the latest
+                // generated image as visual context for edits ("make it sunset").
+                val latestUserIdx = workingMessages.indexOfLast { it.role == "user" }
+                if (effectiveImageGeneration &&
+                    latestUserIdx >= 0 &&
+                    workingMessages[latestUserIdx].images.isEmpty() &&
+                    followupGeneratedImages.isNotEmpty()
+                ) {
+                    val contextAttachments = followupGeneratedImages
+                        .takeLast(ImageGenerationPolicy.MAX_FOLLOWUP_CONTEXT_IMAGES)
+                        .mapNotNull { generatedImageStore.toLlmAttachment(it) }
+                    if (contextAttachments.isNotEmpty()) {
+                        val existingUser = workingMessages[latestUserIdx]
+                        workingMessages[latestUserIdx] = existingUser.copy(images = contextAttachments)
+                    }
+                }
+
+                // Dedicated image-only models (OpenAI Images API, Imagen, Flux) do not accept
+                // MCP tool definitions; skip tool discovery so we never send unsupported tool schemas.
+                val discovery = if (mcpToolsEnabled && !isDedicatedImageOnlyModel) {
                     runCatching { mcpManager.discoverActiveSession(allowRemote = isOnline) }
                         .onFailure { if (it is CancellationException) throw it }
                         .getOrDefault(McpSessionDiscovery(emptyList(), emptyMap()))
@@ -777,7 +889,7 @@ class ChatSessionManager(
                 val combinedTools = discovery.tools.toMutableList()
                 val combinedInstructions = LinkedHashMap(discovery.serverInstructions)
 
-                if (attachedFolder != null) {
+                if (attachedFolder != null && !isDedicatedImageOnlyModel) {
                     val hasAccess = workspaceController.hasLiveAccess(attachedFolder)
                     val agentsMd = if (hasAccess) {
                         workspaceController.loadAgentsMdForSession(attachedFolder)
@@ -802,18 +914,42 @@ class ChatSessionManager(
                 )
                 val toolByQualifiedName = activeTools.associateBy { it.definition.qualifiedName }
                 val toolByRawName = activeTools.associateBy { it.definition.name }
-                val llmToolDefs = activeTools.map {
-                    LlmToolDefinition(
-                        name = it.definition.qualifiedName,
-                        description = "[${it.server.name}] ${it.definition.description}",
-                        inputSchemaJson = it.definition.inputSchemaJson,
-                    )
+                val llmToolDefs = if (isDedicatedImageOnlyModel) {
+                    emptyList()
+                } else {
+                    activeTools.map {
+                        LlmToolDefinition(
+                            name = it.definition.qualifiedName,
+                            description = "[${it.server.name}] ${it.definition.description}",
+                            inputSchemaJson = it.definition.inputSchemaJson,
+                        )
+                    }
                 }
 
-                for (step in 1..maxSteps) {
+                val providerNetOpts = ProviderNetworkOptions(
+                    allowSelfSignedTls = provider.allowSelfSignedTls,
+                    forceHttp11 = provider.forceHttp11,
+                )
+
+                val effectiveMaxSteps = if (
+                    effectiveImageGeneration &&
+                    resolvedImageCap.capability != ImageOutputCapability.OPENROUTER_CHAT_MODALITIES
+                ) {
+                    1
+                } else {
+                    maxSteps
+                }
+
+                for (step in 1..effectiveMaxSteps) {
                     val stepContent = StringBuilder()
                     val stepToolCalls = mutableListOf<LlmToolCall>()
                     var stepError = false
+
+                    val openRouterModalities = if (effectiveImageGeneration) {
+                        ImageGenerationPolicy.openRouterModalities(resolvedImageCap, imageOptions)
+                    } else {
+                        null
+                    }
 
                     val request = LlmRequest(
                         modelId = parsed.rawModelId,
@@ -821,18 +957,62 @@ class ChatSessionManager(
                         messages = workingMessages.toList(),
                         tools = llmToolDefs,
                         extendedThinking = extendedThinking,
+                        modalities = openRouterModalities,
+                        imageAspectRatio = if (openRouterModalities != null) imageOptions.aspectRatio.apiValue else null,
                     )
 
-                    val providerNetOpts = ProviderNetworkOptions(
-                        allowSelfSignedTls = provider.allowSelfSignedTls,
-                        forceHttp11 = provider.forceHttp11,
-                    )
-                    client.streamChat(
-                        request = request,
-                        baseUrl = provider.baseUrl,
-                        apiKey = apiKey,
-                        networkOptions = providerNetOpts,
-                    ).collect { event ->
+                    val latestUserMessage = workingMessages.lastOrNull { it.role == "user" }
+                    val latestUserPrompt = latestUserMessage?.content.orEmpty()
+                    val latestUserSourceImages = latestUserMessage?.images.orEmpty()
+
+                    val eventFlow = when {
+                        effectiveImageGeneration &&
+                            resolvedImageCap.capability == ImageOutputCapability.OPENAI_IMAGES_API -> {
+                            imageGenerationClient.generateOpenAiImage(
+                                modelId = parsed.rawModelId,
+                                prompt = latestUserPrompt,
+                                sourceImages = latestUserSourceImages,
+                                aspectRatio = imageOptions.aspectRatio,
+                                baseUrl = provider.baseUrl,
+                                apiKey = apiKey,
+                                networkOptions = providerNetOpts,
+                            )
+                        }
+
+                        effectiveImageGeneration &&
+                            resolvedImageCap.capability == ImageOutputCapability.GEMINI_IMAGEN -> {
+                            imageGenerationClient.generateGeminiImagen(
+                                modelId = parsed.rawModelId,
+                                prompt = latestUserPrompt,
+                                aspectRatio = imageOptions.aspectRatio,
+                                baseUrl = provider.baseUrl,
+                                apiKey = apiKey,
+                                networkOptions = providerNetOpts,
+                            )
+                        }
+
+                        effectiveImageGeneration &&
+                            resolvedImageCap.capability == ImageOutputCapability.GEMINI_NATIVE_IMAGE -> {
+                            imageGenerationClient.generateGeminiNativeImage(
+                                request = request,
+                                aspectRatio = imageOptions.aspectRatio,
+                                baseUrl = provider.baseUrl,
+                                apiKey = apiKey,
+                                networkOptions = providerNetOpts,
+                            )
+                        }
+
+                        else -> {
+                            client.streamChat(
+                                request = request,
+                                baseUrl = provider.baseUrl,
+                                apiKey = apiKey,
+                                networkOptions = providerNetOpts,
+                            )
+                        }
+                    }
+
+                    eventFlow.collect { event ->
                         when (event) {
                             is LlmStreamEvent.ThinkingDelta -> {
                                 val tStart = thinkingStartMs ?: System.currentTimeMillis().also { thinkingStartMs = it }
@@ -862,11 +1042,42 @@ class ChatSessionManager(
                                         thinkingContent = thinkingBuilder.toString().ifBlank { null },
                                         thinkingSeconds = thinkingDurationSec,
                                         toolCallsJson = encodeToolCalls(executedToolCalls),
+                                        generatedImagesJson = encodeGeneratedImages(generatedImages),
                                         telemetry = "Streaming…",
                                         tokensPerSecond = null,
                                         errorMessage = null,
                                         status = "STREAMING",
                                     )
+                                }
+                            }
+
+                            is LlmStreamEvent.ImageGenerated -> {
+                                val materialized = imageGenerationClient.materializePayload(
+                                    payload = event.payload,
+                                    networkOptions = providerNetOpts,
+                                )
+                                materialized.onSuccess { (mime, bytes) ->
+                                    val saved = runCatching {
+                                        generatedImageStore.saveGeneratedImage(
+                                            conversationId = conversationId,
+                                            bytes = bytes,
+                                            mimeType = mime,
+                                            revisedPrompt = event.payload.revisedPrompt,
+                                            isIncognito = isIncognito,
+                                        )
+                                    }.onFailure { if (it is CancellationException) throw it }
+                                        .getOrNull()
+                                    if (saved != null) {
+                                        generatedImages += saved
+                                        isGeneratingImage = false
+                                        pushLiveStreamUpdate()
+                                    }
+                                }.onFailure { err ->
+                                    if (err is CancellationException) throw err
+                                    if (generatedImages.isEmpty() && contentBuilder.isEmpty()) {
+                                        stepError = true
+                                        streamError = err.message ?: "Failed to save generated image."
+                                    }
                                 }
                             }
 
@@ -1074,6 +1285,27 @@ class ChatSessionManager(
             } finally {
                 _pendingApproval.value = null
                 activeApprovalDeferred = null
+                val inlineExtracted = ImageGenerationPolicy.extractInlineDataUriImages(contentBuilder.toString())
+                if (inlineExtracted.images.isNotEmpty()) {
+                    inlineExtracted.images.forEach { payload ->
+                        val bytes = payload.bytes ?: return@forEach
+                        val saved = runCatching {
+                            generatedImageStore.saveGeneratedImage(
+                                conversationId = conversationId,
+                                bytes = bytes,
+                                mimeType = payload.mimeType,
+                                revisedPrompt = payload.revisedPrompt,
+                                isIncognito = isIncognito,
+                            )
+                        }.getOrNull()
+                        if (saved != null) {
+                            generatedImages += saved
+                        }
+                    }
+                    contentBuilder.clear()
+                    contentBuilder.append(inlineExtracted.cleanedText)
+                }
+
                 val elapsedMs = (System.currentTimeMillis() - startMs).coerceAtLeast(1L)
                 val elapsedSec = elapsedMs / 1000f
                 val estTokens = reportedOutputTokens.takeIf { it > 0 }
@@ -1082,6 +1314,10 @@ class ChatSessionManager(
 
                 val telemetry = buildString {
                     if (wasStopped) append("Stopped · ")
+                    if (generatedImages.isNotEmpty()) {
+                        append("${generatedImages.size} ")
+                        append(if (generatedImages.size == 1) "image · " else "images · ")
+                    }
                     if (executedToolCalls.isNotEmpty()) {
                         append("${executedToolCalls.size} MCP ")
                         append(if (executedToolCalls.size == 1) "call · " else "calls · ")
@@ -1103,6 +1339,7 @@ class ChatSessionManager(
                         thinking = thinkingBuilder.toString().ifBlank { null },
                         thinkingSeconds = thinkingDurationSec,
                         toolCalls = executedToolCalls.toList(),
+                        generatedImages = generatedImages.toList(),
                         telemetry = telemetry,
                         tokensPerSecond = tokPerSec,
                         errorMessage = streamError,
@@ -1129,6 +1366,7 @@ class ChatSessionManager(
         thinking: String?,
         thinkingSeconds: Int?,
         toolCalls: List<PersistedToolCall>,
+        generatedImages: List<PersistedGeneratedImage> = emptyList(),
         telemetry: String,
         tokensPerSecond: Float?,
         errorMessage: String?,
@@ -1146,6 +1384,7 @@ class ChatSessionManager(
                             thinkingContent = thinking,
                             thinkingSeconds = thinkingSeconds,
                             toolCalls = toolCalls,
+                            generatedImages = generatedImages,
                             telemetry = telemetry,
                             errorMessage = errorMessage,
                             errorActionType = errorActionType,
@@ -1164,6 +1403,7 @@ class ChatSessionManager(
                 thinkingContent = thinking,
                 thinkingSeconds = thinkingSeconds,
                 toolCallsJson = encodeToolCalls(toolCalls),
+                generatedImagesJson = encodeGeneratedImages(generatedImages),
                 telemetry = telemetry,
                 tokensPerSecond = tokensPerSecond,
                 errorMessage = errorMessage,
@@ -1181,6 +1421,23 @@ class ChatSessionManager(
 
     private fun encodeToolCalls(calls: List<PersistedToolCall>): String? =
         if (calls.isEmpty()) null else json.encodeToString(calls)
+
+    private fun encodeGeneratedImages(images: List<PersistedGeneratedImage>): String? =
+        if (images.isEmpty()) null else json.encodeToString(images)
+
+    private fun decodeGeneratedImages(raw: String?): List<PersistedGeneratedImage> =
+        tolerantJson.decodeOrQuarantine(
+            raw = raw,
+            sourceTag = "messages.generatedImagesJson",
+            fallback = emptyList(),
+        )
+
+    private fun decodeDiscoveredImageModels(raw: String?): List<DiscoveredImageModel> =
+        tolerantJson.decodeOrQuarantine(
+            raw = raw,
+            sourceTag = "provider_configs.imageCapableModelsJson",
+            fallback = emptyList(),
+        )
 
     private fun decodeAttachments(raw: String?): List<PendingAttachment> =
         tolerantJson.decodeOrQuarantine(

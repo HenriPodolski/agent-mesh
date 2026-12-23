@@ -34,6 +34,7 @@ data class UserSettings(
     val autoBackupTreeUri: String = "",
     val autoBackupFolderLabel: String = "",
     val autoBackupMaxSnapshots: Int = 5,
+    val autoBackupIncludeImages: Boolean = false,
     val lastAutoBackupAt: Long = 0L,
     val browserMaxSteps: Int = 10,
     val browserPersistSessionCookies: Boolean = false,
@@ -66,6 +67,7 @@ class SettingsDataStore(
             autoBackupTreeUri = prefs[KEY_AUTO_BACKUP_TREE_URI] ?: "",
             autoBackupFolderLabel = prefs[KEY_AUTO_BACKUP_FOLDER_LABEL] ?: "",
             autoBackupMaxSnapshots = (prefs[KEY_AUTO_BACKUP_MAX_SNAPSHOTS] ?: 5).coerceIn(1, 20),
+            autoBackupIncludeImages = prefs[KEY_AUTO_BACKUP_INCLUDE_IMAGES] ?: false,
             lastAutoBackupAt = prefs[KEY_LAST_AUTO_BACKUP_AT] ?: 0L,
             browserMaxSteps = (prefs[KEY_BROWSER_MAX_STEPS] ?: 10).coerceIn(1, 30),
             browserPersistSessionCookies = prefs[KEY_BROWSER_PERSIST_COOKIES] ?: false,
@@ -129,6 +131,12 @@ class SettingsDataStore(
         }
     }
 
+    suspend fun setAutoBackupIncludeImages(includeImages: Boolean) {
+        context.settingsDataStore.edit {
+            it[KEY_AUTO_BACKUP_INCLUDE_IMAGES] = includeImages
+        }
+    }
+
     suspend fun setLastAutoBackupAt(epochMs: Long) {
         context.settingsDataStore.edit {
             it[KEY_LAST_AUTO_BACKUP_AT] = epochMs
@@ -167,6 +175,7 @@ class SettingsDataStore(
         val KEY_AUTO_BACKUP_TREE_URI = stringPreferencesKey("auto_backup_tree_uri")
         val KEY_AUTO_BACKUP_FOLDER_LABEL = stringPreferencesKey("auto_backup_folder_label")
         val KEY_AUTO_BACKUP_MAX_SNAPSHOTS = intPreferencesKey("auto_backup_max_snapshots")
+        val KEY_AUTO_BACKUP_INCLUDE_IMAGES = booleanPreferencesKey("auto_backup_include_images")
         val KEY_LAST_AUTO_BACKUP_AT = longPreferencesKey("last_auto_backup_at")
         val KEY_BROWSER_MAX_STEPS = intPreferencesKey("browser_max_steps")
         val KEY_BROWSER_PERSIST_COOKIES = booleanPreferencesKey("browser_persist_session_cookies")

@@ -162,6 +162,7 @@ fun SettingsScreen(
     onToggleAutoBackup: (Boolean) -> Unit = {},
     onChooseAutoBackupFolder: () -> Unit = {},
     onAutoBackupMaxSnapshotsChange: (Int) -> Unit = {},
+    onToggleAutoBackupIncludeImages: (Boolean) -> Unit = {},
     onRunAutoBackupNow: () -> Unit = {},
     onClearQuarantine: () -> Unit = {},
     onClearCache: () -> Unit = {},
@@ -471,6 +472,30 @@ fun SettingsScreen(
                                 },
                             )
                         }
+                    }
+                    Spacer(modifier = Modifier.height(10.dp))
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = stringResource(R.string.settings_autobackup_include_images_title),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurface,
+                            )
+                            Text(
+                                text = stringResource(R.string.settings_autobackup_include_images_sub),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                        Spacer(modifier = Modifier.width(12.dp))
+                        Switch(
+                            checked = state.autoBackupIncludeImages,
+                            onCheckedChange = onToggleAutoBackupIncludeImages,
+                        )
                     }
                 }
                 if (state.quarantinedRecordsCount > 0) {

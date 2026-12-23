@@ -53,6 +53,7 @@ data class MessageEntity(
     val thinkingSeconds: Int? = null,
     val toolCallsJson: String? = null,
     val attachmentsJson: String? = null,
+    val generatedImagesJson: String? = null,
     val telemetry: String = "",
     val tokensPerSecond: Float? = null,
     val errorMessage: String? = null,
@@ -126,6 +127,7 @@ data class ProviderConfigEntity(
     val providerType: String, // "ANTHROPIC" | "OPENAI_COMPATIBLE"
     val baseUrl: String,
     val availableModelsJson: String = "[]",
+    val imageCapableModelsJson: String = "[]",
     val supportsCustomBaseUrl: Boolean = false,
     val isVerified: Boolean = false,
     val lastLatencyMs: Long? = null,

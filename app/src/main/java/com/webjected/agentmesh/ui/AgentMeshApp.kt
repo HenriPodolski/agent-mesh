@@ -44,6 +44,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.webjected.agentmesh.R
 import com.webjected.agentmesh.data.browser.DeviceBrowserController
 import com.webjected.agentmesh.data.browser.DomainApprovalDecision
+import com.webjected.agentmesh.data.images.ImageAspectRatio
+import com.webjected.agentmesh.data.images.PersistedGeneratedImage
 import com.webjected.agentmesh.data.mcp.LocalMcpToolProvider
 import com.webjected.agentmesh.data.mcp.ToolApprovalDecision
 import com.webjected.agentmesh.data.worker.TaskScheduleSpec
@@ -57,7 +59,9 @@ import com.webjected.agentmesh.ui.chat.ActiveChatScreen
 import com.webjected.agentmesh.ui.chat.EmptyChatScreen
 import com.webjected.agentmesh.ui.components.AgentMeshTopBar
 import com.webjected.agentmesh.ui.components.AttachmentSheet
+import com.webjected.agentmesh.ui.components.BackupImagesChoiceDialog
 import com.webjected.agentmesh.ui.components.ChatComposer
+import com.webjected.agentmesh.ui.components.ImageOptionsBottomSheet
 import com.webjected.agentmesh.ui.components.ModelSelectorSheet
 import com.webjected.agentmesh.ui.components.OfflineBanner
 import com.webjected.agentmesh.ui.drawer.HistoryDrawerSheet
@@ -285,6 +289,10 @@ fun AgentMeshApp(
         onExportThreadMarkdown = viewModel::exportCurrentThreadMarkdown,
         onEditUserMessage = viewModel::editUserMessage,
         onErrorAction = viewModel::handleErrorAction,
+        onToggleImageGeneration = viewModel::setImageGenerationEnabled,
+        onSelectImageAspectRatio = viewModel::setImageAspectRatio,
+        onSaveGeneratedImage = viewModel::saveGeneratedImage,
+        onShareGeneratedImage = viewModel::shareGeneratedImage,
         onToggleTask = { id ->
             requestNotificationPermissionIfNeeded()
             viewModel.toggleTask(id)
@@ -359,11 +367,14 @@ fun AgentMeshApp(
         onHuggingFaceTokenChange = viewModel::updateHuggingFaceToken,
         onVerifyHuggingFaceAccess = viewModel::verifyHuggingFaceAccess,
         onUpdateSystemPrompt = viewModel::updateSystemPrompt,
-        onExportAllData = viewModel::exportAllDataJson,
+        onExportAllData = viewModel::requestExportAllData,
         onToggleAutoBackup = viewModel::setAutoBackupEnabled,
         onChooseAutoBackupFolder = { backupFolderPickerLauncher.launch(null) },
         onAutoBackupMaxSnapshotsChange = viewModel::setAutoBackupMaxSnapshots,
+        onToggleAutoBackupIncludeImages = viewModel::setAutoBackupIncludeImages,
         onRunAutoBackupNow = viewModel::runAutoBackupNow,
+        onConfirmBackupPrompt = viewModel::confirmBackupPrompt,
+        onDismissBackupPrompt = viewModel::dismissBackupPrompt,
         onClearQuarantine = viewModel::clearQuarantine,
         onClearCache = viewModel::clearCache,
         onWipeAllData = viewModel::wipeAllLocalData,
@@ -461,7 +472,14 @@ fun AgentMeshShell(
     onToggleAutoBackup: (Boolean) -> Unit = {},
     onChooseAutoBackupFolder: () -> Unit = {},
     onAutoBackupMaxSnapshotsChange: (Int) -> Unit = {},
+    onToggleAutoBackupIncludeImages: (Boolean) -> Unit = {},
     onRunAutoBackupNow: () -> Unit = {},
+    onConfirmBackupPrompt: (Boolean) -> Unit = {},
+    onDismissBackupPrompt: () -> Unit = {},
+    onToggleImageGeneration: (Boolean) -> Unit = {},
+    onSelectImageAspectRatio: (ImageAspectRatio) -> Unit = {},
+    onSaveGeneratedImage: (PersistedGeneratedImage) -> Unit = {},
+    onShareGeneratedImage: (PersistedGeneratedImage) -> Unit = {},
     onClearQuarantine: () -> Unit = {},
     onClearCache: () -> Unit = {},
     onWipeAllData: () -> Unit = {},
@@ -472,6 +490,7 @@ fun AgentMeshShell(
 ) {
     val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
     val scope = rememberCoroutineScope()
+    var showImageOptionsSheet by remember { mutableStateOf(false) }
 
     AgentMeshTheme(
         themeMode = state.themeMode,
@@ -581,6 +600,10 @@ fun AgentMeshShell(
                                 attachedFolder = state.attachedFolder,
                                 attachedFolderInspection = state.attachedFolderInspection,
                                 contextBudget = state.contextBudget,
+                                supportsImageGeneration = state.activeModel.supportsImageGeneration,
+                                canToggleImageOutput = state.activeModel.canToggleImageOutput,
+                                imageGenerationOptions = state.imageGenerationOptions,
+                                onImageOptionsClick = { showImageOptionsSheet = true },
                                 onTextChange = onComposerTextChange,
                                 onSendOrStop = onSendOrStop,
                                 onAttachClick = onAttachClick,
@@ -623,6 +646,8 @@ fun AgentMeshShell(
                         onExportThreadMarkdown = onExportThreadMarkdown,
                         onEditUserMessage = onEditUserMessage,
                         onErrorAction = onErrorAction,
+                        onSaveGeneratedImage = onSaveGeneratedImage,
+                        onShareGeneratedImage = onShareGeneratedImage,
                         modifier = contentModifier,
                     )
                     AppDestination.PLANNED_TASKS -> PlannedTasksScreen(
@@ -671,6 +696,7 @@ fun AgentMeshShell(
                         onToggleAutoBackup = onToggleAutoBackup,
                         onChooseAutoBackupFolder = onChooseAutoBackupFolder,
                         onAutoBackupMaxSnapshotsChange = onAutoBackupMaxSnapshotsChange,
+                        onToggleAutoBackupIncludeImages = onToggleAutoBackupIncludeImages,
                         onRunAutoBackupNow = onRunAutoBackupNow,
                         onClearQuarantine = onClearQuarantine,
                         onClearCache = onClearCache,
@@ -726,6 +752,27 @@ fun AgentMeshShell(
                     onPickDocument = onPickDocument,
                     onPickFolder = onPickFolder,
                     onDismiss = onDismissAttachmentSheet,
+                )
+            }
+
+            if (showImageOptionsSheet && state.activeModel.supportsImageGeneration) {
+                ImageOptionsBottomSheet(
+                    options = state.imageGenerationOptions,
+                    canToggleImageOutput = state.activeModel.canToggleImageOutput,
+                    onToggleEnabled = onToggleImageGeneration,
+                    onSelectAspectRatio = onSelectImageAspectRatio,
+                    onDismiss = { showImageOptionsSheet = false },
+                )
+            }
+
+            val backupPromptMode = state.pendingBackupPrompt
+            if (backupPromptMode != null) {
+                BackupImagesChoiceDialog(
+                    mode = backupPromptMode,
+                    summary = state.generatedImagesSummary,
+                    initialIncludeImages = state.autoBackupIncludeImages,
+                    onConfirm = onConfirmBackupPrompt,
+                    onDismiss = onDismissBackupPrompt,
                 )
             }
 

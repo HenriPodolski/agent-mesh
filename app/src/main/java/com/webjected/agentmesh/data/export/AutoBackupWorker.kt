@@ -58,6 +58,7 @@ class AutoBackupWorker @AssistedInject constructor(
         val outcome = dataExportManager.createSafZipSnapshot(
             treeUri = Uri.parse(treeUriRaw),
             maxSnapshots = settings.autoBackupMaxSnapshots,
+            includeImages = settings.autoBackupIncludeImages,
         )
         if (outcome.isSuccess) {
             Result.success()
