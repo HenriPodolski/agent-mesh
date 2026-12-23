@@ -50,13 +50,13 @@ class AnthropicSseParser(
 
         return when (type) {
             "message_start" -> {
-                val usage = root["message"]?.jsonObject?.get("usage")?.jsonObject
+                val usage = (root["message"] as? JsonObject)?.get("usage") as? JsonObject
                 inputTokens = usage?.get("input_tokens")?.jsonPrimitive?.intOrNull ?: inputTokens
                 emptyList()
             }
 
             "content_block_start" -> {
-                val block = root["content_block"]?.jsonObject ?: return emptyList()
+                val block = (root["content_block"] as? JsonObject) ?: return emptyList()
                 val blockType = block["type"]?.jsonPrimitive?.contentOrNull
                 if (blockType == "tool_use") {
                     currentToolCallId = block["id"]?.jsonPrimitive?.contentOrNull
@@ -67,7 +67,7 @@ class AnthropicSseParser(
             }
 
             "content_block_delta" -> {
-                val delta = root["delta"]?.jsonObject ?: return emptyList()
+                val delta = (root["delta"] as? JsonObject) ?: return emptyList()
                 when (delta["type"]?.jsonPrimitive?.contentOrNull) {
                     "text_delta" -> {
                         val text = delta["text"]?.jsonPrimitive?.contentOrNull.orEmpty()
@@ -102,7 +102,7 @@ class AnthropicSseParser(
 
             "message_delta" -> {
                 val events = mutableListOf<LlmStreamEvent>()
-                val usage = root["usage"]?.jsonObject
+                val usage = (root["usage"] as? JsonObject)
                 val out = usage?.get("output_tokens")?.jsonPrimitive?.intOrNull
                 if (out != null) {
                     outputTokens = out
@@ -114,13 +114,47 @@ class AnthropicSseParser(
             "message_stop" -> listOf(LlmStreamEvent.Completed())
 
             "error" -> {
-                val errObj = root["error"]?.jsonObject
+                val errObj = (root["error"] as? JsonObject)
                 val msg = errObj?.get("message")?.jsonPrimitive?.contentOrNull
                     ?: "Anthropic streaming error"
                 listOf(LlmStreamEvent.Error(message = msg, retryable = false))
             }
 
             else -> emptyList()
+        }
+    }
+}
+
+/**
+ * How a Claude model accepts the `thinking` field. Sending the wrong form is an HTTP 400.
+ * See https://platform.claude.com/docs/en/build-with-claude/thinking/reference/configuration
+ */
+internal enum class ClaudeThinkingMode(val minOutputTokens: Int) {
+    NONE(0),
+    FIXED_BUDGET(4_096),
+
+    /** Thinking counts towards the output limit, and 5.x models think even when it is not requested. */
+    ADAPTIVE(16_000),
+    ;
+
+    companion object {
+        // "claude-opus-4-7", "claude-haiku-5-5", "claude-sonnet-4.6"; a date suffix is not a minor version.
+        private val FAMILY_FIRST = Regex("""claude-[a-z]+-(\d{1,2})(?:[-.](\d{1,2}))?(?!\d)""")
+
+        // "claude-3-7-sonnet", "claude-4-opus"
+        private val VERSION_FIRST = Regex("""claude-(\d)(?:[-.](\d{1,2}))?(?!\d)""")
+
+        fun forModel(modelId: String): ClaudeThinkingMode {
+            val id = modelId.lowercase()
+            if (id.contains("claude-mythos-preview")) return ADAPTIVE
+            val match = FAMILY_FIRST.find(id) ?: VERSION_FIRST.find(id) ?: return NONE
+            val major = match.groupValues[1].toInt()
+            val minor = match.groupValues[2].toIntOrNull() ?: 0
+            return when {
+                major >= 5 || (major == 4 && minor >= 6) -> ADAPTIVE
+                major == 4 || (major == 3 && minor == 7) -> FIXED_BUDGET
+                else -> NONE
+            }
         }
     }
 }
@@ -150,8 +184,8 @@ class AnthropicLlmClient(
         val normalizedBase = sanitizeAnthropicBaseUrl(baseUrl)
         val url = "$normalizedBase/messages"
         val isCustomProxy = !normalizedBase.contains("api.anthropic.com", ignoreCase = true)
-        val supportsThinking = request.extendedThinking && supportsExtendedThinking(request.modelId)
-        val effectiveMaxTokens = if (supportsThinking) maxOf(request.maxTokens, 4096) else request.maxTokens
+        val thinkingMode = ClaudeThinkingMode.forModel(request.modelId)
+        val effectiveMaxTokens = maxOf(request.maxTokens, thinkingMode.minOutputTokens)
 
         val bodyJson = buildJsonObject {
             put("model", request.modelId)
@@ -160,14 +194,25 @@ class AnthropicLlmClient(
             if (request.systemPrompt.isNotBlank()) {
                 put("system", request.systemPrompt)
             }
-            if (supportsThinking) {
-                put(
-                    "thinking",
-                    buildJsonObject {
-                        put("type", "enabled")
-                        put("budget_tokens", 2048)
-                    },
-                )
+            if (request.extendedThinking) {
+                when (thinkingMode) {
+                    ClaudeThinkingMode.ADAPTIVE -> put(
+                        "thinking",
+                        buildJsonObject {
+                            put("type", "adaptive")
+                            // Newer models leave the reasoning text empty unless a summary is requested.
+                            put("display", "summarized")
+                        },
+                    )
+                    ClaudeThinkingMode.FIXED_BUDGET -> put(
+                        "thinking",
+                        buildJsonObject {
+                            put("type", "enabled")
+                            put("budget_tokens", 2048)
+                        },
+                    )
+                    ClaudeThinkingMode.NONE -> Unit
+                }
             }
             if (request.tools.isNotEmpty()) {
                 put(
@@ -519,17 +564,11 @@ class AnthropicLlmClient(
         return com.webjected.agentmesh.data.network.HttpsEnforcementInterceptor.isAllowedCleartextHost(host)
     }
 
-    private fun supportsExtendedThinking(modelId: String): Boolean {
-        val lower = modelId.lowercase()
-        return lower.contains("3-7") || lower.contains("3.7") ||
-            lower.contains("claude-4") || lower.contains("sonnet-4") || lower.contains("opus-4")
-    }
-
     private fun extractAnthropicError(raw: String?): String? {
         if (raw.isNullOrBlank()) return null
         return runCatching {
             val root = json.parseToJsonElement(raw).jsonObject
-            root["error"]?.jsonObject?.get("message")?.jsonPrimitive?.contentOrNull
+            (root["error"] as? JsonObject)?.get("message")?.jsonPrimitive?.contentOrNull
         }.getOrNull() ?: raw
     }
 

@@ -58,7 +58,7 @@ class OpenAiSseParser(
             ?: return emptyList()
 
         // Inline streaming error object
-        root["error"]?.jsonObject?.let { err ->
+        (root["error"] as? JsonObject)?.let { err ->
             val msg = err["message"]?.jsonPrimitive?.contentOrNull ?: "Streaming API error"
             return listOf(LlmStreamEvent.Error(message = msg))
         }
@@ -66,7 +66,7 @@ class OpenAiSseParser(
         val events = mutableListOf<LlmStreamEvent>()
 
         // Usage chunk (OpenAI stream_options.include_usage)
-        root["usage"]?.jsonObject?.let { usage ->
+        (root["usage"] as? JsonObject)?.let { usage ->
             val prompt = usage["prompt_tokens"]?.jsonPrimitive?.intOrNull
             val completion = usage["completion_tokens"]?.jsonPrimitive?.intOrNull
             if (prompt != null && completion != null) {
@@ -74,8 +74,8 @@ class OpenAiSseParser(
             }
         }
 
-        val choice = (root["choices"] as? JsonArray)?.firstOrNull()?.jsonObject ?: return events
-        val delta = choice["delta"]?.jsonObject
+        val choice = (root["choices"] as? JsonArray)?.firstOrNull() as? JsonObject ?: return events
+        val delta = (choice["delta"] as? JsonObject)
 
         if (delta != null) {
             // Reasoning tokens (DeepSeek R1 / OpenRouter reasoning)
@@ -129,7 +129,7 @@ class OpenAiSseParser(
                 val idx = tcObj["index"]?.jsonPrimitive?.intOrNull ?: 0
                 val entry = pendingToolCalls.getOrPut(idx) { PendingToolCall() }
                 tcObj["id"]?.jsonPrimitive?.contentOrNull?.let { if (it.isNotEmpty()) entry.id = it }
-                val fn = tcObj["function"]?.jsonObject
+                val fn = (tcObj["function"] as? JsonObject)
                 fn?.get("name")?.jsonPrimitive?.contentOrNull?.let { if (it.isNotEmpty()) entry.name = it }
                 fn?.get("arguments")?.jsonPrimitive?.contentOrNull?.let { entry.args.append(it) }
             }
@@ -241,7 +241,8 @@ class OpenAiCompatibleLlmClient(
         val bodyJson = buildJsonObject {
             put("model", request.modelId)
             put("stream", true)
-            put("max_tokens", request.maxTokens)
+            val (limitField, limit) = outputLimitFor(normalizedUrl, request.modelId, request.maxTokens)
+            put(limitField, limit)
             if (!request.modalities.isNullOrEmpty()) {
                 put(
                     "modalities",
@@ -572,12 +573,29 @@ class OpenAiCompatibleLlmClient(
         if (raw.isNullOrBlank()) return null
         return runCatching {
             val root = json.parseToJsonElement(raw).jsonObject
-            root["error"]?.jsonObject?.get("message")?.jsonPrimitive?.contentOrNull
+            (root["error"] as? JsonObject)?.get("message")?.jsonPrimitive?.contentOrNull
         }.getOrNull() ?: raw
     }
 
     companion object {
         private val JSON_MEDIA_TYPE = "application/json; charset=utf-8".toMediaType()
+
+        private val REASONING_MODEL = Regex("""^(o\d|gpt-[5-9])""", RegexOption.IGNORE_CASE)
+
+        /**
+         * OpenAI and Azure reject `max_tokens` for reasoning models and accept `max_completion_tokens`
+         * for all of them; other compatible servers often only know `max_tokens`. Reasoning counts
+         * towards the limit, so those models get more room or the visible answer could stay empty.
+         */
+        internal fun outputLimitFor(baseUrl: String, modelId: String, maxTokens: Int): Pair<String, Int> {
+            val host = runCatching { java.net.URI(baseUrl).host.orEmpty().lowercase() }.getOrDefault("")
+            val isOpenAi = host == "api.openai.com" || host.endsWith(".api.openai.com") || host.endsWith(".openai.azure.com")
+            return when {
+                !isOpenAi -> "max_tokens" to maxTokens
+                REASONING_MODEL.containsMatchIn(modelId) -> "max_completion_tokens" to maxOf(maxTokens, 16_000)
+                else -> "max_completion_tokens" to maxTokens
+            }
+        }
 
         fun sanitizeOpenAiBaseUrl(raw: String): String {
             var url = normalizeBaseUrl(raw)

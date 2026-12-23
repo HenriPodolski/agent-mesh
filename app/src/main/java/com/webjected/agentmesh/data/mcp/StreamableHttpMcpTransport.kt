@@ -1,9 +1,11 @@
 package com.webjected.agentmesh.data.mcp
 
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
-import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -16,6 +18,8 @@ import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
+import okhttp3.Call
+import okhttp3.Callback
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -25,9 +29,12 @@ import okhttp3.sse.EventSource
 import okhttp3.sse.EventSourceListener
 import okhttp3.sse.EventSources
 import java.io.IOException
+import java.net.SocketTimeoutException
 import java.net.URI
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
+import kotlin.coroutines.resume
+import kotlin.coroutines.resumeWithException
 
 /**
  * Remote MCP client supporting:
@@ -67,7 +74,7 @@ class StreamableHttpMcpTransport(
         val preferLegacySse = url.endsWith("/sse", ignoreCase = true)
 
         if (!preferLegacySse) {
-            val streamable = runCatching {
+            val streamable = runCatchingIo {
                 runStreamableSession(url, bearerToken) { session, initInstructions ->
                     val toolsJson = session.request("tools/list", buildJsonObject {})
                     McpDiscoveryResult(
@@ -98,7 +105,7 @@ class StreamableHttpMcpTransport(
             }
         }
 
-        val legacy = runCatching {
+        val legacy = runCatchingIo {
             runLegacySseSession(url, bearerToken) { session, initInstructions ->
                 val toolsJson = session.request("tools/list", buildJsonObject {})
                 McpDiscoveryResult(
@@ -120,7 +127,7 @@ class StreamableHttpMcpTransport(
 
         // If user entered a `/sse` URL that actually speaks Streamable HTTP, try once as fallback
         if (preferLegacySse) {
-            val streamableFallback = runCatching {
+            val streamableFallback = runCatchingIo {
                 runStreamableSession(url, bearerToken) { session, initInstructions ->
                     val toolsJson = session.request("tools/list", buildJsonObject {})
                     McpDiscoveryResult(
@@ -188,21 +195,11 @@ class StreamableHttpMcpTransport(
             put("arguments", parsedArgs)
         }
 
-        val preferLegacySse = url.endsWith("/sse", ignoreCase = true)
-        val responseObj = runCatching {
-            if (!preferLegacySse) {
-                runStreamableSession(url, bearerToken) { s, _ -> s.request("tools/call", params) }
-            } else {
-                runLegacySseSession(url, bearerToken) { s, _ -> s.request("tools/call", params) }
-            }
-        }.recoverCatching { firstError ->
-            if (firstError is AuthException) throw firstError
-            if (!preferLegacySse) {
-                runLegacySseSession(url, bearerToken) { s, _ -> s.request("tools/call", params) }
-            } else {
-                runStreamableSession(url, bearerToken) { s, _ -> s.request("tools/call", params) }
-            }
-        }.getOrElse { err ->
+        val responseObj = try {
+            callToolOnce(url, bearerToken, params)
+        } catch (ce: CancellationException) {
+            throw ce
+        } catch (err: Exception) {
             return@withContext McpToolCallResult(
                 isError = true,
                 contentText = "MCP tool call failed: ${err.message ?: err::class.simpleName}",
@@ -212,6 +209,64 @@ class StreamableHttpMcpTransport(
 
         val elapsed = System.currentTimeMillis() - startMs
         parseToolCallResult(responseObj, elapsed)
+    }
+
+    /**
+     * Falls back to the other transport only while `tools/call` has not been sent. After that the
+     * tool may already have run, so a second attempt could, for example, create a ticket twice.
+     */
+    private suspend fun callToolOnce(url: String, bearerToken: String?, params: JsonObject): JsonObject {
+        var callSent = false
+        val call: suspend (RpcSession, String?) -> JsonObject = { session, _ ->
+            callSent = true
+            try {
+                session.request("tools/call", params)
+            } catch (timeout: SocketTimeoutException) {
+                throw IOException(
+                    "The server did not answer in time. The action may still have been carried out, so check before trying again.",
+                    timeout,
+                )
+            }
+        }
+        val legacyFirst = url.endsWith("/sse", ignoreCase = true)
+        return try {
+            if (legacyFirst) runLegacySseSession(url, bearerToken, call) else runStreamableSession(url, bearerToken, call)
+        } catch (first: IOException) {
+            if (callSent || first is AuthException) throw first
+            try {
+                if (legacyFirst) runStreamableSession(url, bearerToken, call) else runLegacySseSession(url, bearerToken, call)
+            } catch (second: IOException) {
+                throw if (callSent || second is AuthException) second else first
+            }
+        }
+    }
+
+    private class HttpReply(val code: Int, val sessionId: String?, val contentType: String, val body: String)
+
+    /** Runs the call so that cancelling the coroutine aborts the connection instead of waiting for it. */
+    private suspend fun execute(request: Request): HttpReply = suspendCancellableCoroutine { cont ->
+        val call = shortCallClient.newCall(request)
+        cont.invokeOnCancellation { call.cancel() }
+        call.enqueue(object : Callback {
+            override fun onFailure(call: Call, e: IOException) = cont.resumeWithException(e)
+
+            override fun onResponse(call: Call, response: Response) {
+                val reply = try {
+                    response.use {
+                        HttpReply(
+                            code = it.code,
+                            sessionId = it.header("Mcp-Session-Id"),
+                            contentType = it.header("Content-Type").orEmpty(),
+                            body = it.body.string(),
+                        )
+                    }
+                } catch (e: IOException) {
+                    cont.resumeWithException(e)
+                    return
+                }
+                cont.resume(reply)
+            }
+        })
     }
 
     private interface RpcSession {
@@ -239,40 +294,30 @@ class StreamableHttpMcpTransport(
                 requestBuilder.header("Mcp-Session-Id", sessionId!!)
             }
 
-            shortCallClient.newCall(requestBuilder.build()).execute().use { response ->
-                val returnedSession = response.header("Mcp-Session-Id")
-                if (!returnedSession.isNullOrBlank()) {
-                    sessionId = returnedSession
-                }
-                val code = response.code
-                val bodyStr = response.body.string()
-
-                if (code == 401 || code == 403) {
-                    throw AuthException("MCP authentication failed (HTTP $code). Check the server's Bearer token.")
-                }
-                if (!expectResult && code in 200..299) {
-                    return null
-                }
-                if (code !in 200..299) {
-                    throw IOException("MCP HTTP $code: ${bodyStr.take(180)}")
-                }
-                if (bodyStr.isBlank()) {
-                    return buildJsonObject {}
-                }
-
-                val contentType = response.header("Content-Type").orEmpty()
-                val rawJsonPayload = if (contentType.contains("text/event-stream", ignoreCase = true) ||
-                    bodyStr.trimStart().startsWith("event:") ||
-                    bodyStr.trimStart().startsWith("data:")
-                ) {
-                    extractJsonRpcFromSseBody(bodyStr)
-                        ?: throw IOException("MCP server returned an empty SSE stream.")
-                } else {
-                    bodyStr
-                }
-
-                return unwrapJsonRpcResult(json, rawJsonPayload)
+            val reply = execute(requestBuilder.build())
+            if (!reply.sessionId.isNullOrBlank()) {
+                sessionId = reply.sessionId
             }
+            if (reply.code == 401 || reply.code == 403) {
+                throw AuthException("MCP authentication failed (HTTP ${reply.code}). Check the server's Bearer token.")
+            }
+            if (reply.code !in 200..299) {
+                throw IOException("MCP HTTP ${reply.code}: ${reply.body.take(180)}")
+            }
+            if (!expectResult) return null
+            if (reply.body.isBlank()) return buildJsonObject {}
+
+            val trimmedBody = reply.body.trimStart()
+            val rawJsonPayload = if (reply.contentType.contains("text/event-stream", ignoreCase = true) ||
+                trimmedBody.startsWith("event:") ||
+                trimmedBody.startsWith("data:")
+            ) {
+                extractJsonRpcFromSseBody(reply.body)
+                    ?: throw IOException("MCP server returned an empty SSE stream.")
+            } else {
+                reply.body
+            }
+            return unwrapJsonRpcResult(json, rawJsonPayload)
         }
 
         val session = object : RpcSession {
@@ -286,7 +331,7 @@ class StreamableHttpMcpTransport(
         // MCP handshake: initialize -> notifications/initialized
         val initResult = session.request("initialize", buildInitializeParams())
         val serverInstructions = initResult["instructions"]?.jsonPrimitive?.contentOrNull?.takeIf { it.isNotBlank() }
-        runCatching {
+        runCatchingIo {
             postRpc(
                 buildJsonObject {
                     put("jsonrpc", "2.0")
@@ -362,7 +407,8 @@ class StreamableHttpMcpTransport(
         )
 
         try {
-            val postEndpoint = withTimeout(12_000L) { endpointDeferred.await() }
+            val postEndpoint = withTimeoutOrNull(12_000L) { endpointDeferred.await() }
+                ?: throw SocketTimeoutException("The MCP server did not answer in time.")
 
             suspend fun postToEndpoint(payload: JsonObject, id: Int?): JsonObject? {
                 val deferred = if (id != null) {
@@ -382,24 +428,22 @@ class StreamableHttpMcpTransport(
                     reqBuilder.header("Authorization", "Bearer ${bearerToken.trim()}")
                 }
 
-                shortCallClient.newCall(reqBuilder.build()).execute().use { resp ->
-                    val code = resp.code
-                    val body = resp.body.string()
-                    if (code == 401 || code == 403) {
-                        throw AuthException("MCP authentication failed (HTTP $code).")
-                    }
-                    if (code !in 200..299) {
-                        throw IOException("MCP SSE POST failed (HTTP $code): ${body.take(160)}")
-                    }
-                    // Some hybrid servers answer directly in HTTP 200 JSON body
-                    if (id != null && body.trimStart().startsWith("{")) {
-                        synchronized(lock) { pendingResponses.remove(id) }
-                        return unwrapJsonRpcResult(json, body)
-                    }
+                val reply = execute(reqBuilder.build())
+                if (reply.code == 401 || reply.code == 403) {
+                    throw AuthException("MCP authentication failed (HTTP ${reply.code}).")
+                }
+                if (reply.code !in 200..299) {
+                    throw IOException("MCP SSE POST failed (HTTP ${reply.code}): ${reply.body.take(160)}")
+                }
+                // Some hybrid servers answer directly in HTTP 200 JSON body
+                if (id != null && reply.body.trimStart().startsWith("{")) {
+                    synchronized(lock) { pendingResponses.remove(id) }
+                    return unwrapJsonRpcResult(json, reply.body)
                 }
 
                 return if (deferred != null) {
-                    val raw = withTimeout(30_000L) { deferred.await() }
+                    val raw = withTimeoutOrNull(30_000L) { deferred.await() }
+                        ?: throw SocketTimeoutException("The MCP server did not answer in time.")
                     unwrapJsonRpcResult(json, raw)
                 } else {
                     null
@@ -416,7 +460,7 @@ class StreamableHttpMcpTransport(
 
             val initResult = session.request("initialize", buildInitializeParams())
             val serverInstructions = initResult["instructions"]?.jsonPrimitive?.contentOrNull?.takeIf { it.isNotBlank() }
-            runCatching {
+            runCatchingIo {
                 postToEndpoint(
                     buildJsonObject {
                         put("jsonrpc", "2.0")
@@ -442,6 +486,14 @@ class StreamableHttpMcpTransport(
                 put("version", "1.0.0")
             },
         )
+    }
+
+    private inline fun <T> runCatchingIo(block: () -> T): Result<T> = try {
+        Result.success(block())
+    } catch (ce: CancellationException) {
+        throw ce
+    } catch (e: Exception) {
+        Result.failure(e)
     }
 
     private class AuthException(message: String) : IOException(message)
@@ -507,13 +559,13 @@ class StreamableHttpMcpTransport(
 
         fun unwrapJsonRpcResult(json: Json, rawPayload: String): JsonObject {
             val root = json.parseToJsonElement(rawPayload).jsonObject
-            val errorObj = root["error"]?.jsonObject
+            val errorObj = root["error"] as? JsonObject
             if (errorObj != null) {
                 val msg = errorObj["message"]?.jsonPrimitive?.contentOrNull ?: "JSON-RPC error"
                 val code = errorObj["code"]?.jsonPrimitive?.contentOrNull
                 throw IOException(if (code != null) "MCP error ($code): $msg" else "MCP error: $msg")
             }
-            return root["result"]?.jsonObject ?: buildJsonObject {}
+            return root["result"] as? JsonObject ?: buildJsonObject {}
         }
 
         fun parseToolsList(
