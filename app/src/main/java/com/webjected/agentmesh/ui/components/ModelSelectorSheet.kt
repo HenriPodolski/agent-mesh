@@ -63,12 +63,13 @@ fun ModelSelectorSheet(
     models: List<ModelOptionUi>,
     activeModelId: String,
     offlineMode: Boolean,
-    extendedThinkingEnabled: Boolean,
-    mcpToolsEnabled: Boolean,
+    extendedThinkingEnabled: Boolean = false,
+    mcpToolsEnabled: Boolean = false,
     onSelectModel: (String) -> Unit,
-    onToggleExtendedThinking: () -> Unit,
-    onToggleMcpTools: () -> Unit,
+    onToggleExtendedThinking: () -> Unit = {},
+    onToggleMcpTools: () -> Unit = {},
     onDismiss: () -> Unit,
+    showChatOptions: Boolean = true,
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     var searchQuery by remember { mutableStateOf("") }
@@ -158,39 +159,41 @@ fun ModelSelectorSheet(
                 selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
                 selectedLeadingIconColor = MaterialTheme.colorScheme.primary,
             )
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                FilterChip(
-                    selected = extendedThinkingEnabled,
-                    onClick = onToggleExtendedThinking,
-                    colors = glacierChipColors,
-                    label = { Text(stringResource(R.string.models_extended_thinking)) },
-                    leadingIcon = {
-                        Icon(
-                            imageVector = Icons.Rounded.AutoAwesome,
-                            contentDescription = null,
-                            modifier = Modifier.size(16.dp),
-                        )
-                    },
-                )
-                FilterChip(
-                    selected = mcpToolsEnabled,
-                    onClick = onToggleMcpTools,
-                    colors = glacierChipColors,
-                    label = { Text(stringResource(R.string.models_mcp_tools)) },
-                    leadingIcon = {
-                        Icon(
-                            imageVector = Icons.Rounded.Build,
-                            contentDescription = null,
-                            modifier = Modifier.size(16.dp),
-                        )
-                    },
-                )
-            }
+            if (showChatOptions) {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    FilterChip(
+                        selected = extendedThinkingEnabled,
+                        onClick = onToggleExtendedThinking,
+                        colors = glacierChipColors,
+                        label = { Text(stringResource(R.string.models_extended_thinking)) },
+                        leadingIcon = {
+                            Icon(
+                                imageVector = Icons.Rounded.AutoAwesome,
+                                contentDescription = null,
+                                modifier = Modifier.size(16.dp),
+                            )
+                        },
+                    )
+                    FilterChip(
+                        selected = mcpToolsEnabled,
+                        onClick = onToggleMcpTools,
+                        colors = glacierChipColors,
+                        label = { Text(stringResource(R.string.models_mcp_tools)) },
+                        leadingIcon = {
+                            Icon(
+                                imageVector = Icons.Rounded.Build,
+                                contentDescription = null,
+                                modifier = Modifier.size(16.dp),
+                            )
+                        },
+                    )
+                }
 
-            Spacer(modifier = Modifier.height(10.dp))
+                Spacer(modifier = Modifier.height(10.dp))
+            }
 
             // Instant model search bar
             Surface(

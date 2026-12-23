@@ -18,7 +18,7 @@ import kotlinx.serialization.json.Json
         McpServerEntity::class,
         LocalModelEntity::class,
     ],
-    version = 3,
+    version = 4,
     exportSchema = true,
 )
 abstract class AgentMeshDatabase : RoomDatabase() {
@@ -45,6 +45,12 @@ abstract class AgentMeshDatabase : RoomDatabase() {
                 db.execSQL("ALTER TABLE provider_configs ADD COLUMN allowSelfSignedTls INTEGER NOT NULL DEFAULT 0")
                 db.execSQL("ALTER TABLE provider_configs ADD COLUMN forceHttp11 INTEGER NOT NULL DEFAULT 0")
                 db.execSQL("ALTER TABLE mcp_servers ADD COLUMN serverInstructions TEXT")
+            }
+        }
+
+        val MIGRATION_3_4 = object : Migration(3, 4) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE scheduled_tasks ADD COLUMN scheduleConfigJson TEXT")
             }
         }
     }
@@ -190,6 +196,16 @@ object DatabaseSeeder {
             isBuiltIn = true,
             permissionMode = "AUTO_READ_ONLY",
             serverInstructions = "Use mcp://device.browser for interactive web browsing when the user asks you to open, inspect, click, or fill web pages. Always call browser_read_dom after browser_open to get element refs (e1, e2, ...). If any tool returns status='blocked' with reason='user_action_required' (CAPTCHA, login wall, or sensitive password/payment input), STOP immediately and ask the user to tap 'Take Over' in the browser sheet, complete the step manually, and tap 'Resume Agent'.",
+        ),
+        McpServerEntity(
+            id = "planned_tasks",
+            name = "Planned Tasks",
+            url = "mcp://android.builtin/planned-tasks",
+            toolCount = 5,
+            enabled = true,
+            isBuiltIn = true,
+            permissionMode = "AUTO_READ_ONLY",
+            serverInstructions = "Use mcp://android.builtin/planned-tasks whenever the user asks to create, schedule, list, update, pause, resume, or delete background Planned Tasks. Call list_available_mcp_servers first if the task needs specific MCP tools so you pass their exact server IDs. Call get_current_time first if the user uses relative dates (e.g. 'tomorrow', 'next Monday'). Express recurrences with frequency (ONCE, HOURLY, DAILY, WEEKLY, MONTHLY, MANUAL), interval (>= 1, e.g. 2 for every second week), daysOfWeek (1=Mon..7=Sun for WEEKLY), dayOfMonth (1..31 for MONTHLY), hour (0..23), minute (0..59), startDate (YYYY-MM-DD), and optional endDate (YYYY-MM-DD).",
         ),
     )
 

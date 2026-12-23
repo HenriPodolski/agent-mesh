@@ -6,6 +6,7 @@ import com.webjected.agentmesh.data.billing.TipJarState
 import com.webjected.agentmesh.data.browser.BrowserSessionState
 import com.webjected.agentmesh.data.local.llm.LocalRuntimeStatus
 import com.webjected.agentmesh.data.mcp.PendingToolApproval
+import com.webjected.agentmesh.data.worker.TaskScheduleSpec
 import com.webjected.agentmesh.ui.theme.ThemeMode
 
 enum class AppDestination {
@@ -258,6 +259,9 @@ data class ScheduledTaskUi(
     val scheduleLabel: String,
     val modelLabel: String,
     val mcpServerIds: List<String>,
+    val scheduleSpec: TaskScheduleSpec = TaskScheduleSpec(),
+    val nextRunLabel: String = "",
+    val modelId: String = "",
     val requireWifi: Boolean = true,
     val requireCharging: Boolean = false,
     val deliveryMode: String = "NEW_THREAD",

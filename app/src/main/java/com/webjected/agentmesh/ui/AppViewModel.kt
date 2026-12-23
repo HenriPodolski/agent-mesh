@@ -50,6 +50,7 @@ import com.webjected.agentmesh.data.remote.llm.EndpointAutoDetector
 import com.webjected.agentmesh.data.remote.llm.LlmProviderType
 import com.webjected.agentmesh.data.remote.llm.OpenAiCompatibleLlmClient
 import com.webjected.agentmesh.data.remote.llm.ProviderNetworkOptions
+import com.webjected.agentmesh.data.worker.TaskScheduleSpec
 import com.webjected.agentmesh.data.worker.TaskScheduler
 import com.webjected.agentmesh.data.worker.TaskToolTraceRecord
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -1294,10 +1295,11 @@ class AppViewModel @Inject constructor(
         }
     }
 
-    fun createTask(
+    fun saveTask(
+        taskId: String? = null,
         title: String,
         prompt: String,
-        scheduleLabel: String,
+        scheduleSpec: TaskScheduleSpec,
         modelLabel: String,
         mcpServerIds: List<String>,
         requireCharging: Boolean,
@@ -1306,13 +1308,7 @@ class AppViewModel @Inject constructor(
         targetConversationId: String? = null,
     ) {
         viewModelScope.launch {
-            val cadenceType = when {
-                scheduleLabel.startsWith("Hourly", true) -> "HOURLY"
-                scheduleLabel.startsWith("Weekdays", true) -> "WEEKDAYS"
-                scheduleLabel.startsWith("Weekly", true) -> "WEEKLY"
-                scheduleLabel.startsWith("Manual", true) -> "MANUAL"
-                else -> "DAILY"
-            }
+            val normalizedSpec = scheduleSpec.normalized()
             val resolvedModelKey = uiState.value.models
                 .firstOrNull { it.name.equals(modelLabel, true) || it.shortName.equals(modelLabel, true) || it.id == modelLabel }
                 ?.id
@@ -1322,26 +1318,47 @@ class AppViewModel @Inject constructor(
             } else {
                 "NEW_THREAD"
             }
+            val existing = taskId?.let { database.scheduledTaskDao().getTaskById(it) }
             val entity = ScheduledTaskEntity(
-                id = UUID.randomUUID().toString(),
+                id = existing?.id ?: UUID.randomUUID().toString(),
                 name = title,
                 prompt = prompt,
                 modelId = resolvedModelKey,
                 enabledMcpServerIdsJson = json.encodeToString(mcpServerIds),
-                cadenceType = cadenceType,
-                scheduleLabel = scheduleLabel,
-                triggerHour = 8,
-                triggerMinute = 0,
+                cadenceType = normalizedSpec.toLegacyCadenceType(),
+                scheduleLabel = normalizedSpec.formatSummary(),
+                triggerHour = normalizedSpec.hour,
+                triggerMinute = normalizedSpec.minute,
+                triggerDayOfWeek = normalizedSpec.daysOfWeek.firstOrNull() ?: normalizedSpec.dayOfMonth,
+                scheduleConfigJson = normalizedSpec.toJson(json),
                 requireUnmeteredWifi = requireWifi,
                 requireCharging = requireCharging || resolvedModelKey.startsWith("local::"),
                 deliveryMode = normalizedDelivery,
-                targetConversationId = if (normalizedDelivery == "EXISTING_THREAD") targetConversationId else null,
-                isActive = true,
-                lastRunStatus = "READY",
+                targetConversationId = if (normalizedDelivery == "EXISTING_THREAD") {
+                    targetConversationId ?: existing?.targetConversationId
+                } else {
+                    null
+                },
+                isActive = existing?.isActive ?: true,
+                lastRunAt = existing?.lastRunAt,
+                lastRunStatus = existing?.lastRunStatus ?: "READY",
             )
             database.scheduledTaskDao().upsertTask(entity)
-            taskScheduler.scheduleTask(entity)
-            emitSnackbar("Scheduled task saved: $title")
+            if (entity.isActive) {
+                taskScheduler.scheduleTask(entity)
+            } else {
+                taskScheduler.cancelScheduled(entity.id)
+            }
+            emitSnackbar(if (existing != null) "Updated task: $title" else "Scheduled task saved: $title")
+        }
+    }
+
+    fun deleteTask(taskId: String) {
+        viewModelScope.launch {
+            val existing = database.scheduledTaskDao().getTaskById(taskId) ?: return@launch
+            taskScheduler.cancelAllForTask(taskId)
+            database.scheduledTaskDao().deleteTask(taskId)
+            emitSnackbar("Deleted task: ${existing.name}")
         }
     }
 
@@ -1748,13 +1765,17 @@ class AppViewModel @Inject constructor(
                 ),
             )
         }
+        val spec = TaskScheduleSpec.fromEntity(entity, json)
         return ScheduledTaskUi(
             id = entity.id,
             title = entity.name,
             prompt = entity.prompt,
-            scheduleLabel = entity.scheduleLabel,
+            scheduleLabel = spec.formatSummary(),
             modelLabel = entity.modelId.substringAfter("::"),
             mcpServerIds = mcpIds,
+            scheduleSpec = spec,
+            nextRunLabel = if (entity.isActive) spec.formatNextRun() else "Paused",
+            modelId = entity.modelId,
             requireWifi = entity.requireUnmeteredWifi,
             requireCharging = entity.requireCharging,
             deliveryMode = entity.deliveryMode,

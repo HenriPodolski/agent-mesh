@@ -24,6 +24,7 @@ import com.webjected.agentmesh.data.local.security.KeyVault
 import com.webjected.agentmesh.data.local.security.TinkKeyVault
 import com.webjected.agentmesh.data.mcp.LocalMcpToolProvider
 import com.webjected.agentmesh.data.mcp.McpManager
+import com.webjected.agentmesh.data.mcp.PlannedTasksMcpHandler
 import com.webjected.agentmesh.data.mcp.StreamableHttpMcpTransport
 import com.webjected.agentmesh.data.network.HttpsEnforcementInterceptor
 import com.webjected.agentmesh.data.network.NetworkMonitor
@@ -87,6 +88,7 @@ object AppModule {
             .addMigrations(
                 AgentMeshDatabase.MIGRATION_1_2,
                 AgentMeshDatabase.MIGRATION_2_3,
+                AgentMeshDatabase.MIGRATION_3_4,
             )
             .build()
 
@@ -161,12 +163,35 @@ object AppModule {
 
     @Provides
     @Singleton
+    fun providePlannedTasksMcpHandler(
+        scheduledTaskDao: ScheduledTaskDao,
+        mcpServerDao: McpServerDao,
+        settingsDataStore: SettingsDataStore,
+        taskScheduler: TaskScheduler,
+        json: Json,
+    ): PlannedTasksMcpHandler = PlannedTasksMcpHandler(
+        scheduledTaskDao = scheduledTaskDao,
+        mcpServerDao = mcpServerDao,
+        settingsDataStore = settingsDataStore,
+        taskScheduler = taskScheduler,
+        json = json,
+    )
+
+    @Provides
+    @Singleton
     fun provideLocalMcpToolProvider(
         @ApplicationContext context: Context,
         okHttpClient: OkHttpClient,
         browserController: DeviceBrowserController,
+        plannedTasksHandler: PlannedTasksMcpHandler,
         json: Json,
-    ): LocalMcpToolProvider = LocalMcpToolProvider(context, okHttpClient, browserController, json)
+    ): LocalMcpToolProvider = LocalMcpToolProvider(
+        context = context,
+        okHttpClient = okHttpClient,
+        browserController = browserController,
+        plannedTasksHandler = plannedTasksHandler,
+        json = json,
+    )
 
     @Provides
     @Singleton
@@ -223,7 +248,8 @@ object AppModule {
     @Singleton
     fun provideTaskScheduler(
         @ApplicationContext context: Context,
-    ): TaskScheduler = TaskScheduler(context)
+        json: Json,
+    ): TaskScheduler = TaskScheduler(context, json)
 
     @Provides
     @Singleton

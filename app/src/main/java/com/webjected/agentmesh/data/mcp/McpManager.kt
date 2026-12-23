@@ -42,15 +42,18 @@ class McpManager(
         for (server in servers) {
             if (server.isBuiltIn || localProvider.isBuiltInServer(server.id)) {
                 val tools = localProvider.toolsForServer(server.id)
-                if (!server.serverInstructions.isNullOrBlank()) {
-                    instructions[server.name] = server.serverInstructions
+                val builtInInstructions = server.serverInstructions?.takeIf { it.isNotBlank() }
+                    ?: LocalMcpToolProvider.defaultInstructionsFor(server.id)
+                if (!builtInInstructions.isNullOrBlank()) {
+                    instructions[server.name] = builtInInstructions
                 }
-                if (tools.size != server.toolCount) {
+                if (tools.size != server.toolCount || server.serverInstructions != builtInInstructions) {
                     runCatching {
                         mcpServerDao.upsert(
                             server.copy(
                                 toolCount = tools.size,
                                 cachedToolsJson = json.encodeToString(tools),
+                                serverInstructions = builtInInstructions,
                             ),
                         )
                     }

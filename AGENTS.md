@@ -3,9 +3,37 @@
 ## Project Overview
 - **Platform:** Android (Kotlin, Jetpack Compose, Material 3, Hilt, Room, WorkManager, LiteRT-LM).
 - **Module:** Single app module `:app` (`com.webjected.agentmesh`), `minSdk = 26`, `targetSdk = 37`, `compileSdk = 37`.
-- **Verification commands:**
-  - Debug build & unit tests: `./gradlew :app:assembleDebug :app:testDebugUnitTest`
-- **Theming:** All screens, bottom sheets, and dialogs must be composed inside `AgentMeshTheme` (hosted within `AgentMeshShell` in `app/src/main/java/com/webjected/agentmesh/ui/AgentMeshApp.kt`) and use `MaterialTheme.colorScheme` / `AgentMeshTheme.extendedColors` rather than hardcoded light/dark colors.
+- **Verification:** `./gradlew :app:assembleDebug :app:testDebugUnitTest`
+
+---
+
+## Architecture & Code Quality Rules
+
+Follow iSAQB design principles (high cohesion, low coupling, information hiding, explicit boundaries, KISS/YAGNI) and Android/Kotlin best practices for maintainability, readability, and scalability.
+
+### 1. Structure, Modularity & Dependencies
+- **Strict dependency direction:** `ui` → `data`/`domain`; `data` must never import `ui` (place shared models/enums in `data` or a shared domain package).
+- **Prevent god classes:** Do not expand oversized files (`AppViewModel`, `SettingsScreen`, `ChatSessionManager`, `DeviceBrowserController`). Extract cohesive, single-responsibility units (feature state holders, domain policies, sub-composables) for new logic.
+- **Information hiding & explicit contracts:** Default to `private`/`internal`. Make illegal states unrepresentable with `sealed` hierarchies, enums, or value types instead of raw strings/booleans.
+- **Pure domain boundaries:** Keep business rules, parsers, guardrails, and scheduling free of Android framework types (`Context`, `Uri`, `WebView`) for fast JVM testability.
+- **Readability & YAGNI:** Prefer shallow control flow (early returns), self-documenting names, and comments that explain *why* (invariants/trade-offs), not *what*. Add abstractions only at real variation or testing seams.
+
+### 2. Kotlin, Concurrency & Resilience
+- **Immutability first:** Prefer `val`, immutable data classes, and read-only collections across state and boundaries.
+- **Structured concurrency:** Inject dispatchers/scopes; never use `GlobalScope`. Keep `suspend` functions main-safe (offload DB, network, file, PDF, and LiteRT-LM work to `IO`/`Default`).
+- **Explicit error handling:** Never silently swallow exceptions; always rethrow `CancellationException`. Parse persisted/untrusted payloads with `TolerantJson` and explicit defaults; enforce timeouts and bounded retries on network/MCP I/O.
+- **Resource & memory discipline:** Deterministically release streams, cursors, WebViews, and LiteRT-LM sessions (`use`/`finally`), and check `DeviceMemoryMonitor` before heavy on-device inference.
+
+### 3. Jetpack Compose & UI
+- **Unidirectional Data Flow:** Pass immutable UI state down and event lambdas up. Keep reusable composables stateless; do not pass ViewModels or DAOs into leaf composables.
+- **Lifecycle & recomposition hygiene:** Collect flows with `collectAsStateWithLifecycle()`, supply stable `key`s in lazy lists, avoid allocations/I/O during composition, and use `derivedStateOf` for frequently changing derived state.
+- **Theming & i18n:** Compose all screens, bottom sheets, and dialogs inside `AgentMeshTheme` (hosted by `AgentMeshShell` in `app/src/main/java/com/webjected/agentmesh/ui/AgentMeshApp.kt`) using `MaterialTheme.colorScheme` / `AgentMeshTheme.extendedColors`—never hardcode light/dark colors. Put user-facing copy in `strings.xml` and keep all app locales in sync.
+
+### 4. Persistence, Security, DI & Testing
+- **Room migrations:** Always bump DB version, add an explicit `Migration`, and export schemas (`app/schemas`); never use destructive fallback in production. Map DB entities at boundaries rather than leaking them into UI components.
+- **Security & privacy by design:** Store secrets exclusively in `KeyVault` (Tink)—never log tokens, API keys, or private prompts, and never store secrets in plaintext. Preserve `HttpsEnforcementInterceptor`, incognito isolation, and MCP/browser approval guardrails.
+- **DI, WorkManager & R8:** Prefer constructor injection (split Hilt modules by concern as they grow). Keep `@HiltWorker` jobs idempotent with explicit constraints/backoff. Release builds run R8 (`isMinifyEnabled = true`)—keep `@Serializable` models and reflection boundaries R8-safe.
+- **Testability & verification:** Add/update JVM unit tests (`:app:testDebugUnitTest`) for domain logic, parsers, state transitions, and bug fixes; inject clocks/dependencies for determinism. Always verify with `./gradlew :app:assembleDebug :app:testDebugUnitTest`.
 
 ---
 

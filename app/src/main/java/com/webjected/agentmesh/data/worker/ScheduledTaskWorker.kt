@@ -46,8 +46,6 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
-import java.time.DayOfWeek
-import java.time.ZonedDateTime
 import java.util.UUID
 
 @Serializable
@@ -80,6 +78,7 @@ class ScheduledTaskWorker @AssistedInject constructor(
     private val openAiClient: OpenAiCompatibleLlmClient,
     private val liteRtLmClient: LiteRtLmClient,
     private val notificationManager: TaskNotificationManager,
+    private val taskScheduler: TaskScheduler,
     private val tolerantJson: TolerantJson,
     private val json: Json,
 ) : CoroutineWorker(appContext, workerParams) {
@@ -89,12 +88,8 @@ class ScheduledTaskWorker @AssistedInject constructor(
         val triggerType = inputData.getString(KEY_TRIGGER_TYPE) ?: "SCHEDULED"
         val task = scheduledTaskDao.getTaskById(taskId) ?: return@withContext Result.success()
 
-        // Skip weekends for WEEKDAYS cadence on automatic triggers
-        if (triggerType == "SCHEDULED" && task.cadenceType.equals("WEEKDAYS", ignoreCase = true)) {
-            val dow = ZonedDateTime.now().dayOfWeek
-            if (dow == DayOfWeek.SATURDAY || dow == DayOfWeek.SUNDAY) {
-                return@withContext Result.success()
-            }
+        if (triggerType == "SCHEDULED" && !task.isActive) {
+            return@withContext Result.success()
         }
 
         val startMs = System.currentTimeMillis()
@@ -394,6 +389,22 @@ class ScheduledTaskWorker @AssistedInject constructor(
             )
         } else {
             scheduledTaskDao.updateRunStatus(task.id, endMs, finalStatus)
+        }
+
+        // Chain the next exact execution for recurring scheduled tasks; auto-complete one-time or ended tasks
+        if (triggerType == "SCHEDULED") {
+            val latest = scheduledTaskDao.getTaskById(task.id)
+            if (latest != null && latest.isActive) {
+                val spec = TaskScheduleSpec.fromEntity(latest, json)
+                if (spec.frequency == TaskFrequency.ONCE) {
+                    scheduledTaskDao.setActive(latest.id, false, finalStatus)
+                } else {
+                    val enqueuedNext = taskScheduler.scheduleTask(latest, nowMillis = endMs + 1_000L)
+                    if (!enqueuedNext) {
+                        scheduledTaskDao.setActive(latest.id, false, finalStatus)
+                    }
+                }
+            }
         }
 
         notificationManager.showTaskResultNotification(

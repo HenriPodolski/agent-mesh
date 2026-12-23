@@ -24,6 +24,12 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.Build
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.DeleteOutline
+import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.Hub
+import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -34,6 +40,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
@@ -52,7 +59,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.webjected.agentmesh.R
+import com.webjected.agentmesh.data.mcp.LocalMcpToolProvider
+import com.webjected.agentmesh.data.worker.TaskFrequency
+import com.webjected.agentmesh.data.worker.TaskScheduleSpec
 import com.webjected.agentmesh.ui.components.AgentMeshOutlinedTextField
+import com.webjected.agentmesh.ui.components.ModelSelectorSheet
 import com.webjected.agentmesh.ui.components.markdown.MarkdownRenderer
 import com.webjected.agentmesh.ui.model.ChatThreadUi
 import com.webjected.agentmesh.ui.model.McpServerUi
@@ -74,10 +85,11 @@ fun PlannedTasksScreen(
     onToggleTask: (String) -> Unit,
     onRunNow: (String) -> Unit,
     onOpenThread: (String) -> Unit = {},
-    onCreateTask: (
+    onSaveTask: (
+        taskId: String?,
         title: String,
         prompt: String,
-        schedule: String,
+        scheduleSpec: TaskScheduleSpec,
         model: String,
         mcpIds: List<String>,
         requireCharging: Boolean,
@@ -85,10 +97,16 @@ fun PlannedTasksScreen(
         deliveryMode: String,
         targetConversationId: String?,
     ) -> Unit,
+    onDeleteTask: (String) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     var selectedLogTaskId by remember { mutableStateOf<String?>(null) }
     var showCreateSheet by remember { mutableStateOf(false) }
+    var editingTask by remember { mutableStateOf<ScheduledTaskUi?>(null) }
+
+    val mcpNameById = remember(availableMcpServers) {
+        availableMcpServers.associate { it.id to it.name }
+    }
 
     Box(modifier = modifier.fillMaxSize()) {
         LazyColumn(
@@ -109,17 +127,40 @@ fun PlannedTasksScreen(
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                    Text(
-                        text = stringResource(R.string.tasks_tap_for_log),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.primary,
-                    )
+                }
+            }
+
+            if (tasks.isEmpty()) {
+                item(key = "empty") {
+                    Surface(
+                        shape = AgentMeshRadius.TaskCardShape,
+                        color = MaterialTheme.colorScheme.surfaceContainerLow,
+                        border = BorderStroke(AgentMeshRadius.HairlineWidth, MaterialTheme.colorScheme.outlineVariant),
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Column(
+                            verticalArrangement = Arrangement.spacedBy(6.dp),
+                            modifier = Modifier.padding(18.dp),
+                        ) {
+                            Text(
+                                text = "No planned tasks yet",
+                                style = MaterialTheme.typography.titleSmall,
+                                color = MaterialTheme.colorScheme.onSurface,
+                            )
+                            Text(
+                                text = "Schedule recurring or one-time agent prompts here, or ask your assistant in chat to set one up for you.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    }
                 }
             }
 
             items(tasks, key = { it.id }) { task ->
                 PlannedTaskCard(
                     task = task,
+                    mcpNameById = mcpNameById,
                     onClickCard = { selectedLogTaskId = task.id },
                     onToggle = { onToggleTask(task.id) },
                     onRunNow = { onRunNow(task.id) },
@@ -145,6 +186,15 @@ fun PlannedTasksScreen(
     if (selectedLogTask != null) {
         TaskRunLogSheet(
             task = selectedLogTask,
+            mcpNameById = mcpNameById,
+            onEdit = {
+                selectedLogTaskId = null
+                editingTask = selectedLogTask
+            },
+            onDelete = {
+                selectedLogTaskId = null
+                onDeleteTask(selectedLogTask.id)
+            },
             onOpenThread = { convId ->
                 selectedLogTaskId = null
                 onOpenThread(convId)
@@ -153,18 +203,24 @@ fun PlannedTasksScreen(
         )
     }
 
-    if (showCreateSheet) {
-        CreateTaskSheet(
+    if (showCreateSheet || editingTask != null) {
+        val currentEditing = editingTask
+        TaskEditorSheet(
+            editingTask = currentEditing,
             availableModels = availableModels,
             activeModelId = activeModelId,
             availableMcpServers = availableMcpServers,
             existingThreads = existingThreads,
-            onDismiss = { showCreateSheet = false },
-            onSave = { title, prompt, schedule, model, mcpIds, charging, wifi, deliveryMode, targetThreadId ->
-                onCreateTask(
+            onDismiss = {
+                showCreateSheet = false
+                editingTask = null
+            },
+            onSave = { taskId, title, prompt, scheduleSpec, model, mcpIds, charging, wifi, deliveryMode, targetThreadId ->
+                onSaveTask(
+                    taskId,
                     title,
                     prompt,
-                    schedule,
+                    scheduleSpec,
                     model,
                     mcpIds,
                     charging,
@@ -173,6 +229,7 @@ fun PlannedTasksScreen(
                     targetThreadId,
                 )
                 showCreateSheet = false
+                editingTask = null
             },
         )
     }
@@ -182,6 +239,7 @@ fun PlannedTasksScreen(
 @Composable
 private fun PlannedTaskCard(
     task: ScheduledTaskUi,
+    mcpNameById: Map<String, String>,
     onClickCard: () -> Unit,
     onToggle: () -> Unit,
     onRunNow: () -> Unit,
@@ -211,6 +269,14 @@ private fun PlannedTaskCard(
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
+                    if (task.nextRunLabel.isNotBlank() && task.isEnabled) {
+                        Spacer(modifier = Modifier.height(2.dp))
+                        Text(
+                            text = task.nextRunLabel,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.primary,
+                        )
+                    }
                 }
                 Spacer(modifier = Modifier.width(12.dp))
                 Switch(
@@ -239,14 +305,17 @@ private fun PlannedTaskCard(
                     }
                 }
                 task.mcpServerIds.forEach { serverId ->
+                    val displayName = mcpNameById[serverId] ?: serverId
                     Surface(
                         shape = AgentMeshRadius.BadgeShape,
                         color = MaterialTheme.colorScheme.primaryContainer,
                     ) {
                         Text(
-                            text = "mcp://$serverId",
-                            style = AgentMeshMonoStyles.badge,
+                            text = displayName,
+                            style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onPrimaryContainer,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
                         )
                     }
@@ -319,10 +388,13 @@ private fun PlannedTaskCard(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 private fun TaskRunLogSheet(
     task: ScheduledTaskUi,
+    mcpNameById: Map<String, String>,
+    onEdit: () -> Unit,
+    onDelete: () -> Unit,
     onOpenThread: (String) -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -341,7 +413,7 @@ private fun TaskRunLogSheet(
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp)
                 .navigationBarsPadding()
-                .padding(bottom = 24.dp),
+                .padding(bottom = 28.dp),
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -374,10 +446,74 @@ private fun TaskRunLogSheet(
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
+                text = task.scheduleLabel,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            if (task.nextRunLabel.isNotBlank()) {
+                Spacer(modifier = Modifier.height(2.dp))
+                Text(
+                    text = task.nextRunLabel,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+            }
+            Spacer(modifier = Modifier.height(4.dp))
+            Text(
                 text = "${task.lastRunLabel} · ${task.runLog.durationLabel} · ${task.runLog.tokenCountLabel}",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+
+            if (task.mcpServerIds.isNotEmpty()) {
+                Spacer(modifier = Modifier.height(12.dp))
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    task.mcpServerIds.forEach { id ->
+                        Surface(
+                            shape = AgentMeshRadius.BadgeShape,
+                            color = MaterialTheme.colorScheme.primaryContainer,
+                        ) {
+                            Text(
+                                text = mcpNameById[id] ?: id,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+                            )
+                        }
+                    }
+                }
+            }
+
+            Spacer(modifier = Modifier.height(14.dp))
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                OutlinedButton(
+                    onClick = onEdit,
+                    shape = AgentMeshRadius.PillShape,
+                    modifier = Modifier.weight(1f),
+                ) {
+                    Icon(Icons.Rounded.Edit, contentDescription = null, modifier = Modifier.size(16.dp))
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text("Edit Task")
+                }
+                OutlinedButton(
+                    onClick = onDelete,
+                    shape = AgentMeshRadius.PillShape,
+                    border = BorderStroke(AgentMeshRadius.HairlineWidth, MaterialTheme.colorScheme.error.copy(alpha = 0.5f)),
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.DeleteOutline,
+                        contentDescription = "Delete task",
+                        tint = MaterialTheme.colorScheme.error,
+                        modifier = Modifier.size(18.dp),
+                    )
+                }
+            }
 
             Spacer(modifier = Modifier.height(18.dp))
             Text(
@@ -406,7 +542,11 @@ private fun TaskRunLogSheet(
                                 text = call.toolUri,
                                 style = AgentMeshMonoStyles.toolUri,
                                 color = MaterialTheme.colorScheme.onSurface,
+                                modifier = Modifier.weight(1f),
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
                             )
+                            Spacer(modifier = Modifier.width(8.dp))
                             Text(
                                 text = call.latencyLabel,
                                 style = MaterialTheme.typography.labelSmall,
@@ -458,16 +598,18 @@ private fun TaskRunLogSheet(
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
-private fun CreateTaskSheet(
+private fun TaskEditorSheet(
+    editingTask: ScheduledTaskUi?,
     availableModels: List<ModelOptionUi>,
     activeModelId: String,
     availableMcpServers: List<McpServerUi>,
     existingThreads: List<ChatThreadUi>,
     onDismiss: () -> Unit,
     onSave: (
+        taskId: String?,
         title: String,
         prompt: String,
-        schedule: String,
+        scheduleSpec: TaskScheduleSpec,
         model: String,
         mcpIds: List<String>,
         requireCharging: Boolean,
@@ -477,36 +619,66 @@ private fun CreateTaskSheet(
     ) -> Unit,
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    val scheduleOptions = listOf("Daily · 08:00", "Hourly", "Weekdays · 07:30", "Weekly · Mon", "Manual Only")
-    val readyModels = availableModels.filter { it.isConfigured }.take(8)
-    val modelChoices = if (readyModels.isNotEmpty()) {
-        readyModels.map { it.id to "${it.shortName} (${it.runtime.label})" }
-    } else {
-        listOf("" to "Active Model")
-    }
-    val defaultModelKey = modelChoices.firstOrNull { it.first == activeModelId }?.first
-        ?: modelChoices.first().first
+    val initialModelKey = editingTask?.modelId?.takeIf { it.isNotBlank() }
+        ?: activeModelId.takeIf { it.isNotBlank() }
+        ?: availableModels.firstOrNull { it.isConfigured }?.id
+        ?: availableModels.firstOrNull()?.id
+        ?: ""
+    var showModelSelector by remember { mutableStateOf(false) }
 
-    val mcpOptions = if (availableMcpServers.isNotEmpty()) {
-        availableMcpServers.map { it.id }
-    } else {
-        listOf("device_time", "app_sandbox_files", "web_fetch")
-    }
-
-    var title by remember { mutableStateOf("") }
-    var prompt by remember { mutableStateOf("") }
-    var selectedSchedule by remember { mutableStateOf(scheduleOptions.first()) }
-    var selectedModelKey by remember { mutableStateOf(defaultModelKey) }
-    val selectedMcp = remember {
-        mutableStateListOf<String>().apply {
-            val enabledIds = availableMcpServers.filter { it.enabled }.map { it.id }
-            addAll(enabledIds.ifEmpty { listOf(mcpOptions.first()) })
+    val mcpOptions: List<McpServerUi> = remember(availableMcpServers) {
+        if (availableMcpServers.isNotEmpty()) {
+            // Custom MCP servers & built-ins sorted cleanly: custom servers first or enabled first with human-readable names
+            availableMcpServers.sortedWith(compareBy<McpServerUi> { it.isBuiltIn }.thenBy { it.name.lowercase() })
+        } else {
+            listOf(
+                McpServerUi(id = LocalMcpToolProvider.SERVER_DEVICE_TIME, name = "Device Time & Utilities", url = "", toolCount = 1, enabled = true, isBuiltIn = true),
+                McpServerUi(id = LocalMcpToolProvider.SERVER_SANDBOX_FILES, name = "App Sandbox Files", url = "", toolCount = 4, enabled = true, isBuiltIn = true),
+                McpServerUi(id = LocalMcpToolProvider.SERVER_WEB_FETCH, name = "Web Fetch", url = "", toolCount = 2, enabled = true, isBuiltIn = true),
+            )
         }
     }
-    var requireCharging by remember { mutableStateOf(defaultModelKey.startsWith("local::")) }
-    var requireWifi by remember { mutableStateOf(!defaultModelKey.startsWith("local::")) }
-    var deliveryMode by remember { mutableStateOf("NEW_THREAD") }
-    var targetConversationId by remember { mutableStateOf<String?>(null) }
+
+    var title by remember(editingTask?.id) { mutableStateOf(editingTask?.title ?: "") }
+    var prompt by remember(editingTask?.id) { mutableStateOf(editingTask?.prompt ?: "") }
+    var scheduleSpec by remember(editingTask?.id) {
+        mutableStateOf(
+            editingTask?.scheduleSpec ?: TaskScheduleSpec(
+                frequency = TaskFrequency.DAILY,
+                interval = 1,
+                hour = 8,
+                minute = 0,
+            ),
+        )
+    }
+    var selectedModelKey by remember(editingTask?.id) { mutableStateOf(initialModelKey) }
+    val selectedMcp = remember(editingTask?.id) {
+        mutableStateListOf<String>().apply {
+            if (editingTask != null) {
+                addAll(editingTask.mcpServerIds)
+            } else {
+                val defaultIds = availableMcpServers
+                    .filter { it.enabled && it.id != LocalMcpToolProvider.SERVER_PLANNED_TASKS }
+                    .map { it.id }
+                addAll(defaultIds.ifEmpty { listOf(mcpOptions.first().id) })
+            }
+        }
+    }
+    var requireCharging by remember(editingTask?.id) {
+        mutableStateOf(editingTask?.requireCharging ?: initialModelKey.startsWith("local::"))
+    }
+    var requireWifi by remember(editingTask?.id) {
+        mutableStateOf(editingTask?.requireWifi ?: !initialModelKey.startsWith("local::"))
+    }
+    var deliveryMode by remember(editingTask?.id) {
+        mutableStateOf(editingTask?.deliveryMode ?: "NEW_THREAD")
+    }
+    var targetConversationId by remember(editingTask?.id) {
+        mutableStateOf(editingTask?.targetConversationId)
+    }
+
+    val canSchedule = scheduleSpec.frequency == TaskFrequency.MANUAL ||
+        scheduleSpec.computeNextRun() != null
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -515,7 +687,7 @@ private fun CreateTaskSheet(
         containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
     ) {
         Column(
-            verticalArrangement = Arrangement.spacedBy(14.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
             modifier = Modifier
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState())
@@ -524,7 +696,7 @@ private fun CreateTaskSheet(
                 .padding(bottom = 24.dp),
         ) {
             Text(
-                text = "New Background Task",
+                text = if (editingTask != null) "Edit Planned Task" else stringResource(R.string.tasks_create_title),
                 style = MaterialTheme.typography.titleLarge,
                 color = MaterialTheme.colorScheme.onSurface,
             )
@@ -532,7 +704,7 @@ private fun CreateTaskSheet(
             AgentMeshOutlinedTextField(
                 value = title,
                 onValueChange = { title = it },
-                label = "Task Title",
+                label = stringResource(R.string.tasks_field_title),
                 placeholder = "e.g. Evening Inbox Digest",
             )
 
@@ -560,24 +732,16 @@ private fun CreateTaskSheet(
                 modifier = Modifier.fillMaxWidth(),
             )
 
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
                     text = stringResource(R.string.tasks_section_cadence),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(6.dp),
-                ) {
-                    scheduleOptions.forEach { option ->
-                        FilterChip(
-                            selected = selectedSchedule == option,
-                            onClick = { selectedSchedule = option },
-                            label = { Text(option) },
-                        )
-                    }
-                }
+                TaskSchedulePicker(
+                    spec = scheduleSpec,
+                    onSpecChange = { scheduleSpec = it },
+                )
             }
 
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -586,20 +750,76 @@ private fun CreateTaskSheet(
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                val selectedModel = availableModels.firstOrNull { it.id == selectedModelKey }
+                val isLocalModel = selectedModel?.runtime == ModelRuntime.LOCAL ||
+                    selectedModelKey.startsWith("local::")
+                val dotColor = if (isLocalModel) {
+                    AgentMeshTheme.extendedColors.success
+                } else {
+                    MaterialTheme.colorScheme.primary
+                }
+                val displayName = selectedModel?.shortName
+                    ?: selectedModelKey.substringAfter("::").ifBlank { "Select Model" }
+                val providerSubtext = selectedModel?.provider
+                    ?: if (selectedModelKey.isBlank()) "Tap to choose from configured models" else selectedModelKey.substringBefore("::")
+                val runtimeLabel = selectedModel?.runtime?.label
+                    ?: if (isLocalModel) ModelRuntime.LOCAL.label else ModelRuntime.BYOK.label
+
+                Surface(
+                    onClick = { showModelSelector = true },
+                    shape = AgentMeshRadius.CodeBlockShape,
+                    color = MaterialTheme.colorScheme.surfaceContainerLow,
+                    border = BorderStroke(
+                        width = AgentMeshRadius.HairlineWidth,
+                        color = MaterialTheme.colorScheme.outlineVariant,
+                    ),
+                    modifier = Modifier.fillMaxWidth(),
                 ) {
-                    modelChoices.forEach { (modelKey, label) ->
-                        FilterChip(
-                            selected = selectedModelKey == modelKey,
-                            onClick = {
-                                selectedModelKey = modelKey
-                                if (modelKey.startsWith("local::")) {
-                                    requireCharging = true
-                                }
-                            },
-                            label = { Text(label) },
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 14.dp, vertical = 12.dp),
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(8.dp)
+                                .clip(CircleShape)
+                                .background(dotColor),
+                        )
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = displayName,
+                                style = MaterialTheme.typography.titleSmall,
+                                color = MaterialTheme.colorScheme.onSurface,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                            Text(
+                                text = providerSubtext,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                        Surface(
+                            shape = AgentMeshRadius.BadgeShape,
+                            color = MaterialTheme.colorScheme.primaryContainer,
+                        ) {
+                            Text(
+                                text = runtimeLabel,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp),
+                            )
+                        }
+                        Icon(
+                            imageVector = Icons.Rounded.KeyboardArrowDown,
+                            contentDescription = "Choose model",
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(18.dp),
                         )
                     }
                 }
@@ -615,14 +835,32 @@ private fun CreateTaskSheet(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
-                    mcpOptions.forEach { mcp ->
-                        val checked = selectedMcp.contains(mcp)
+                    mcpOptions.forEach { server ->
+                        val checked = selectedMcp.contains(server.id)
                         FilterChip(
                             selected = checked,
                             onClick = {
-                                if (checked) selectedMcp.remove(mcp) else selectedMcp.add(mcp)
+                                if (checked) selectedMcp.remove(server.id) else selectedMcp.add(server.id)
                             },
-                            label = { Text(mcp, style = AgentMeshMonoStyles.badge) },
+                            leadingIcon = {
+                                Icon(
+                                    imageVector = when {
+                                        checked -> Icons.Rounded.Check
+                                        server.isBuiltIn -> Icons.Rounded.Build
+                                        else -> Icons.Rounded.Hub
+                                    },
+                                    contentDescription = null,
+                                    modifier = Modifier.size(16.dp),
+                                )
+                            },
+                            label = {
+                                Text(
+                                    text = server.name,
+                                    style = MaterialTheme.typography.labelMedium,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            },
                         )
                     }
                 }
@@ -709,9 +947,10 @@ private fun CreateTaskSheet(
             Button(
                 onClick = {
                     onSave(
+                        editingTask?.id,
                         title.trim().ifEmpty { "Custom MCP Task" },
                         prompt.trim().ifEmpty { "Run scheduled MCP check and summarize key updates." },
-                        selectedSchedule,
+                        scheduleSpec.normalized(),
                         selectedModelKey,
                         selectedMcp.toList(),
                         requireCharging,
@@ -720,13 +959,35 @@ private fun CreateTaskSheet(
                         targetConversationId,
                     )
                 },
+                enabled = canSchedule,
                 shape = AgentMeshRadius.PillShape,
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(48.dp),
             ) {
-                Text(stringResource(R.string.tasks_schedule_button), style = MaterialTheme.typography.labelLarge)
+                Text(
+                    text = if (editingTask != null) "Save Changes" else stringResource(R.string.tasks_schedule_button),
+                    style = MaterialTheme.typography.labelLarge,
+                )
             }
         }
+    }
+
+    if (showModelSelector) {
+        ModelSelectorSheet(
+            models = availableModels,
+            activeModelId = selectedModelKey,
+            offlineMode = false,
+            onSelectModel = { pickedId ->
+                selectedModelKey = pickedId
+                if (pickedId.startsWith("local::")) {
+                    requireCharging = true
+                    requireWifi = false
+                }
+                showModelSelector = false
+            },
+            onDismiss = { showModelSelector = false },
+            showChatOptions = false,
+        )
     }
 }

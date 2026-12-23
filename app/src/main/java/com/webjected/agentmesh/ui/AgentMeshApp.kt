@@ -46,6 +46,7 @@ import com.webjected.agentmesh.data.browser.DeviceBrowserController
 import com.webjected.agentmesh.data.browser.DomainApprovalDecision
 import com.webjected.agentmesh.data.mcp.LocalMcpToolProvider
 import com.webjected.agentmesh.data.mcp.ToolApprovalDecision
+import com.webjected.agentmesh.data.worker.TaskScheduleSpec
 import com.webjected.agentmesh.ui.about.AboutScreen
 import com.webjected.agentmesh.ui.browser.AgentBrowsingPill
 import com.webjected.agentmesh.ui.browser.BrowserDomainApprovalCard
@@ -261,12 +262,13 @@ fun AgentMeshApp(
             requestNotificationPermissionIfNeeded()
             viewModel.runTaskNow(id)
         },
-        onCreateTask = { title, prompt, schedule, model, mcps, charging, wifi, deliveryMode, targetThreadId ->
+        onSaveTask = { taskId, title, prompt, scheduleSpec, model, mcps, charging, wifi, deliveryMode, targetThreadId ->
             requestNotificationPermissionIfNeeded()
-            viewModel.createTask(
+            viewModel.saveTask(
+                taskId = taskId,
                 title = title,
                 prompt = prompt,
-                scheduleLabel = schedule,
+                scheduleSpec = scheduleSpec,
                 modelLabel = model,
                 mcpServerIds = mcps,
                 requireCharging = charging,
@@ -275,6 +277,7 @@ fun AgentMeshApp(
                 targetConversationId = targetThreadId,
             )
         },
+        onDeleteTask = viewModel::deleteTask,
         onThemeModeChange = viewModel::setThemeMode,
         onToggleDynamicColor = viewModel::toggleDynamicColor,
         onProseFontScaleChange = viewModel::setProseFontScale,
@@ -379,7 +382,8 @@ fun AgentMeshShell(
     onErrorAction: (ErrorAction) -> Unit = {},
     onToggleTask: (String) -> Unit = {},
     onRunTaskNow: (String) -> Unit = {},
-    onCreateTask: (String, String, String, String, List<String>, Boolean, Boolean, String, String?) -> Unit = { _, _, _, _, _, _, _, _, _ -> },
+    onSaveTask: (String?, String, String, TaskScheduleSpec, String, List<String>, Boolean, Boolean, String, String?) -> Unit = { _, _, _, _, _, _, _, _, _, _ -> },
+    onDeleteTask: (String) -> Unit = {},
     onThemeModeChange: (ThemeMode) -> Unit = {},
     onToggleDynamicColor: () -> Unit = {},
     onProseFontScaleChange: (Float) -> Unit = {},
@@ -572,7 +576,8 @@ fun AgentMeshShell(
                         onToggleTask = onToggleTask,
                         onRunNow = onRunTaskNow,
                         onOpenThread = onSelectThread,
-                        onCreateTask = onCreateTask,
+                        onSaveTask = onSaveTask,
+                        onDeleteTask = onDeleteTask,
                         modifier = contentModifier,
                     )
                     AppDestination.SETTINGS -> SettingsScreen(

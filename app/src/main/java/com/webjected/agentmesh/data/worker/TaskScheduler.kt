@@ -2,36 +2,50 @@ package com.webjected.agentmesh.data.worker
 
 import android.content.Context
 import androidx.work.Constraints
-import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.ExistingWorkPolicy
 import androidx.work.NetworkType
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.OutOfQuotaPolicy
-import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.workDataOf
 import com.webjected.agentmesh.data.local.db.ScheduledTaskEntity
-import java.time.DayOfWeek
-import java.time.Duration
-import java.time.Instant
+import kotlinx.serialization.json.Json
 import java.time.ZoneId
-import java.time.ZonedDateTime
 import java.util.concurrent.TimeUnit
 
 /**
- * Translates [ScheduledTaskEntity] cadences and device constraints into unique WorkManager
- * periodic schedules and immediate on-demand runs.
+ * Translates [ScheduledTaskEntity] recurrence rules ([TaskScheduleSpec]) and device constraints
+ * into exact chained WorkManager schedules and immediate on-demand runs.
  */
 class TaskScheduler(
     private val context: Context,
+    private val json: Json = Json { ignoreUnknownKeys = true },
 ) {
     private val workManager: WorkManager
         get() = WorkManager.getInstance(context)
 
-    fun scheduleTask(task: ScheduledTaskEntity) {
-        if (!task.isActive || task.cadenceType.equals("MANUAL", ignoreCase = true)) {
-            cancelScheduled(task.id)
-            return
+    /**
+     * Enqueues the next exact trigger window for [task] as a unique [OneTimeWorkRequest].
+     * When [ScheduledTaskWorker] finishes a scheduled execution, it calls [scheduleTask] again
+     * for recurring tasks so complex rules (e.g. Mon & Wed every 2 weeks, monthly on the 15th,
+     * one-time date+time, or end dates) fire accurately without WorkManager's fixed-interval limits.
+     *
+     * @return `true` if a future run was enqueued, `false` if paused, manual, or no future run exists.
+     */
+    fun scheduleTask(task: ScheduledTaskEntity, nowMillis: Long = System.currentTimeMillis()): Boolean {
+        // Cancel legacy periodic work name from v1.0/v1.0.1 so upgraded tasks never double-fire
+        workManager.cancelUniqueWork(legacyPeriodicWorkName(task.id))
+
+        val spec = TaskScheduleSpec.fromEntity(task, json)
+        if (!task.isActive || spec.frequency == TaskFrequency.MANUAL) {
+            workManager.cancelUniqueWork(scheduledWorkName(task.id))
+            return false
+        }
+
+        val initialDelayMs = spec.computeDelayMillis(nowMillis = nowMillis)
+        if (initialDelayMs == null) {
+            workManager.cancelUniqueWork(scheduledWorkName(task.id))
+            return false
         }
 
         val isLocalModel = task.modelId.startsWith("local::") ||
@@ -42,21 +56,7 @@ class TaskScheduler(
             isLocalModel = isLocalModel,
         )
 
-        val repeatHours = when (task.cadenceType.uppercase()) {
-            "HOURLY" -> 1L
-            "WEEKLY" -> 24L * 7L
-            else -> 24L // DAILY & WEEKDAYS (worker skips weekends for WEEKDAYS)
-        }
-
-        val initialDelayMs = computeInitialDelayMillis(
-            cadenceType = task.cadenceType,
-            triggerHour = task.triggerHour,
-            triggerMinute = task.triggerMinute,
-            triggerDayOfWeek = task.triggerDayOfWeek,
-            nowMillis = System.currentTimeMillis(),
-        )
-
-        val request = PeriodicWorkRequestBuilder<ScheduledTaskWorker>(repeatHours, TimeUnit.HOURS)
+        val request = OneTimeWorkRequestBuilder<ScheduledTaskWorker>()
             .setInitialDelay(initialDelayMs, TimeUnit.MILLISECONDS)
             .setConstraints(constraints)
             .setInputData(
@@ -69,11 +69,12 @@ class TaskScheduler(
             .addTag(taskTag(task.id))
             .build()
 
-        workManager.enqueueUniquePeriodicWork(
-            periodicWorkName(task.id),
-            ExistingPeriodicWorkPolicy.UPDATE,
+        workManager.enqueueUniqueWork(
+            scheduledWorkName(task.id),
+            ExistingWorkPolicy.REPLACE,
             request,
         )
+        return true
     }
 
     fun runNow(task: ScheduledTaskEntity) {
@@ -97,11 +98,12 @@ class TaskScheduler(
     }
 
     fun cancelScheduled(taskId: String) {
-        workManager.cancelUniqueWork(periodicWorkName(taskId))
+        workManager.cancelUniqueWork(scheduledWorkName(taskId))
+        workManager.cancelUniqueWork(legacyPeriodicWorkName(taskId))
     }
 
     fun cancelAllForTask(taskId: String) {
-        workManager.cancelUniqueWork(periodicWorkName(taskId))
+        cancelScheduled(taskId)
         workManager.cancelUniqueWork(manualWorkName(taskId))
     }
 
@@ -110,7 +112,9 @@ class TaskScheduler(
         const val TAG_MANUAL_TASK = "agent_mesh_manual_task"
 
         fun taskTag(taskId: String): String = "task_id_$taskId"
-        fun periodicWorkName(taskId: String): String = "scheduled_task_$taskId"
+        fun scheduledWorkName(taskId: String): String = "scheduled_task_v2_$taskId"
+        fun legacyPeriodicWorkName(taskId: String): String = "scheduled_task_$taskId"
+        fun periodicWorkName(taskId: String): String = scheduledWorkName(taskId)
         fun manualWorkName(taskId: String): String = "manual_task_$taskId"
 
         fun buildConstraints(
@@ -130,7 +134,8 @@ class TaskScheduler(
         }
 
         /**
-         * Computes milliseconds from [nowMillis] until the next scheduled trigger window.
+         * Computes milliseconds from [nowMillis] until the next scheduled trigger window
+         * for legacy cadence parameters.
          */
         fun computeInitialDelayMillis(
             cadenceType: String,
@@ -140,39 +145,13 @@ class TaskScheduler(
             nowMillis: Long,
             zoneId: ZoneId = ZoneId.systemDefault(),
         ): Long {
-            val now = ZonedDateTime.ofInstant(Instant.ofEpochMilli(nowMillis), zoneId)
-            val hour = triggerHour.coerceIn(0, 23)
-            val minute = triggerMinute.coerceIn(0, 59)
-
-            val nextRun = when (cadenceType.uppercase()) {
-                "HOURLY" -> now.plusHours(1).withMinute(0).withSecond(0).withNano(0)
-
-                "WEEKDAYS" -> {
-                    var candidate = now.withHour(hour).withMinute(minute).withSecond(0).withNano(0)
-                    if (!candidate.isAfter(now)) candidate = candidate.plusDays(1)
-                    while (candidate.dayOfWeek == DayOfWeek.SATURDAY || candidate.dayOfWeek == DayOfWeek.SUNDAY) {
-                        candidate = candidate.plusDays(1)
-                    }
-                    candidate
-                }
-
-                "WEEKLY" -> {
-                    val targetDow = DayOfWeek.of((triggerDayOfWeek ?: 1).coerceIn(1, 7))
-                    var candidate = now.withHour(hour).withMinute(minute).withSecond(0).withNano(0)
-                    val daysAhead = (targetDow.value - candidate.dayOfWeek.value + 7) % 7
-                    candidate = candidate.plusDays(daysAhead.toLong())
-                    if (!candidate.isAfter(now)) candidate = candidate.plusWeeks(1)
-                    candidate
-                }
-
-                else -> { // DAILY
-                    var candidate = now.withHour(hour).withMinute(minute).withSecond(0).withNano(0)
-                    if (!candidate.isAfter(now)) candidate = candidate.plusDays(1)
-                    candidate
-                }
-            }
-
-            return Duration.between(now, nextRun).toMillis().coerceAtLeast(60_000L)
+            val spec = TaskScheduleSpec.fromLegacyFields(
+                cadenceType = cadenceType,
+                triggerHour = triggerHour,
+                triggerMinute = triggerMinute,
+                triggerDayOfWeek = triggerDayOfWeek,
+            )
+            return spec.computeDelayMillis(nowMillis = nowMillis, zoneId = zoneId) ?: 60_000L
         }
     }
 }

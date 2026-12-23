@@ -71,11 +71,12 @@ data class ScheduledTaskEntity(
     val prompt: String,
     val modelId: String,
     val enabledMcpServerIdsJson: String,
-    val cadenceType: String, // "HOURLY" | "DAILY" | "WEEKDAYS" | "WEEKLY" | "MANUAL"
+    val cadenceType: String, // "ONCE" | "HOURLY" | "DAILY" | "WEEKDAYS" | "WEEKLY" | "MONTHLY" | "MANUAL"
     val scheduleLabel: String,
     val triggerHour: Int,
     val triggerMinute: Int,
     val triggerDayOfWeek: Int? = null,
+    val scheduleConfigJson: String? = null,
     val requireUnmeteredWifi: Boolean = true,
     val requireCharging: Boolean = false,
     val isActive: Boolean = true,

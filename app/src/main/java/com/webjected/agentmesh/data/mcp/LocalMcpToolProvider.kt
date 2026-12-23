@@ -39,6 +39,7 @@ class LocalMcpToolProvider(
     private val context: Context,
     private val okHttpClient: OkHttpClient,
     private val browserController: DeviceBrowserController,
+    private val plannedTasksHandler: PlannedTasksMcpHandler,
     private val json: Json,
 ) {
     private val fetchClient: OkHttpClient by lazy {
@@ -197,6 +198,54 @@ class LocalMcpToolProvider(
             ),
         )
 
+        SERVER_PLANNED_TASKS -> listOf(
+            McpToolDefinition(
+                serverId = SERVER_PLANNED_TASKS,
+                serverName = "Planned Tasks",
+                serverUri = "mcp://android.builtin/planned-tasks",
+                name = "list_planned_tasks",
+                description = "Lists all background Planned Tasks configured in Agent Mesh, including their IDs, schedules, next run times, attached MCP servers, and enabled status.",
+                inputSchemaJson = """{"type":"object","properties":{}}""",
+                annotations = McpToolAnnotations(readOnlyHint = true, idempotentHint = true, openWorldHint = false),
+            ),
+            McpToolDefinition(
+                serverId = SERVER_PLANNED_TASKS,
+                serverName = "Planned Tasks",
+                serverUri = "mcp://android.builtin/planned-tasks",
+                name = "list_available_mcp_servers",
+                description = "Lists all built-in and custom MCP servers configured in Agent Mesh with their exact IDs and display names, so they can be attached when creating or updating a Planned Task.",
+                inputSchemaJson = """{"type":"object","properties":{}}""",
+                annotations = McpToolAnnotations(readOnlyHint = true, idempotentHint = true, openWorldHint = false),
+            ),
+            McpToolDefinition(
+                serverId = SERVER_PLANNED_TASKS,
+                serverName = "Planned Tasks",
+                serverUri = "mcp://android.builtin/planned-tasks",
+                name = "create_planned_task",
+                description = "Creates and schedules a new background Planned Task with flexible date, time, and recurrence (ONCE, HOURLY, DAILY, WEEKLY with interval & daysOfWeek e.g. Mon/Wed every 2 weeks, MONTHLY with dayOfMonth, or MANUAL).",
+                inputSchemaJson = """{"type":"object","properties":{"title":{"type":"string","description":"Short descriptive task title."},"prompt":{"type":"string","description":"Autonomous prompt the agent will execute on each scheduled run."},"frequency":{"type":"string","enum":["ONCE","HOURLY","DAILY","WEEKLY","MONTHLY","MANUAL"],"description":"Recurrence frequency."},"interval":{"type":"integer","description":"Repeat interval >= 1 (e.g. 2 for every 2 weeks or every 2 days). Defaults to 1."},"hour":{"type":"integer","description":"Hour of day in 24-hour local time (0-23). Defaults to 8."},"minute":{"type":"integer","description":"Minute of hour (0-59). Defaults to 0."},"daysOfWeek":{"type":"array","items":{"type":"integer"},"description":"For WEEKLY: ISO weekday numbers 1=Monday..7=Sunday (e.g. [1,3] for Mon & Wed)."},"dayOfMonth":{"type":"integer","description":"For MONTHLY: day of month 1-31 (clamped to month length)."},"startDate":{"type":"string","description":"Optional start/run date in YYYY-MM-DD format (required for ONCE on a specific date; anchors interval parity for multi-week schedules)."},"endDate":{"type":"string","description":"Optional inclusive end date in YYYY-MM-DD format for recurring tasks."},"mcpServerIds":{"type":"array","items":{"type":"string"},"description":"Optional list of MCP server IDs or display names to allow during task execution."},"modelId":{"type":"string","description":"Optional model key; defaults to the user's currently active model."},"deliveryMode":{"type":"string","enum":["NEW_THREAD","EXISTING_THREAD"],"description":"Whether each run starts a new thread or appends to a single recurring thread."},"requireWifi":{"type":"boolean","description":"Require unmetered Wi-Fi before running."},"requireCharging":{"type":"boolean","description":"Require device charging before running."},"isActive":{"type":"boolean","description":"Whether the task is immediately active (default true)."}},"required":["title","prompt","frequency"]}""",
+                annotations = McpToolAnnotations(readOnlyHint = false, destructiveHint = false, openWorldHint = false),
+            ),
+            McpToolDefinition(
+                serverId = SERVER_PLANNED_TASKS,
+                serverName = "Planned Tasks",
+                serverUri = "mcp://android.builtin/planned-tasks",
+                name = "update_planned_task",
+                description = "Updates an existing Planned Task's title, prompt, schedule, attached MCP servers, constraints, or active/paused state.",
+                inputSchemaJson = """{"type":"object","properties":{"taskId":{"type":"string","description":"ID of the planned task to update (from list_planned_tasks)."},"title":{"type":"string"},"prompt":{"type":"string"},"frequency":{"type":"string","enum":["ONCE","HOURLY","DAILY","WEEKLY","MONTHLY","MANUAL"]},"interval":{"type":"integer"},"hour":{"type":"integer"},"minute":{"type":"integer"},"daysOfWeek":{"type":"array","items":{"type":"integer"}},"dayOfMonth":{"type":"integer"},"startDate":{"type":"string"},"endDate":{"type":"string"},"mcpServerIds":{"type":"array","items":{"type":"string"}},"modelId":{"type":"string"},"deliveryMode":{"type":"string","enum":["NEW_THREAD","EXISTING_THREAD"]},"requireWifi":{"type":"boolean"},"requireCharging":{"type":"boolean"},"isActive":{"type":"boolean","description":"Set false to pause or true to resume the task."}},"required":["taskId"]}""",
+                annotations = McpToolAnnotations(readOnlyHint = false, destructiveHint = false, openWorldHint = false),
+            ),
+            McpToolDefinition(
+                serverId = SERVER_PLANNED_TASKS,
+                serverName = "Planned Tasks",
+                serverUri = "mcp://android.builtin/planned-tasks",
+                name = "delete_planned_task",
+                description = "Permanently deletes a Planned Task and cancels its scheduled background runs.",
+                inputSchemaJson = """{"type":"object","properties":{"taskId":{"type":"string","description":"ID of the planned task to delete."}},"required":["taskId"]}""",
+                annotations = McpToolAnnotations(readOnlyHint = false, destructiveHint = true, openWorldHint = false),
+            ),
+        )
+
         else -> emptyList()
     }
 
@@ -218,6 +267,7 @@ class LocalMcpToolProvider(
                 SERVER_WEB_FETCH -> handleWebFetch(toolName, args)
                 SERVER_CALENDAR -> handleCalendar(toolName, args)
                 SERVER_DEVICE_BROWSER -> browserController.executeBrowserTool(toolName, args)
+                SERVER_PLANNED_TASKS -> plannedTasksHandler.executeTool(toolName, args)
                 else -> true to "Unknown built-in MCP server: $serverId"
             }
         } catch (t: Throwable) {
@@ -496,6 +546,7 @@ class LocalMcpToolProvider(
         const val SERVER_WEB_FETCH = "web_fetch"
         const val SERVER_CALENDAR = "calendar_read"
         const val SERVER_DEVICE_BROWSER = "device_browser"
+        const val SERVER_PLANNED_TASKS = "planned_tasks"
 
         val BUILT_IN_SERVER_IDS = setOf(
             SERVER_DEVICE_TIME,
@@ -503,7 +554,14 @@ class LocalMcpToolProvider(
             SERVER_WEB_FETCH,
             SERVER_CALENDAR,
             SERVER_DEVICE_BROWSER,
+            SERVER_PLANNED_TASKS,
         )
+
+        fun defaultInstructionsFor(serverId: String): String? = when (serverId) {
+            SERVER_PLANNED_TASKS ->
+                "Use mcp://android.builtin/planned-tasks whenever the user asks to create, schedule, list, update, pause, resume, or delete background Planned Tasks. Call list_available_mcp_servers first if the task needs specific MCP tools so you pass their exact server IDs. Call get_current_time first if the user uses relative dates (e.g. 'tomorrow', 'next Monday'). Express recurrences with frequency (ONCE, HOURLY, DAILY, WEEKLY, MONTHLY, MANUAL), interval (>= 1, e.g. 2 for every second week), daysOfWeek (1=Mon..7=Sun for WEEKLY), dayOfMonth (1..31 for MONTHLY), hour (0..23), minute (0..59), startDate (YYYY-MM-DD), and optional endDate (YYYY-MM-DD)."
+            else -> null
+        }
 
         private const val MAX_READ_BYTES = 128 * 1024L
         private const val MAX_READ_CHARS = 24_000

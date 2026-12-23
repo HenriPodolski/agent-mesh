@@ -73,8 +73,9 @@ class AppViewModelTest {
         assertTrue(providers.any { it.providerType == "ANTHROPIC" })
         assertTrue(providers.any { it.id == "gemini" && it.baseUrl.contains("generativelanguage.googleapis.com") })
         assertTrue(providers.any { it.supportsCustomBaseUrl })
-        assertEquals(5, mcps.size)
+        assertEquals(6, mcps.size)
         assertTrue(mcps.any { it.id == "device_browser" && it.url == "mcp://device.browser" })
+        assertTrue(mcps.any { it.id == "planned_tasks" && it.url == "mcp://android.builtin/planned-tasks" })
         assertTrue(locals.any { !it.requiresAuth })
         assertTrue(locals.any { it.requiresAuth && it.authSourceLabel == "Hugging Face" })
     }
