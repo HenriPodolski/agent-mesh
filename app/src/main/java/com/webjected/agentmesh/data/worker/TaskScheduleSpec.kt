@@ -90,6 +90,17 @@ data class TaskScheduleSpec(
     }
 
     /**
+     * Fixes the starting point of an "every N hours" rule when the task is saved. Intervals that do
+     * not divide a day evenly (e.g. 5 hours) would otherwise shift at every midnight.
+     */
+    fun withStableHourlyAnchor(today: LocalDate = LocalDate.now()): TaskScheduleSpec =
+        if (frequency == TaskFrequency.HOURLY && startDateIso == null && 24 % interval.coerceAtLeast(1) != 0) {
+            copy(startDateIso = today.toString())
+        } else {
+            this
+        }
+
+    /**
      * Legacy cadence tag kept synchronized in Room for backward compatibility.
      */
     fun toLegacyCadenceType(): String = when (frequency) {
@@ -132,7 +143,11 @@ data class TaskScheduleSpec(
             TaskFrequency.HOURLY -> {
                 val step = norm.interval.toLong()
                 val anchorDate = startDate ?: now.toLocalDate()
-                val anchor = anchorDate.atTime(norm.hour, norm.minute).atZone(zoneId)
+                val anchor = anchorDate.atTime(norm.hour, norm.minute).atZone(zoneId).let {
+                    // Without a start date the task is already running, so just after midnight it
+                    // continues from yesterday's rhythm instead of waiting for today's anchor time.
+                    if (startDate == null && it.isAfter(now)) it.minusDays(1) else it
+                }
                 if (anchor.isAfter(now)) {
                     anchor
                 } else {

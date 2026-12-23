@@ -70,6 +70,22 @@ interface McpServerDao {
     @Query("UPDATE mcp_servers SET enabled = :enabled WHERE id = :id")
     suspend fun setEnabled(id: String, enabled: Boolean)
 
+    /** Touches only what discovery learned, so a late refresh cannot undo an edit made meanwhile. */
+    @Query(
+        """
+        UPDATE mcp_servers
+        SET toolCount = :toolCount, cachedToolsJson = :cachedToolsJson, serverInstructions = :serverInstructions
+        WHERE id = :id AND url = :url
+        """,
+    )
+    suspend fun updateDiscovery(
+        id: String,
+        url: String,
+        toolCount: Int,
+        cachedToolsJson: String,
+        serverInstructions: String?,
+    )
+
     @Query("DELETE FROM mcp_servers WHERE id = :id")
     suspend fun deleteById(id: String)
 

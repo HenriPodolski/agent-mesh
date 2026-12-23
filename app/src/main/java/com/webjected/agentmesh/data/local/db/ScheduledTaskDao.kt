@@ -4,6 +4,7 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import androidx.room.Upsert
 import kotlinx.coroutines.flow.Flow
 
 @Dao
@@ -18,7 +19,8 @@ interface ScheduledTaskDao {
     @Query("SELECT * FROM scheduled_tasks WHERE id = :id LIMIT 1")
     suspend fun getTaskById(id: String): ScheduledTaskEntity?
 
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    // Not REPLACE: that deletes the old row first and cascades to its run history.
+    @Upsert
     suspend fun upsertTask(task: ScheduledTaskEntity)
 
     @Query("UPDATE scheduled_tasks SET isActive = :isActive, lastRunStatus = :status WHERE id = :id")
@@ -26,6 +28,9 @@ interface ScheduledTaskDao {
 
     @Query("UPDATE scheduled_tasks SET lastRunAt = :lastRunAt, lastRunStatus = :status WHERE id = :id")
     suspend fun updateRunStatus(id: String, lastRunAt: Long, status: String)
+
+    @Query("UPDATE scheduled_tasks SET targetConversationId = :conversationId WHERE id = :id")
+    suspend fun setTargetConversation(id: String, conversationId: String)
 
     @Query("DELETE FROM scheduled_tasks WHERE id = :id")
     suspend fun deleteTask(id: String)

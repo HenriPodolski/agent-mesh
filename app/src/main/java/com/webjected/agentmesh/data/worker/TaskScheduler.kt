@@ -107,6 +107,11 @@ class TaskScheduler(
         workManager.cancelUniqueWork(manualWorkName(taskId))
     }
 
+    fun cancelAll() {
+        workManager.cancelAllWorkByTag(TAG_SCHEDULED_TASK)
+        workManager.cancelAllWorkByTag(TAG_MANUAL_TASK)
+    }
+
     companion object {
         const val TAG_SCHEDULED_TASK = "agent_mesh_scheduled_task"
         const val TAG_MANUAL_TASK = "agent_mesh_manual_task"

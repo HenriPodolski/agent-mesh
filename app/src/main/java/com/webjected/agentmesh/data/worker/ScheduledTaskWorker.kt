@@ -150,6 +150,7 @@ class ScheduledTaskWorker @AssistedInject constructor(
 
                     val discovery = if (allowedMcpIds.isNotEmpty()) {
                         runCatching { mcpManager.discoverActiveSession(allowRemote = true) }
+                            .onFailure { if (it is CancellationException) throw it }
                             .getOrDefault(McpSessionDiscovery(emptyList(), emptyMap()))
                     } else {
                         McpSessionDiscovery(emptyList(), emptyMap())
@@ -382,16 +383,10 @@ class ScheduledTaskWorker @AssistedInject constructor(
             ),
         )
         if (reuseThread && task.targetConversationId != conversationId) {
-            scheduledTaskDao.upsertTask(
-                task.copy(
-                    targetConversationId = conversationId,
-                    lastRunAt = endMs,
-                    lastRunStatus = finalStatus,
-                ),
-            )
-        } else {
-            scheduledTaskDao.updateRunStatus(task.id, endMs, finalStatus)
+            // Targeted update: `task` was read before the run, so writing it back would undo later edits.
+            scheduledTaskDao.setTargetConversation(task.id, conversationId)
         }
+        scheduledTaskDao.updateRunStatus(task.id, endMs, finalStatus)
 
         // Chain the next exact execution for recurring scheduled tasks; auto-complete one-time or ended tasks
         if (triggerType == "SCHEDULED") {

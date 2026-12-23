@@ -291,7 +291,7 @@ class PlannedTasksMcpHandler(
             dayOfMonth = dayOfMonth,
             startDateIso = startDateIso,
             endDateIso = endDateIso,
-        ).normalized()
+        ).normalized().withStableHourlyAnchor()
     }
 
     private fun resolveMcpServerIds(

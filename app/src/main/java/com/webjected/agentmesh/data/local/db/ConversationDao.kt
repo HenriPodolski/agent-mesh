@@ -1,9 +1,8 @@
 package com.webjected.agentmesh.data.local.db
 
 import androidx.room.Dao
-import androidx.room.Insert
-import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import androidx.room.Upsert
 import kotlinx.coroutines.flow.Flow
 
 @Dao
@@ -18,13 +17,18 @@ interface ConversationDao {
     )
     fun observeAll(): Flow<List<ConversationEntity>>
 
+    // MATCH must stay in its own subquery: SQLite rejects it inside an OR over a join.
     @Query(
         """
-        SELECT DISTINCT c.* FROM conversations c
-        LEFT JOIN messages m ON m.conversationId = c.id
-        LEFT JOIN messages_fts fts ON m.rowid = fts.rowid
+        SELECT c.* FROM conversations c
         WHERE c.isIncognito = 0
-          AND (c.title LIKE '%' || :likeQuery || '%' OR fts.content MATCH :ftsQuery)
+          AND (
+            c.title LIKE '%' || :likeQuery || '%'
+            OR c.id IN (
+                SELECT m.conversationId FROM messages m
+                WHERE m.rowid IN (SELECT rowid FROM messages_fts WHERE messages_fts MATCH :ftsQuery)
+            )
+          )
         ORDER BY c.isPinned DESC, c.updatedAt DESC
         """,
     )
@@ -36,7 +40,8 @@ interface ConversationDao {
     @Query("SELECT * FROM conversations WHERE isIncognito = 0 ORDER BY updatedAt DESC")
     suspend fun getAllSync(): List<ConversationEntity>
 
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    // Not REPLACE: that deletes the old row first and cascades to its messages.
+    @Upsert
     suspend fun upsert(conversation: ConversationEntity)
 
     @Query("UPDATE conversations SET title = :title, updatedAt = :updatedAt WHERE id = :id")
