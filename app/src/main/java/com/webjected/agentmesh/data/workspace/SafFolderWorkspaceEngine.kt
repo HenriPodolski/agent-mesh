@@ -470,6 +470,7 @@ class SafFolderWorkspaceEngine(
 
         val targetUri: Uri
         val created: Boolean
+        var savedName = fileName
         if (existing != null) {
             targetUri = DocumentsContract.buildDocumentUriUsingTree(treeUri, existing.documentId)
             created = false
@@ -479,6 +480,8 @@ class SafFolderWorkspaceEngine(
             targetUri = DocumentsContract.createDocument(resolver, parentUri, mimeType, fileName)
                 ?: return@withContext true to "Could not create file '${segments.joinToString("/")}'."
             created = true
+            // The storage provider has the last word on the name, so report the one it really used.
+            savedName = querySingleEntry(treeUri, DocumentsContract.getDocumentId(targetUri))?.displayName ?: fileName
         }
 
         // Open with "wt" so overwriting with shorter text truncates cleanly instead of leaving tail bytes.
@@ -499,7 +502,10 @@ class SafFolderWorkspaceEngine(
         val payload = buildJsonObject {
             put("written", true)
             put("created", created)
-            put("path", segments.joinToString("/"))
+            put("path", (parentSegments + savedName).joinToString("/"))
+            if (savedName != fileName) {
+                put("note", "The storage provider saved the file under a different name than requested.")
+            }
             put("bytesWritten", contentBytes.size)
         }
         false to payload.toString()
@@ -542,11 +548,14 @@ class SafFolderWorkspaceEngine(
             return@withContext true to "File '$relPath' appears to be binary and cannot be edited as text."
         }
 
-        val original = read.first.toString(Charsets.UTF_8)
+        val (original, charset) = WorkspacePathPolicy.decodeForEditing(read.first)
+        if (!WorkspacePathPolicy.canInsertInto(charset, newText)) {
+            return@withContext true to "File '$relPath' is not UTF-8 encoded, so 'new_text' may only contain ASCII characters; anything else could corrupt it. Tell the user the file must be converted to UTF-8 for this edit."
+        }
         when (val outcome = WorkspacePathPolicy.applySearchReplace(original, oldText, newText, replaceAll)) {
             is FolderSearchReplaceOutcome.Failure -> true to outcome.reason
             is FolderSearchReplaceOutcome.Success -> {
-                val updatedBytes = outcome.updatedContent.toByteArray(Charsets.UTF_8)
+                val updatedBytes = outcome.updatedContent.toByteArray(charset)
                 if (updatedBytes.size > WorkspacePathPolicy.MAX_WRITE_BYTES) {
                     return@withContext true to "Edited file would exceed maximum size (${WorkspacePathPolicy.MAX_WRITE_BYTES / 1024} KB)."
                 }
@@ -776,23 +785,15 @@ class SafFolderWorkspaceEngine(
         }.getOrNull()
     }
 
-    private fun inferMimeType(fileName: String): String {
-        val ext = fileName.substringAfterLast('.', "").lowercase()
-        if (ext.isBlank() || ext == fileName.lowercase()) return "text/plain"
-        return when (ext) {
-            "md", "markdown" -> "text/markdown"
-            "json" -> "application/json"
-            "yaml", "yml", "toml", "ini", "cfg", "conf", "env", "properties",
-            "kt", "kts", "java", "py", "js", "ts", "tsx", "jsx", "rs", "go",
-            "c", "cpp", "h", "hpp", "cs", "rb", "php", "sh", "bash", "zsh",
-            "sql", "gradle", "swift", "dart", "css", "scss", "txt", "log",
-            -> "text/plain"
-            "xml" -> "application/xml"
-            "html", "htm" -> "text/html"
-            "csv" -> "text/csv"
-            else -> MimeTypeMap.getSingleton().getMimeTypeFromExtension(ext) ?: "text/plain"
-        }
-    }
+    /**
+     * Android's storage provider appends an extension when the MIME type does not belong to the
+     * file's own one ("main.py" becomes "main.py.txt" as text/plain). So use exactly the type the
+     * platform maps the extension to, or the neutral binary type, which leaves names alone.
+     */
+    private fun inferMimeType(fileName: String): String =
+        MimeTypeMap.getSingleton()
+            .getMimeTypeFromExtension(fileName.substringAfterLast('.', "").lowercase())
+            ?: "application/octet-stream"
 
     private fun ensurePdfBoxInitialized() {
         if (!pdfBoxInitialized) {

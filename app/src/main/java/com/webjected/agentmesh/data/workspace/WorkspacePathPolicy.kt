@@ -1,5 +1,9 @@
 package com.webjected.agentmesh.data.workspace
 
+import java.nio.ByteBuffer
+import java.nio.charset.CharacterCodingException
+import java.nio.charset.Charset
+import java.nio.charset.CodingErrorAction
 import java.net.URLDecoder
 
 /**
@@ -142,6 +146,26 @@ object WorkspacePathPolicy {
 
     fun isAgentsMdFileName(name: String): Boolean =
         name.equals("AGENTS.md", ignoreCase = true)
+
+    /**
+     * Decodes a text file so that saving it again with the returned charset changes nothing but the
+     * edit. Files that are not valid UTF-8 are read as ISO-8859-1, which maps every byte to exactly
+     * one character and back, whatever the real encoding is.
+     */
+    fun decodeForEditing(bytes: ByteArray): Pair<String, Charset> = try {
+        val text = Charsets.UTF_8.newDecoder()
+            .onMalformedInput(CodingErrorAction.REPORT)
+            .onUnmappableCharacter(CodingErrorAction.REPORT)
+            .decode(ByteBuffer.wrap(bytes))
+            .toString()
+        text to Charsets.UTF_8
+    } catch (_: CharacterCodingException) {
+        bytes.toString(Charsets.ISO_8859_1) to Charsets.ISO_8859_1
+    }
+
+    /** Text in an unknown encoding can only take ASCII safely, which all common encodings share. */
+    fun canInsertInto(charset: Charset, newText: String): Boolean =
+        charset == Charsets.UTF_8 || newText.all { it.code < 0x80 }
 
     /**
      * Applies an exact search-and-replace edit. Rejects ambiguous matches when [replaceAll] is
