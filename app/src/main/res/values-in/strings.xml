@@ -231,6 +231,7 @@
     <string name="settings_wipe_dialog_title">Hapus Semua Data Lokal?</string>
     <string name="settings_wipe_dialog_body">Tindakan ini akan menghapus permanen semua percakapan, tugas terjadwal, preferensi, dan kunci API terenkripsi dari perangkat ini.</string>
     <string name="settings_wipe_confirm">Hapus Semua</string>
+    <string name="network_redirect_blocked">Server mencoba mengalihkan ke %1$s. Tidak ada yang dikirim ke sana demi melindungi pesan dan kunci Anda. Jika Anda memercayai alamat ini, masukkan sebagai URL server.</string>
     <string name="settings_footer">Agent Mesh Android · Roboto &amp; JetBrains Mono\nKunci terenkripsi via DataStore + Tink (Android Keystore)</string>
 
     <!-- MCP & Browser Lokal -->

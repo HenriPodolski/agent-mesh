@@ -2,6 +2,7 @@ package com.webjected.agentmesh.di
 
 import android.content.Context
 import androidx.room.Room
+import com.webjected.agentmesh.R
 import com.webjected.agentmesh.data.attachments.AttachmentManager
 import com.webjected.agentmesh.data.billing.TipJarBillingManager
 import com.webjected.agentmesh.data.browser.DeviceBrowserController
@@ -29,6 +30,7 @@ import com.webjected.agentmesh.data.mcp.PlannedTasksMcpHandler
 import com.webjected.agentmesh.data.mcp.StreamableHttpMcpTransport
 import com.webjected.agentmesh.data.network.HttpsEnforcementInterceptor
 import com.webjected.agentmesh.data.network.NetworkMonitor
+import com.webjected.agentmesh.data.network.RedirectGuardInterceptor
 import com.webjected.agentmesh.data.remote.auth.OpenRouterOAuthManager
 import com.webjected.agentmesh.data.remote.llm.AnthropicLlmClient
 import com.webjected.agentmesh.data.remote.llm.EndpointAutoDetector
@@ -74,8 +76,13 @@ object AppModule {
 
     @Provides
     @Singleton
-    fun provideOkHttpClient(): OkHttpClient = OkHttpClient.Builder()
+    fun provideOkHttpClient(@ApplicationContext context: Context): OkHttpClient = OkHttpClient.Builder()
         .addInterceptor(HttpsEnforcementInterceptor())
+        // Application interceptors only see the first URL, so both rules are also applied to each redirect hop.
+        .addNetworkInterceptor(HttpsEnforcementInterceptor())
+        .addNetworkInterceptor(
+            RedirectGuardInterceptor { host -> context.getString(R.string.network_redirect_blocked, host) },
+        )
         .connectTimeout(20, TimeUnit.SECONDS)
         .readTimeout(0, TimeUnit.SECONDS) // Required for long-lived SSE streams
         .writeTimeout(30, TimeUnit.SECONDS)

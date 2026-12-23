@@ -237,6 +237,7 @@
     <string name="settings_wipe_dialog_title">Стереть все локальные данные?</string>
     <string name="settings_wipe_dialog_body">Все сохранённые чаты, задачи по расписанию, настройки и зашифрованные API-ключи будут безвозвратно удалены с устройства.</string>
     <string name="settings_wipe_confirm">Удалить всё</string>
+    <string name="network_redirect_blocked">Сервер попытался перенаправить запрос на %1$s. Чтобы защитить ваши сообщения и ключ, туда ничего не отправлено. Если вы доверяете этому адресу, укажите его как URL сервера.</string>
     <string name="settings_footer">Agent Mesh Android · Roboto &amp; JetBrains Mono\nКлючи зашифрованы через DataStore + Tink (Android Keystore)</string>
 
     <!-- MCP и локальный браузер -->

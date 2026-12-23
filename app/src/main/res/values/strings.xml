@@ -233,6 +233,7 @@
     <string name="settings_wipe_dialog_title">Wipe All Local Data?</string>
     <string name="settings_wipe_dialog_body">This permanently deletes all saved conversations, scheduled tasks, preferences, and encrypted API keys from this device.</string>
     <string name="settings_wipe_confirm">Wipe Everything</string>
+    <string name="network_redirect_blocked">The server tried to redirect to %1$s. Nothing was sent there, to protect your messages and key. If you trust this address, enter it as the server URL.</string>
     <string name="settings_footer">Agent Mesh Android · Roboto &amp; JetBrains Mono\nKeys encrypted via DataStore + Tink (Android Keystore)</string>
 
     <!-- MCP Sheet & Local Browser Settings -->

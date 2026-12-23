@@ -233,6 +233,7 @@
     <string name="settings_wipe_dialog_title">Alle lokalen Daten löschen?</string>
     <string name="settings_wipe_dialog_body">Dadurch werden alle gespeicherten Chats, geplanten Aufgaben, Einstellungen und verschlüsselten API-Schlüssel dauerhaft von diesem Gerät gelöscht.</string>
     <string name="settings_wipe_confirm">Alles löschen</string>
+    <string name="network_redirect_blocked">Der Server wollte auf %1$s umleiten. Zum Schutz deiner Nachrichten und deines Schlüssels wurde nichts dorthin gesendet. Wenn du dieser Adresse vertraust, trage sie als Server-URL ein.</string>
     <string name="settings_footer">Agent Mesh Android · Roboto &amp; JetBrains Mono\nSchlüssel verschlüsselt mit DataStore + Tink (Android Keystore)</string>
 
     <!-- MCP & Lokaler Browser -->

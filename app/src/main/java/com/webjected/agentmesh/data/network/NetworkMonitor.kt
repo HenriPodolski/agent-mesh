@@ -4,7 +4,6 @@ import android.content.Context
 import android.net.ConnectivityManager
 import android.net.Network
 import android.net.NetworkCapabilities
-import android.net.NetworkRequest
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -17,13 +16,11 @@ class NetworkMonitor(context: Context) {
     private val _isOnline = MutableStateFlow(checkCurrentConnectivity())
     val isOnline: StateFlow<Boolean> = _isOnline.asStateFlow()
 
+    // Follows the default network and trusts only the callback's own arguments: during onLost,
+    // ConnectivityManager.activeNetwork can still return the network that just went away.
     private val callback = object : ConnectivityManager.NetworkCallback() {
-        override fun onAvailable(network: Network) {
-            _isOnline.value = checkCurrentConnectivity()
-        }
-
         override fun onLost(network: Network) {
-            _isOnline.value = checkCurrentConnectivity()
+            _isOnline.value = false
         }
 
         override fun onCapabilitiesChanged(network: Network, capabilities: NetworkCapabilities) {
@@ -33,12 +30,7 @@ class NetworkMonitor(context: Context) {
     }
 
     init {
-        val request = NetworkRequest.Builder()
-            .addCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
-            .build()
-        runCatching {
-            connectivityManager.registerNetworkCallback(request, callback)
-        }
+        runCatching { connectivityManager.registerDefaultNetworkCallback(callback) }
     }
 
     private fun checkCurrentConnectivity(): Boolean {

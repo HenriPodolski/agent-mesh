@@ -235,6 +235,7 @@
     <string name="settings_wipe_dialog_title">Cancellare tutti i dati locali?</string>
     <string name="settings_wipe_dialog_body">Questa azione elimina definitivamente tutte le conversazioni, le attività pianificate, le preferenze e le chiavi API crittografate da questo dispositivo.</string>
     <string name="settings_wipe_confirm">Cancella tutto</string>
+    <string name="network_redirect_blocked">Il server ha tentato di reindirizzare a %1$s. Non è stato inviato nulla, per proteggere i tuoi messaggi e la tua chiave. Se ti fidi di questo indirizzo, inseriscilo come URL del server.</string>
     <string name="settings_footer">Agent Mesh Android · Roboto &amp; JetBrains Mono\nChiavi crittografate con DataStore + Tink (Android Keystore)</string>
 
     <!-- MCP e Browser locale -->

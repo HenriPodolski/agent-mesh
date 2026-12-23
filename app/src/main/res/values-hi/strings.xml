@@ -233,6 +233,7 @@
     <string name="settings_wipe_dialog_title">सभी लोकल डेटा मिटाएँ?</string>
     <string name="settings_wipe_dialog_body">इससे इस डिवाइस पर सहेजी गई सभी बातचीत, नियोजित कार्य, प्राथमिकताएँ और एन्क्रिप्टेड API कुंजियाँ स्थायी रूप से हट जाएँगी।</string>
     <string name="settings_wipe_confirm">सब मिटाएँ</string>
+    <string name="network_redirect_blocked">सर्वर ने %1$s पर रीडायरेक्ट करने की कोशिश की। आपके संदेशों और कुंजी की सुरक्षा के लिए वहाँ कुछ नहीं भेजा गया। अगर आप इस पते पर भरोसा करते हैं, तो इसे सर्वर URL के रूप में दर्ज करें।</string>
     <string name="settings_footer">Agent Mesh Android · Roboto &amp; JetBrains Mono\nDataStore + Tink (Android Keystore) से एन्क्रिप्टेड कुंजियाँ</string>
 
     <!-- MCP और लोकल ब्राउज़र -->
