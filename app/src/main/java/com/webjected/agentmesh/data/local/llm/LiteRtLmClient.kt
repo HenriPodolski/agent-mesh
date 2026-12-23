@@ -18,6 +18,7 @@ import com.webjected.agentmesh.data.remote.llm.LlmStreamEvent
 import com.webjected.agentmesh.ui.model.ErrorActionType
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.channels.ProducerScope
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.isActive
@@ -28,7 +29,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
 import java.io.File
 
 enum class LocalBackendStatus {
@@ -46,8 +46,8 @@ data class LocalRuntimeStatus(
  * On-device inference client backed by Google LiteRT-LM (`com.google.ai.edge.litertlm`).
  *
  * Manages a single active [Engine] instance at a time, tries GPU acceleration with automatic
- * CPU fallback, and exposes [releaseEngine] for `ComponentCallbacks2.onTrimMemory` so Android
- * LMKD does not kill the app under memory pressure.
+ * CPU fallback, and exposes [releaseEngine] for `ComponentCallbacks2.onTrimMemory` so an idle
+ * engine does not make the app a target for Android's LMKD.
  */
 class LiteRtLmClient(
     private val context: Context,
@@ -60,6 +60,8 @@ class LiteRtLmClient(
     private var loadedMaxNumTokens: Int = DeviceMemoryMonitor.RECOMMENDED_MAX_TOKENS
     @Volatile
     private var activeEngine: Engine? = null
+    @Volatile
+    private var releaseRequested: Boolean = false
 
     private val _runtimeStatus = MutableStateFlow(LocalRuntimeStatus())
     val runtimeStatus: StateFlow<LocalRuntimeStatus> = _runtimeStatus.asStateFlow()
@@ -69,6 +71,21 @@ class LiteRtLmClient(
         modelFilePath: String,
         requiredRamGb: Float = DEFAULT_REQUIRED_RAM_GB,
     ): Flow<LlmStreamEvent> = callbackFlow {
+        // Held for the whole generation: closing or swapping the native engine mid-inference crashes.
+        engineMutex.lock()
+        try {
+            generate(request, modelFilePath, requiredRamGb)
+        } finally {
+            engineMutex.unlock()
+            if (releaseRequested) releaseEngine()
+        }
+    }.flowOn(Dispatchers.IO)
+
+    private suspend fun ProducerScope<LlmStreamEvent>.generate(
+        request: LlmRequest,
+        modelFilePath: String,
+        requiredRamGb: Float,
+    ) {
         val file = File(modelFilePath)
         if (modelFilePath.isBlank() || !file.exists() || !file.isFile) {
             trySend(
@@ -78,8 +95,13 @@ class LiteRtLmClient(
                 ),
             )
             close()
-            return@callbackFlow
+            return
         }
+
+        // A loaded model already occupies its RAM, so checking free RAM again would reject every
+        // follow-up message. A different loaded model is about to be replaced, so free it first.
+        val isLoaded = isModelLoaded(file.absolutePath)
+        if (!isLoaded) closeEngine()
 
         val mem = memoryMonitor.snapshot()
         val compatibility = DeviceMemoryMonitor.classifyCompatibility(
@@ -87,8 +109,7 @@ class LiteRtLmClient(
             availableRamGb = mem.availableRamGb,
             totalRamGb = mem.totalRamGb,
         )
-        if (mem.isLowMemory || compatibility == RamCompatibility.INSUFFICIENT) {
-            releaseEngine()
+        if (!isLoaded && (mem.isLowMemory || compatibility == RamCompatibility.INSUFFICIENT)) {
             trySend(
                 LlmStreamEvent.Error(
                     message = context.getString(
@@ -102,17 +123,21 @@ class LiteRtLmClient(
                 ),
             )
             close()
-            return@callbackFlow
+            return
         }
 
-        val maxNumTokens = DeviceMemoryMonitor.maxTokensFor(compatibility)
+        val maxNumTokens = if (isLoaded) {
+            loadedMaxNumTokens
+        } else {
+            DeviceMemoryMonitor.maxTokensFor(compatibility)
+        }
 
         val engine = try {
             getOrLoadEngine(file.absolutePath, maxNumTokens)
         } catch (ce: CancellationException) {
             throw ce
         } catch (_: OutOfMemoryError) {
-            releaseEngine()
+            releaseRequested = true
             trySend(
                 LlmStreamEvent.Error(
                     message = context.getString(R.string.local_model_error_oom),
@@ -121,7 +146,7 @@ class LiteRtLmClient(
                 ),
             )
             close()
-            return@callbackFlow
+            return
         } catch (t: Throwable) {
             trySend(
                 LlmStreamEvent.Error(
@@ -130,7 +155,7 @@ class LiteRtLmClient(
                 ),
             )
             close()
-            return@callbackFlow
+            return
         }
 
         val priorMessages = request.messages.dropLast(1).mapNotNull { msg ->
@@ -144,7 +169,7 @@ class LiteRtLmClient(
         if (latest == null) {
             trySend(LlmStreamEvent.Completed())
             close()
-            return@callbackFlow
+            return
         }
 
         val userParts = buildList<Content> {
@@ -178,7 +203,7 @@ class LiteRtLmClient(
                 ),
             )
             close()
-            return@callbackFlow
+            return
         }
 
         ensureActive()
@@ -211,7 +236,7 @@ class LiteRtLmClient(
                     override fun onError(throwable: Throwable) {
                         if (isActive && throwable !is CancellationException) {
                             if (throwable is OutOfMemoryError) {
-                                releaseEngine()
+                                releaseRequested = true
                                 trySend(
                                     LlmStreamEvent.Error(
                                         message = context.getString(R.string.local_model_error_oom),
@@ -234,7 +259,7 @@ class LiteRtLmClient(
             )
         } catch (_: OutOfMemoryError) {
             runCatching { conversation.close() }
-            releaseEngine()
+            releaseRequested = true
             trySend(
                 LlmStreamEvent.Error(
                     message = context.getString(R.string.local_model_error_oom),
@@ -243,7 +268,7 @@ class LiteRtLmClient(
                 ),
             )
             close()
-            return@callbackFlow
+            return
         } catch (t: Throwable) {
             runCatching { conversation.close() }
             trySend(
@@ -252,19 +277,20 @@ class LiteRtLmClient(
                 ),
             )
             close()
-            return@callbackFlow
+            return
         }
 
         awaitClose {
             runCatching { conversation.cancelProcess() }
             runCatching { conversation.close() }
         }
-    }.flowOn(Dispatchers.IO)
+    }
 
-    private suspend fun getOrLoadEngine(
+    /** Must only be called while [engineMutex] is held. */
+    private fun getOrLoadEngine(
         modelPath: String,
         maxNumTokens: Int,
-    ): Engine = engineMutex.withLock {
+    ): Engine {
         val current = activeEngine
         if (
             current != null &&
@@ -272,7 +298,7 @@ class LiteRtLmClient(
             loadedMaxNumTokens == maxNumTokens &&
             current.isInitialized()
         ) {
-            return@withLock current
+            return current
         }
 
         // Release previous model before loading a new one to keep peak RAM minimal
@@ -317,14 +343,30 @@ class LiteRtLmClient(
         activeEngine = initialized
         loadedModelPath = modelPath
         loadedMaxNumTokens = maxNumTokens
-        initialized
+        return initialized
     }
 
+    fun isModelLoaded(modelPath: String?): Boolean =
+        modelPath != null && loadedModelPath == modelPath && activeEngine != null
+
     /**
-     * Releases native LiteRT-LM weights immediately (called on `ComponentCallbacks2.onTrimMemory`
-     * or when deleting an installed local model).
+     * Releases the native LiteRT-LM weights: right away when idle, otherwise as soon as the running
+     * reply has finished. Safe to call from any thread.
      */
     fun releaseEngine() {
+        // Set before tryLock so a generation ending at this moment still sees the request.
+        releaseRequested = true
+        if (!engineMutex.tryLock()) return
+        try {
+            releaseRequested = false
+            closeEngine()
+        } finally {
+            engineMutex.unlock()
+        }
+    }
+
+    /** Must only be called while [engineMutex] is held. */
+    private fun closeEngine() {
         val toClose = activeEngine
         activeEngine = null
         loadedModelPath = null

@@ -65,10 +65,10 @@ class DeviceMemoryMonitor(
         private const val MIN_OS_HEADROOM_GB = 1.0f
         const val RECOMMENDED_MAX_TOKENS = 4096
         const val TIGHT_RAM_MAX_TOKENS = 2048
-        private val GB_REGEX = Regex("""(\d+(?:\.\d+)?)\s*GB""", RegexOption.IGNORE_CASE)
+        private val GB_REGEX = Regex("""(\d+(?:[.,]\d+)?)\s*GB""", RegexOption.IGNORE_CASE)
 
         fun parseRamGbFromLabel(label: String): Float =
-            GB_REGEX.find(label)?.groupValues?.getOrNull(1)?.toFloatOrNull() ?: 1.5f
+            GB_REGEX.find(label)?.groupValues?.getOrNull(1)?.replace(',', '.')?.toFloatOrNull() ?: 1.5f
 
         /**
          * Classifies whether a device can safely run a local model of [requiredRamGb].

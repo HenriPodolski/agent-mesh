@@ -27,6 +27,7 @@ import okhttp3.OkHttpClient
 import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
+import java.util.Locale
 import java.util.UUID
 import java.util.concurrent.TimeUnit
 
@@ -333,7 +334,7 @@ class LocalModelManager(
                 shortName = cleanBaseName.take(20),
                 provider = "Local Import · LiteRT-LM",
                 quantization = "LOCAL",
-                ramLabel = "${"%.1f".format(estRamGb)} GB RAM",
+                ramLabel = "${"%.1f".format(Locale.US, estRamGb)} GB RAM",
                 speedLabel = "On-device",
                 sizeLabel = if (sizeGb >= 1f) "${"%.2f".format(sizeGb)} GB" else "${(actualSize / (1024 * 1024)).coerceAtLeast(1)} MB",
                 installed = true,
@@ -345,6 +346,14 @@ class LocalModelManager(
             localModelDao.upsert(entity)
             entity
         }
+    }
+
+    suspend fun deleteAllModelFiles() = withContext(Dispatchers.IO) {
+        // Wait for cancelled downloads to stop, so none of them recreates a file afterwards.
+        workManager.cancelAllWorkByTag(ModelDownloadWorker.TAG_MODEL_DOWNLOAD).result.get()
+        liteRtLmClient.releaseEngine()
+        File(context.filesDir, ModelDownloadWorker.MODELS_DIR).deleteRecursively()
+        File(context.cacheDir, "litertlm_cache").deleteRecursively()
     }
 
     suspend fun deleteInstalledModel(modelId: String) = withContext(Dispatchers.IO) {
