@@ -84,6 +84,8 @@
     <!-- Chat activo y bloques enriquecidos -->
     <string name="chat_jump_to_bottom">Ir al final</string>
     <string name="chat_generating">Generando…</string>
+    <string name="chat_response_stopped">Respuesta detenida</string>
+    <string name="chat_edit_prompt">Editar mensaje</string>
     <string name="chat_edit_message_title">Editar y ramificar mensaje</string>
     <string name="chat_edit_message_subtitle">Al editar este prompt se reemplazarán las respuestas posteriores en este hilo.</string>
     <string name="chat_save_and_send">Guardar y enviar</string>
@@ -209,6 +211,10 @@
     <string name="mcp_browser_keep_cookies_sub">Desactivado por defecto: borra cookies y almacenamiento DOM al cerrar el navegador</string>
     <string name="local_models_recommended_badge">Recomendado para este dispositivo</string>
     <string name="local_models_cpu_fallback_title">Modo de respaldo en CPU activo</string>
+    <string name="local_models_verify_access">Verificar acceso</string>
+    <string name="local_models_verifying">Verificando…</string>
+    <string name="local_models_open_license">Aceptar licencia</string>
+    <string name="local_models_hf_token_hint">Acepta la licencia del modelo en Hugging Face e ingresa un token con \"Read access to contents of all public gated repos you can access\".</string>
 
     <!-- Acerca de -->
     <string name="about_tagline">Tus chats, claves API, servidores MCP y tareas programadas permanecen cifrados en tu dispositivo. Sin servidor propio, sin anuncios y sin cuenta obligatoria.</string>

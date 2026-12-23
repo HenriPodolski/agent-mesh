@@ -12,6 +12,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Added a built-in **Planned Tasks** MCP tool so language models in chat can list, create, schedule, update, pause/resume, and delete background Planned Tasks on your behalf.
 
 ### Fixed
+- Fixed chat auto-scrolling and the **Jump to bottom** button snapping back or stopping short on tall messages during streaming and idle states.
+- Fixed the **Stop** button not reliably interrupting active cloud or local model responses, and added an inline **Edit prompt** action alongside unlocking message editing immediately after stopping (including in Incognito chats).
+- Fixed the chat prompt input keyboard showing a Send action instead of a Newline key; Enter now inserts a new line while the send button submits the prompt.
+- Fixed gated Hugging Face model downloads failing with fine-grained access tokens by preserving auth headers safely across Hugging Face redirects, flushing tokens before starting downloads, updating the Llama 3.2 3B repository URL, and adding inline **Verify access** and **Accept license** actions with detailed diagnostics.
 - Fixed custom MCP servers showing raw internal IDs instead of their display names in the Planned Tasks editor and task cards.
 - Fixed the attachment bottom sheet (Photos, Camera, Document) opened from the composer `+` button not following the app's active theme (e.g., rendering in light mode when the app was set to dark mode).
 - Fixed single-line text inputs expanding to two lines on focus by enforcing single-line placeholders and labels, tightening overly long hints, and moving secondary guidance to supporting helper text.

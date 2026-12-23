@@ -118,6 +118,15 @@ data class ModelOptionUi(
     val requiresAuth: Boolean = false,
     val authSourceLabel: String? = null,
     val compatibilityLabel: String? = null,
+    val repoPageUrl: String? = null,
+    val downloadError: String? = null,
+)
+
+@Immutable
+data class HfAuthFeedback(
+    val isBusy: Boolean = false,
+    val isSuccess: Boolean? = null,
+    val message: String? = null,
 )
 
 @Immutable
@@ -219,6 +228,7 @@ data class ChatMessageUi(
     val telemetry: String = "",
     val errorMessage: String? = null,
     val errorAction: ErrorAction? = null,
+    val isStopped: Boolean = false,
 ) {
     val allToolCalls: List<ToolCallUi>
         get() = toolCalls.ifEmpty { listOfNotNull(toolCall) }
@@ -308,6 +318,7 @@ data class AppUiState(
     val pendingAttachments: List<AttachmentChipUi> = emptyList(),
     val drawerSearchQuery: String = "",
     val huggingFaceToken: String = "",
+    val hfAuthFeedback: HfAuthFeedback = HfAuthFeedback(),
     val availableRamGb: Float = 2.4f,
     val totalRamGb: Float = 8.0f,
     val localRuntimeStatus: LocalRuntimeStatus = LocalRuntimeStatus(),

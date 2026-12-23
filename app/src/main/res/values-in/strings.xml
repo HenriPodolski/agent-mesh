@@ -82,6 +82,8 @@
     <!-- Obrolan Aktif & Blok Kaya -->
     <string name="chat_jump_to_bottom">Ke paling bawah</string>
     <string name="chat_generating">Membuat jawaban…</string>
+    <string name="chat_response_stopped">Jawaban dihentikan</string>
+    <string name="chat_edit_prompt">Edit prompt</string>
     <string name="chat_edit_message_title">Edit &amp; Cabangkan Pesan</string>
     <string name="chat_edit_message_subtitle">Mengedit prompt ini akan mengganti balasan berikutnya pada percakapan ini.</string>
     <string name="chat_save_and_send">Simpan &amp; Kirim</string>
@@ -205,6 +207,10 @@
     <string name="mcp_browser_keep_cookies_sub">Default nonaktif: menghapus cookie &amp; penyimpanan DOM saat lembar browser ditutup</string>
     <string name="local_models_recommended_badge">Direkomendasikan untuk perangkat ini</string>
     <string name="local_models_cpu_fallback_title">Mode Cadangan CPU Aktif</string>
+    <string name="local_models_verify_access">Verifikasi akses</string>
+    <string name="local_models_verifying">Memverifikasi…</string>
+    <string name="local_models_open_license">Setujui lisensi</string>
+    <string name="local_models_hf_token_hint">Setujui lisensi model di Hugging Face lalu masukkan token dengan izin \"Read access to contents of all public gated repos you can access\".</string>
 
     <!-- Tentang -->
     <string name="about_tagline">Obrolan, kunci API, server MCP, dan tugas terjadwal Anda tetap terenkripsi di perangkat. Tanpa server pengembang, tanpa iklan, tanpa akun.</string>

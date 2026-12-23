@@ -83,6 +83,8 @@
     <!-- Active Chat & Rich Blocks -->
     <string name="chat_jump_to_bottom">Jump to bottom</string>
     <string name="chat_generating">Generating…</string>
+    <string name="chat_response_stopped">Response stopped</string>
+    <string name="chat_edit_prompt">Edit prompt</string>
     <string name="chat_edit_message_title">Edit &amp; Branch Message</string>
     <string name="chat_edit_message_subtitle">Editing this prompt replaces subsequent replies in this thread.</string>
     <string name="chat_save_and_send">Save &amp; Send</string>
@@ -207,6 +209,10 @@
     <string name="mcp_browser_keep_cookies_sub">Off by default: clears cookies &amp; DOM storage whenever you close the browser sheet</string>
     <string name="local_models_recommended_badge">Recommended for this device</string>
     <string name="local_models_cpu_fallback_title">CPU Fallback Active</string>
+    <string name="local_models_verify_access">Verify access</string>
+    <string name="local_models_verifying">Verifying…</string>
+    <string name="local_models_open_license">Accept license</string>
+    <string name="local_models_hf_token_hint">Accept the model license on Hugging Face and enter a token with \"Read access to contents of all public gated repos you can access\".</string>
 
     <!-- About Screen -->
     <string name="about_tagline">Your chats, API keys, MCP servers, and scheduled tasks stay encrypted on your device. No developer backend, no ads, and no account required.</string>

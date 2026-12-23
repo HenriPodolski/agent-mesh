@@ -62,14 +62,20 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -107,49 +113,98 @@ fun ActiveChatScreen(
     val scope = rememberCoroutineScope()
     var editingMessage by remember { mutableStateOf<ChatMessageUi?>(null) }
     var autoFollow by remember { mutableStateOf(true) }
+    var isAnimatingJump by remember { mutableStateOf(false) }
+    var jumpToBottomJob by remember { mutableStateOf<Job?>(null) }
+
+    val latestMessages = rememberUpdatedState(messages)
+    val latestPendingApproval = rememberUpdatedState(pendingApproval)
 
     val isAtBottom by remember {
         derivedStateOf { !listState.canScrollForward }
     }
 
-    // Scroll-yield streaming: the instant the user drags upward away from bottom, pause auto-scroll
-    LaunchedEffect(listState) {
-        snapshotFlow { listState.isScrollInProgress to listState.canScrollForward }
-            .collect { (scrolling, canScrollDown) ->
-                if (scrolling && canScrollDown) {
+    // Only genuine user upward drag pauses auto-follow; programmatic scrolls never interfere.
+    val userScrollConnection = remember {
+        object : NestedScrollConnection {
+            override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
+                if (
+                    source == NestedScrollSource.UserInput &&
+                    ChatScrollPolicy.shouldPauseAutoFollowOnUserScroll(available.y)
+                ) {
                     autoFollow = false
-                } else if (!canScrollDown) {
+                    jumpToBottomJob?.cancel()
+                    jumpToBottomJob = null
+                    isAnimatingJump = false
+                }
+                return Offset.Zero
+            }
+        }
+    }
+
+    // Re-engage auto-follow once the user scrolls all the way back to the bottom.
+    LaunchedEffect(listState) {
+        snapshotFlow { listState.canScrollForward }
+            .collect { canScrollForward ->
+                if (ChatScrollPolicy.shouldResumeAutoFollow(canScrollForward)) {
                     autoFollow = true
                 }
             }
     }
 
-    // Re-engage auto-follow when user submits a brand new turn
-    LaunchedEffect(messages.size) {
-        if (messages.lastOrNull()?.role == MessageRole.USER) {
+    // When switching threads or initially loading messages, land cleanly at the absolute bottom.
+    LaunchedEffect(messages.firstOrNull()?.id) {
+        if (messages.isNotEmpty()) {
             autoFollow = true
-        }
-        if (autoFollow && messages.isNotEmpty()) {
-            listState.animateScrollToItem(messages.lastIndex)
+            jumpToBottomJob?.cancel()
+            jumpToBottomJob = null
+            isAnimatingJump = false
+            listState.scrollToItem(ChatScrollPolicy.bottomAnchorIndex(messages.size))
         }
     }
 
-    LaunchedEffect(
-        messages.lastOrNull()?.text?.length,
-        messages.lastOrNull()?.allToolCalls?.size,
-        pendingApproval?.callId,
-    ) {
-        if (autoFollow && messages.isNotEmpty()) {
-            listState.scrollToItem(messages.lastIndex)
+    // Re-engage auto-follow whenever the user submits or edits a prompt (even if Room emits
+    // both the user prompt and assistant stub in a single batch).
+    val latestUserMessageId = messages.lastOrNull { it.role == MessageRole.USER }?.id
+    LaunchedEffect(latestUserMessageId) {
+        if (latestUserMessageId != null && messages.isNotEmpty()) {
+            autoFollow = true
+            jumpToBottomJob?.cancel()
+            jumpToBottomJob = null
+            isAnimatingJump = false
+            listState.scrollToItem(ChatScrollPolicy.bottomAnchorIndex(messages.size))
+        }
+    }
+
+    // Smoothly keep the bottom anchor flush with the viewport as tokens, thinking, tools, or IME resize grow.
+    LaunchedEffect(listState) {
+        snapshotFlow {
+            val currentMessages = latestMessages.value
+            val last = currentMessages.lastOrNull()
+            ChatScrollSnapshot(
+                messageCount = currentMessages.size,
+                lastMessageContentKey = (last?.text?.length ?: 0) + (last?.thinkingText?.length ?: 0),
+                lastMessageToolCount = last?.allToolCalls?.size ?: 0,
+                pendingApprovalId = latestPendingApproval.value?.callId,
+                canScrollForward = listState.canScrollForward,
+                viewportEndOffset = listState.layoutInfo.viewportEndOffset,
+                autoFollow = autoFollow,
+                isAnimatingJump = isAnimatingJump,
+            )
+        }.collect { snap ->
+            if (ChatScrollPolicy.shouldSnapToBottom(snap)) {
+                listState.scrollToItem(ChatScrollPolicy.bottomAnchorIndex(snap.messageCount))
+            }
         }
     }
 
     Box(modifier = modifier.fillMaxSize()) {
         LazyColumn(
             state = listState,
-            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 16.dp),
+            contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 4.dp),
             verticalArrangement = Arrangement.spacedBy(20.dp),
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier
+                .fillMaxSize()
+                .nestedScroll(userScrollConnection),
         ) {
             itemsIndexed(messages, key = { _, msg -> msg.id }) { index, message ->
                 val isLastStreaming = isStreaming && index == messages.lastIndex && message.role == MessageRole.ASSISTANT
@@ -160,6 +215,11 @@ fun ActiveChatScreen(
                         onEditClick = { editingMessage = message },
                     )
                 } else {
+                    val precedingUserMessage = if (message.isStopped && !isLastStreaming) {
+                        messages.subList(0, index).lastOrNull { it.role == MessageRole.USER }
+                    } else {
+                        null
+                    }
                     AssistantEditorialMessage(
                         message = message,
                         isStreaming = isLastStreaming,
@@ -173,7 +233,15 @@ fun ActiveChatScreen(
                         onShare = { onShareMessage(message.text) },
                         onExportMarkdown = onExportThreadMarkdown,
                         onErrorAction = onErrorAction,
+                        onEditPrompt = precedingUserMessage?.let { target ->
+                            { editingMessage = target }
+                        },
                     )
+                }
+            }
+            if (messages.isNotEmpty()) {
+                item(key = ChatScrollPolicy.BOTTOM_ANCHOR_KEY) {
+                    Spacer(modifier = Modifier.height(1.dp))
                 }
             }
         }
@@ -189,9 +257,20 @@ fun ActiveChatScreen(
             Surface(
                 onClick = {
                     autoFollow = true
-                    scope.launch {
-                        if (messages.isNotEmpty()) {
-                            listState.animateScrollToItem(messages.lastIndex)
+                    jumpToBottomJob?.cancel()
+                    jumpToBottomJob = scope.launch {
+                        isAnimatingJump = true
+                        try {
+                            val currentSize = latestMessages.value.size
+                            if (currentSize > 0) {
+                                listState.animateScrollToItem(ChatScrollPolicy.bottomAnchorIndex(currentSize))
+                                // Guarantee flush arrival even if streaming tokens or tall items shifted bounds mid-animation.
+                                if (autoFollow && listState.canScrollForward) {
+                                    listState.scrollToItem(ChatScrollPolicy.bottomAnchorIndex(latestMessages.value.size))
+                                }
+                            }
+                        } finally {
+                            isAnimatingJump = false
                         }
                     }
                 },
@@ -342,6 +421,7 @@ private fun AssistantEditorialMessage(
     onShare: () -> Unit,
     onExportMarkdown: () -> Unit,
     onErrorAction: (ErrorAction) -> Unit,
+    onEditPrompt: (() -> Unit)? = null,
 ) {
     val isDark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
     val toolCalls = message.allToolCalls
@@ -411,6 +491,43 @@ private fun AssistantEditorialMessage(
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+            }
+        } else if (!isStreaming && message.isStopped && message.errorMessage.isNullOrBlank()) {
+            Text(
+                text = stringResource(R.string.chat_response_stopped),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+
+        if (!isStreaming && message.isStopped && onEditPrompt != null) {
+            Spacer(modifier = Modifier.height(10.dp))
+            Surface(
+                onClick = onEditPrompt,
+                shape = AgentMeshRadius.PillShape,
+                color = MaterialTheme.colorScheme.secondaryContainer,
+                border = BorderStroke(
+                    AgentMeshRadius.HairlineWidth,
+                    MaterialTheme.colorScheme.outlineVariant,
+                ),
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Edit,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                        modifier = Modifier.size(14.dp),
+                    )
+                    Text(
+                        text = stringResource(R.string.chat_edit_prompt),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSecondaryContainer,
+                    )
+                }
             }
         }
 

@@ -85,6 +85,8 @@
     <!-- Активный чат и блоки -->
     <string name="chat_jump_to_bottom">Вниз</string>
     <string name="chat_generating">Генерация…</string>
+    <string name="chat_response_stopped">Ответ остановлен</string>
+    <string name="chat_edit_prompt">Изменить запрос</string>
     <string name="chat_edit_message_title">Изменить и ответвить</string>
     <string name="chat_edit_message_subtitle">Изменение этого запроса заменит последующие ответы в этой ветке.</string>
     <string name="chat_save_and_send">Сохранить и отправить</string>
@@ -211,6 +213,10 @@
     <string name="mcp_browser_keep_cookies_sub">По умолчанию выкл.: очищает cookie и DOM-хранилище при закрытии браузера</string>
     <string name="local_models_recommended_badge">Рекомендуется для устройства</string>
     <string name="local_models_cpu_fallback_title">Активен резервный режим CPU</string>
+    <string name="local_models_verify_access">Проверить доступ</string>
+    <string name="local_models_verifying">Проверка…</string>
+    <string name="local_models_open_license">Принять лицензию</string>
+    <string name="local_models_hf_token_hint">Примите лицензию модели на Hugging Face и введите токен с правом \"Read access to contents of all public gated repos you can access\".</string>
 
     <!-- О приложении -->
     <string name="about_tagline">Ваши чаты, API-ключи, MCP-серверы и задачи хранятся в зашифрованном виде на устройстве. Без сервера разработчика, рекламы и регистрации.</string>

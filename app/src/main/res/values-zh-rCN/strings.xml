@@ -82,6 +82,8 @@
     <!-- 对话与富文本块 -->
     <string name="chat_jump_to_bottom">回到底部</string>
     <string name="chat_generating">正在生成…</string>
+    <string name="chat_response_stopped">已停止回复</string>
+    <string name="chat_edit_prompt">编辑提示词</string>
     <string name="chat_edit_message_title">编辑并创建分支</string>
     <string name="chat_edit_message_subtitle">编辑此提示词将替换当前对话中后续的回复。</string>
     <string name="chat_save_and_send">保存并发送</string>
@@ -205,6 +207,10 @@
     <string name="mcp_browser_keep_cookies_sub">默认关闭：关闭浏览器面板时自动清理 Cookie 与 DOM 存储</string>
     <string name="local_models_recommended_badge">最适合本设备</string>
     <string name="local_models_cpu_fallback_title">已启用 CPU 回退模式</string>
+    <string name="local_models_verify_access">验证访问权限</string>
+    <string name="local_models_verifying">正在验证…</string>
+    <string name="local_models_open_license">同意许可协议</string>
+    <string name="local_models_hf_token_hint">请在 Hugging Face 页面同意该模型许可协议，并输入具备 \"Read access to contents of all public gated repos you can access\" 权限的令牌。</string>
 
     <!-- 关于 -->
     <string name="about_tagline">您的对话、API 密钥、MCP 服务器和定时任务均在设备本地加密保存。无开发者后端、无广告、无需注册账号。</string>

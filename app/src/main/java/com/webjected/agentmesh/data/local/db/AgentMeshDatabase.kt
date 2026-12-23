@@ -241,7 +241,7 @@ object DatabaseSeeder {
         ),
         LocalModelEntity(
             id = "llama-3.2-3b-litert",
-            name = "Llama 3.2 3B Instruct",
+            name = "Llama 3.2 3B",
             shortName = "Llama 3.2 3B",
             provider = "Hugging Face · LiteRT-LM",
             quantization = "INT4",
@@ -249,7 +249,7 @@ object DatabaseSeeder {
             speedLabel = "On-device",
             sizeLabel = "1.9 GB",
             installed = false,
-            downloadUrl = "https://huggingface.co/litert-community/Llama-3.2-3B-Instruct/resolve/main/Llama-3.2-3B-Instruct_multi-prefill-seq_q4_ekv4096.litertlm",
+            downloadUrl = "https://huggingface.co/litert-community/Llama-3.2-3B/resolve/main/llama3_2_3b_mixed_int4_gpu.litertlm",
             requiresAuth = true,
             authSourceLabel = "Hugging Face",
             compatibilityLabel = "Compatible",

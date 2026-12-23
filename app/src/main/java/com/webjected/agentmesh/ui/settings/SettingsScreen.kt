@@ -39,6 +39,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
@@ -83,6 +84,7 @@ import com.webjected.agentmesh.ui.components.AgentMeshOutlinedTextField
 import com.webjected.agentmesh.ui.model.AppUiState
 import com.webjected.agentmesh.ui.model.ByokPreset
 import com.webjected.agentmesh.ui.model.ByokProviderUi
+import com.webjected.agentmesh.ui.model.HfAuthFeedback
 import com.webjected.agentmesh.ui.model.McpFormFeedback
 import com.webjected.agentmesh.ui.model.McpPermissionMode
 import com.webjected.agentmesh.ui.model.McpServerUi
@@ -154,6 +156,7 @@ fun SettingsScreen(
     onImportLocalModelClick: () -> Unit = {},
     onDeleteLocalModel: (modelId: String) -> Unit = {},
     onHuggingFaceTokenChange: (String) -> Unit,
+    onVerifyHuggingFaceAccess: (modelId: String) -> Unit = {},
     onUpdateSystemPrompt: (String) -> Unit = {},
     onExportAllData: () -> Unit = {},
     onToggleAutoBackup: (Boolean) -> Unit = {},
@@ -572,7 +575,10 @@ fun SettingsScreen(
             totalRamGb = state.totalRamGb,
             localRuntimeStatus = state.localRuntimeStatus,
             huggingFaceToken = state.huggingFaceToken,
+            hfAuthFeedback = state.hfAuthFeedback,
             onHuggingFaceTokenChange = onHuggingFaceTokenChange,
+            onVerifyHuggingFaceAccess = onVerifyHuggingFaceAccess,
+            onOpenExternalUrl = onOpenExternalUrl,
             onSelectModel = {
                 onSelectLocalModel(it)
                 activeSheet = null
@@ -1941,7 +1947,10 @@ private fun LocalModelsSheet(
     totalRamGb: Float,
     localRuntimeStatus: LocalRuntimeStatus,
     huggingFaceToken: String,
+    hfAuthFeedback: HfAuthFeedback,
     onHuggingFaceTokenChange: (String) -> Unit,
+    onVerifyHuggingFaceAccess: (String) -> Unit,
+    onOpenExternalUrl: (String) -> Unit,
     onSelectModel: (String) -> Unit,
     onStartDownload: (String) -> Unit,
     onCancelDownload: (String) -> Unit,
@@ -2233,6 +2242,13 @@ private fun LocalModelsSheet(
                                         .height(6.dp)
                                         .clip(AgentMeshRadius.PillShape),
                                 )
+                            } else if (!model.downloadError.isNullOrBlank()) {
+                                Spacer(modifier = Modifier.height(8.dp))
+                                Text(
+                                    text = model.downloadError,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.error,
+                                )
                             }
                         }
                     }
@@ -2270,7 +2286,7 @@ private fun LocalModelsSheet(
                                 )
                             }
                             Text(
-                                text = "${selectedDownload.name} is a gated model on $source. Enter your access token to authorize download.",
+                                text = stringResource(R.string.local_models_hf_token_hint),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -2287,6 +2303,71 @@ private fun LocalModelsSheet(
                                     imeAction = ImeAction.Done,
                                 ),
                             )
+                            Row(
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                modifier = Modifier.fillMaxWidth(),
+                            ) {
+                                FilledTonalButton(
+                                    onClick = { onVerifyHuggingFaceAccess(selectedDownload.id) },
+                                    enabled = huggingFaceToken.isNotBlank() && !hfAuthFeedback.isBusy,
+                                    shape = AgentMeshRadius.PillShape,
+                                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
+                                    modifier = Modifier.weight(1f),
+                                ) {
+                                    if (hfAuthFeedback.isBusy) {
+                                        CircularProgressIndicator(
+                                            strokeWidth = 2.dp,
+                                            modifier = Modifier.size(14.dp),
+                                        )
+                                        Spacer(modifier = Modifier.width(6.dp))
+                                        Text(
+                                            text = stringResource(R.string.local_models_verifying),
+                                            style = MaterialTheme.typography.labelMedium,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis,
+                                        )
+                                    } else {
+                                        Text(
+                                            text = stringResource(R.string.local_models_verify_access),
+                                            style = MaterialTheme.typography.labelMedium,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis,
+                                        )
+                                    }
+                                }
+                                val repoPageUrl = selectedDownload.repoPageUrl
+                                if (!repoPageUrl.isNullOrBlank()) {
+                                    OutlinedButton(
+                                        onClick = { onOpenExternalUrl(repoPageUrl) },
+                                        shape = AgentMeshRadius.PillShape,
+                                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.AutoMirrored.Rounded.OpenInNew,
+                                            contentDescription = null,
+                                            modifier = Modifier.size(14.dp),
+                                        )
+                                        Spacer(modifier = Modifier.width(6.dp))
+                                        Text(
+                                            text = stringResource(R.string.local_models_open_license),
+                                            style = MaterialTheme.typography.labelMedium,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis,
+                                        )
+                                    }
+                                }
+                            }
+                            if (!hfAuthFeedback.message.isNullOrBlank()) {
+                                Text(
+                                    text = hfAuthFeedback.message,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = if (hfAuthFeedback.isSuccess == true) {
+                                        AgentMeshTheme.extendedColors.success
+                                    } else {
+                                        MaterialTheme.colorScheme.error
+                                    },
+                                )
+                            }
                         }
                     }
                 }

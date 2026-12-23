@@ -42,7 +42,6 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -92,6 +91,7 @@ data class IncognitoMessage(
     val errorMessage: String? = null,
     val errorActionType: String? = null,
     val errorActionTarget: String? = null,
+    val isStopped: Boolean = false,
     val createdAt: Long,
 )
 
@@ -161,8 +161,15 @@ class ChatSessionManager(
             browserController.resolveDomainApproval(pending.requestId, DomainApprovalDecision.DENY)
         }
         notificationManager.cancelToolApprovalNotification()
+        _activeStream.update(StreamLifecyclePolicy::markStopping)
         activeJob?.cancel()
         activeJob = null
+    }
+
+    private suspend fun stopStreamingAndJoin() {
+        val previousJob = activeJob
+        stopStreaming()
+        previousJob?.join()
     }
 
     fun resolveToolApproval(callId: String, decision: ToolApprovalDecision) {
@@ -187,7 +194,7 @@ class ChatSessionManager(
         isIncognito: Boolean,
         isOnline: Boolean,
     ): String {
-        stopStreaming()
+        stopStreamingAndJoin()
         val now = System.currentTimeMillis()
         val trimmed = prompt.trim()
         val displayPrompt = trimmed.ifBlank {
@@ -335,7 +342,7 @@ class ChatSessionManager(
         isIncognito: Boolean,
         isOnline: Boolean,
     ) {
-        stopStreaming()
+        stopStreamingAndJoin()
         val now = System.currentTimeMillis()
 
         if (isIncognito) {
@@ -427,15 +434,35 @@ class ChatSessionManager(
         systemPrompt: String,
         extendedThinking: Boolean,
         mcpToolsEnabled: Boolean,
+        isIncognito: Boolean = false,
         isOnline: Boolean,
     ) {
+        stopStreamingAndJoin()
+        if (isIncognito) {
+            val plan = StreamLifecyclePolicy.planIncognitoEdit(_incognitoMessages.value, messageId) ?: return
+            _incognitoMessages.value = plan.preservedHistory
+            sendMessage(
+                existingConversationId = INCOGNITO_THREAD_ID,
+                prompt = newPrompt,
+                attachments = plan.editedMessage.attachments,
+                modelKey = modelKey,
+                modelDisplayName = modelDisplayName,
+                systemPrompt = systemPrompt,
+                extendedThinking = extendedThinking,
+                mcpToolsEnabled = mcpToolsEnabled,
+                isIncognito = true,
+                isOnline = isOnline,
+            )
+            return
+        }
+
         val target = messageDao.getById(messageId) ?: return
-        stopStreaming()
+        val preservedAttachments = decodeAttachments(target.attachmentsJson)
         messageDao.deleteFromTimestamp(conversationId, target.createdAt)
         sendMessage(
             existingConversationId = conversationId,
             prompt = newPrompt,
-            attachments = emptyList(),
+            attachments = preservedAttachments,
             modelKey = modelKey,
             modelDisplayName = modelDisplayName,
             systemPrompt = systemPrompt,
@@ -588,27 +615,27 @@ class ChatSessionManager(
                         append(if (isCpuFallback) "Local (CPU fallback) · " else "Local · ")
                         append(modelDisplayName)
                     }
-                    finalizeAssistantMessage(
-                        conversationId = conversationId,
-                        assistantMessageId = assistantMessageId,
-                        content = contentBuilder.toString(),
-                        thinking = thinkingBuilder.toString().ifBlank { null },
-                        thinkingSeconds = thinkingDurationSec,
-                        toolCalls = emptyList(),
-                        telemetry = telemetry,
-                        tokensPerSecond = tokPerSec,
-                        errorMessage = localError,
-                        errorActionType = localErrorActionType,
-                        errorActionTarget = null,
-                        status = when {
-                            localStopped -> "ABORTED"
-                            localError != null -> "ERROR"
-                            else -> "COMPLETED"
-                        },
-                        isIncognito = isIncognito,
-                    )
-                    _activeStream.value = null
-                    withContext(NonCancellable) {
+                    StreamLifecyclePolicy.finalizeNonCancellably {
+                        finalizeAssistantMessage(
+                            conversationId = conversationId,
+                            assistantMessageId = assistantMessageId,
+                            content = contentBuilder.toString(),
+                            thinking = thinkingBuilder.toString().ifBlank { null },
+                            thinkingSeconds = thinkingDurationSec,
+                            toolCalls = emptyList(),
+                            telemetry = telemetry,
+                            tokensPerSecond = tokPerSec,
+                            errorMessage = localError,
+                            errorActionType = localErrorActionType,
+                            errorActionTarget = null,
+                            status = when {
+                                localStopped -> "ABORTED"
+                                localError != null -> "ERROR"
+                                else -> "COMPLETED"
+                            },
+                            isIncognito = isIncognito,
+                        )
+                        _activeStream.update { StreamLifecyclePolicy.clearIfMatching(it, assistantMessageId) }
                         browserController.finishTurnIfIdle()
                     }
                 }
@@ -687,28 +714,6 @@ class ChatSessionManager(
             val client = if (provider.providerType == "ANTHROPIC") anthropicClient else openAiClient
             val maxSteps = currentSettings.maxMcpSteps.coerceIn(1, 20)
 
-            // Discover active MCP tools & server-provided instructions if enabled
-            val discovery = if (mcpToolsEnabled) {
-                runCatching { mcpManager.discoverActiveSession(allowRemote = isOnline) }
-                    .getOrDefault(McpSessionDiscovery(emptyList(), emptyMap()))
-            } else {
-                McpSessionDiscovery(emptyList(), emptyMap())
-            }
-            val activeTools = discovery.tools
-            val effectiveSystemPrompt = McpManager.appendServerInstructions(
-                baseSystemPrompt = systemPrompt,
-                instructionsByServer = discovery.serverInstructions,
-            )
-            val toolByQualifiedName = activeTools.associateBy { it.definition.qualifiedName }
-            val toolByRawName = activeTools.associateBy { it.definition.name }
-            val llmToolDefs = activeTools.map {
-                LlmToolDefinition(
-                    name = it.definition.qualifiedName,
-                    description = "[${it.server.name}] ${it.definition.description}",
-                    inputSchemaJson = it.definition.inputSchemaJson,
-                )
-            }
-
             val workingMessages = trimmedInputMessages.toMutableList()
             var streamError: String? = null
             var streamErrorActionType: String? = null
@@ -729,6 +734,30 @@ class ChatSessionManager(
             }
 
             try {
+                // Discover active MCP tools & server-provided instructions inside try so
+                // stopping during discovery still finalizes cleanly in finally.
+                val discovery = if (mcpToolsEnabled) {
+                    runCatching { mcpManager.discoverActiveSession(allowRemote = isOnline) }
+                        .onFailure { if (it is CancellationException) throw it }
+                        .getOrDefault(McpSessionDiscovery(emptyList(), emptyMap()))
+                } else {
+                    McpSessionDiscovery(emptyList(), emptyMap())
+                }
+                val activeTools = discovery.tools
+                val effectiveSystemPrompt = McpManager.appendServerInstructions(
+                    baseSystemPrompt = systemPrompt,
+                    instructionsByServer = discovery.serverInstructions,
+                )
+                val toolByQualifiedName = activeTools.associateBy { it.definition.qualifiedName }
+                val toolByRawName = activeTools.associateBy { it.definition.name }
+                val llmToolDefs = activeTools.map {
+                    LlmToolDefinition(
+                        name = it.definition.qualifiedName,
+                        description = "[${it.server.name}] ${it.definition.description}",
+                        inputSchemaJson = it.definition.inputSchemaJson,
+                    )
+                }
+
                 for (step in 1..maxSteps) {
                     val stepContent = StringBuilder()
                     val stepToolCalls = mutableListOf<LlmToolCall>()
@@ -990,27 +1019,27 @@ class ChatSessionManager(
                     append(modelDisplayName)
                 }
 
-                finalizeAssistantMessage(
-                    conversationId = conversationId,
-                    assistantMessageId = assistantMessageId,
-                    content = contentBuilder.toString(),
-                    thinking = thinkingBuilder.toString().ifBlank { null },
-                    thinkingSeconds = thinkingDurationSec,
-                    toolCalls = executedToolCalls.toList(),
-                    telemetry = telemetry,
-                    tokensPerSecond = tokPerSec,
-                    errorMessage = streamError,
-                    errorActionType = streamErrorActionType,
-                    errorActionTarget = streamErrorActionTarget,
-                    status = when {
-                        wasStopped -> "ABORTED"
-                        streamError != null -> "ERROR"
-                        else -> "COMPLETED"
-                    },
-                    isIncognito = isIncognito,
-                )
-                _activeStream.value = null
-                withContext(NonCancellable) {
+                StreamLifecyclePolicy.finalizeNonCancellably {
+                    finalizeAssistantMessage(
+                        conversationId = conversationId,
+                        assistantMessageId = assistantMessageId,
+                        content = contentBuilder.toString(),
+                        thinking = thinkingBuilder.toString().ifBlank { null },
+                        thinkingSeconds = thinkingDurationSec,
+                        toolCalls = executedToolCalls.toList(),
+                        telemetry = telemetry,
+                        tokensPerSecond = tokPerSec,
+                        errorMessage = streamError,
+                        errorActionType = streamErrorActionType,
+                        errorActionTarget = streamErrorActionTarget,
+                        status = when {
+                            wasStopped -> "ABORTED"
+                            streamError != null -> "ERROR"
+                            else -> "COMPLETED"
+                        },
+                        isIncognito = isIncognito,
+                    )
+                    _activeStream.update { StreamLifecyclePolicy.clearIfMatching(it, assistantMessageId) }
                     browserController.finishTurnIfIdle()
                 }
             }
@@ -1045,6 +1074,7 @@ class ChatSessionManager(
                             errorMessage = errorMessage,
                             errorActionType = errorActionType,
                             errorActionTarget = errorActionTarget,
+                            isStopped = status == "ABORTED",
                         )
                     } else {
                         msg

@@ -18,6 +18,8 @@ import com.webjected.agentmesh.ui.model.ErrorActionType
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -151,11 +153,14 @@ class LiteRtLmClient(
             return@callbackFlow
         }
 
+        ensureActive()
+
         try {
             conversation.sendMessageAsync(
                 message = userMessage,
                 callback = object : MessageCallback {
                     override fun onMessage(message: Message) {
+                        if (!isActive) return
                         val thoughtChunk = message.channels["thought"]
                         if (!thoughtChunk.isNullOrEmpty()) {
                             trySend(LlmStreamEvent.ThinkingDelta(thoughtChunk))
@@ -169,12 +174,14 @@ class LiteRtLmClient(
                     }
 
                     override fun onDone() {
-                        trySend(LlmStreamEvent.Completed("stop"))
+                        if (isActive) {
+                            trySend(LlmStreamEvent.Completed("stop"))
+                        }
                         close()
                     }
 
                     override fun onError(throwable: Throwable) {
-                        if (throwable !is CancellationException) {
+                        if (isActive && throwable !is CancellationException) {
                             trySend(
                                 LlmStreamEvent.Error(
                                     message = "Local inference error: ${throwable.message ?: throwable::class.simpleName}",

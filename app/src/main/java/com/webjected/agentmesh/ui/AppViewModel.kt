@@ -31,6 +31,7 @@ import com.webjected.agentmesh.data.local.db.ProviderConfigEntity
 import com.webjected.agentmesh.data.local.db.ScheduledTaskEntity
 import com.webjected.agentmesh.data.local.db.TaskRunLogEntity
 import com.webjected.agentmesh.data.local.llm.DeviceMemoryMonitor
+import com.webjected.agentmesh.data.local.llm.HuggingFaceDownloadAuth
 import com.webjected.agentmesh.data.local.llm.LiteRtLmClient
 import com.webjected.agentmesh.data.local.llm.LocalModelManager
 import com.webjected.agentmesh.data.local.llm.ModelDownloadWorker
@@ -63,6 +64,7 @@ import com.webjected.agentmesh.ui.model.ChatMessageUi
 import com.webjected.agentmesh.ui.model.ChatThreadUi
 import com.webjected.agentmesh.ui.model.ErrorAction
 import com.webjected.agentmesh.ui.model.ErrorActionType
+import com.webjected.agentmesh.ui.model.HfAuthFeedback
 import com.webjected.agentmesh.ui.model.McpFormFeedback
 import com.webjected.agentmesh.ui.model.McpPermissionMode
 import com.webjected.agentmesh.ui.model.McpServerUi
@@ -94,6 +96,8 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import java.text.SimpleDateFormat
@@ -124,7 +128,9 @@ private data class LocalUiOverrides(
     val mcpFormFeedback: McpFormFeedback = McpFormFeedback(),
     val runningTaskIds: Set<String> = emptySet(),
     val downloadingProgress: Map<String, Float> = emptyMap(),
+    val localModelErrors: Map<String, String> = emptyMap(),
     val huggingFaceTokenDraft: String = "",
+    val hfAuthFeedback: HfAuthFeedback = HfAuthFeedback(),
     val pendingSettingsSheet: String? = null,
     val highlightedProviderId: String? = null,
     val showModelSelectorSheet: Boolean = false,
@@ -157,6 +163,8 @@ class AppViewModel @Inject constructor(
 ) : ViewModel() {
 
     private val localState = MutableStateFlow(LocalUiOverrides())
+    private val hfTokenSaveMutex = Mutex()
+    private val reportedFailedDownloadWorkIds = mutableSetOf<UUID>()
 
     private val _events = MutableSharedFlow<AppUiEvent>(extraBufferCapacity = 8)
     val events: SharedFlow<AppUiEvent> = _events.asSharedFlow()
@@ -249,6 +257,7 @@ class AppViewModel @Inject constructor(
             configuredKeys = configs.configuredKeys,
             localModels = configs.localModels,
             downloadingProgress = local.downloadingProgress,
+            localModelErrors = local.localModelErrors,
             availableRamGb = memSnapshot.availableRamGb,
             totalRamGb = memSnapshot.totalRamGb,
         )
@@ -400,6 +409,7 @@ class AppViewModel @Inject constructor(
             pendingAttachments = attachmentChips,
             drawerSearchQuery = local.drawerSearchQuery,
             huggingFaceToken = local.huggingFaceTokenDraft,
+            hfAuthFeedback = local.hfAuthFeedback,
             availableRamGb = memSnapshot.availableRamGb,
             totalRamGb = memSnapshot.totalRamGb,
             localRuntimeStatus = localRuntime,
@@ -454,9 +464,19 @@ class AppViewModel @Inject constructor(
     private suspend fun backfillCatalogDownloadUrls() {
         val defaultsById = DatabaseSeeder.defaultLocalModels().associateBy { it.id }
         database.localModelDao().getAllSync().forEach { existing ->
-            val defaultUrl = defaultsById[existing.id]?.downloadUrl
-            if (existing.downloadUrl.isNullOrBlank() && !defaultUrl.isNullOrBlank()) {
-                database.localModelDao().upsert(existing.copy(downloadUrl = defaultUrl))
+            val defaultModel = defaultsById[existing.id] ?: return@forEach
+            val defaultUrl = defaultModel.downloadUrl
+            if (
+                !defaultUrl.isNullOrBlank() &&
+                (existing.downloadUrl.isNullOrBlank() || (!existing.installed && existing.downloadUrl != defaultUrl))
+            ) {
+                database.localModelDao().upsert(
+                    existing.copy(
+                        name = defaultModel.name,
+                        shortName = defaultModel.shortName,
+                        downloadUrl = defaultUrl,
+                    ),
+                )
             }
         }
     }
@@ -466,6 +486,7 @@ class AppViewModel @Inject constructor(
         viewModelScope.launch {
             wm.getWorkInfosByTagFlow(ModelDownloadWorker.TAG_MODEL_DOWNLOAD).collect { infos ->
                 val progressMap = mutableMapOf<String, Float>()
+                val latestErrors = mutableMapOf<String, String>()
                 infos.forEach { info ->
                     val modelTag = info.tags.firstOrNull { it.startsWith("model_id_") }
                         ?.removePrefix("model_id_") ?: return@forEach
@@ -473,17 +494,32 @@ class AppViewModel @Inject constructor(
                         WorkInfo.State.ENQUEUED, WorkInfo.State.RUNNING -> {
                             val p = info.progress.getFloat(ModelDownloadWorker.KEY_PROGRESS, 0.02f)
                             progressMap[modelTag] = p.coerceIn(0f, 0.99f)
+                            latestErrors.remove(modelTag)
+                        }
+                        WorkInfo.State.SUCCEEDED -> {
+                            latestErrors.remove(modelTag)
                         }
                         WorkInfo.State.FAILED -> {
                             val err = info.outputData.getString(ModelDownloadWorker.KEY_ERROR)
                             if (!err.isNullOrBlank()) {
-                                emitSnackbar(err)
+                                latestErrors[modelTag] = err
+                                if (reportedFailedDownloadWorkIds.add(info.id)) {
+                                    emitSnackbar(err)
+                                }
                             }
                         }
                         else -> Unit
                     }
                 }
-                localState.update { it.copy(downloadingProgress = progressMap) }
+                localState.update { current ->
+                    val updatedErrors = current.localModelErrors.toMutableMap()
+                    progressMap.keys.forEach { updatedErrors.remove(it) }
+                    latestErrors.forEach { (id, err) -> updatedErrors[id] = err }
+                    current.copy(
+                        downloadingProgress = progressMap,
+                        localModelErrors = updatedErrors,
+                    )
+                }
             }
         }
         viewModelScope.launch {
@@ -1094,7 +1130,7 @@ class AppViewModel @Inject constructor(
     fun editUserMessage(messageId: String, newPrompt: String) {
         val clean = newPrompt.trim()
         val currentUi = uiState.value
-        if (clean.isEmpty() || currentUi.isIncognito || currentUi.activeThreadId.isBlank()) return
+        if (clean.isEmpty() || currentUi.activeThreadId.isBlank()) return
         viewModelScope.launch {
             chatSessionManager.editAndBranch(
                 conversationId = currentUi.activeThreadId,
@@ -1105,6 +1141,7 @@ class AppViewModel @Inject constructor(
                 systemPrompt = currentUi.systemPrompt.ifBlank { UserSettings.DEFAULT_SYSTEM_PROMPT },
                 extendedThinking = currentUi.extendedThinkingEnabled,
                 mcpToolsEnabled = currentUi.mcpToolsEnabled,
+                isIncognito = currentUi.isIncognito,
                 isOnline = !currentUi.offlineMode,
             )
         }
@@ -1229,17 +1266,72 @@ class AppViewModel @Inject constructor(
     }
 
     fun updateHuggingFaceToken(token: String) {
-        localState.update { it.copy(huggingFaceTokenDraft = token) }
+        localState.update {
+            it.copy(
+                huggingFaceTokenDraft = token,
+                hfAuthFeedback = HfAuthFeedback(),
+                localModelErrors = emptyMap(),
+            )
+        }
         viewModelScope.launch {
-            keyVault.setSecret(KeyVaultKeys.HF_ACCESS_TOKEN, token)
+            hfTokenSaveMutex.withLock {
+                // Always persist the latest draft under mutex so rapid edits or clears never race.
+                val latest = HuggingFaceDownloadAuth.normalizeToken(localState.value.huggingFaceTokenDraft)
+                keyVault.setSecret(KeyVaultKeys.HF_ACCESS_TOKEN, latest)
+            }
+        }
+    }
+
+    fun verifyHuggingFaceAccess(modelId: String) {
+        val rawId = ChatSessionManager.parseModelKey(modelId).rawModelId
+        viewModelScope.launch {
+            localState.update {
+                it.copy(
+                    hfAuthFeedback = HfAuthFeedback(isBusy = true, isSuccess = null, message = null),
+                )
+            }
+            val token = HuggingFaceDownloadAuth.normalizeToken(localState.value.huggingFaceTokenDraft)
+            hfTokenSaveMutex.withLock {
+                keyVault.setSecret(KeyVaultKeys.HF_ACCESS_TOKEN, token)
+            }
+            val result = localModelManager.verifyHuggingFaceAccess(rawId, token)
+            localState.update { current ->
+                val nextErrors = current.localModelErrors.toMutableMap()
+                if (result.isAuthorized) {
+                    nextErrors.remove(rawId)
+                }
+                current.copy(
+                    hfAuthFeedback = HfAuthFeedback(
+                        isBusy = false,
+                        isSuccess = result.isAuthorized,
+                        message = result.message,
+                    ),
+                    localModelErrors = nextErrors,
+                )
+            }
         }
     }
 
     fun startLocalModelDownload(modelId: String) {
         val rawId = ChatSessionManager.parseModelKey(modelId).rawModelId
         if (localState.value.downloadingProgress.containsKey(rawId)) return
-        localModelManager.enqueueDownload(rawId)
-        emitSnackbar("Started background download (see notification for progress)")
+        localState.update { current ->
+            current.copy(
+                localModelErrors = current.localModelErrors - rawId,
+                hfAuthFeedback = HfAuthFeedback(),
+            )
+        }
+        viewModelScope.launch {
+            // Ensure the normalized HF token is flushed to Tink KeyVault BEFORE WorkManager starts.
+            hfTokenSaveMutex.withLock {
+                val latest = HuggingFaceDownloadAuth.normalizeToken(localState.value.huggingFaceTokenDraft)
+                if (latest.isNotBlank()) {
+                    keyVault.setSecret(KeyVaultKeys.HF_ACCESS_TOKEN, latest)
+                }
+            }
+            localModelManager.enqueueDownload(rawId)
+            emitSnackbar("Started background download (see notification for progress)")
+        }
     }
 
     fun cancelLocalModelDownload(modelId: String) {
@@ -1549,6 +1641,7 @@ class AppViewModel @Inject constructor(
         configuredKeys: Set<String>,
         localModels: List<LocalModelEntity>,
         downloadingProgress: Map<String, Float>,
+        localModelErrors: Map<String, String>,
         availableRamGb: Float,
         totalRamGb: Float,
     ): List<ModelOptionUi> {
@@ -1573,6 +1666,8 @@ class AppViewModel @Inject constructor(
                 requiresAuth = lm.requiresAuth,
                 authSourceLabel = lm.authSourceLabel,
                 compatibilityLabel = compat,
+                repoPageUrl = HuggingFaceDownloadAuth.extractRepoPageUrl(lm.downloadUrl),
+                downloadError = localModelErrors[lm.id],
             )
         }
 
@@ -1639,6 +1734,7 @@ class AppViewModel @Inject constructor(
             telemetry = entity.telemetry,
             errorMessage = entity.errorMessage,
             errorAction = ErrorAction.fromStored(entity.errorActionType, entity.errorActionTarget),
+            isStopped = entity.status == "ABORTED" || (isLive && !stream.isStreaming),
         )
     }
 
@@ -1677,6 +1773,7 @@ class AppViewModel @Inject constructor(
             telemetry = msg.telemetry,
             errorMessage = msg.errorMessage,
             errorAction = ErrorAction.fromStored(msg.errorActionType, msg.errorActionTarget),
+            isStopped = msg.isStopped || (isLive && !stream.isStreaming),
         )
     }
 

@@ -24,7 +24,6 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
-import okhttp3.Request
 import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
@@ -59,7 +58,9 @@ class ModelDownloadWorker @AssistedInject constructor(
                 workDataOf(KEY_ERROR to "No download URL configured for ${model.name}. Use 'Import .litertlm' instead."),
             )
 
-        val hfToken = keyVault.getSecret(KeyVaultKeys.HF_ACCESS_TOKEN).orEmpty()
+        val hfToken = HuggingFaceDownloadAuth.normalizeToken(
+            keyVault.getSecret(KeyVaultKeys.HF_ACCESS_TOKEN).orEmpty(),
+        )
         if (model.requiresAuth && hfToken.isBlank()) {
             return@withContext Result.failure(
                 workDataOf(KEY_ERROR to "${model.name} requires a ${model.authSourceLabel ?: "Hugging Face"} token."),
@@ -75,38 +76,65 @@ class ModelDownloadWorker @AssistedInject constructor(
         val downloadClient = okHttpClient.newBuilder()
             .connectTimeout(25, TimeUnit.SECONDS)
             .readTimeout(60, TimeUnit.SECONDS)
-            .followRedirects(true)
-            .followSslRedirects(true)
             .build()
 
-        val existingBytes = if (partFile.exists()) partFile.length() else 0L
-        val reqBuilder = Request.Builder()
-            .url(downloadUrl)
-            .header("User-Agent", "AgentMesh-Android/1.0")
-        if (existingBytes > 0L) {
-            reqBuilder.header("Range", "bytes=$existingBytes-")
-        }
-        if (hfToken.isNotBlank() && (model.requiresAuth || downloadUrl.contains("huggingface.co", true))) {
-            reqBuilder.header("Authorization", "Bearer $hfToken")
-        }
+        var existingBytes = if (partFile.exists()) partFile.length() else 0L
+        val repoPageUrl = HuggingFaceDownloadAuth.extractRepoPageUrl(downloadUrl)
 
         try {
-            downloadClient.newCall(reqBuilder.build()).execute().use { response ->
-                if (response.code == 401 || response.code == 403) {
+            var response = HuggingFaceDownloadAuth.executeWithAuthRedirects(
+                client = downloadClient,
+                initialUrl = downloadUrl,
+                token = hfToken,
+                requiresAuth = model.requiresAuth,
+                rangeStartBytes = existingBytes,
+            )
+            // Recover automatically if a stale .part file exceeds the remote file size (HTTP 416).
+            if (response.code == 416 && existingBytes > 0L) {
+                response.close()
+                partFile.delete()
+                existingBytes = 0L
+                response = HuggingFaceDownloadAuth.executeWithAuthRedirects(
+                    client = downloadClient,
+                    initialUrl = downloadUrl,
+                    token = hfToken,
+                    requiresAuth = model.requiresAuth,
+                    rangeStartBytes = 0L,
+                )
+            }
+
+            response.use { activeResponse ->
+                if (activeResponse.code == 401 || activeResponse.code == 403) {
+                    val bodySnippet = runCatching { activeResponse.body.string().take(400) }.getOrNull()
                     return@withContext Result.failure(
                         workDataOf(
-                            KEY_ERROR to "Authentication rejected (HTTP ${response.code}). Check your Hugging Face token and license acceptance.",
+                            KEY_ERROR to HuggingFaceDownloadAuth.formatHttpError(
+                                statusCode = activeResponse.code,
+                                xErrorCode = activeResponse.header("X-Error-Code"),
+                                xErrorMessage = activeResponse.header("X-Error-Message"),
+                                bodySnippet = bodySnippet,
+                                repoPageUrl = repoPageUrl,
+                            ),
                         ),
                     )
                 }
-                if (!response.isSuccessful && response.code != 206) {
+                if (!activeResponse.isSuccessful && activeResponse.code != 206) {
+                    val bodySnippet = runCatching { activeResponse.body.string().take(400) }.getOrNull()
                     return@withContext Result.failure(
-                        workDataOf(KEY_ERROR to "Download failed (HTTP ${response.code})."),
+                        workDataOf(
+                            KEY_ERROR to HuggingFaceDownloadAuth.formatHttpError(
+                                statusCode = activeResponse.code,
+                                xErrorCode = activeResponse.header("X-Error-Code"),
+                                xErrorMessage = activeResponse.header("X-Error-Message"),
+                                bodySnippet = bodySnippet,
+                                repoPageUrl = repoPageUrl,
+                            ),
+                        ),
                     )
                 }
 
-                val isResumed = response.code == 206 && existingBytes > 0L
-                val remainingBytes = response.body.contentLength()
+                val isResumed = activeResponse.code == 206 && existingBytes > 0L
+                val remainingBytes = activeResponse.body.contentLength()
                 val totalBytes = if (remainingBytes > 0L) {
                     if (isResumed) existingBytes + remainingBytes else remainingBytes
                 } else {
@@ -131,7 +159,7 @@ class ModelDownloadWorker @AssistedInject constructor(
                 var downloaded = if (isResumed) existingBytes else 0L
                 var lastReportMs = 0L
 
-                response.body.byteStream().use { input ->
+                activeResponse.body.byteStream().use { input ->
                     FileOutputStream(partFile, isResumed).use { output ->
                         val buffer = ByteArray(64 * 1024)
                         while (true) {
@@ -226,6 +254,7 @@ class LocalModelManager(
     private val context: Context,
     private val localModelDao: LocalModelDao,
     private val liteRtLmClient: LiteRtLmClient,
+    private val okHttpClient: OkHttpClient,
 ) {
     private val workManager: WorkManager
         get() = WorkManager.getInstance(context)
@@ -239,8 +268,35 @@ class LocalModelManager(
 
         workManager.enqueueUniqueWork(
             ModelDownloadWorker.uniqueWorkName(modelId),
-            ExistingWorkPolicy.KEEP,
+            ExistingWorkPolicy.REPLACE,
             request,
+        )
+    }
+
+    suspend fun verifyHuggingFaceAccess(
+        modelId: String,
+        rawToken: String,
+    ): HuggingFaceAccessCheckResult = withContext(Dispatchers.IO) {
+        val model = localModelDao.getAllSync().firstOrNull { it.id == modelId }
+            ?: return@withContext HuggingFaceAccessCheckResult(
+                isAuthorized = false,
+                statusCode = 0,
+                message = "Model not found in catalog.",
+            )
+        val url = model.downloadUrl?.takeIf { it.isNotBlank() }
+            ?: return@withContext HuggingFaceAccessCheckResult(
+                isAuthorized = false,
+                statusCode = 0,
+                message = "No download URL configured for ${model.name}.",
+            )
+        val checkClient = okHttpClient.newBuilder()
+            .connectTimeout(15, TimeUnit.SECONDS)
+            .readTimeout(20, TimeUnit.SECONDS)
+            .build()
+        HuggingFaceDownloadAuth.verifyAccess(
+            client = checkClient,
+            downloadUrl = url,
+            rawToken = rawToken,
         )
     }
 

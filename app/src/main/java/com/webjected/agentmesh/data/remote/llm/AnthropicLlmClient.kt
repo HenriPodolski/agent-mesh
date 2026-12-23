@@ -2,11 +2,11 @@ package com.webjected.agentmesh.data.remote.llm
 
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.flow
-import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
@@ -135,16 +135,16 @@ class AnthropicLlmClient(
         baseUrl: String,
         apiKey: String,
         networkOptions: ProviderNetworkOptions,
-    ): Flow<LlmStreamEvent> = flow {
+    ): Flow<LlmStreamEvent> = channelFlow {
         val isLocalProxy = isLocalProxyUrl(baseUrl)
         if (apiKey.isBlank() && !isLocalProxy) {
-            emit(
+            send(
                 LlmStreamEvent.Error(
                     message = "Anthropic needs an API key to respond (or sign in with OpenRouter in 1 tap to access Claude).",
                     actionType = com.webjected.agentmesh.ui.model.ErrorActionType.OPEN_BYOK_PROVIDERS,
                 ),
             )
-            return@flow
+            return@channelFlow
         }
 
         val normalizedBase = sanitizeAnthropicBaseUrl(baseUrl)
@@ -325,59 +325,68 @@ class AnthropicLlmClient(
         val call = effectiveClient.newCall(httpRequest)
         val parser = AnthropicSseParser(json)
 
-        try {
-            call.execute().use { response ->
-                if (!response.isSuccessful) {
-                    val errorBody = response.body.string()
-                    emit(formatHttpError(response.code, extractAnthropicError(errorBody)))
-                    return@flow
-                }
+        // Run blocking OkHttp I/O in a child IO coroutine while awaitClose listens for
+        // cancellation so call.cancel() immediately unblocks socket reads (TTFT / SSE waits).
+        launch(Dispatchers.IO) {
+            try {
+                call.execute().use { response ->
+                    if (!response.isSuccessful) {
+                        val errorBody = response.body.string()
+                        send(formatHttpError(response.code, extractAnthropicError(errorBody)))
+                        return@launch
+                    }
 
-                val source = response.body.source()
+                    val source = response.body.source()
+                    var currentEvent: String? = null
+                    val dataBuffer = StringBuilder()
 
-                var currentEvent: String? = null
-                val dataBuffer = StringBuilder()
-
-                while (currentCoroutineContext().isActive && !source.exhausted()) {
-                    val line = source.readUtf8Line() ?: break
-                    when {
-                        line.startsWith("event:") -> {
-                            currentEvent = line.removePrefix("event:").trim()
-                        }
-                        line.startsWith("data:") -> {
-                            if (dataBuffer.isNotEmpty()) dataBuffer.append('\n')
-                            dataBuffer.append(line.removePrefix("data:").trimStart())
-                        }
-                        line.isEmpty() -> {
-                            if (dataBuffer.isNotEmpty()) {
-                                val events = parser.parseEvent(currentEvent, dataBuffer.toString())
-                                events.forEach { emit(it) }
-                                dataBuffer.clear()
-                                currentEvent = null
+                    while (isActive && !source.exhausted()) {
+                        val line = source.readUtf8Line() ?: break
+                        when {
+                            line.startsWith("event:") -> {
+                                currentEvent = line.removePrefix("event:").trim()
+                            }
+                            line.startsWith("data:") -> {
+                                if (dataBuffer.isNotEmpty()) dataBuffer.append('\n')
+                                dataBuffer.append(line.removePrefix("data:").trimStart())
+                            }
+                            line.isEmpty() -> {
+                                if (dataBuffer.isNotEmpty()) {
+                                    val events = parser.parseEvent(currentEvent, dataBuffer.toString())
+                                    events.forEach { send(it) }
+                                    dataBuffer.clear()
+                                    currentEvent = null
+                                }
                             }
                         }
                     }
-                }
 
-                if (dataBuffer.isNotEmpty() && currentCoroutineContext().isActive) {
-                    parser.parseEvent(currentEvent, dataBuffer.toString()).forEach { emit(it) }
+                    if (dataBuffer.isNotEmpty() && isActive) {
+                        parser.parseEvent(currentEvent, dataBuffer.toString()).forEach { send(it) }
+                    }
                 }
+            } catch (ce: CancellationException) {
+                call.cancel()
+                throw ce
+            } catch (ioe: IOException) {
+                if (!isActive || call.isCanceled()) {
+                    throw CancellationException("Stream cancelled", ioe)
+                }
+                send(
+                    LlmStreamEvent.Error(
+                        message = ioe.message ?: "Network error contacting Anthropic.",
+                        retryable = true,
+                    ),
+                )
+            } finally {
+                close()
             }
-        } catch (ce: CancellationException) {
-            call.cancel()
-            throw ce
-        } catch (ioe: IOException) {
-            if (!currentCoroutineContext().isActive) {
-                throw CancellationException("Stream cancelled", ioe)
-            }
-            emit(
-                LlmStreamEvent.Error(
-                    message = ioe.message ?: "Network error contacting Anthropic.",
-                    retryable = true,
-                ),
-            )
         }
-    }.flowOn(Dispatchers.IO)
+
+        awaitClose {
+            call.cancel()
+        }
+    }
 
     override suspend fun testConnectionAndFetchModels(
         baseUrl: String,

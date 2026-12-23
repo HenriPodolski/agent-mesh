@@ -20,7 +20,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
@@ -42,6 +41,7 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
@@ -49,6 +49,18 @@ import com.webjected.agentmesh.R
 import com.webjected.agentmesh.data.attachments.ContextBudgetStatus
 import com.webjected.agentmesh.ui.model.AttachmentChipUi
 import com.webjected.agentmesh.ui.theme.AgentMeshRadius
+
+object ChatComposerDefaults {
+    /**
+     * Multiline composer keyboard configuration: keeps the Enter/Newline key on the soft
+     * keyboard (`ImeAction.Default`) so users can insert newlines freely and submit using the
+     * dedicated send button in the chat window.
+     */
+    val inputKeyboardOptions: KeyboardOptions = KeyboardOptions(
+        capitalization = KeyboardCapitalization.Sentences,
+        imeAction = ImeAction.Default,
+    )
+}
 
 @Composable
 fun ChatComposer(
@@ -121,15 +133,9 @@ fun ChatComposer(
                             color = MaterialTheme.colorScheme.onSurface,
                         ),
                         cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+                        singleLine = false,
                         maxLines = 5,
-                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
-                        keyboardActions = KeyboardActions(
-                            onSend = {
-                                if (!isStreaming && (text.isNotBlank() || attachments.isNotEmpty())) {
-                                    onSendOrStop()
-                                }
-                            },
-                        ),
+                        keyboardOptions = ChatComposerDefaults.inputKeyboardOptions,
                         decorationBox = { innerTextField ->
                             Box(
                                 modifier = Modifier

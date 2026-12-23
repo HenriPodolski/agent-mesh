@@ -2,11 +2,11 @@ package com.webjected.agentmesh.data.remote.llm
 
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.flow
-import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
@@ -135,16 +135,16 @@ class OpenAiCompatibleLlmClient(
         baseUrl: String,
         apiKey: String,
         networkOptions: ProviderNetworkOptions,
-    ): Flow<LlmStreamEvent> = flow {
+    ): Flow<LlmStreamEvent> = channelFlow {
         val normalizedUrl = sanitizeOpenAiBaseUrl(baseUrl)
         if (normalizedUrl.isBlank()) {
-            emit(
+            send(
                 LlmStreamEvent.Error(
                     message = "Provider endpoint URL is not configured yet.",
                     actionType = com.webjected.agentmesh.ui.model.ErrorActionType.OPEN_BYOK_PROVIDERS,
                 ),
             )
-            return@flow
+            return@channelFlow
         }
 
         val url = "$normalizedUrl/chat/completions"
@@ -310,65 +310,74 @@ class OpenAiCompatibleLlmClient(
         val call = effectiveClient.newCall(reqBuilder.build())
         val parser = OpenAiSseParser(json)
 
-        try {
-            call.execute().use { response ->
-                if (!response.isSuccessful) {
-                    val errorBody = response.body.string()
-                    emit(formatHttpError(response.code, extractOpenAiError(errorBody)))
-                    return@flow
-                }
+        // Run blocking OkHttp I/O in a child IO coroutine while awaitClose listens for
+        // cancellation so call.cancel() immediately unblocks socket reads (TTFT / SSE waits).
+        launch(Dispatchers.IO) {
+            try {
+                call.execute().use { response ->
+                    if (!response.isSuccessful) {
+                        val errorBody = response.body.string()
+                        send(formatHttpError(response.code, extractOpenAiError(errorBody)))
+                        return@launch
+                    }
 
-                val source = response.body.source()
+                    val source = response.body.source()
+                    val dataBuffer = StringBuilder()
+                    var emittedCompleted = false
 
-                val dataBuffer = StringBuilder()
-                var emittedCompleted = false
-
-                while (currentCoroutineContext().isActive && !source.exhausted()) {
-                    val line = source.readUtf8Line() ?: break
-                    when {
-                        line.startsWith("data:") -> {
-                            if (dataBuffer.isNotEmpty()) dataBuffer.append('\n')
-                            dataBuffer.append(line.removePrefix("data:").trimStart())
-                        }
-                        line.isEmpty() -> {
-                            if (dataBuffer.isNotEmpty()) {
-                                val events = parser.parseData(dataBuffer.toString())
-                                events.forEach { event ->
-                                    if (event is LlmStreamEvent.Completed) emittedCompleted = true
-                                    emit(event)
+                    while (isActive && !source.exhausted()) {
+                        val line = source.readUtf8Line() ?: break
+                        when {
+                            line.startsWith("data:") -> {
+                                if (dataBuffer.isNotEmpty()) dataBuffer.append('\n')
+                                dataBuffer.append(line.removePrefix("data:").trimStart())
+                            }
+                            line.isEmpty() -> {
+                                if (dataBuffer.isNotEmpty()) {
+                                    val events = parser.parseData(dataBuffer.toString())
+                                    events.forEach { event ->
+                                        if (event is LlmStreamEvent.Completed) emittedCompleted = true
+                                        send(event)
+                                    }
+                                    dataBuffer.clear()
                                 }
-                                dataBuffer.clear()
                             }
                         }
                     }
-                }
 
-                if (dataBuffer.isNotEmpty() && currentCoroutineContext().isActive) {
-                    parser.parseData(dataBuffer.toString()).forEach { event ->
-                        if (event is LlmStreamEvent.Completed) emittedCompleted = true
-                        emit(event)
+                    if (dataBuffer.isNotEmpty() && isActive) {
+                        parser.parseData(dataBuffer.toString()).forEach { event ->
+                            if (event is LlmStreamEvent.Completed) emittedCompleted = true
+                            send(event)
+                        }
+                    }
+
+                    if (!emittedCompleted && isActive) {
+                        send(LlmStreamEvent.Completed())
                     }
                 }
-
-                if (!emittedCompleted && currentCoroutineContext().isActive) {
-                    emit(LlmStreamEvent.Completed())
+            } catch (ce: CancellationException) {
+                call.cancel()
+                throw ce
+            } catch (ioe: IOException) {
+                if (!isActive || call.isCanceled()) {
+                    throw CancellationException("Stream cancelled", ioe)
                 }
+                send(
+                    LlmStreamEvent.Error(
+                        message = ioe.message ?: "Network error contacting $normalizedUrl.",
+                        retryable = true,
+                    ),
+                )
+            } finally {
+                close()
             }
-        } catch (ce: CancellationException) {
-            call.cancel()
-            throw ce
-        } catch (ioe: IOException) {
-            if (!currentCoroutineContext().isActive) {
-                throw CancellationException("Stream cancelled", ioe)
-            }
-            emit(
-                LlmStreamEvent.Error(
-                    message = ioe.message ?: "Network error contacting $normalizedUrl.",
-                    retryable = true,
-                ),
-            )
         }
-    }.flowOn(Dispatchers.IO)
+
+        awaitClose {
+            call.cancel()
+        }
+    }
 
     override suspend fun testConnectionAndFetchModels(
         baseUrl: String,

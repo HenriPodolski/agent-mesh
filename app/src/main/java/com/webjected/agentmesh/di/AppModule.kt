@@ -236,7 +236,8 @@ object AppModule {
         @ApplicationContext context: Context,
         localModelDao: LocalModelDao,
         liteRtLmClient: LiteRtLmClient,
-    ): LocalModelManager = LocalModelManager(context, localModelDao, liteRtLmClient)
+        okHttpClient: OkHttpClient,
+    ): LocalModelManager = LocalModelManager(context, localModelDao, liteRtLmClient, okHttpClient)
 
     @Provides
     @Singleton

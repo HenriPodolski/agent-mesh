@@ -82,6 +82,8 @@
     <!-- アクティブチャットとリッチブロック -->
     <string name="chat_jump_to_bottom">最新へ移動</string>
     <string name="chat_generating">生成中…</string>
+    <string name="chat_response_stopped">応答を停止しました</string>
+    <string name="chat_edit_prompt">プロンプトを編集</string>
     <string name="chat_edit_message_title">メッセージを編集して分岐</string>
     <string name="chat_edit_message_subtitle">編集すると、このスレッド内の以降の返信が置き換わります。</string>
     <string name="chat_save_and_send">保存して送信</string>
@@ -205,6 +207,10 @@
     <string name="mcp_browser_keep_cookies_sub">初期設定はオフ：シートを閉じるとCookieとDOMストレージを消去します</string>
     <string name="local_models_recommended_badge">この端末におすすめ</string>
     <string name="local_models_cpu_fallback_title">CPUフォールバック動作中</string>
+    <string name="local_models_verify_access">アクセスを確認</string>
+    <string name="local_models_verifying">確認中…</string>
+    <string name="local_models_open_license">ライセンスに同意</string>
+    <string name="local_models_hf_token_hint">Hugging Faceでモデルライセンスに同意し、「Read access to contents of all public gated repos you can access」権限を持つトークンを入力してください。</string>
 
     <!-- このアプリについて -->
     <string name="about_tagline">チャット履歴、APIキー、MCPサーバー、予定タスクはすべて端末内で暗号化保存されます。開発者サーバー・広告・アカウント登録は不要です。</string>

@@ -83,6 +83,8 @@
     <!-- Aktiver Chat & Rich Blocks -->
     <string name="chat_jump_to_bottom">Nach unten</string>
     <string name="chat_generating">Antwort wird erstellt…</string>
+    <string name="chat_response_stopped">Antwort gestoppt</string>
+    <string name="chat_edit_prompt">Prompt bearbeiten</string>
     <string name="chat_edit_message_title">Nachricht bearbeiten &amp; verzweigen</string>
     <string name="chat_edit_message_subtitle">Beim Bearbeiten werden nachfolgende Antworten in diesem Verlauf ersetzt.</string>
     <string name="chat_save_and_send">Speichern &amp; senden</string>
@@ -207,6 +209,10 @@
     <string name="mcp_browser_keep_cookies_sub">Standardmäßig aus: Löscht Cookies &amp; DOM-Speicher beim Schließen des Browsers</string>
     <string name="local_models_recommended_badge">Empfohlen für dieses Gerät</string>
     <string name="local_models_cpu_fallback_title">CPU-Fallback aktiv</string>
+    <string name="local_models_verify_access">Zugriff prüfen</string>
+    <string name="local_models_verifying">Wird geprüft…</string>
+    <string name="local_models_open_license">Lizenz akzeptieren</string>
+    <string name="local_models_hf_token_hint">Akzeptiere die Modelllizenz auf Hugging Face und gib ein Token mit \"Read access to contents of all public gated repos you can access\" ein.</string>
 
     <!-- Über die App -->
     <string name="about_tagline">Deine Chats, API-Schlüssel, MCP-Server und geplanten Aufgaben bleiben verschlüsselt auf deinem Gerät. Kein Entwickler-Backend, keine Werbung, kein Konto nötig.</string>

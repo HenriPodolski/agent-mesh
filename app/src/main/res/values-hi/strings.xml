@@ -83,6 +83,8 @@
     <!-- सक्रिय चैट और रिच ब्लॉक -->
     <string name="chat_jump_to_bottom">नीचे जाएँ</string>
     <string name="chat_generating">उत्तर तैयार हो रहा है…</string>
+    <string name="chat_response_stopped">उत्तर रोका गया</string>
+    <string name="chat_edit_prompt">प्रॉम्प्ट संपादित करें</string>
     <string name="chat_edit_message_title">संदेश संपादित करें और ब्रांच बनाएँ</string>
     <string name="chat_edit_message_subtitle">इस प्रॉम्प्ट को संपादित करने से इस थ्रेड में आगे के उत्तर बदल जाएँगे।</string>
     <string name="chat_save_and_send">सहेजें और भेजें</string>
@@ -207,6 +209,10 @@
     <string name="mcp_browser_keep_cookies_sub">डिफ़ॉल्ट बंद: ब्राउज़र शीट बंद करने पर कुकीज़ और DOM स्टोरेज साफ़ हो जाता है</string>
     <string name="local_models_recommended_badge">इस डिवाइस के लिए अनुशंसित</string>
     <string name="local_models_cpu_fallback_title">CPU फ़ॉलबैक सक्रिय</string>
+    <string name="local_models_verify_access">एक्सेस जांचें</string>
+    <string name="local_models_verifying">जांच हो रही है…</string>
+    <string name="local_models_open_license">लाइसेंस स्वीकार करें</string>
+    <string name="local_models_hf_token_hint">Hugging Face पर मॉडल लाइसेंस स्वीकार करें और \"Read access to contents of all public gated repos you can access\" अनुमति वाला टोकन दर्ज करें।</string>
 
     <!-- ऐप के बारे में -->
     <string name="about_tagline">आपकी चैट, API कुंजियाँ, MCP सर्वर और नियोजित कार्य आपके डिवाइस पर एन्क्रिप्टेड रहते हैं। कोई डेवलपर सर्वर नहीं, कोई विज्ञापन नहीं, कोई खाता आवश्यक नहीं।</string>
