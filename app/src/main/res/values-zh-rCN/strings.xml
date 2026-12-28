@@ -179,8 +179,12 @@
     <string name="tasks_delivery_single_thread">始终使用同一对话</string>
     <string name="tasks_delivery_single_hint">将每次结果添加到同一对话，让对话列表保持整洁。</string>
     <string name="tasks_delivery_auto_create">首次运行时自动创建</string>
+    <string name="tasks_section_conditions">运行条件</string>
     <string name="tasks_require_charging">仅充电时运行</string>
+    <string name="tasks_require_charging_hint">等待设备连接电源后再运行任务</string>
+    <string name="tasks_require_charging_local_hint">使用本地模型时始终开启，以保护电池续航</string>
     <string name="tasks_require_wifi">仅 Wi-Fi</string>
+    <string name="tasks_require_wifi_hint">等待连接 Wi-Fi，避免消耗移动数据</string>
     <string name="tasks_schedule_button">保存定时任务</string>
 
     <!-- 设置 -->

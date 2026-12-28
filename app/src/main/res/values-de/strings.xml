@@ -182,8 +182,12 @@
     <string name="tasks_delivery_single_thread">Immer derselbe Chat</string>
     <string name="tasks_delivery_single_hint">Fügt jedes Ergebnis demselben Chat hinzu, damit deine Chat-Liste übersichtlich bleibt.</string>
     <string name="tasks_delivery_auto_create">Beim ersten Mal automatisch anlegen</string>
+    <string name="tasks_section_conditions">BEDINGUNGEN</string>
     <string name="tasks_require_charging">Nur beim Aufladen</string>
+    <string name="tasks_require_charging_hint">Wartet mit dem Start, bis dein Gerät geladen wird</string>
+    <string name="tasks_require_charging_local_hint">Für Modelle auf dem Gerät immer aktiv, um den Akku zu schonen</string>
     <string name="tasks_require_wifi">Nur im WLAN</string>
+    <string name="tasks_require_wifi_hint">Wartet auf WLAN, statt mobile Daten zu verbrauchen</string>
     <string name="tasks_schedule_button">Aufgabe planen</string>
 
     <!-- Einstellungen -->

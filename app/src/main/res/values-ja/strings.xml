@@ -179,8 +179,12 @@
     <string name="tasks_delivery_single_thread">常に同じチャット</string>
     <string name="tasks_delivery_single_hint">毎回の結果を同じチャットに追加し、チャット一覧をすっきり保ちます。</string>
     <string name="tasks_delivery_auto_create">初回に自動で作成</string>
+    <string name="tasks_section_conditions">実行条件</string>
     <string name="tasks_require_charging">充電中のみ</string>
+    <string name="tasks_require_charging_hint">実行前に端末が充電されるまで待機します</string>
+    <string name="tasks_require_charging_local_hint">バッテリー保護のため、端末内モデルでは常に有効です</string>
     <string name="tasks_require_wifi">Wi-Fiのみ</string>
+    <string name="tasks_require_wifi_hint">モバイルデータを使わず、Wi-Fi接続を待機します</string>
     <string name="tasks_schedule_button">タスクを予約</string>
 
     <!-- 設定 -->

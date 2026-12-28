@@ -188,8 +188,12 @@
     <string name="tasks_delivery_single_thread">Всегда один и тот же чат</string>
     <string name="tasks_delivery_single_hint">Каждый результат добавляется в один чат, чтобы список чатов оставался аккуратным.</string>
     <string name="tasks_delivery_auto_create">Создать автоматически в первый раз</string>
+    <string name="tasks_section_conditions">УСЛОВИЯ ЗАПУСКА</string>
     <string name="tasks_require_charging">Только на зарядке</string>
+    <string name="tasks_require_charging_hint">Ждёт подключения к зарядке перед запуском задачи</string>
+    <string name="tasks_require_charging_local_hint">Всегда включено для моделей на устройстве для экономии батареи</string>
     <string name="tasks_require_wifi">Только по Wi-Fi</string>
+    <string name="tasks_require_wifi_hint">Ждёт подключения к Wi-Fi вместо расхода мобильного трафика</string>
     <string name="tasks_schedule_button">Запланировать</string>
 
     <!-- Настройки -->

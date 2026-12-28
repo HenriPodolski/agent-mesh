@@ -179,8 +179,12 @@
     <string name="tasks_delivery_single_thread">Selalu obrolan yang sama</string>
     <string name="tasks_delivery_single_hint">Menambahkan setiap hasil ke obrolan yang sama agar daftar obrolan tetap rapi.</string>
     <string name="tasks_delivery_auto_create">Buat otomatis saat pertama kali</string>
+    <string name="tasks_section_conditions">SYARAT JALANKAN</string>
     <string name="tasks_require_charging">Hanya saat mengisi daya</string>
+    <string name="tasks_require_charging_hint">Menunggu sampai perangkat terhubung ke pengisi daya sebelum berjalan</string>
+    <string name="tasks_require_charging_local_hint">Selalu aktif untuk model di perangkat agar baterai tetap awet</string>
     <string name="tasks_require_wifi">Hanya Wi-Fi</string>
+    <string name="tasks_require_wifi_hint">Menunggu Wi-Fi alih-alih menggunakan data seluler</string>
     <string name="tasks_schedule_button">Jadwalkan Tugas</string>
 
     <!-- Setelan -->

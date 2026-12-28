@@ -182,8 +182,12 @@
     <string name="tasks_delivery_single_thread">हमेशा एक ही चैट</string>
     <string name="tasks_delivery_single_hint">हर परिणाम उसी चैट में जुड़ता है, ताकि आपकी चैट सूची व्यवस्थित रहे।</string>
     <string name="tasks_delivery_auto_create">पहली बार में अपने-आप बनाएँ</string>
+    <string name="tasks_section_conditions">चलाने की शर्तें</string>
     <string name="tasks_require_charging">केवल चार्ज होते समय</string>
+    <string name="tasks_require_charging_hint">शुरू होने से पहले डिवाइस के चार्जिंग पर लगने का इंतज़ार करता है</string>
+    <string name="tasks_require_charging_local_hint">बैटरी बचाने के लिए डिवाइस के मॉडल के साथ हमेशा चालू रहता है</string>
     <string name="tasks_require_wifi">केवल Wi-Fi पर</string>
+    <string name="tasks_require_wifi_hint">मोबाइल डेटा के बजाय Wi-Fi मिलने का इंतज़ार करता है</string>
     <string name="tasks_schedule_button">कार्य शेड्यूल करें</string>
 
     <!-- सेटिंग्स -->

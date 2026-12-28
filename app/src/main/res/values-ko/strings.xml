@@ -179,8 +179,12 @@
     <string name="tasks_delivery_single_thread">항상 같은 채팅</string>
     <string name="tasks_delivery_single_hint">모든 결과를 같은 채팅에 추가해 채팅 목록을 깔끔하게 유지합니다.</string>
     <string name="tasks_delivery_auto_create">처음 실행할 때 자동으로 만들기</string>
+    <string name="tasks_section_conditions">실행 조건</string>
     <string name="tasks_require_charging">충전 중일 때만</string>
+    <string name="tasks_require_charging_hint">실행 전 기기가 충전기에 연결될 때까지 기다립니다</string>
+    <string name="tasks_require_charging_local_hint">배터리 보호를 위해 온디바이스 모델에서는 항상 켜져 있습니다</string>
     <string name="tasks_require_wifi">Wi-Fi에서만</string>
+    <string name="tasks_require_wifi_hint">모바일 데이터 대신 Wi-Fi에 연결될 때까지 기다립니다</string>
     <string name="tasks_schedule_button">작업 예약</string>
 
     <!-- 설정 -->

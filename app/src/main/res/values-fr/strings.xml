@@ -185,8 +185,12 @@
     <string name="tasks_delivery_single_thread">Toujours le même chat</string>
     <string name="tasks_delivery_single_hint">Ajoute chaque résultat au même chat pour garder une liste de chats claire.</string>
     <string name="tasks_delivery_auto_create">Le créer automatiquement la première fois</string>
+    <string name="tasks_section_conditions">CONDITIONS D\'EXÉCUTION</string>
     <string name="tasks_require_charging">En charge uniquement</string>
+    <string name="tasks_require_charging_hint">Attend que votre appareil soit branché avant de se lancer</string>
+    <string name="tasks_require_charging_local_hint">Toujours activé pour les modèles locaux afin de préserver la batterie</string>
     <string name="tasks_require_wifi">Wi-Fi uniquement</string>
+    <string name="tasks_require_wifi_hint">Attend le Wi-Fi au lieu d\'utiliser les données mobiles</string>
     <string name="tasks_schedule_button">Planifier la tâche</string>
 
     <!-- Paramètres -->

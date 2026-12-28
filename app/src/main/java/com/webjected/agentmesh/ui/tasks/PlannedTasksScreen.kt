@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -64,6 +65,10 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.webjected.agentmesh.R
@@ -725,6 +730,11 @@ private fun TaskEditorSheet(
         mutableStateOf(editingTask?.targetConversationId)
     }
 
+    val selectedModel = availableModels.firstOrNull { it.id == selectedModelKey }
+    val isLocalModel = selectedModel?.runtime == ModelRuntime.LOCAL ||
+        selectedModelKey.startsWith("local::")
+    val effectiveRequireCharging = requireCharging || isLocalModel
+
     val defaultTitle = stringResource(R.string.tasks_default_title)
     val defaultPrompt = stringResource(R.string.tasks_default_prompt)
     val canSchedule = scheduleSpec.frequency == TaskFrequency.MANUAL ||
@@ -788,6 +798,7 @@ private fun TaskEditorSheet(
                     text = stringResource(R.string.tasks_section_cadence),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.semantics { heading() },
                 )
                 TaskSchedulePicker(
                     spec = scheduleSpec,
@@ -800,10 +811,8 @@ private fun TaskEditorSheet(
                     text = stringResource(R.string.tasks_section_model),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.semantics { heading() },
                 )
-                val selectedModel = availableModels.firstOrNull { it.id == selectedModelKey }
-                val isLocalModel = selectedModel?.runtime == ModelRuntime.LOCAL ||
-                    selectedModelKey.startsWith("local::")
                 val dotColor = if (isLocalModel) {
                     AgentMeshTheme.extendedColors.success
                 } else {
@@ -882,6 +891,7 @@ private fun TaskEditorSheet(
                     text = stringResource(R.string.tasks_section_mcp),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.semantics { heading() },
                 )
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -934,6 +944,7 @@ private fun TaskEditorSheet(
                     text = stringResource(R.string.tasks_section_delivery),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.semantics { heading() },
                 )
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -986,25 +997,33 @@ private fun TaskEditorSheet(
                 }
             }
 
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Checkbox(
-                        checked = requireCharging,
-                        onCheckedChange = { requireCharging = it },
-                    )
-                    Text(stringResource(R.string.tasks_require_charging), style = MaterialTheme.typography.bodySmall)
-                }
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Checkbox(
-                        checked = requireWifi,
-                        onCheckedChange = { requireWifi = it },
-                    )
-                    Text(stringResource(R.string.tasks_require_wifi), style = MaterialTheme.typography.bodySmall)
-                }
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(
+                    text = stringResource(R.string.tasks_section_conditions),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.semantics { heading() },
+                )
+                TaskConditionCheckboxRow(
+                    checked = effectiveRequireCharging,
+                    enabled = !isLocalModel,
+                    title = stringResource(R.string.tasks_require_charging),
+                    subtitle = stringResource(
+                        if (isLocalModel) {
+                            R.string.tasks_require_charging_local_hint
+                        } else {
+                            R.string.tasks_require_charging_hint
+                        },
+                    ),
+                    onCheckedChange = { requireCharging = it },
+                )
+                TaskConditionCheckboxRow(
+                    checked = requireWifi,
+                    enabled = true,
+                    title = stringResource(R.string.tasks_require_wifi),
+                    subtitle = stringResource(R.string.tasks_require_wifi_hint),
+                    onCheckedChange = { requireWifi = it },
+                )
             }
 
             Button(
@@ -1016,7 +1035,7 @@ private fun TaskEditorSheet(
                         scheduleSpec.normalized(),
                         selectedModelKey,
                         selectedMcp.toList(),
-                        requireCharging,
+                        effectiveRequireCharging,
                         requireWifi,
                         deliveryMode,
                         targetConversationId,
@@ -1026,7 +1045,7 @@ private fun TaskEditorSheet(
                 shape = AgentMeshRadius.PillShape,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(48.dp),
+                    .heightIn(min = 48.dp),
             ) {
                 Text(
                     text = if (editingTask != null) stringResource(R.string.tasks_save_changes) else stringResource(R.string.tasks_schedule_button),
@@ -1052,6 +1071,54 @@ private fun TaskEditorSheet(
             onDismiss = { showModelSelector = false },
             showChatOptions = false,
         )
+    }
+}
+
+@Composable
+private fun TaskConditionCheckboxRow(
+    checked: Boolean,
+    enabled: Boolean,
+    title: String,
+    subtitle: String,
+    onCheckedChange: (Boolean) -> Unit,
+) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(AgentMeshRadius.CodeBlockShape)
+            .heightIn(min = 48.dp)
+            .toggleable(
+                value = checked,
+                enabled = enabled,
+                onValueChange = onCheckedChange,
+                role = Role.Checkbox,
+            )
+            .padding(horizontal = 4.dp, vertical = 6.dp),
+    ) {
+        Checkbox(
+            checked = checked,
+            onCheckedChange = null,
+            enabled = enabled,
+            modifier = Modifier.clearAndSetSemantics {},
+        )
+        Spacer(modifier = Modifier.width(10.dp))
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.bodyMedium,
+                color = if (enabled) {
+                    MaterialTheme.colorScheme.onSurface
+                } else {
+                    MaterialTheme.colorScheme.onSurface.copy(alpha = 0.72f)
+                },
+            )
+            Text(
+                text = subtitle,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
     }
 }
 

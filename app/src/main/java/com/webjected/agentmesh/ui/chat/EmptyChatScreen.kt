@@ -4,6 +4,8 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -267,19 +269,31 @@ private fun NoModelOnboardingChoices(
                 .semantics { heading() },
         )
 
-        // 1. Direct 1-Tap OpenRouter sign-in (matches Settings flow)
+        // 1. Open Settings to connect any BYOK provider / custom server / local import
+        OnboardingOptionCard(
+            icon = Icons.Rounded.Settings,
+            title = stringResource(R.string.empty_setup_settings_title),
+            subtitle = stringResource(R.string.empty_setup_settings_sub),
+            emphasized = true,
+            onClick = {
+                haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                onOpenSettings()
+            },
+        )
+
+        // 2. Direct 1-Tap OpenRouter sign-in (matches Settings flow)
         OnboardingOptionCard(
             icon = Icons.AutoMirrored.Rounded.Login,
             title = stringResource(R.string.empty_setup_openrouter_title),
             subtitle = stringResource(R.string.empty_setup_openrouter_sub),
-            emphasized = true,
+            emphasized = false,
             onClick = {
                 haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                 onStartOpenRouterSignIn()
             },
         )
 
-        // 2. Direct ungated On-Device Local Model download (always available without HF token)
+        // 3. Direct ungated On-Device Local Model download (always available without HF token)
         LocalDownloadOnboardingCard(
             model = localModel,
             onDownload = { model ->
@@ -288,18 +302,6 @@ private fun NoModelOnboardingChoices(
             },
             onCancel = onCancelLocalModelDownload,
             onFallbackOpenSettings = onOpenSettings,
-        )
-
-        // 3. Open Settings to connect any BYOK provider / custom server / local import
-        OnboardingOptionCard(
-            icon = Icons.Rounded.Settings,
-            title = stringResource(R.string.empty_setup_settings_title),
-            subtitle = stringResource(R.string.empty_setup_settings_sub),
-            emphasized = false,
-            onClick = {
-                haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                onOpenSettings()
-            },
         )
     }
 }
@@ -388,6 +390,7 @@ private fun OnboardingOptionCard(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun LocalDownloadOnboardingCard(
     model: ModelOptionUi?,
@@ -450,12 +453,13 @@ private fun LocalDownloadOnboardingCard(
                 }
 
                 Column(
-                    verticalArrangement = Arrangement.spacedBy(3.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
                     modifier = Modifier.weight(1f),
                 ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
+                    FlowRow(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                        itemVerticalAlignment = Alignment.CenterVertically,
                     ) {
                         Text(
                             text = when {
@@ -469,7 +473,6 @@ private fun LocalDownloadOnboardingCard(
                             },
                             style = MaterialTheme.typography.titleSmall,
                             color = MaterialTheme.colorScheme.onSurface,
-                            modifier = Modifier.weight(1f, fill = false),
                         )
                         if (model != null && !isDownloading) {
                             model.ramCompatibility?.let { RamCompatibilityBadge(it) }

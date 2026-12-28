@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- Reordered the first-run setup options on the empty chat screen when no model is available yet to **Open Settings**, **Connect with OpenRouter**, and **Download on-device model**.
+- Added a dedicated **Run Conditions** section in the Planned Task editor with clear explanations for **Only while charging** (including locking it with an explanation when an on-device model is selected) and **Wi-Fi only**.
+
 ## [1.2.0] - 2026-12-28
 
 ### Added

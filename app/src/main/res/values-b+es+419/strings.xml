@@ -185,8 +185,12 @@
     <string name="tasks_delivery_single_thread">Siempre el mismo chat</string>
     <string name="tasks_delivery_single_hint">Agrega cada resultado al mismo chat para mantener ordenada tu lista.</string>
     <string name="tasks_delivery_auto_create">Crearlo automáticamente la primera vez</string>
+    <string name="tasks_section_conditions">CONDICIONES DE EJECUCIÓN</string>
     <string name="tasks_require_charging">Solo mientras se carga</string>
+    <string name="tasks_require_charging_hint">Espera a que tu dispositivo esté enchufado antes de ejecutarse</string>
+    <string name="tasks_require_charging_local_hint">Siempre activo para modelos en el dispositivo para cuidar la batería</string>
     <string name="tasks_require_wifi">Solo con Wi-Fi</string>
+    <string name="tasks_require_wifi_hint">Espera a tener Wi-Fi en lugar de usar datos móviles</string>
     <string name="tasks_schedule_button">Programar tarea</string>
 
     <!-- Ajustes -->
