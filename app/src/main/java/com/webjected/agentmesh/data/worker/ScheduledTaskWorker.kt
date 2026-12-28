@@ -247,7 +247,12 @@ class ScheduledTaskWorker @AssistedInject constructor(
                             val blockedHeadless = McpManager.requiresApproval(
                                 permissionMode = permMode,
                                 tool = resolved.definition,
-                                threadAllowedServerIds = emptySet(),
+                                // Selecting Web Fetch (GET only) in the task is the user's approval; "Always ask" still wins.
+                                threadAllowedServerIds = if (permMode == McpServerPermissionMode.ALWAYS_ASK) {
+                                    emptySet()
+                                } else {
+                                    setOf(LocalMcpToolProvider.SERVER_WEB_FETCH)
+                                },
                                 headlessMode = true,
                             )
 

@@ -29,7 +29,10 @@
 
     <!-- Verlaufsmenü -->
     <string name="drawer_tagline">KI aus der Cloud und auf deinem Gerät</string>
-    <string name="drawer_active_tasks">%1$d aktiv</string>
+    <plurals name="drawer_active_tasks">
+        <item quantity="one">%1$d aktiv</item>
+        <item quantity="other">%1$d aktiv</item>
+    </plurals>
     <string name="drawer_search_placeholder">Chats &amp; Nachrichten durchsuchen…</string>
     <string name="drawer_pinned">ANGEHEFTET</string>
     <string name="drawer_today">HEUTE</string>
@@ -173,6 +176,7 @@
     <string name="tasks_section_cadence">ZEITPLAN</string>
     <string name="tasks_section_model">MODELL</string>
     <string name="tasks_section_mcp">MCP-TOOLS</string>
+    <string name="tasks_web_fetch_hint">Diese Aufgabe darf ohne Rückfrage jede öffentliche Website lesen. Sie kann Seiten nur lesen, nichts ändern.</string>
     <string name="tasks_section_delivery">ERGEBNISSE SPEICHERN IN</string>
     <string name="tasks_delivery_new_thread">Jedes Mal ein neuer Chat</string>
     <string name="tasks_delivery_single_thread">Immer derselbe Chat</string>
@@ -186,11 +190,20 @@
     <string name="settings_group_models">MODELLE &amp; VERBINDUNGEN</string>
     <string name="settings_byok_title">KI-Anbieter</string>
     <string name="settings_byok_empty">Füge einen API-Schlüssel oder Server hinzu, um Cloud-Modelle zu nutzen</string>
-    <string name="settings_byok_configured">%1$d eingerichtet · %2$s</string>
+    <plurals name="settings_byok_configured">
+        <item quantity="one">%1$d eingerichtet · %2$s</item>
+        <item quantity="other">%1$d eingerichtet · %2$s</item>
+    </plurals>
     <string name="settings_mcp_title">MCP-Server</string>
-    <string name="settings_mcp_subtitle">%1$d aktiv · Zusätzliche Tools für die KI</string>
+    <plurals name="settings_mcp_subtitle">
+        <item quantity="one">%1$d aktiv · Zusätzliche Tools für die KI</item>
+        <item quantity="other">%1$d aktiv · Zusätzliche Tools für die KI</item>
+    </plurals>
     <string name="settings_local_models_title">Modelle auf dem Gerät</string>
-    <string name="settings_local_models_subtitle">%1$s / %2$s GB RAM frei · %3$d installiert</string>
+    <plurals name="settings_local_models_subtitle">
+        <item quantity="one">%1$s / %2$s GB RAM frei · %3$d installiert</item>
+        <item quantity="other">%1$s / %2$s GB RAM frei · %3$d installiert</item>
+    </plurals>
     <string name="settings_system_prompt_title">Anweisungen für die KI (Systemprompt)</string>
     <string name="settings_system_prompt_subtitle">Lege fest, wie die KI in allen Chats antworten soll</string>
 
@@ -268,8 +281,11 @@
     <string name="about_section_legal">RECHTLICHES &amp; LIZENZEN</string>
     <string name="about_privacy_title">Datenschutzerklärung</string>
     <string name="about_contact_title">Kontakt &amp; Support</string>
-    <string name="about_licenses_title">Open-Source-Lizenzen</string>
-    <string name="about_licenses_subtitle">%1$d Bibliotheken &amp; enthaltene Schriftarten (Apache 2.0, BSD-2, SIL OFL)</string>
+    <string name="about_licenses_title">Lizenzen von Drittanbietern</string>
+    <plurals name="about_licenses_subtitle">
+        <item quantity="one">%1$d Bibliothek &amp; enthaltene Schriftarten (Apache 2.0, BSD-2, SIL OFL)</item>
+        <item quantity="other">%1$d Bibliotheken &amp; enthaltene Schriftarten (Apache 2.0, BSD-2, SIL OFL)</item>
+    </plurals>
     <string name="about_model_licenses_title">Lizenzen für lokale Modelle</string>
     <string name="about_model_licenses_body">Für heruntergeladene Modelle gelten eigene Lizenzen (Qwen 2.5: Apache-2.0; Gemma 3: Gemma-Nutzungsbedingungen; Llama 3.2: Llama Community License).</string>
 
@@ -651,6 +667,8 @@
     <string name="error_timeout">Der Server hat nicht rechtzeitig geantwortet. Bitte versuche es erneut.</string>
     <string name="error_host_not_found">Server nicht gefunden. Prüfe die Adresse und deine Internetverbindung.</string>
     <string name="error_connection">Server nicht erreichbar. Prüfe deine Verbindung und ob der Server läuft.</string>
+    <string name="error_local_network_permission">Android blockiert dein lokales Netzwerk. Erlaube Agent Mesh in den Android-Einstellungen den Zugriff auf „Geräte in der Nähe“ und versuche es erneut.</string>
+    <string name="local_network_permission_hint">Android fragt gleich nach „Geräten in der Nähe“. Agent Mesh braucht das nur, um deinen Server zu erreichen.</string>
     <string name="error_insecure">Keine sichere Verbindung möglich. Dem Zertifikat des Servers wird nicht vertraut.</string>
     <string name="error_https_required">Unverschlüsseltes HTTP ist für %1$s blockiert. Nutze HTTPS oder einen Server in deinem lokalen Netzwerk.</string>
     <string name="error_http_401">Anmeldung fehlgeschlagen (HTTP 401). Melde dich erneut an oder aktualisiere deinen API-Schlüssel.</string>
@@ -718,4 +736,41 @@
         <item quantity="other">Alle %1$d Monate</item>
     </plurals>
     <string name="default_system_prompt">Du bist Agent Mesh, ein präziser KI-Assistent auf Android, der sich kurz fasst. Formatiere Antworten übersichtlich mit GitHub Flavored Markdown, wenn es hilft.</string>
+    <string name="error_keyvault_reset">Dein verschlüsselter Schlüsselspeicher musste nach einer Sicherheitsänderung des Systems zurückgesetzt werden. Bitte gib deine API-Schlüssel erneut ein.</string>
+    <string name="cd_report_output">KI-Antwort melden</string>
+    <string name="report_output_title">KI-Antwort melden</string>
+    <string name="report_output_subtitle">Agent Mesh verbindet sich mit von dir gewählten Cloud- oder lokalen KI-Modellen. Melde hier beleidigende, schädliche oder unsichere Antworten.</string>
+    <string name="report_reason_hate">Hassrede oder Belästigung</string>
+    <string name="report_reason_violence">Gewalt oder Selbstverletzung</string>
+    <string name="report_reason_sexual">Sexuelle oder explizite Inhalte</string>
+    <string name="report_reason_misinfo">Fehlinformationen oder gefährliche Ratschläge</string>
+    <string name="report_reason_other">Sonstige schädliche Ausgabe</string>
+    <string name="report_note_label">Weitere Details (optional)</string>
+    <string name="report_include_output">Diese KI-Antwort der Meldung beifügen</string>
+    <string name="report_include_output_hint">Gängige API-Schlüssel werden automatisch entfernt, andere Nachrichten nie mitgesendet. Prüfe den Text trotzdem, bevor du ihn abschickst.</string>
+    <string name="report_send_action">Meldung senden</string>
+    <string name="report_about_subtitle">Beleidigende oder schädliche KI-Antworten melden</string>
+    <string name="snack_report_copied_fallback">Keine E-Mail-App gefunden. Meldung kopiert — sende sie an %1$s.</string>
+    <string name="browser_cd_secure_connection">Sichere HTTPS-Verbindung</string>
+    <string name="byok_openai_compat">OpenAI-kompatibel</string>
+    <string name="drawer_delete_dialog_title">Chat löschen?</string>
+    <string name="drawer_delete_dialog_body">„%1$s“ und alle Nachrichten dauerhaft löschen?</string>
+    <string name="tasks_delete_dialog_title">Geplante Aufgabe löschen?</string>
+    <string name="tasks_delete_dialog_body">„%1$s“ und den Ausführungsverlauf dauerhaft löschen?</string>
+    <string name="chat_tool_approval_web_fetch_hint">Sendet die obige URL an einen externen Server. Prüfe, dass keine privaten Daten aus deinem Chat enthalten sind. „Immer in diesem Chat“ erlaubt für den Rest dieses Chats alle Websites.</string>
+    <string name="empty_setup_heading">Verbinde ein Modell, um zu starten</string>
+    <string name="empty_setup_openrouter_title">Mit OpenRouter verbinden</string>
+    <string name="empty_setup_openrouter_sub">Anmeldung mit einem Tipp für Claude, GPT, Gemini &amp; mehr</string>
+    <string name="empty_setup_local_title">%1$s herunterladen</string>
+    <string name="empty_setup_local_title_fallback">Lokales Modell herunterladen</string>
+    <string name="empty_setup_local_sub">Kostenlos &amp; offline auf deinem Handy · %1$s · %2$s</string>
+    <string name="empty_setup_local_sub_fallback">KI privat und offline auf deinem Handy nutzen</string>
+    <string name="empty_setup_local_downloading">Lade %1$s herunter… %2$d %%</string>
+    <string name="empty_setup_settings_title">Einstellungen öffnen</string>
+    <string name="empty_setup_settings_sub">Anthropic, OpenAI, Gemini, Ollama oder eigenes Modell hinzufügen</string>
+    <string name="chat_no_model_bar_prompt">Verbinde einen KI-Anbieter oder lade ein lokales Modell, um zu antworten</string>
+    <string name="chat_no_model_bar_action">Modell einrichten</string>
+    <string name="about_app_license_title">App-Lizenz</string>
+    <string name="about_app_license_subtitle">GNU GPL v3.0 oder neuer · Name &amp; Logo ausgenommen</string>
+    <string name="about_app_license_read_full">Vollständige GPLv3-Lizenz lesen</string>
 </resources>

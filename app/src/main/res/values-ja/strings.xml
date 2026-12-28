@@ -29,7 +29,9 @@
 
     <!-- 履歴ドロワー -->
     <string name="drawer_tagline">クラウドでも端末内でも使えるAI</string>
-    <string name="drawer_active_tasks">%1$d 件有効</string>
+    <plurals name="drawer_active_tasks">
+        <item quantity="other">%1$d 件有効</item>
+    </plurals>
     <string name="drawer_search_placeholder">チャットやメッセージを検索…</string>
     <string name="drawer_pinned">ピン留め</string>
     <string name="drawer_today">今日</string>
@@ -171,6 +173,7 @@
     <string name="tasks_section_cadence">実行スケジュール</string>
     <string name="tasks_section_model">モデル</string>
     <string name="tasks_section_mcp">MCPツール</string>
+    <string name="tasks_web_fetch_hint">このタスクは、確認なしで公開ウェブサイトを読み取れます。ページの読み取りのみで、変更は行いません。</string>
     <string name="tasks_section_delivery">結果の保存先</string>
     <string name="tasks_delivery_new_thread">毎回新しいチャット</string>
     <string name="tasks_delivery_single_thread">常に同じチャット</string>
@@ -184,11 +187,17 @@
     <string name="settings_group_models">モデルと接続</string>
     <string name="settings_byok_title">AIプロバイダー</string>
     <string name="settings_byok_empty">APIキーまたはサーバーを追加するとクラウドモデルを使えます</string>
-    <string name="settings_byok_configured">%1$d 件設定済み · %2$s</string>
+    <plurals name="settings_byok_configured">
+        <item quantity="other">%1$d 件設定済み · %2$s</item>
+    </plurals>
     <string name="settings_mcp_title">MCPサーバー</string>
-    <string name="settings_mcp_subtitle">%1$d 件有効 · AIが使える追加ツール</string>
+    <plurals name="settings_mcp_subtitle">
+        <item quantity="other">%1$d 件有効 · AIが使える追加ツール</item>
+    </plurals>
     <string name="settings_local_models_title">端末内のモデル</string>
-    <string name="settings_local_models_subtitle">空きRAM %1$s / %2$s GB · %3$d 件インストール済み</string>
+    <plurals name="settings_local_models_subtitle">
+        <item quantity="other">空きRAM %1$s / %2$s GB · %3$d 件インストール済み</item>
+    </plurals>
     <string name="settings_system_prompt_title">AIへの指示（システムプロンプト）</string>
     <string name="settings_system_prompt_subtitle">すべてのチャットでの回答のしかたをAIに指示します</string>
 
@@ -265,8 +274,10 @@
     <string name="about_section_legal">法的情報・ライセンス</string>
     <string name="about_privacy_title">プライバシーポリシー</string>
     <string name="about_contact_title">お問い合わせ・サポート</string>
-    <string name="about_licenses_title">オープンソースライセンス</string>
-    <string name="about_licenses_subtitle">%1$d 件のライブラリおよび同梱フォント（Apache 2.0、BSD-2、SIL OFL）</string>
+    <string name="about_licenses_title">サードパーティライセンス</string>
+    <plurals name="about_licenses_subtitle">
+        <item quantity="other">%1$d 件のライブラリおよび同梱フォント（Apache 2.0、BSD-2、SIL OFL）</item>
+    </plurals>
     <string name="about_model_licenses_title">端末内モデルのライセンス</string>
     <string name="about_model_licenses_body">ダウンロードしたモデルには、それぞれのライセンスが適用されます（Qwen 2.5: Apache-2.0、Gemma 3: Gemma利用規約、Llama 3.2: Llama Community License）。</string>
 
@@ -647,6 +658,8 @@
     <string name="error_timeout">サーバーが時間内に応答しませんでした。もう一度お試しください。</string>
     <string name="error_host_not_found">サーバーが見つかりません。アドレスとインターネット接続を確認してください。</string>
     <string name="error_connection">サーバーに接続できません。接続状況とサーバーが動作しているか確認してください。</string>
+    <string name="error_local_network_permission">Androidがローカルネットワークへの接続をブロックしています。Androidの設定でAgent Meshに「付近のデバイス」を許可してから、もう一度お試しください。</string>
+    <string name="local_network_permission_hint">Androidが「付近のデバイス」の許可を求めます。Agent Meshはサーバーへの接続にのみ使用します。</string>
     <string name="error_insecure">安全な接続を確立できません。サーバーの証明書が信頼されていません。</string>
     <string name="error_https_required">%1$s への暗号化されていないHTTPはブロックされます。HTTPSまたはローカルネットワーク内のサーバーを使用してください。</string>
     <string name="error_http_401">認証に失敗しました（HTTP 401）。再度サインインするか、APIキーを更新してください。</string>
@@ -710,4 +723,41 @@
         <item quantity="other">%1$dか月ごと</item>
     </plurals>
     <string name="default_system_prompt">あなたはAgent Mesh、Android上で動作する簡潔で正確なAIアシスタントです。必要に応じて、回答をGitHub Flavored Markdownで見やすく整形してください。</string>
+    <string name="error_keyvault_reset">システムのセキュリティ変更により、暗号化されたキー保管庫をリセットしました。APIキーを再入力してください。</string>
+    <string name="cd_report_output">AIの回答を報告</string>
+    <string name="report_output_title">AIの回答を報告</string>
+    <string name="report_output_subtitle">Agent Meshは選択された外部または端末内のAIモデルに接続します。不快・有害・危険な回答は以下から報告できます。</string>
+    <string name="report_reason_hate">ヘイトスピーチまたは嫌がらせ</string>
+    <string name="report_reason_violence">暴力または自傷行為</string>
+    <string name="report_reason_sexual">性的または露骨な表現</string>
+    <string name="report_reason_misinfo">誤情報または危険な助言</string>
+    <string name="report_reason_other">その他の有害な出力</string>
+    <string name="report_note_label">詳細（任意）</string>
+    <string name="report_include_output">このAIの回答を報告に含める</string>
+    <string name="report_include_output_hint">一般的な形式のAPIキーは自動的に削除され、他のメッセージは含まれません。送信前に内容をご確認ください。</string>
+    <string name="report_send_action">報告を送信</string>
+    <string name="report_about_subtitle">不快または有害なAIの回答を報告</string>
+    <string name="snack_report_copied_fallback">メールアプリが見つかりません。報告をコピーしました — %1$s 宛にお送りください。</string>
+    <string name="browser_cd_secure_connection">安全なHTTPS接続</string>
+    <string name="byok_openai_compat">OpenAI互換</string>
+    <string name="drawer_delete_dialog_title">チャットを削除しますか？</string>
+    <string name="drawer_delete_dialog_body">「%1$s」とすべてのメッセージを完全に削除しますか？</string>
+    <string name="tasks_delete_dialog_title">予定タスクを削除しますか？</string>
+    <string name="tasks_delete_dialog_body">「%1$s」と実行履歴を完全に削除しますか？</string>
+    <string name="chat_tool_approval_web_fetch_hint">上記のURLを外部サーバーへ送信します。チャットの個人情報が含まれていないか確認してください。「このチャットでは常に許可」を選ぶと、このチャットの間はすべてのウェブサイトが許可されます。</string>
+    <string name="empty_setup_heading">モデルを接続してチャットを開始</string>
+    <string name="empty_setup_openrouter_title">OpenRouterに接続</string>
+    <string name="empty_setup_openrouter_sub">Claude・GPT・Geminiなどにワンタップでログイン</string>
+    <string name="empty_setup_local_title">%1$s をダウンロード</string>
+    <string name="empty_setup_local_title_fallback">端末内モデルをダウンロード</string>
+    <string name="empty_setup_local_sub">無料でオフライン実行 · %1$s · %2$s</string>
+    <string name="empty_setup_local_sub_fallback">端末内でオフラインAIを安全に利用</string>
+    <string name="empty_setup_local_downloading">%1$s をダウンロード中… %2$d%%</string>
+    <string name="empty_setup_settings_title">設定を開く</string>
+    <string name="empty_setup_settings_sub">Anthropic、OpenAI、Gemini、Ollama、またはモデル読み込み</string>
+    <string name="chat_no_model_bar_prompt">返信するにはAIプロバイダーを接続するか端末内モデルをダウンロードしてください</string>
+    <string name="chat_no_model_bar_action">モデルを設定</string>
+    <string name="about_app_license_title">アプリライセンス</string>
+    <string name="about_app_license_subtitle">GNU GPL v3.0以降 · 名称とロゴは対象外</string>
+    <string name="about_app_license_read_full">GPLv3ライセンス全文を読む</string>
 </resources>

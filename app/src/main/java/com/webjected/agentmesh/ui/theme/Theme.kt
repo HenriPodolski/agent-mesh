@@ -15,6 +15,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
+import com.webjected.agentmesh.data.model.ThemeMode
 
 private val LightColorScheme = lightColorScheme(
     primary = LightPrimary,
@@ -83,12 +84,6 @@ private val DarkColorScheme = darkColorScheme(
 )
 
 val LocalAgentMeshExtendedColors = staticCompositionLocalOf { LightExtendedColors }
-
-enum class ThemeMode {
-    SYSTEM,
-    LIGHT,
-    DARK,
-}
 
 @Composable
 fun AgentMeshTheme(

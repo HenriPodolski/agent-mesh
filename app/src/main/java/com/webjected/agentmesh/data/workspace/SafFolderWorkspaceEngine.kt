@@ -17,6 +17,7 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import java.io.ByteArrayOutputStream
 import java.time.Instant
+import java.util.concurrent.atomic.AtomicBoolean
 
 /**
  * Android Storage Access Framework (SAF) workspace engine backed by direct [DocumentsContract]
@@ -28,8 +29,7 @@ class SafFolderWorkspaceEngine(
 ) {
     private val resolver get() = context.contentResolver
 
-    @Volatile
-    private var pdfBoxInitialized = false
+    private val pdfBoxInitialized = AtomicBoolean(false)
 
     private data class DocEntry(
         val documentId: String,
@@ -796,9 +796,8 @@ class SafFolderWorkspaceEngine(
             ?: "application/octet-stream"
 
     private fun ensurePdfBoxInitialized() {
-        if (!pdfBoxInitialized) {
+        if (pdfBoxInitialized.compareAndSet(false, true)) {
             runCatching { PDFBoxResourceLoader.init(context.applicationContext) }
-            pdfBoxInitialized = true
         }
     }
 }

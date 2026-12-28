@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
@@ -32,7 +33,10 @@ import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.DrawerState
+import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.rememberDrawerState
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -40,6 +44,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalDrawerSheet
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.PermanentDrawerSheet
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -52,8 +57,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.webjected.agentmesh.BuildConfig
@@ -84,8 +93,13 @@ fun HistoryDrawerSheet(
     onRenameThread: (String, String) -> Unit = { _, _ -> },
     onDeleteThread: (String) -> Unit,
     onCloseDrawer: () -> Unit,
+    isPermanent: Boolean = false,
+    isLoading: Boolean = false,
+    drawerState: DrawerState = rememberDrawerState(DrawerValue.Closed),
 ) {
     var renamingThread by remember { mutableStateOf<ChatThreadUi?>(null) }
+    var deletingThread by remember { mutableStateOf<ChatThreadUi?>(null) }
+    val haptics = LocalHapticFeedback.current
 
     val pinnedThreads = remember(threads) { threads.filter { it.isPinned } }
     val groupedThreads = remember(threads) {
@@ -97,13 +111,7 @@ fun HistoryDrawerSheet(
             }
     }
 
-    ModalDrawerSheet(
-        drawerShape = AgentMeshRadius.DrawerShape,
-        drawerContainerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
-        modifier = Modifier
-            .width(312.dp)
-            .fillMaxHeight(),
-    ) {
+    val drawerBody: @Composable () -> Unit = {
         Column(
             modifier = Modifier
                 .fillMaxHeight()
@@ -135,12 +143,14 @@ fun HistoryDrawerSheet(
                         )
                     }
                 }
-                IconButton(onClick = onCloseDrawer) {
-                    Icon(
-                        imageVector = Icons.Rounded.Close,
-                        contentDescription = stringResource(R.string.cd_close_drawer),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
+                if (!isPermanent) {
+                    IconButton(onClick = onCloseDrawer) {
+                        Icon(
+                            imageVector = Icons.Rounded.Close,
+                            contentDescription = stringResource(R.string.cd_close_drawer),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
                 }
             }
 
@@ -184,7 +194,7 @@ fun HistoryDrawerSheet(
                     icon = Icons.Rounded.Schedule,
                     label = stringResource(R.string.nav_planned_tasks),
                     selected = currentDestination == AppDestination.PLANNED_TASKS,
-                    trailingBadge = stringResource(R.string.drawer_active_tasks, activeTaskCount),
+                    trailingBadge = pluralStringResource(R.plurals.drawer_active_tasks, activeTaskCount, activeTaskCount),
                     onClick = onNavigateToTasks,
                 )
 
@@ -250,13 +260,12 @@ fun HistoryDrawerSheet(
                     if (searchQuery.isNotEmpty()) {
                         IconButton(
                             onClick = { onSearchQueryChange("") },
-                            modifier = Modifier.size(20.dp),
                         ) {
                             Icon(
                                 imageVector = Icons.Rounded.Close,
                                 contentDescription = stringResource(R.string.cd_clear_search),
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.size(14.dp),
+                                modifier = Modifier.size(16.dp),
                             )
                         }
                     }
@@ -273,23 +282,27 @@ fun HistoryDrawerSheet(
                 verticalArrangement = Arrangement.spacedBy(2.dp),
             ) {
                 if (pinnedThreads.isNotEmpty()) {
-                    item(key = "header_pinned") {
+                    item(key = "header_pinned", contentType = "section_header") {
                         DrawerSectionHeader(stringResource(R.string.drawer_pinned))
                     }
-                    items(pinnedThreads, key = { "pinned_${it.id}" }) { thread ->
+                    items(
+                        items = pinnedThreads,
+                        key = { "pinned_${it.id}" },
+                        contentType = { "thread_row" },
+                    ) { thread ->
                         DrawerThreadRow(
                             thread = thread,
                             isSelected = thread.id == activeThreadId && currentDestination == AppDestination.ACTIVE_CHAT,
                             onClick = { onSelectThread(thread.id) },
                             onTogglePin = { onTogglePinThread(thread.id) },
                             onRename = { renamingThread = thread },
-                            onDelete = { onDeleteThread(thread.id) },
+                            onDelete = { deletingThread = thread },
                         )
                     }
                 }
 
                 groupedThreads.forEach { (group, items) ->
-                    item(key = "header_${group.name}") {
+                    item(key = "header_${group.name}", contentType = "section_header") {
                         val headerText = when (group) {
                             ThreadGroup.PINNED -> stringResource(R.string.drawer_pinned)
                             ThreadGroup.TODAY -> stringResource(R.string.drawer_today)
@@ -298,20 +311,24 @@ fun HistoryDrawerSheet(
                         }
                         DrawerSectionHeader(headerText)
                     }
-                    items(items, key = { it.id }) { thread ->
+                    items(
+                        items = items,
+                        key = { it.id },
+                        contentType = { "thread_row" },
+                    ) { thread ->
                         DrawerThreadRow(
                             thread = thread,
                             isSelected = thread.id == activeThreadId && currentDestination == AppDestination.ACTIVE_CHAT,
                             onClick = { onSelectThread(thread.id) },
                             onTogglePin = { onTogglePinThread(thread.id) },
                             onRename = { renamingThread = thread },
-                            onDelete = { onDeleteThread(thread.id) },
+                            onDelete = { deletingThread = thread },
                         )
                     }
                 }
 
-                if (threads.isEmpty()) {
-                    item(key = "empty_threads") {
+                if (threads.isEmpty() && !isLoading) {
+                    item(key = "empty_threads", contentType = "empty_state") {
                         Text(
                             text = stringResource(
                                 if (searchQuery.isBlank()) R.string.drawer_no_chats else R.string.drawer_no_matching_threads,
@@ -361,6 +378,30 @@ fun HistoryDrawerSheet(
         }
     }
 
+    if (isPermanent) {
+        PermanentDrawerSheet(
+            drawerContainerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+            modifier = Modifier
+                .width(com.webjected.agentmesh.ui.theme.AdaptiveLayout.PermanentDrawerWidth)
+                .fillMaxHeight(),
+        ) {
+            drawerBody()
+        }
+    } else {
+        ModalDrawerSheet(
+            // Only the overload with a state closes the drawer on Back.
+            drawerState = drawerState,
+            drawerShape = AgentMeshRadius.DrawerShape,
+            drawerContainerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+            modifier = Modifier
+                .widthIn(max = 360.dp)
+                .fillMaxWidth(0.85f)
+                .fillMaxHeight(),
+        ) {
+            drawerBody()
+        }
+    }
+
     val targetRename = renamingThread
     if (targetRename != null) {
         var titleDraft by remember(targetRename.id) { mutableStateOf(targetRename.title) }
@@ -388,6 +429,34 @@ fun HistoryDrawerSheet(
             },
             dismissButton = {
                 TextButton(onClick = { renamingThread = null }) {
+                    Text(stringResource(R.string.action_cancel))
+                }
+            },
+        )
+    }
+
+    val targetDelete = deletingThread
+    if (targetDelete != null) {
+        AlertDialog(
+            onDismissRequest = { deletingThread = null },
+            title = { Text(stringResource(R.string.drawer_delete_dialog_title)) },
+            text = { Text(stringResource(R.string.drawer_delete_dialog_body, targetDelete.title)) },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                        onDeleteThread(targetDelete.id)
+                        deletingThread = null
+                    },
+                ) {
+                    Text(
+                        text = stringResource(R.string.action_delete),
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { deletingThread = null }) {
                     Text(stringResource(R.string.action_cancel))
                 }
             },
@@ -461,7 +530,9 @@ private fun DrawerSectionHeader(title: String) {
         text = title,
         style = MaterialTheme.typography.labelSmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(start = 10.dp, top = 12.dp, bottom = 6.dp),
+        modifier = Modifier
+            .padding(start = 10.dp, top = 12.dp, bottom = 6.dp)
+            .semantics { heading() },
     )
 }
 
@@ -554,13 +625,12 @@ private fun DrawerThreadRow(
             Box {
                 IconButton(
                     onClick = { menuExpanded = true },
-                    modifier = Modifier.size(30.dp),
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.MoreVert,
                         contentDescription = stringResource(R.string.cd_thread_actions),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(16.dp),
+                        modifier = Modifier.size(18.dp),
                     )
                 }
                 DropdownMenu(

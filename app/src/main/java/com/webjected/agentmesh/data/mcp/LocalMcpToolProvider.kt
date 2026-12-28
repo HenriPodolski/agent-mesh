@@ -7,6 +7,10 @@ import android.content.pm.PackageManager
 import android.provider.CalendarContract
 import androidx.core.content.ContextCompat
 import com.webjected.agentmesh.data.browser.DeviceBrowserController
+import com.webjected.agentmesh.data.network.PublicHttpsOnlyInterceptor
+import com.webjected.agentmesh.data.network.PublicOnlyDns
+import java.io.ByteArrayOutputStream
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
@@ -20,6 +24,7 @@ import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
 import okhttp3.OkHttpClient
 import okhttp3.Request
+import okhttp3.ResponseBody
 import java.io.File
 import java.time.Instant
 import java.time.ZoneId
@@ -44,9 +49,14 @@ class LocalMcpToolProvider(
 ) {
     private val fetchClient: OkHttpClient by lazy {
         okHttpClient.newBuilder()
+            .dns(PublicOnlyDns())
+            .addInterceptor(PublicHttpsOnlyInterceptor())
+            .addNetworkInterceptor(PublicHttpsOnlyInterceptor())
             .connectTimeout(15, TimeUnit.SECONDS)
             .readTimeout(20, TimeUnit.SECONDS)
+            // Every redirect hop passes the public-HTTPS network interceptor above.
             .followRedirects(true)
+            .followSslRedirects(false)
             .build()
     }
 
@@ -108,26 +118,7 @@ class LocalMcpToolProvider(
             ),
         )
 
-        SERVER_WEB_FETCH -> listOf(
-            McpToolDefinition(
-                serverId = SERVER_WEB_FETCH,
-                serverName = "Web Fetch",
-                serverUri = "mcp://android.builtin/web-fetch",
-                name = "fetch_url",
-                description = "Fetches an HTTP/HTTPS web page and returns its readable plain text (HTML stripped) and page title.",
-                inputSchemaJson = """{"type":"object","properties":{"url":{"type":"string","description":"Full http(s):// URL to fetch."},"max_chars":{"type":"integer","description":"Maximum characters to return (default 12000, max 24000)."}},"required":["url"]}""",
-                annotations = McpToolAnnotations(readOnlyHint = true, idempotentHint = true, openWorldHint = true),
-            ),
-            McpToolDefinition(
-                serverId = SERVER_WEB_FETCH,
-                serverName = "Web Fetch",
-                serverUri = "mcp://android.builtin/web-fetch",
-                name = "fetch_json",
-                description = "Fetches a JSON API endpoint via HTTP GET and returns the response payload.",
-                inputSchemaJson = """{"type":"object","properties":{"url":{"type":"string","description":"Full http(s):// JSON API URL to fetch."}},"required":["url"]}""",
-                annotations = McpToolAnnotations(readOnlyHint = true, idempotentHint = true, openWorldHint = true),
-            ),
-        )
+        SERVER_WEB_FETCH -> webFetchToolDefinitions()
 
         SERVER_CALENDAR -> listOf(
             McpToolDefinition(
@@ -223,7 +214,7 @@ class LocalMcpToolProvider(
                 serverUri = "mcp://android.builtin/planned-tasks",
                 name = "create_planned_task",
                 description = "Creates and schedules a new background Planned Task with flexible date, time, and recurrence (ONCE, HOURLY, DAILY, WEEKLY with interval & daysOfWeek e.g. Mon/Wed every 2 weeks, MONTHLY with dayOfMonth, or MANUAL).",
-                inputSchemaJson = """{"type":"object","properties":{"title":{"type":"string","description":"Short descriptive task title."},"prompt":{"type":"string","description":"Autonomous prompt the agent will execute on each scheduled run."},"frequency":{"type":"string","enum":["ONCE","HOURLY","DAILY","WEEKLY","MONTHLY","MANUAL"],"description":"Recurrence frequency."},"interval":{"type":"integer","description":"Repeat interval >= 1 (e.g. 2 for every 2 weeks or every 2 days). Defaults to 1."},"hour":{"type":"integer","description":"Hour of day in 24-hour local time (0-23). Defaults to 8."},"minute":{"type":"integer","description":"Minute of hour (0-59). Defaults to 0."},"daysOfWeek":{"type":"array","items":{"type":"integer"},"description":"For WEEKLY: ISO weekday numbers 1=Monday..7=Sunday (e.g. [1,3] for Mon & Wed)."},"dayOfMonth":{"type":"integer","description":"For MONTHLY: day of month 1-31 (clamped to month length)."},"startDate":{"type":"string","description":"Optional start/run date in YYYY-MM-DD format (required for ONCE on a specific date; anchors interval parity for multi-week schedules)."},"endDate":{"type":"string","description":"Optional inclusive end date in YYYY-MM-DD format for recurring tasks."},"mcpServerIds":{"type":"array","items":{"type":"string"},"description":"Optional list of MCP server IDs or display names to allow during task execution."},"modelId":{"type":"string","description":"Optional model key; defaults to the user's currently active model."},"deliveryMode":{"type":"string","enum":["NEW_THREAD","EXISTING_THREAD"],"description":"Whether each run starts a new thread or appends to a single recurring thread."},"requireWifi":{"type":"boolean","description":"Require unmetered Wi-Fi before running."},"requireCharging":{"type":"boolean","description":"Require device charging before running."},"isActive":{"type":"boolean","description":"Whether the task is immediately active (default true)."}},"required":["title","prompt","frequency"]}""",
+                inputSchemaJson = """{"type":"object","properties":{"title":{"type":"string","description":"Short descriptive task title."},"prompt":{"type":"string","description":"Autonomous prompt the agent will execute on each scheduled run."},"frequency":{"type":"string","enum":["ONCE","HOURLY","DAILY","WEEKLY","MONTHLY","MANUAL"],"description":"Recurrence frequency."},"interval":{"type":"integer","description":"Repeat interval >= 1 (e.g. 2 for every 2 weeks or every 2 days). Defaults to 1."},"hour":{"type":"integer","description":"Hour of day in 24-hour local time (0-23). Defaults to 8."},"minute":{"type":"integer","description":"Minute of hour (0-59). Defaults to 0."},"daysOfWeek":{"type":"array","items":{"type":"integer"},"description":"For WEEKLY: ISO weekday numbers 1=Monday..7=Sunday (e.g. [1,3] for Mon & Wed)."},"dayOfMonth":{"type":"integer","description":"For MONTHLY: day of month 1-31 (clamped to month length)."},"startDate":{"type":"string","description":"Optional start/run date in YYYY-MM-DD format (required for ONCE on a specific date; anchors interval parity for multi-week schedules)."},"endDate":{"type":"string","description":"Optional inclusive end date in YYYY-MM-DD format for recurring tasks."},"mcpServerIds":{"type":"array","items":{"type":"string"},"description":"Optional list of MCP server IDs or display names to allow during task execution. Include 'web_fetch' if the task must read web pages; it is never added by default."},"modelId":{"type":"string","description":"Optional model key; defaults to the user's currently active model."},"deliveryMode":{"type":"string","enum":["NEW_THREAD","EXISTING_THREAD"],"description":"Whether each run starts a new thread or appends to a single recurring thread."},"requireWifi":{"type":"boolean","description":"Require unmetered Wi-Fi before running."},"requireCharging":{"type":"boolean","description":"Require device charging before running."},"isActive":{"type":"boolean","description":"Whether the task is immediately active (default true)."}},"required":["title","prompt","frequency"]}""",
                 annotations = McpToolAnnotations(readOnlyHint = false, destructiveHint = false, openWorldHint = false),
             ),
             McpToolDefinition(
@@ -270,8 +261,10 @@ class LocalMcpToolProvider(
                 SERVER_PLANNED_TASKS -> plannedTasksHandler.executeTool(toolName, args)
                 else -> true to "Unknown built-in MCP server: $serverId"
             }
-        } catch (t: Throwable) {
-            true to "Tool execution error: ${t.message ?: t::class.simpleName}"
+        } catch (ce: CancellationException) {
+            throw ce
+        } catch (e: Exception) {
+            true to "Tool execution error: ${e.message ?: e::class.simpleName}"
         }
 
         McpToolCallResult(
@@ -360,14 +353,21 @@ class LocalMcpToolProvider(
                     ?: return true to "Missing required argument: 'path'."
                 val content = args["content"]?.jsonPrimitive?.contentOrNull
                     ?: return true to "Missing required argument: 'content'."
+                val byteCount = content.toByteArray(Charsets.UTF_8).size
+                if (byteCount > MAX_WRITE_BYTES) {
+                    return true to "Content exceeds sandbox write limit ($byteCount bytes > $MAX_WRITE_BYTES bytes)."
+                }
                 val file = resolveSafeSandboxFile(relPath)
                     ?: return true to "Access denied: path escapes the app sandbox."
+                if (file.canonicalPath == sandboxRoot.canonicalPath) {
+                    return true to "Access denied: cannot overwrite the sandbox root directory."
+                }
                 file.parentFile?.mkdirs()
                 file.writeText(content, Charsets.UTF_8)
                 false to buildJsonObject {
                     put("status", "written")
                     put("path", relPath)
-                    put("bytes", content.toByteArray(Charsets.UTF_8).size)
+                    put("bytes", byteCount)
                 }.toString()
             }
 
@@ -376,6 +376,9 @@ class LocalMcpToolProvider(
                     ?: return true to "Missing required argument: 'path'."
                 val file = resolveSafeSandboxFile(relPath)
                     ?: return true to "Access denied: path escapes the app sandbox."
+                if (file.canonicalPath == sandboxRoot.canonicalPath) {
+                    return true to "Access denied: cannot delete the sandbox root directory."
+                }
                 if (!file.exists()) return true to "File not found: $relPath"
                 val deleted = if (file.isDirectory) file.deleteRecursively() else file.delete()
                 if (!deleted) return true to "Could not delete: $relPath"
@@ -404,8 +407,13 @@ class LocalMcpToolProvider(
     private fun handleWebFetch(toolName: String, args: JsonObject): Pair<Boolean, String> {
         val rawUrl = args["url"]?.jsonPrimitive?.contentOrNull?.trim().orEmpty()
         if (rawUrl.isBlank()) return true to "Missing required argument: 'url'."
-        val normalizedUrl = if (rawUrl.startsWith("http://", true) || rawUrl.startsWith("https://", true)) {
+        if (rawUrl.startsWith("http://", ignoreCase = true)) {
+            return true to "Blocked insecure HTTP URL. web_fetch only allows public HTTPS URLs."
+        }
+        val normalizedUrl = if (rawUrl.startsWith("https://", ignoreCase = true)) {
             rawUrl
+        } else if (rawUrl.contains("://")) {
+            return true to "Unsupported URL scheme. web_fetch only allows public HTTPS URLs."
         } else {
             "https://$rawUrl"
         }
@@ -422,12 +430,16 @@ class LocalMcpToolProvider(
             .build()
 
         fetchClient.newCall(request).execute().use { response ->
-            val body = response.body.string()
+            val (body, wasByteCapped) = readBoundedUtf8(response.body, MAX_WEB_FETCH_BYTES)
             if (!response.isSuccessful) {
                 return true to "HTTP ${response.code} fetching $normalizedUrl: ${body.take(300)}"
             }
             if (toolName == "fetch_json") {
-                val truncated = if (body.length > maxChars) "${body.take(maxChars)}\n...[truncated]" else body
+                val truncated = when {
+                    body.length > maxChars -> "${body.take(maxChars)}\n...[truncated]"
+                    wasByteCapped -> "$body\n...[truncated at ${MAX_WEB_FETCH_BYTES / 1024} KB]"
+                    else -> body
+                }
                 return false to truncated
             }
             val contentType = response.header("Content-Type").orEmpty()
@@ -564,8 +576,59 @@ class LocalMcpToolProvider(
             else -> null
         }
 
+        /**
+         * Built-in Web Fetch tool definitions. Both tools send model-constructed URLs (including
+         * query parameters) to external servers, which could exfiltrate prompt/chat data, so they
+         * intentionally declare `readOnlyHint = false` to require user approval under the default
+         * [McpServerPermissionMode.AUTO_READ_ONLY] policy.
+         */
+        internal fun webFetchToolDefinitions(): List<McpToolDefinition> = listOf(
+            McpToolDefinition(
+                serverId = SERVER_WEB_FETCH,
+                serverName = "Web Fetch",
+                serverUri = "mcp://android.builtin/web-fetch",
+                name = "fetch_url",
+                description = "Fetches a public HTTPS web page and returns its readable plain text (HTML stripped) and page title.",
+                inputSchemaJson = """{"type":"object","properties":{"url":{"type":"string","description":"Full https:// URL to fetch."},"max_chars":{"type":"integer","description":"Maximum characters to return (default 12000, max 24000)."}},"required":["url"]}""",
+                annotations = McpToolAnnotations(readOnlyHint = false, idempotentHint = true, openWorldHint = true),
+            ),
+            McpToolDefinition(
+                serverId = SERVER_WEB_FETCH,
+                serverName = "Web Fetch",
+                serverUri = "mcp://android.builtin/web-fetch",
+                name = "fetch_json",
+                description = "Fetches a public HTTPS JSON API endpoint via HTTP GET and returns the response payload.",
+                inputSchemaJson = """{"type":"object","properties":{"url":{"type":"string","description":"Full https:// JSON API URL to fetch."}},"required":["url"]}""",
+                annotations = McpToolAnnotations(readOnlyHint = false, idempotentHint = true, openWorldHint = true),
+            ),
+        )
+
         private const val MAX_READ_BYTES = 128 * 1024L
         private const val MAX_READ_CHARS = 24_000
+        internal const val MAX_WRITE_BYTES = 512 * 1024
+        internal const val MAX_WEB_FETCH_BYTES = 1024 * 1024
+
+        internal fun readBoundedUtf8(body: ResponseBody, maxBytes: Int): Pair<String, Boolean> {
+            val out = ByteArrayOutputStream()
+            val buffer = ByteArray(8 * 1024)
+            var total = 0
+            var truncated = false
+            body.byteStream().use { input ->
+                while (true) {
+                    val remaining = maxBytes - total
+                    if (remaining <= 0) {
+                        if (input.read() != -1) truncated = true
+                        break
+                    }
+                    val toRead = minOf(buffer.size, remaining)
+                    val read = input.read(buffer, 0, toRead)
+                    if (read < 0) break
+                    out.write(buffer, 0, read)
+                    total += read
+                }
+            }
+            return out.toString(Charsets.UTF_8.name()) to truncated
+        }
 
         private val SCRIPT_STYLE_REGEX = Regex("(?is)<(script|style|noscript|svg)[^>]*>.*?</\\1>")
         private val TITLE_REGEX = Regex("(?is)<title[^>]*>(.*?)</title>")

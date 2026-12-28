@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
@@ -36,10 +37,13 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -63,7 +67,9 @@ import com.webjected.agentmesh.ui.theme.AgentMeshMonoStyles
 import com.webjected.agentmesh.ui.theme.AgentMeshRadius
 import com.webjected.agentmesh.ui.theme.AgentMeshTheme
 import com.webjected.agentmesh.ui.theme.JetBrainsMonoFontFamily
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
 import org.commonmark.ext.gfm.strikethrough.Strikethrough
 import org.commonmark.ext.gfm.strikethrough.StrikethroughExtension
 import org.commonmark.ext.gfm.tables.TableBlock
@@ -268,6 +274,9 @@ object MarkdownParser {
     }
 }
 
+private const val ASYNC_MARKDOWN_PARSE_THRESHOLD = 2_500
+private const val ASYNC_CODE_HIGHLIGHT_THRESHOLD = 4_000
+
 @Composable
 fun MarkdownRenderer(
     markdown: String,
@@ -275,7 +284,33 @@ fun MarkdownRenderer(
     modifier: Modifier = Modifier,
     isStreaming: Boolean = false,
 ) {
-    val blocks = remember(markdown) { MarkdownParser.parse(markdown) }
+    // Small/medium replies parse synchronously (<1ms) to avoid a 1-frame flash;
+    // long documents parse on Dispatchers.Default while keeping previous blocks visible.
+    val syncBlocks = remember(markdown) {
+        if (markdown.length <= ASYNC_MARKDOWN_PARSE_THRESHOLD) {
+            MarkdownParser.parse(markdown)
+        } else {
+            null
+        }
+    }
+    var asyncBlocks by remember { mutableStateOf<List<MarkdownBlock>>(emptyList()) }
+    // One long-lived loop: restarting per update would cancel every parse slower than the stream.
+    // snapshotFlow skips the versions that arrived while a parse was running.
+    val latestMarkdown by rememberUpdatedState(markdown)
+    LaunchedEffect(Unit) {
+        snapshotFlow { latestMarkdown }.collect { source ->
+            asyncBlocks = if (source.length > ASYNC_MARKDOWN_PARSE_THRESHOLD) {
+                withContext(Dispatchers.Default) { MarkdownParser.parse(source) }
+            } else {
+                emptyList()
+            }
+        }
+    }
+    val blocks = syncBlocks ?: asyncBlocks.ifEmpty {
+        remember(markdown.take(ASYNC_MARKDOWN_PARSE_THRESHOLD)) {
+            MarkdownParser.parse(markdown.take(ASYNC_MARKDOWN_PARSE_THRESHOLD))
+        }
+    }
     val isDark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
 
     SelectionContainer(modifier = modifier.fillMaxWidth()) {
@@ -315,8 +350,11 @@ private fun RenderMarkdownBlock(
                 3 -> MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold)
                 else -> MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold)
             }
+            val inlineText = remember(block.node, primary, codeBg, codeColor, appendStreamingCursor) {
+                buildInlineAnnotatedString(block.node, primary, codeBg, codeColor, appendStreamingCursor)
+            }
             Text(
-                text = buildInlineAnnotatedString(block.node, primary, codeBg, codeColor, appendStreamingCursor),
+                text = inlineText,
                 style = style,
                 color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.padding(top = if (block.level <= 2) 4.dp else 2.dp),
@@ -324,8 +362,11 @@ private fun RenderMarkdownBlock(
         }
 
         is MarkdownBlock.ParagraphBlock -> {
+            val inlineText = remember(block.node, primary, codeBg, codeColor, appendStreamingCursor) {
+                buildInlineAnnotatedString(block.node, primary, codeBg, codeColor, appendStreamingCursor)
+            }
             Text(
-                text = buildInlineAnnotatedString(block.node, primary, codeBg, codeColor, appendStreamingCursor),
+                text = inlineText,
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurface,
             )
@@ -561,8 +602,33 @@ fun RichCodeBlock(
 ) {
     var copied by remember { mutableStateOf(false) }
     var expandedFullscreen by remember { mutableStateOf(false) }
-    val highlighted = remember(code, language, isDark) {
-        CodeHighlighter.highlight(code, language, isDark)
+    val extendedColors = com.webjected.agentmesh.ui.theme.AgentMeshTheme.extendedColors
+    val syncHighlighted = remember(code, language, extendedColors) {
+        if (code.length <= ASYNC_CODE_HIGHLIGHT_THRESHOLD) {
+            CodeHighlighter.highlight(code, language, extendedColors)
+        } else {
+            null
+        }
+    }
+    var asyncHighlighted by remember(language, extendedColors) {
+        mutableStateOf<AnnotatedString?>(null)
+    }
+    // Hand the colours over when a streaming block grows past the threshold.
+    if (syncHighlighted != null) SideEffect { asyncHighlighted = syncHighlighted }
+    val latestCode by rememberUpdatedState(code)
+    LaunchedEffect(language, extendedColors) {
+        snapshotFlow { latestCode }.collect { source ->
+            if (source.length > ASYNC_CODE_HIGHLIGHT_THRESHOLD) {
+                asyncHighlighted = withContext(Dispatchers.Default) {
+                    CodeHighlighter.highlight(source, language, extendedColors)
+                }
+            }
+        }
+    }
+    // While new code streams in, keep the colours already computed and append the rest as plain text.
+    val highlighted = syncHighlighted ?: remember(code, asyncHighlighted) {
+        val done = asyncHighlighted?.takeIf { code.startsWith(it.text) }
+        if (done == null) AnnotatedString(code) else done + AnnotatedString(code.substring(done.length))
     }
 
     LaunchedEffect(copied) {
@@ -601,13 +667,12 @@ fun RichCodeBlock(
                 ) {
                     IconButton(
                         onClick = { expandedFullscreen = true },
-                        modifier = Modifier.size(32.dp),
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.OpenInFull,
                             contentDescription = stringResource(R.string.code_fullscreen_expand),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.size(15.dp),
+                            modifier = Modifier.size(16.dp),
                         )
                     }
                     TextButton(
@@ -670,7 +735,11 @@ fun RichCodeBlock(
                 color = MaterialTheme.colorScheme.surface,
                 modifier = Modifier.fillMaxSize(),
             ) {
-                Column(modifier = Modifier.fillMaxSize()) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .systemBarsPadding(),
+                ) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.SpaceBetween,
@@ -798,7 +867,11 @@ fun RichDataTable(
                 color = MaterialTheme.colorScheme.surface,
                 modifier = Modifier.fillMaxSize(),
             ) {
-                Column(modifier = Modifier.fillMaxSize()) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .systemBarsPadding(),
+                ) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.SpaceBetween,

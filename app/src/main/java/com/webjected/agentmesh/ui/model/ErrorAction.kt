@@ -3,13 +3,7 @@ package com.webjected.agentmesh.ui.model
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Immutable
 import com.webjected.agentmesh.R
-
-enum class ErrorActionType {
-    OPEN_BYOK_PROVIDERS,
-    OPEN_MODEL_SELECTOR,
-    OPEN_LOCAL_MODELS,
-    OPEN_MCP_SERVERS,
-}
+import com.webjected.agentmesh.data.model.ErrorActionType
 
 @Immutable
 data class ErrorAction(

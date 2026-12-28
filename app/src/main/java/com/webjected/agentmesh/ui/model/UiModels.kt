@@ -19,7 +19,7 @@ import com.webjected.agentmesh.data.worker.TaskScheduleSpec
 import com.webjected.agentmesh.data.workspace.AttachedFolderConfig
 import com.webjected.agentmesh.data.workspace.WorkspaceInspectionSummary
 import com.webjected.agentmesh.data.workspace.WorkspacePathPolicy
-import com.webjected.agentmesh.ui.theme.ThemeMode
+import com.webjected.agentmesh.data.model.ThemeMode
 
 enum class AppDestination {
     EMPTY_CHAT,
@@ -169,8 +169,9 @@ data class ByokProviderUi(
     val allowSelfSignedTls: Boolean = false,
     val forceHttp11: Boolean = false,
 ) {
-    val protocolLabel: String
-        get() = if (providerType == "ANTHROPIC") "Anthropic" else "OpenAI-Compat"
+    @Composable
+    fun protocolLabel(): String =
+        if (providerType == "ANTHROPIC") "Anthropic" else stringResource(R.string.byok_openai_compat)
 
     @Composable
     fun statusLabel(): String = when {
@@ -215,6 +216,7 @@ data class AttachmentChipUi(
     val name: String,
     val mimeLabel: String,
     val previewUri: String? = null,
+    val previewBase64: String? = null,
 )
 
 @Immutable
@@ -270,6 +272,10 @@ data class ChatMessageUi(
 ) {
     val allToolCalls: List<ToolCallUi>
         get() = toolCalls.ifEmpty { listOfNotNull(toolCall) }
+
+    /** The model that wrote this reply (always the last telemetry part), or blank if unknown. */
+    val generatingModelLabel: String
+        get() = telemetry.substringAfterLast(" · ", missingDelimiterValue = "")
 }
 
 @Immutable
@@ -331,6 +337,8 @@ data class StarterPromptUi(
 
 @Immutable
 data class AppUiState(
+    /** True until the first real state arrives; the lists are still empty then, which says nothing about setup. */
+    val isLoading: Boolean = false,
     val destination: AppDestination = AppDestination.ACTIVE_CHAT,
     val themeMode: ThemeMode = ThemeMode.LIGHT,
     val dynamicColor: Boolean = false,
@@ -400,6 +408,16 @@ data class AppUiState(
                 installed = false,
                 isConfigured = false,
             )
+
+    val hasAvailableModel: Boolean
+        get() = models.any { it.isConfigured && (it.runtime != ModelRuntime.LOCAL || it.installed) }
+
+    val onboardingLocalModel: ModelOptionUi?
+        get() = models.firstOrNull {
+            it.runtime == ModelRuntime.LOCAL && !it.installed && !it.requiresAuth
+        } ?: models.firstOrNull {
+            it.runtime == ModelRuntime.LOCAL && !it.installed
+        }
 
     val activeThread: ChatThreadUi?
         get() = threads.firstOrNull { it.id == activeThreadId }

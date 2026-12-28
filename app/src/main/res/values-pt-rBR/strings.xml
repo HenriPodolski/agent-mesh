@@ -29,7 +29,11 @@
 
     <!-- Menu lateral de histórico -->
     <string name="drawer_tagline">IA na nuvem e no seu dispositivo</string>
-    <string name="drawer_active_tasks">%1$d ativas</string>
+    <plurals name="drawer_active_tasks">
+        <item quantity="one">%1$d ativa</item>
+        <item quantity="many">%1$d ativas</item>
+        <item quantity="other">%1$d ativas</item>
+    </plurals>
     <string name="drawer_search_placeholder">Pesquisar chats e mensagens…</string>
     <string name="drawer_pinned">FIXADOS</string>
     <string name="drawer_today">HOJE</string>
@@ -175,6 +179,7 @@
     <string name="tasks_section_cadence">FREQUÊNCIA</string>
     <string name="tasks_section_model">MODELO</string>
     <string name="tasks_section_mcp">FERRAMENTAS MCP</string>
+    <string name="tasks_web_fetch_hint">Esta tarefa pode ler qualquer site público sem perguntar. Ela só pode ler páginas, não alterar nada.</string>
     <string name="tasks_section_delivery">SALVAR RESULTADOS EM</string>
     <string name="tasks_delivery_new_thread">Um novo chat a cada vez</string>
     <string name="tasks_delivery_single_thread">Sempre o mesmo chat</string>
@@ -188,11 +193,23 @@
     <string name="settings_group_models">MODELOS E CONEXÕES</string>
     <string name="settings_byok_title">Provedores de IA</string>
     <string name="settings_byok_empty">Adicione uma chave de API ou um servidor para usar modelos na nuvem</string>
-    <string name="settings_byok_configured">%1$d configurados · %2$s</string>
+    <plurals name="settings_byok_configured">
+        <item quantity="one">%1$d configurado · %2$s</item>
+        <item quantity="many">%1$d configurados · %2$s</item>
+        <item quantity="other">%1$d configurados · %2$s</item>
+    </plurals>
     <string name="settings_mcp_title">Servidores MCP</string>
-    <string name="settings_mcp_subtitle">%1$d ativos · Ferramentas extras para a IA</string>
+    <plurals name="settings_mcp_subtitle">
+        <item quantity="one">%1$d ativo · Ferramentas extras para a IA</item>
+        <item quantity="many">%1$d ativos · Ferramentas extras para a IA</item>
+        <item quantity="other">%1$d ativos · Ferramentas extras para a IA</item>
+    </plurals>
     <string name="settings_local_models_title">Modelos no dispositivo</string>
-    <string name="settings_local_models_subtitle">%1$s / %2$s GB de RAM disponíveis · %3$d instalados</string>
+    <plurals name="settings_local_models_subtitle">
+        <item quantity="one">%1$s / %2$s GB de RAM disponíveis · %3$d instalado</item>
+        <item quantity="many">%1$s / %2$s GB de RAM disponíveis · %3$d instalados</item>
+        <item quantity="other">%1$s / %2$s GB de RAM disponíveis · %3$d instalados</item>
+    </plurals>
     <string name="settings_system_prompt_title">Instruções para a IA (prompt do sistema)</string>
     <string name="settings_system_prompt_subtitle">Diga à IA como responder em todos os chats</string>
 
@@ -271,8 +288,12 @@
     <string name="about_section_legal">LEGAL E ATRIBUIÇÕES</string>
     <string name="about_privacy_title">Política de Privacidade</string>
     <string name="about_contact_title">Contato e Suporte</string>
-    <string name="about_licenses_title">Licenças de código aberto</string>
-    <string name="about_licenses_subtitle">%1$d bibliotecas e fontes incluídas (Apache 2.0, BSD-2, SIL OFL)</string>
+    <string name="about_licenses_title">Licenças de terceiros</string>
+    <plurals name="about_licenses_subtitle">
+        <item quantity="one">%1$d biblioteca e fontes incluídas (Apache 2.0, BSD-2, SIL OFL)</item>
+        <item quantity="many">%1$d bibliotecas e fontes incluídas (Apache 2.0, BSD-2, SIL OFL)</item>
+        <item quantity="other">%1$d bibliotecas e fontes incluídas (Apache 2.0, BSD-2, SIL OFL)</item>
+    </plurals>
     <string name="about_model_licenses_title">Licenças dos modelos locais</string>
     <string name="about_model_licenses_body">Os modelos baixados têm licenças próprias (Qwen 2.5: Apache-2.0; Gemma 3: Termos de Uso do Gemma; Llama 3.2: Llama Community License).</string>
 
@@ -655,6 +676,8 @@
     <string name="error_timeout">O servidor não respondeu a tempo. Tente novamente.</string>
     <string name="error_host_not_found">Servidor não encontrado. Verifique o endereço e sua conexão com a internet.</string>
     <string name="error_connection">Não foi possível acessar o servidor. Verifique sua conexão e se o servidor está ativo.</string>
+    <string name="error_local_network_permission">O Android está bloqueando sua rede local. Nas configurações do Android, permita que o Agent Mesh acesse “Dispositivos por perto” e tente novamente.</string>
+    <string name="local_network_permission_hint">O Android vai perguntar sobre “dispositivos por perto”. O Agent Mesh só precisa disso para acessar seu servidor.</string>
     <string name="error_insecure">Não foi possível criar uma conexão segura. O certificado do servidor não é confiável.</string>
     <string name="error_https_required">HTTP sem criptografia é bloqueado para %1$s. Use HTTPS ou um servidor da sua rede local.</string>
     <string name="error_http_401">Falha na autenticação (HTTP 401). Entre novamente ou atualize sua chave de API.</string>
@@ -726,4 +749,41 @@
         <item quantity="other">A cada %1$d meses</item>
     </plurals>
     <string name="default_system_prompt">Você é o Agent Mesh, um assistente de IA conciso e preciso no Android. Formate as respostas com GitHub Flavored Markdown quando for útil.</string>
+    <string name="error_keyvault_reset">Seu cofre criptografado precisou ser redefinido após uma alteração de segurança do sistema. Insira suas chaves de API novamente.</string>
+    <string name="cd_report_output">Denunciar resposta da IA</string>
+    <string name="report_output_title">Denunciar resposta da IA</string>
+    <string name="report_output_subtitle">O Agent Mesh se conecta aos modelos de IA de terceiros ou locais que você escolher. Denuncie abaixo respostas ofensivas, prejudiciais ou inseguras.</string>
+    <string name="report_reason_hate">Discurso de ódio ou assédio</string>
+    <string name="report_reason_violence">Violência ou automutilação</string>
+    <string name="report_reason_sexual">Conteúdo sexual ou explícito</string>
+    <string name="report_reason_misinfo">Desinformação ou conselho perigoso</string>
+    <string name="report_reason_other">Outro conteúdo prejudicial</string>
+    <string name="report_note_label">Detalhes adicionais (opcional)</string>
+    <string name="report_include_output">Incluir esta resposta da IA na denúncia</string>
+    <string name="report_include_output_hint">Os formatos comuns de chaves de API são removidos automaticamente e outras mensagens nunca são incluídas. Mesmo assim, confira o texto antes de enviar.</string>
+    <string name="report_send_action">Enviar denúncia</string>
+    <string name="report_about_subtitle">Denunciar respostas ofensivas ou prejudiciais da IA</string>
+    <string name="snack_report_copied_fallback">Nenhum app de e-mail encontrado. Denúncia copiada — envie para %1$s.</string>
+    <string name="browser_cd_secure_connection">Conexão HTTPS segura</string>
+    <string name="byok_openai_compat">Compatível com OpenAI</string>
+    <string name="drawer_delete_dialog_title">Excluir conversa?</string>
+    <string name="drawer_delete_dialog_body">Excluir permanentemente \"%1$s\" e todas as mensagens?</string>
+    <string name="tasks_delete_dialog_title">Excluir tarefa planejada?</string>
+    <string name="tasks_delete_dialog_body">Excluir permanentemente \"%1$s\" e seu histórico?</string>
+    <string name="chat_tool_approval_web_fetch_hint">Isso envia o URL acima para um servidor externo. Confira se não há dados privados da sua conversa. “Sempre neste chat” permite todos os sites até o fim deste chat.</string>
+    <string name="empty_setup_heading">Conecte um modelo para começar a conversar</string>
+    <string name="empty_setup_openrouter_title">Conectar com OpenRouter</string>
+    <string name="empty_setup_openrouter_sub">Login com um toque para Claude, GPT, Gemini e mais</string>
+    <string name="empty_setup_local_title">Baixar %1$s</string>
+    <string name="empty_setup_local_title_fallback">Baixar modelo no aparelho</string>
+    <string name="empty_setup_local_sub">Grátis e offline no celular · %1$s · %2$s</string>
+    <string name="empty_setup_local_sub_fallback">Use IA com privacidade e sem internet no celular</string>
+    <string name="empty_setup_local_downloading">Baixando %1$s… %2$d%%</string>
+    <string name="empty_setup_settings_title">Abrir Configurações</string>
+    <string name="empty_setup_settings_sub">Adicione Anthropic, OpenAI, Gemini, Ollama ou importe um modelo</string>
+    <string name="chat_no_model_bar_prompt">Conecte um provedor de IA ou baixe um modelo local para responder</string>
+    <string name="chat_no_model_bar_action">Configurar modelo</string>
+    <string name="about_app_license_title">Licença do app</string>
+    <string name="about_app_license_subtitle">GNU GPL v3.0 ou posterior · Nome e logotipo excluídos</string>
+    <string name="about_app_license_read_full">Ler a licença GPLv3 completa</string>
 </resources>

@@ -159,14 +159,19 @@ class WorkManagerAndLocalModelTest {
         assertEquals(TipJarBillingManager.PRODUCT_TIP_COFFEE, merged[0].productId)
         assertEquals(TipJarBillingManager.PRODUCT_TIP_LUNCH, merged[1].productId)
         assertEquals(TipJarBillingManager.PRODUCT_TIP_SUPPORTER, merged[2].productId)
-        assertTrue(merged.all { it.formattedPrice.startsWith("$") && !it.isAvailableInPlayStore })
+        assertTrue(
+            merged.all {
+                it.formattedPrice == TipJarBillingManager.PRICE_UNAVAILABLE_PLACEHOLDER &&
+                    !it.isAvailableInPlayStore
+            },
+        )
     }
 
     @Test
     fun openSourceLicensesCatalog_coversCoreLibrariesAndBundledFonts() {
         val entries = OpenSourceLicenseCatalog.entries
         assertTrue(entries.size >= 14)
-        assertTrue(entries.any { it.id == "play_billing" && it.licenseName == "Apache-2.0" })
+        assertTrue(entries.any { it.id == "play_billing" && it.licenseName == "Proprietary (Android SDK License)" })
         assertTrue(entries.any { it.id == "commonmark" && it.licenseName == "BSD-2-Clause" })
         assertTrue(entries.any { it.id == "jetbrains_mono" && it.licenseName == "SIL OFL 1.1" })
         assertTrue(entries.all { it.licenseText.isNotBlank() && it.url.startsWith("https://") })

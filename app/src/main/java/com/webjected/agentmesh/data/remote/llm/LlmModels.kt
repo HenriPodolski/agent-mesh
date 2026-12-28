@@ -4,7 +4,7 @@ import com.webjected.agentmesh.R
 import com.webjected.agentmesh.data.images.DiscoveredImageModel
 import com.webjected.agentmesh.data.images.GeneratedImagePayload
 import com.webjected.agentmesh.data.text.AppText
-import com.webjected.agentmesh.ui.model.ErrorActionType
+import com.webjected.agentmesh.data.model.ErrorActionType
 import kotlinx.coroutines.flow.Flow
 
 enum class LlmProviderType {

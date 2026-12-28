@@ -1,41 +1,20 @@
 package com.webjected.agentmesh.ui.components.markdown
 
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
+import com.webjected.agentmesh.ui.theme.AgentMeshExtendedColors
+import com.webjected.agentmesh.ui.theme.DarkExtendedColors
+import com.webjected.agentmesh.ui.theme.LightExtendedColors
 
 /**
- * Lightweight, allocation-conscious syntax highlighter tuned for the
- * Alabaster & Glacier (Light) and Obsidian & Luminous Glacier (Dark) palettes.
+ * Lightweight, allocation-conscious syntax highlighter driven directly by
+ * [AgentMeshExtendedColors] so code tokens remain consistent with the
+ * Alabaster & Glacier (Light) and Obsidian & Luminous Glacier (Dark) theme.
  */
 object CodeHighlighter {
-
-    private data class Palette(
-        val keyword: Color,
-        val string: Color,
-        val comment: Color,
-        val number: Color,
-        val typeOrKey: Color,
-    )
-
-    private val LightPalette = Palette(
-        keyword = Color(0xFF1565A8),
-        string = Color(0xFF1B8755),
-        comment = Color(0xFF7B8794),
-        number = Color(0xFFB45309),
-        typeOrKey = Color(0xFF6B3FA0),
-    )
-
-    private val DarkPalette = Palette(
-        keyword = Color(0xFF7CC4FA),
-        string = Color(0xFF6DD58C),
-        comment = Color(0xFF7A8694),
-        number = Color(0xFFF6AD55),
-        typeOrKey = Color(0xFFD6BCFA),
-    )
 
     private val COMMON_KEYWORDS = setOf(
         "fun", "val", "var", "class", "interface", "object", "data", "sealed", "enum",
@@ -61,13 +40,25 @@ object CodeHighlighter {
         },
     )
 
+    private const val MAX_HIGHLIGHT_CHARS = 64_000
+
     fun highlight(
         code: String,
         language: String,
         isDark: Boolean,
+    ): AnnotatedString = highlight(
+        code = code,
+        language = language,
+        colors = if (isDark) DarkExtendedColors else LightExtendedColors,
+    )
+
+    fun highlight(
+        code: String,
+        language: String,
+        colors: AgentMeshExtendedColors,
     ): AnnotatedString {
         if (code.isEmpty()) return AnnotatedString("")
-        val palette = if (isDark) DarkPalette else LightPalette
+        if (code.length > MAX_HIGHLIGHT_CHARS) return AnnotatedString(code)
         val isJson = language.equals("json", ignoreCase = true)
 
         return buildAnnotatedString {
@@ -77,32 +68,30 @@ object CodeHighlighter {
                 val groups = match.groups
                 when {
                     groups["comment"] != null && !isJson -> {
-                        // In bash/python/etc. '#' is a comment; avoid stripping '#' inside hex colors in CSS/Kotlin if needed
                         addStyle(
-                            SpanStyle(color = palette.comment, fontStyle = FontStyle.Italic),
+                            SpanStyle(color = colors.codeComment, fontStyle = FontStyle.Italic),
                             range.first,
                             range.last + 1,
                         )
                     }
                     groups["string"] != null -> {
-                        val afterIdx = range.last + 1
-                        val isJsonKey = isJson && code.drop(afterIdx).trimStart().startsWith(":")
+                        val isJsonKey = isJson && isFollowedByColon(code, range.last + 1)
                         addStyle(
-                            SpanStyle(color = if (isJsonKey) palette.typeOrKey else palette.string),
+                            SpanStyle(color = if (isJsonKey) colors.codeTypeOrKey else colors.codeString),
                             range.first,
                             range.last + 1,
                         )
                     }
                     groups["annotation"] != null -> {
                         addStyle(
-                            SpanStyle(color = palette.typeOrKey, fontWeight = FontWeight.Medium),
+                            SpanStyle(color = colors.codeTypeOrKey, fontWeight = FontWeight.Medium),
                             range.first,
                             range.last + 1,
                         )
                     }
                     groups["number"] != null -> {
                         addStyle(
-                            SpanStyle(color = palette.number),
+                            SpanStyle(color = colors.codeNumber),
                             range.first,
                             range.last + 1,
                         )
@@ -112,14 +101,14 @@ object CodeHighlighter {
                         when {
                             word in COMMON_KEYWORDS -> {
                                 addStyle(
-                                    SpanStyle(color = palette.keyword, fontWeight = FontWeight.Medium),
+                                    SpanStyle(color = colors.codeKeyword, fontWeight = FontWeight.Medium),
                                     range.first,
                                     range.last + 1,
                                 )
                             }
                             word.first().isUpperCase() && word.any { it.isLowerCase() } -> {
                                 addStyle(
-                                    SpanStyle(color = palette.typeOrKey),
+                                    SpanStyle(color = colors.codeTypeOrKey),
                                     range.first,
                                     range.last + 1,
                                 )
@@ -129,5 +118,13 @@ object CodeHighlighter {
                 }
             }
         }
+    }
+
+    internal fun isFollowedByColon(code: String, startIndex: Int): Boolean {
+        var idx = startIndex
+        while (idx < code.length && code[idx].isWhitespace()) {
+            idx++
+        }
+        return idx < code.length && code[idx] == ':'
     }
 }

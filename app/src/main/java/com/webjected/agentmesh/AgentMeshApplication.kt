@@ -33,12 +33,12 @@ class AgentMeshApplication : Application(), Configuration.Provider {
     override fun onTrimMemory(level: Int) {
         super.onTrimMemory(level)
         if (level >= ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW) {
-            liteRtLmClient.releaseEngine()
+            liteRtLmClient.releaseEngineAsync()
         }
     }
 
     override fun onLowMemory() {
         super.onLowMemory()
-        liteRtLmClient.releaseEngine()
+        liteRtLmClient.releaseEngineAsync()
     }
 }

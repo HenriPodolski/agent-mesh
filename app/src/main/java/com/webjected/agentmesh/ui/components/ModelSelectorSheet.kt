@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -49,6 +50,8 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -136,7 +139,8 @@ fun ModelSelectorSheet(
                 .fillMaxWidth()
                 .fillMaxHeight(0.84f)
                 .padding(horizontal = 20.dp)
-                .navigationBarsPadding(),
+                .navigationBarsPadding()
+                .imePadding(),
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -254,13 +258,12 @@ fun ModelSelectorSheet(
                     if (searchQuery.isNotEmpty()) {
                         IconButton(
                             onClick = { searchQuery = "" },
-                            modifier = Modifier.size(20.dp),
                         ) {
                             Icon(
                                 imageVector = Icons.Rounded.Close,
                                 contentDescription = stringResource(R.string.cd_clear_search),
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.size(14.dp),
+                                modifier = Modifier.size(16.dp),
                             )
                         }
                     }
@@ -324,15 +327,21 @@ fun ModelSelectorSheet(
                     .fillMaxWidth(),
             ) {
                 if (filteredInstalledLocal.isNotEmpty()) {
-                    item(key = "header_local") {
+                    item(key = "header_local", contentType = "section_header") {
                         Text(
                             text = stringResource(R.string.models_section_local),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(top = 6.dp, bottom = 2.dp),
+                            modifier = Modifier
+                                .padding(top = 6.dp, bottom = 2.dp)
+                                .semantics { heading() },
                         )
                     }
-                    items(filteredInstalledLocal, key = { it.id }) { model ->
+                    items(
+                        items = filteredInstalledLocal,
+                        key = { it.id },
+                        contentType = { "model_row" },
+                    ) { model ->
                         val isInsufficient = model.ramCompatibility == RamCompatibility.INSUFFICIENT
                         val isTight = model.ramCompatibility == RamCompatibility.TIGHT
                         ModelOptionCard(
@@ -351,16 +360,22 @@ fun ModelSelectorSheet(
                     }
                 }
 
-                item(key = "header_cloud") {
+                item(key = "header_cloud", contentType = "section_header") {
                     Text(
                         text = stringResource(R.string.models_section_cloud, filteredCloudByok.size),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(top = 8.dp, bottom = 2.dp),
+                        modifier = Modifier
+                            .padding(top = 8.dp, bottom = 2.dp)
+                            .semantics { heading() },
                     )
                 }
 
-                items(filteredCloudByok, key = { it.id }) { model ->
+                items(
+                    items = filteredCloudByok,
+                    key = { it.id },
+                    contentType = { "model_row" },
+                ) { model ->
                     ModelOptionCard(
                         model = model,
                         selected = model.id == activeModelId,
@@ -371,7 +386,7 @@ fun ModelSelectorSheet(
                 }
 
                 if (filteredInstalledLocal.isEmpty() && filteredCloudByok.isEmpty()) {
-                    item(key = "empty_models") {
+                    item(key = "empty_models", contentType = "empty_state") {
                         Text(
                             text = if (searchQuery.isBlank()) {
                                 stringResource(R.string.models_no_results)

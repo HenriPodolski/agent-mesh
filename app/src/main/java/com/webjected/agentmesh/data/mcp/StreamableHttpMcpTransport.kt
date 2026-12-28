@@ -375,8 +375,13 @@ class StreamableHttpMcpTransport(
                     data: String,
                 ) {
                     if (type.equals("endpoint", ignoreCase = true)) {
-                        val resolved = resolveRelativeEndpoint(sseUrl, data.trim())
-                        endpointDeferred.complete(resolved)
+                        try {
+                            val resolved = resolveRelativeEndpoint(sseUrl, data.trim())
+                            endpointDeferred.complete(resolved)
+                        } catch (e: IOException) {
+                            endpointDeferred.completeExceptionally(e)
+                            eventSource.cancel()
+                        }
                         return
                     }
                     val trimmed = data.trim()
@@ -533,13 +538,47 @@ class StreamableHttpMcpTransport(
                 }
             }
 
+        /**
+         * Resolves a legacy MCP SSE `endpoint` event against [sseUrl] and enforces an exact
+         * same-origin match (scheme, host, effective port) so a server cannot redirect
+         * authenticated JSON-RPC POSTs cross-origin, downgrade HTTPS -> HTTP, or pivot to LAN hosts.
+         */
         fun resolveRelativeEndpoint(sseUrl: String, endpointData: String): String {
-            if (endpointData.startsWith("http://", true) || endpointData.startsWith("https://", true)) {
-                return endpointData
+            val trimmed = endpointData.trim()
+            if (trimmed.isEmpty()) {
+                throw IOException("MCP SSE endpoint event was empty")
             }
-            return runCatching {
-                URI(sseUrl).resolve(endpointData).toString()
-            }.getOrDefault(endpointData)
+            val origin = try {
+                URI(sseUrl.trim())
+            } catch (e: Exception) {
+                throw IOException("Invalid MCP SSE origin URL", e)
+            }
+            val resolved = try {
+                origin.resolve(trimmed)
+            } catch (e: Exception) {
+                throw IOException("Invalid MCP SSE endpoint URL: $trimmed", e)
+            }
+            val originScheme = origin.scheme?.lowercase()
+            val resolvedScheme = resolved.scheme?.lowercase()
+            val originHost = origin.host?.lowercase()
+            val resolvedHost = resolved.host?.lowercase()
+            val sameScheme = originScheme != null && originScheme == resolvedScheme &&
+                (originScheme == "http" || originScheme == "https")
+            val sameHost = !originHost.isNullOrBlank() && originHost == resolvedHost
+            val samePort = effectivePort(origin) == effectivePort(resolved)
+            if (!sameScheme || !sameHost || !samePort) {
+                throw IOException(
+                    "Blocked cross-origin MCP SSE endpoint '${resolved.host ?: trimmed}' (expected ${origin.host})",
+                )
+            }
+            return resolved.toString()
+        }
+
+        private fun effectivePort(uri: URI): Int = when {
+            uri.port > 0 -> uri.port
+            uri.scheme.equals("https", ignoreCase = true) -> 443
+            uri.scheme.equals("http", ignoreCase = true) -> 80
+            else -> -1
         }
 
         fun extractJsonRpcFromSseBody(sseBody: String): String? {

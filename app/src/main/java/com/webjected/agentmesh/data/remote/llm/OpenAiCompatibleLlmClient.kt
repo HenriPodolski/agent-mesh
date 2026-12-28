@@ -233,7 +233,7 @@ class OpenAiCompatibleLlmClient(
             send(
                 LlmStreamEvent.Error(
                     message = AppText.get(R.string.error_provider_url_missing),
-                    actionType = com.webjected.agentmesh.ui.model.ErrorActionType.OPEN_BYOK_PROVIDERS,
+                    actionType = com.webjected.agentmesh.data.model.ErrorActionType.OPEN_BYOK_PROVIDERS,
                 ),
             )
             return@channelFlow
@@ -556,6 +556,8 @@ class OpenAiCompatibleLlmClient(
                         )
                     }
                 }
+            } catch (ce: CancellationException) {
+                throw ce
             } catch (e: Exception) {
                 return@withContext ProviderTestResult(
                     success = false,

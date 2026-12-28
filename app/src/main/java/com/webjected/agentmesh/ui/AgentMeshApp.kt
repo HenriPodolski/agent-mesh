@@ -1,55 +1,83 @@
 package com.webjected.agentmesh.ui
 
 import android.Manifest
+import android.annotation.SuppressLint
 import android.app.Activity
+import android.content.ClipData
+import android.content.ClipDescription
+import android.content.ClipboardManager
 import android.content.Context
 import android.content.ContextWrapper
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.net.Uri
 import android.os.Build
+import android.os.PersistableBundle
+import android.view.WindowManager
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Button
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalNavigationDrawer
+import androidx.compose.material3.PermanentNavigationDrawer
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.VerticalDivider
 import androidx.compose.material3.rememberDrawerState
+import androidx.compose.ui.Alignment
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.webjected.agentmesh.BuildConfig
 import com.webjected.agentmesh.R
 import com.webjected.agentmesh.data.browser.DeviceBrowserController
 import com.webjected.agentmesh.data.browser.DomainApprovalDecision
 import com.webjected.agentmesh.data.images.ImageAspectRatio
 import com.webjected.agentmesh.data.images.PersistedGeneratedImage
 import com.webjected.agentmesh.data.mcp.LocalMcpToolProvider
+import com.webjected.agentmesh.data.network.LocalNetworkAccess
+import com.webjected.agentmesh.data.remote.llm.EndpointAutoDetector
 import com.webjected.agentmesh.data.mcp.ToolApprovalDecision
+import com.webjected.agentmesh.data.safety.AiOutputReportBuilder
 import com.webjected.agentmesh.data.text.AppText
 import com.webjected.agentmesh.data.worker.TaskScheduleSpec
 import com.webjected.agentmesh.data.workspace.FolderAccessMode
@@ -67,6 +95,7 @@ import com.webjected.agentmesh.ui.components.ChatComposer
 import com.webjected.agentmesh.ui.components.ImageOptionsBottomSheet
 import com.webjected.agentmesh.ui.components.ModelSelectorSheet
 import com.webjected.agentmesh.ui.components.OfflineBanner
+import com.webjected.agentmesh.ui.components.ReportAiOutputSheet
 import com.webjected.agentmesh.ui.drawer.HistoryDrawerSheet
 import com.webjected.agentmesh.ui.model.AppBackNavigationPolicy
 import com.webjected.agentmesh.ui.model.AppDestination
@@ -77,11 +106,15 @@ import com.webjected.agentmesh.ui.model.ErrorAction
 import com.webjected.agentmesh.ui.model.McpPermissionMode
 import com.webjected.agentmesh.ui.settings.SettingsScreen
 import com.webjected.agentmesh.ui.tasks.PlannedTasksScreen
+import com.webjected.agentmesh.ui.theme.AgentMeshRadius
 import com.webjected.agentmesh.ui.theme.AgentMeshTheme
-import com.webjected.agentmesh.ui.theme.ThemeMode
+import com.webjected.agentmesh.ui.theme.ResponsiveMaxWidthBox
+import com.webjected.agentmesh.data.model.ThemeMode
+import com.webjected.agentmesh.ui.theme.isExpandedWindowWidth
 import com.webjected.agentmesh.ui.workspace.FolderInspectorSheet
 import com.webjected.agentmesh.ui.workspace.FolderModelUnsupportedBanner
 import com.webjected.agentmesh.ui.workspace.FolderTrustDialog
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
 @Composable
@@ -91,16 +124,33 @@ fun AgentMeshApp(
     viewModel: AppViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val composerText by viewModel.composerText.collectAsStateWithLifecycle(
+        initialValue = "",
+        context = Dispatchers.Main.immediate,
+    )
     val localeTags = LocalConfiguration.current.locales.toLanguageTags()
     LaunchedEffect(localeTags) { viewModel.onLocaleChanged(localeTags) }
     val snackbarHostState = remember { SnackbarHostState() }
     val context = LocalContext.current
-    @Suppress("DEPRECATION")
-    val clipboard = LocalClipboardManager.current
+
+    // Prevent Recents screenshots and screen recording while Incognito mode is active.
+    DisposableEffect(context, state.isIncognito) {
+        val window = context.findActivity()?.window
+        if (state.isIncognito) {
+            window?.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+        } else {
+            window?.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
+        }
+        onDispose {
+            if (state.isIncognito) {
+                window?.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
+            }
+        }
+    }
 
     var showAttachmentSheet by remember { mutableStateOf(false) }
-    var pendingCameraUri by remember { mutableStateOf<Uri?>(null) }
-    var isFolderReconnectPick by remember { mutableStateOf(false) }
+    var pendingCameraUriString by rememberSaveable { mutableStateOf<String?>(null) }
+    var isFolderReconnectPick by rememberSaveable { mutableStateOf(false) }
 
     val chatFolderPickerLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.OpenDocumentTree(),
@@ -121,10 +171,12 @@ fun AgentMeshApp(
     val cameraLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.TakePicture(),
     ) { captured ->
-        val uri = pendingCameraUri
-        pendingCameraUri = null
+        val uri = pendingCameraUriString?.toUri()
+        pendingCameraUriString = null
         if (captured && uri != null) {
             viewModel.addImageAttachment(uri)
+        } else if (uri != null) {
+            viewModel.cleanupTempCameraUri(uri)
         }
     }
 
@@ -177,6 +229,17 @@ fun AgentMeshApp(
         }
     }
 
+    val localNetworkPermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission(),
+    ) { viewModel.onLocalNetworkPromptAnswered() }
+
+    @SuppressLint("InlinedApi") // Only asked on Android 17+, see LocalNetworkAccess.isGranted.
+    fun withLocalNetwork(contactsLocalNetwork: Boolean, action: () -> Unit) = viewModel.runWithLocalNetwork(
+        contactsLocalNetwork = contactsLocalNetwork,
+        askPermission = { localNetworkPermissionLauncher.launch(Manifest.permission.ACCESS_LOCAL_NETWORK) },
+        action = action,
+    )
+
     fun requestNotificationPermissionIfNeeded() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             val granted = ContextCompat.checkSelfPermission(
@@ -228,6 +291,7 @@ fun AgentMeshApp(
 
     AgentMeshShell(
         state = state,
+        composerText = composerText,
         snackbarHostState = snackbarHostState,
         onNavigate = viewModel::navigateTo,
         onStartNewChat = viewModel::startNewChat,
@@ -237,8 +301,8 @@ fun AgentMeshApp(
         onDeleteThread = viewModel::deleteThread,
         onSearchQueryChange = viewModel::updateDrawerSearch,
         onComposerTextChange = viewModel::updateComposerText,
-        onSendOrStop = viewModel::handleSendOrStop,
-        onStarterPromptClick = viewModel::sendMessage,
+        onSendOrStop = { withLocalNetwork(viewModel.chatUsesLocalNetwork(), viewModel::handleSendOrStop) },
+        onStarterPromptClick = { withLocalNetwork(viewModel.chatUsesLocalNetwork()) { viewModel.sendMessage(it) } },
         onAttachClick = { showAttachmentSheet = true },
         showAttachmentSheet = showAttachmentSheet,
         onDismissAttachmentSheet = { showAttachmentSheet = false },
@@ -249,7 +313,7 @@ fun AgentMeshApp(
         },
         onTakePhoto = {
             val uri = viewModel.createTempCameraUri()
-            pendingCameraUri = uri
+            pendingCameraUriString = uri.toString()
             cameraLauncher.launch(uri)
         },
         onPickDocument = {
@@ -288,13 +352,40 @@ fun AgentMeshApp(
         onToggleToolAccordion = viewModel::toggleToolAccordion,
         onToggleThinkingAccordion = viewModel::toggleThinkingAccordion,
         onCopyText = { text ->
-            clipboard.setText(AnnotatedString(text))
+            copyToClipboard(context, text, isSensitive = state.isIncognito)
             viewModel.emitSnackbar(AppText.get(R.string.snack_copied))
         },
-        onRegenerateLast = viewModel::regenerateLastResponse,
+        onSubmitAiOutputReport = { reasonLabel, note, includedOutput, modelLabel ->
+            val mailtoUri = AiOutputReportBuilder.buildMailtoUri(
+                reasonLabel = reasonLabel,
+                modelLabel = modelLabel,
+                userNote = note,
+                includedOutput = includedOutput,
+                appVersion = BuildConfig.VERSION_NAME,
+            )
+            val launched = runCatching {
+                context.startActivity(Intent(Intent.ACTION_SENDTO, mailtoUri.toUri()))
+            }.isSuccess
+            if (!launched) {
+                val body = AiOutputReportBuilder.buildReportBody(
+                    reasonLabel = reasonLabel,
+                    modelLabel = modelLabel,
+                    userNote = note,
+                    includedOutput = includedOutput,
+                    appVersion = BuildConfig.VERSION_NAME,
+                )
+                copyToClipboard(context, body, isSensitive = state.isIncognito)
+                viewModel.emitSnackbar(
+                    AppText.get(R.string.snack_report_copied_fallback, AiOutputReportBuilder.REPORT_EMAIL),
+                )
+            }
+        },
+        onRegenerateLast = { withLocalNetwork(viewModel.chatUsesLocalNetwork(), viewModel::regenerateLastResponse) },
         onShareText = viewModel::shareText,
         onExportThreadMarkdown = viewModel::exportCurrentThreadMarkdown,
-        onEditUserMessage = viewModel::editUserMessage,
+        onEditUserMessage = { messageId, newPrompt ->
+            withLocalNetwork(viewModel.chatUsesLocalNetwork()) { viewModel.editUserMessage(messageId, newPrompt) }
+        },
         onErrorAction = viewModel::handleErrorAction,
         onToggleImageGeneration = viewModel::setImageGenerationEnabled,
         onSelectImageAspectRatio = viewModel::setImageAspectRatio,
@@ -329,7 +420,11 @@ fun AgentMeshApp(
         onProseFontScaleChange = viewModel::setProseFontScale,
         onContextTokenCapChange = viewModel::setContextTokenCap,
         onToggleOfflineMode = viewModel::toggleSimulateOfflineMode,
-        onConnectAndSaveProvider = viewModel::connectAndSaveProvider,
+        onConnectAndSaveProvider = { id, preset, name, url, key, type, model, selfSigned, http11 ->
+            withLocalNetwork(LocalNetworkAccess.isLocalNetworkUrl(EndpointAutoDetector.normalizeInputUrl(url))) {
+                viewModel.connectAndSaveProvider(id, preset, name, url, key, type, model, selfSigned, http11)
+            }
+        },
         onDeleteProvider = viewModel::deleteByokProvider,
         onClearProviderFormFeedback = viewModel::clearProviderFormFeedback,
         onStartOpenRouterSignIn = viewModel::startOpenRouterSignIn,
@@ -351,7 +446,11 @@ fun AgentMeshApp(
                 viewModel.toggleMcpServer(serverId)
             }
         },
-        onSaveRemoteMcpServer = viewModel::saveRemoteMcpServer,
+        onSaveRemoteMcpServer = { id, name, url, token, mode ->
+            withLocalNetwork(LocalNetworkAccess.isLocalNetworkUrl(EndpointAutoDetector.normalizeInputUrl(url))) {
+                viewModel.saveRemoteMcpServer(id, name, url, token, mode)
+            }
+        },
         onUpdateMcpPermissionMode = viewModel::updateMcpPermissionMode,
         onDeleteMcpServer = viewModel::deleteMcpServer,
         onClearMcpFormFeedback = viewModel::clearMcpFormFeedback,
@@ -397,6 +496,7 @@ fun AgentMeshApp(
 @Composable
 fun AgentMeshShell(
     state: AppUiState,
+    composerText: String = state.composerText,
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
     onNavigate: (AppDestination) -> Unit = {},
     onStartNewChat: () -> Unit = {},
@@ -494,21 +594,26 @@ fun AgentMeshShell(
     onSelectTipProduct: (String) -> Unit = {},
     onDismissTipThankYou: () -> Unit = {},
     onShowMessage: (String) -> Unit = {},
+    onSubmitAiOutputReport: (reasonLabel: String, note: String, includedOutput: String?, modelLabel: String) -> Unit = { _, _, _, _ -> },
 ) {
     val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
     val scope = rememberCoroutineScope()
     var showImageOptionsSheet by remember { mutableStateOf(false) }
+    var showReportSheet by remember { mutableStateOf(false) }
+    var reportTargetOutput by remember { mutableStateOf<String?>(null) }
+    var reportTargetModel by remember { mutableStateOf("") }
 
+    val isExpanded = isExpandedWindowWidth()
     val backAction = AppBackNavigationPolicy.resolve(
-        isDrawerOpen = drawerState.isOpen,
+        isDrawerOpen = !isExpanded && drawerState.isOpen,
         destination = state.destination,
         activeThreadId = state.activeThreadId,
     )
-    BackHandler(enabled = backAction != BackNavigationAction.ExitApp) {
-        when (backAction) {
-            BackNavigationAction.CloseDrawer -> scope.launch { drawerState.close() }
-            is BackNavigationAction.NavigateTo -> onNavigate(backAction.destination)
-            BackNavigationAction.ExitApp -> Unit
+    // The open drawer sheet handles Back itself (with the Predictive Back gesture, via its drawerState);
+    // only intercept Back when navigating back from secondary destinations (Settings/Tasks/About).
+    BackHandler(enabled = backAction is BackNavigationAction.NavigateTo) {
+        if (backAction is BackNavigationAction.NavigateTo) {
+            onNavigate(backAction.destination)
         }
     }
 
@@ -517,45 +622,46 @@ fun AgentMeshShell(
         dynamicColor = state.dynamicColor,
         proseFontScale = state.proseFontScale,
     ) {
-        ModalNavigationDrawer(
-            drawerState = drawerState,
-            scrimColor = AgentMeshTheme.extendedColors.scrim,
-            drawerContent = {
-                HistoryDrawerSheet(
-                    threads = state.threads,
-                    activeThreadId = state.activeThreadId,
-                    currentDestination = state.destination,
-                    activeTaskCount = state.activeTaskCount,
-                    enabledMcpCount = state.enabledMcpCount,
-                    searchQuery = state.drawerSearchQuery,
-                    onSearchQueryChange = onSearchQueryChange,
-                    onNewChat = {
-                        scope.launch { drawerState.close() }
-                        onStartNewChat()
-                    },
-                    onNavigateToTasks = {
-                        scope.launch { drawerState.close() }
-                        onNavigate(AppDestination.PLANNED_TASKS)
-                    },
-                    onNavigateToSettings = {
-                        scope.launch { drawerState.close() }
-                        onNavigate(AppDestination.SETTINGS)
-                    },
-                    onNavigateToAbout = {
-                        scope.launch { drawerState.close() }
-                        onNavigate(AppDestination.ABOUT)
-                    },
-                    onSelectThread = { id ->
-                        scope.launch { drawerState.close() }
-                        onSelectThread(id)
-                    },
-                    onTogglePinThread = onTogglePinThread,
-                    onRenameThread = onRenameThread,
-                    onDeleteThread = onDeleteThread,
-                    onCloseDrawer = { scope.launch { drawerState.close() } },
-                )
-            },
-        ) {
+        val drawerContent: @Composable () -> Unit = {
+            HistoryDrawerSheet(
+                threads = state.threads,
+                activeThreadId = state.activeThreadId,
+                currentDestination = state.destination,
+                activeTaskCount = state.activeTaskCount,
+                enabledMcpCount = state.enabledMcpCount,
+                searchQuery = state.drawerSearchQuery,
+                onSearchQueryChange = onSearchQueryChange,
+                onNewChat = {
+                    if (!isExpanded) scope.launch { drawerState.close() }
+                    onStartNewChat()
+                },
+                onNavigateToTasks = {
+                    if (!isExpanded) scope.launch { drawerState.close() }
+                    onNavigate(AppDestination.PLANNED_TASKS)
+                },
+                onNavigateToSettings = {
+                    if (!isExpanded) scope.launch { drawerState.close() }
+                    onNavigate(AppDestination.SETTINGS)
+                },
+                onNavigateToAbout = {
+                    if (!isExpanded) scope.launch { drawerState.close() }
+                    onNavigate(AppDestination.ABOUT)
+                },
+                onSelectThread = { id ->
+                    if (!isExpanded) scope.launch { drawerState.close() }
+                    onSelectThread(id)
+                },
+                onTogglePinThread = onTogglePinThread,
+                onRenameThread = onRenameThread,
+                onDeleteThread = onDeleteThread,
+                onCloseDrawer = { scope.launch { drawerState.close() } },
+                isPermanent = isExpanded,
+                isLoading = state.isLoading,
+                drawerState = drawerState,
+            )
+        }
+
+        val mainScaffold: @Composable () -> Unit = {
             val isChatScreen = state.destination == AppDestination.EMPTY_CHAT ||
                 state.destination == AppDestination.ACTIVE_CHAT
 
@@ -571,8 +677,9 @@ fun AgentMeshShell(
                                 AppDestination.ABOUT -> stringResource(R.string.nav_about)
                                 else -> null
                             },
-                            activeModel = if (isChatScreen) state.activeModel else null,
+                            activeModel = if (isChatScreen && !state.isLoading) state.activeModel else null,
                             isIncognito = state.isIncognito,
+                            showDrawerButton = !isExpanded,
                             onOpenDrawer = { scope.launch { drawerState.open() } },
                             onModelPillClick = if (isChatScreen) {
                                 { onSetModelSelectorVisible(true) }
@@ -582,160 +689,260 @@ fun AgentMeshShell(
                             onToggleIncognito = if (isChatScreen) onToggleIncognito else null,
                             onNewChatClick = if (isChatScreen) onStartNewChat else null,
                         )
-                        OfflineBanner(visible = state.offlineMode && !state.activeModel.isReachableOffline)
+                        OfflineBanner(
+                            visible = state.offlineMode,
+                            isModelReachableOffline = state.activeModel.isReachableOffline,
+                            onSwitchModelClick = { onSetModelSelectorVisible(true) },
+                        )
                     }
                 },
                 bottomBar = {
-                    if (isChatScreen) {
-                        Column {
-                            val browserState = state.browserSessionState
-                            if (browserState.pendingDomainApproval != null && !browserState.isSheetVisible) {
-                                BrowserDomainApprovalCard(
-                                    approval = browserState.pendingDomainApproval,
-                                    onDecision = onResolveBrowserDomainApproval,
-                                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 4.dp),
+                    if (isChatScreen && state.hasAvailableModel) {
+                        ResponsiveMaxWidthBox {
+                            Column {
+                                val browserState = state.browserSessionState
+                                if (browserState.pendingDomainApproval != null && !browserState.isSheetVisible) {
+                                    BrowserDomainApprovalCard(
+                                        approval = browserState.pendingDomainApproval,
+                                        onDecision = onResolveBrowserDomainApproval,
+                                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 4.dp),
+                                    )
+                                }
+                                if (browserState.isActive) {
+                                    AgentBrowsingPill(
+                                        state = browserState,
+                                        onClick = onOpenBrowserSheet,
+                                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 4.dp),
+                                    )
+                                    Spacer(modifier = Modifier.height(2.dp))
+                                }
+                                if (state.showFolderModelSwitchBanner) {
+                                    FolderModelUnsupportedBanner(
+                                        modelShortName = state.activeModel.shortName,
+                                        onSwitchModelClick = { onSetModelSelectorVisible(true) },
+                                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 4.dp),
+                                    )
+                                }
+                                ChatComposer(
+                                    text = composerText,
+                                    isStreaming = state.isStreaming,
+                                    activeMcpCount = state.enabledMcpCount,
+                                    mcpEnabled = state.mcpToolsEnabled,
+                                    attachments = state.pendingAttachments,
+                                    attachedFolder = state.attachedFolder,
+                                    attachedFolderInspection = state.attachedFolderInspection,
+                                    contextBudget = state.contextBudget,
+                                    supportsImageGeneration = state.activeModel.supportsImageGeneration,
+                                    canToggleImageOutput = state.activeModel.canToggleImageOutput,
+                                    imageGenerationOptions = state.imageGenerationOptions,
+                                    onImageOptionsClick = { showImageOptionsSheet = true },
+                                    onTextChange = onComposerTextChange,
+                                    onSendOrStop = onSendOrStop,
+                                    onAttachClick = onAttachClick,
+                                    onRemoveAttachment = onRemoveAttachment,
+                                    onFolderPillClick = {
+                                        if (state.attachedFolderInspection?.hasAccess == false) {
+                                            onReconnectFolder()
+                                        } else {
+                                            onOpenFolderInspector()
+                                        }
+                                    },
+                                    onDetachFolder = onDetachFolder,
+                                    onMcpPillClick = onOpenMcpSettings,
                                 )
                             }
-                            if (browserState.isActive) {
-                                AgentBrowsingPill(
-                                    state = browserState,
-                                    onClick = onOpenBrowserSheet,
-                                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 4.dp),
-                                )
-                                Spacer(modifier = Modifier.height(2.dp))
-                            }
-                            if (state.showFolderModelSwitchBanner) {
-                                FolderModelUnsupportedBanner(
-                                    modelShortName = state.activeModel.shortName,
-                                    onSwitchModelClick = { onSetModelSelectorVisible(true) },
-                                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 4.dp),
-                                )
-                            }
-                            ChatComposer(
-                                text = state.composerText,
-                                isStreaming = state.isStreaming,
-                                activeMcpCount = state.enabledMcpCount,
-                                mcpEnabled = state.mcpToolsEnabled,
-                                attachments = state.pendingAttachments,
-                                attachedFolder = state.attachedFolder,
-                                attachedFolderInspection = state.attachedFolderInspection,
-                                contextBudget = state.contextBudget,
-                                supportsImageGeneration = state.activeModel.supportsImageGeneration,
-                                canToggleImageOutput = state.activeModel.canToggleImageOutput,
-                                imageGenerationOptions = state.imageGenerationOptions,
-                                onImageOptionsClick = { showImageOptionsSheet = true },
-                                onTextChange = onComposerTextChange,
-                                onSendOrStop = onSendOrStop,
-                                onAttachClick = onAttachClick,
-                                onRemoveAttachment = onRemoveAttachment,
-                                onFolderPillClick = {
-                                    if (state.attachedFolderInspection?.hasAccess == false) {
-                                        onReconnectFolder()
-                                    } else {
-                                        onOpenFolderInspector()
+                        }
+                    } else if (state.destination == AppDestination.ACTIVE_CHAT && !state.isLoading) {
+                        ResponsiveMaxWidthBox {
+                            Surface(
+                                shape = AgentMeshRadius.StarterCardShape,
+                                color = MaterialTheme.colorScheme.surfaceContainerLow,
+                                border = BorderStroke(
+                                    AgentMeshRadius.HairlineWidth,
+                                    MaterialTheme.colorScheme.outlineVariant,
+                                ),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .navigationBarsPadding()
+                                    .padding(horizontal = 14.dp, vertical = 10.dp),
+                            ) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(horizontal = 14.dp, vertical = 10.dp),
+                                ) {
+                                    Text(
+                                        text = stringResource(R.string.chat_no_model_bar_prompt),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        modifier = Modifier.weight(1f),
+                                    )
+                                    Button(
+                                        onClick = { onNavigate(AppDestination.SETTINGS) },
+                                        shape = AgentMeshRadius.PillShape,
+                                        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
+                                        modifier = Modifier.heightIn(min = 48.dp),
+                                    ) {
+                                        Text(
+                                            text = stringResource(R.string.chat_no_model_bar_action),
+                                            style = MaterialTheme.typography.labelMedium,
+                                        )
                                     }
-                                },
-                                onDetachFolder = onDetachFolder,
-                                onMcpPillClick = onOpenMcpSettings,
-                            )
+                                }
+                            }
                         }
                     }
                 },
             ) { innerPadding ->
-                val contentModifier = Modifier
-                    .fillMaxSize()
-                    .padding(innerPadding)
-
-                when (state.destination) {
-                    AppDestination.EMPTY_CHAT -> EmptyChatScreen(
-                        starterPrompts = state.starterPrompts,
-                        isIncognito = state.isIncognito,
-                        onStarterClick = onStarterPromptClick,
-                        modifier = contentModifier,
-                    )
-                    AppDestination.ACTIVE_CHAT -> ActiveChatScreen(
-                        messages = state.displayedMessages,
-                        isStreaming = state.isStreaming,
-                        pendingApproval = state.pendingApproval,
-                        onToolApprovalDecision = onToolApprovalDecision,
-                        onToggleToolAccordion = onToggleToolAccordion,
-                        onToggleThinkingAccordion = onToggleThinkingAccordion,
-                        onCopyMessage = onCopyText,
-                        onRegenerateLast = onRegenerateLast,
-                        onShareMessage = onShareText,
-                        onExportThreadMarkdown = onExportThreadMarkdown,
-                        onEditUserMessage = onEditUserMessage,
-                        onErrorAction = onErrorAction,
-                        onSaveGeneratedImage = onSaveGeneratedImage,
-                        onShareGeneratedImage = onShareGeneratedImage,
-                        modifier = contentModifier,
-                    )
-                    AppDestination.PLANNED_TASKS -> PlannedTasksScreen(
-                        tasks = state.tasks,
-                        activeTaskCount = state.activeTaskCount,
-                        availableModels = state.models,
-                        activeModelId = state.activeModelId,
-                        availableMcpServers = state.mcpServers,
-                        existingThreads = state.threads,
-                        onToggleTask = onToggleTask,
-                        onRunNow = onRunTaskNow,
-                        onOpenThread = onSelectThread,
-                        onSaveTask = onSaveTask,
-                        onDeleteTask = onDeleteTask,
-                        modifier = contentModifier,
-                    )
-                    AppDestination.SETTINGS -> SettingsScreen(
-                        state = state,
-                        onThemeModeChange = onThemeModeChange,
-                        onToggleDynamicColor = onToggleDynamicColor,
-                        onProseFontScaleChange = onProseFontScaleChange,
-                        onContextTokenCapChange = onContextTokenCapChange,
-                        onToggleOfflineMode = onToggleOfflineMode,
-                        onConnectAndSaveProvider = onConnectAndSaveProvider,
-                        onDeleteProvider = onDeleteProvider,
-                        onClearProviderFormFeedback = onClearProviderFormFeedback,
-                        onStartOpenRouterSignIn = onStartOpenRouterSignIn,
-                        onOpenExternalUrl = onOpenExternalUrl,
-                        onConsumePendingSettingsSheet = onConsumePendingSettingsSheet,
-                        onToggleMcpServer = onToggleMcpServer,
-                        onSaveRemoteMcpServer = onSaveRemoteMcpServer,
-                        onUpdateMcpPermissionMode = onUpdateMcpPermissionMode,
-                        onDeleteMcpServer = onDeleteMcpServer,
-                        onClearMcpFormFeedback = onClearMcpFormFeedback,
-                        onBrowserMaxStepsChange = onBrowserMaxStepsChange,
-                        onBrowserPersistCookiesChange = onBrowserPersistCookiesChange,
-                        onSelectLocalModel = onSelectModel,
-                        onStartLocalModelDownload = onStartLocalModelDownload,
-                        onCancelLocalModelDownload = onCancelLocalModelDownload,
-                        onImportLocalModelClick = onImportLocalModelClick,
-                        onDeleteLocalModel = onDeleteLocalModel,
-                        onHuggingFaceTokenChange = onHuggingFaceTokenChange,
-                        onVerifyHuggingFaceAccess = onVerifyHuggingFaceAccess,
-                        onUpdateSystemPrompt = onUpdateSystemPrompt,
-                        onExportAllData = onExportAllData,
-                        onToggleAutoBackup = onToggleAutoBackup,
-                        onChooseAutoBackupFolder = onChooseAutoBackupFolder,
-                        onAutoBackupMaxSnapshotsChange = onAutoBackupMaxSnapshotsChange,
-                        onToggleAutoBackupIncludeImages = onToggleAutoBackupIncludeImages,
-                        onRunAutoBackupNow = onRunAutoBackupNow,
-                        onClearQuarantine = onClearQuarantine,
-                        onClearCache = onClearCache,
-                        onWipeAllData = onWipeAllData,
-                        onShowMessage = onShowMessage,
-                        modifier = contentModifier,
-                    )
-                    AppDestination.ABOUT -> AboutScreen(
-                        tipJarState = state.tipJarState,
-                        onRefreshStoreProducts = onRefreshTipProducts,
-                        onSelectTipProduct = onSelectTipProduct,
-                        onDismissThankYou = onDismissTipThankYou,
-                        onOpenExternalUrl = onOpenExternalUrl,
-                        modifier = contentModifier,
-                    )
+                ResponsiveMaxWidthBox(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(innerPadding),
+                ) {
+                    val contentModifier = Modifier.fillMaxSize()
+                    AnimatedContent(
+                        targetState = state.destination,
+                        transitionSpec = {
+                            fadeIn(animationSpec = tween(180)) togetherWith
+                                fadeOut(animationSpec = tween(120))
+                        },
+                        label = "destination_transition",
+                    ) { destination ->
+                        when (destination) {
+                            AppDestination.EMPTY_CHAT -> if (!state.isLoading) EmptyChatScreen(
+                                starterPrompts = state.starterPrompts,
+                                isIncognito = state.isIncognito,
+                                onStarterClick = onStarterPromptClick,
+                                hasAvailableModel = state.hasAvailableModel,
+                                onboardingLocalModel = state.onboardingLocalModel,
+                                availableRamGb = state.availableRamGb,
+                                totalRamGb = state.totalRamGb,
+                                onStartOpenRouterSignIn = onStartOpenRouterSignIn,
+                                onDownloadLocalModel = onStartLocalModelDownload,
+                                onCancelLocalModelDownload = onCancelLocalModelDownload,
+                                onOpenSettings = { onNavigate(AppDestination.SETTINGS) },
+                                modifier = contentModifier,
+                            )
+                            AppDestination.ACTIVE_CHAT -> ActiveChatScreen(
+                                messages = state.displayedMessages,
+                                isStreaming = state.isStreaming,
+                                pendingApproval = state.pendingApproval,
+                                onToolApprovalDecision = onToolApprovalDecision,
+                                onToggleToolAccordion = onToggleToolAccordion,
+                                onToggleThinkingAccordion = onToggleThinkingAccordion,
+                                onCopyMessage = onCopyText,
+                                onRegenerateLast = onRegenerateLast,
+                                onShareMessage = onShareText,
+                                onExportThreadMarkdown = onExportThreadMarkdown,
+                                onEditUserMessage = onEditUserMessage,
+                                onErrorAction = onErrorAction,
+                                onSaveGeneratedImage = onSaveGeneratedImage,
+                                onShareGeneratedImage = onShareGeneratedImage,
+                                onReportMessage = { msg ->
+                                    reportTargetOutput = msg.text.takeIf { it.isNotBlank() }
+                                    reportTargetModel = msg.generatingModelLabel
+                                    showReportSheet = true
+                                },
+                                modifier = contentModifier,
+                            )
+                            AppDestination.PLANNED_TASKS -> PlannedTasksScreen(
+                                tasks = state.tasks,
+                                activeTaskCount = state.activeTaskCount,
+                                availableModels = state.models,
+                                activeModelId = state.activeModelId,
+                                availableMcpServers = state.mcpServers,
+                                existingThreads = state.threads,
+                                onToggleTask = onToggleTask,
+                                onRunNow = onRunTaskNow,
+                                onOpenThread = onSelectThread,
+                                onSaveTask = onSaveTask,
+                                onDeleteTask = onDeleteTask,
+                                modifier = contentModifier,
+                            )
+                            AppDestination.SETTINGS -> SettingsScreen(
+                                state = state,
+                                onThemeModeChange = onThemeModeChange,
+                                onToggleDynamicColor = onToggleDynamicColor,
+                                onProseFontScaleChange = onProseFontScaleChange,
+                                onContextTokenCapChange = onContextTokenCapChange,
+                                onToggleOfflineMode = onToggleOfflineMode,
+                                onConnectAndSaveProvider = onConnectAndSaveProvider,
+                                onDeleteProvider = onDeleteProvider,
+                                onClearProviderFormFeedback = onClearProviderFormFeedback,
+                                onStartOpenRouterSignIn = onStartOpenRouterSignIn,
+                                onOpenExternalUrl = onOpenExternalUrl,
+                                onConsumePendingSettingsSheet = onConsumePendingSettingsSheet,
+                                onToggleMcpServer = onToggleMcpServer,
+                                onSaveRemoteMcpServer = onSaveRemoteMcpServer,
+                                onUpdateMcpPermissionMode = onUpdateMcpPermissionMode,
+                                onDeleteMcpServer = onDeleteMcpServer,
+                                onClearMcpFormFeedback = onClearMcpFormFeedback,
+                                onBrowserMaxStepsChange = onBrowserMaxStepsChange,
+                                onBrowserPersistCookiesChange = onBrowserPersistCookiesChange,
+                                onSelectLocalModel = onSelectModel,
+                                onStartLocalModelDownload = onStartLocalModelDownload,
+                                onCancelLocalModelDownload = onCancelLocalModelDownload,
+                                onImportLocalModelClick = onImportLocalModelClick,
+                                onDeleteLocalModel = onDeleteLocalModel,
+                                onHuggingFaceTokenChange = onHuggingFaceTokenChange,
+                                onVerifyHuggingFaceAccess = onVerifyHuggingFaceAccess,
+                                onUpdateSystemPrompt = onUpdateSystemPrompt,
+                                onExportAllData = onExportAllData,
+                                onToggleAutoBackup = onToggleAutoBackup,
+                                onChooseAutoBackupFolder = onChooseAutoBackupFolder,
+                                onAutoBackupMaxSnapshotsChange = onAutoBackupMaxSnapshotsChange,
+                                onToggleAutoBackupIncludeImages = onToggleAutoBackupIncludeImages,
+                                onRunAutoBackupNow = onRunAutoBackupNow,
+                                onClearQuarantine = onClearQuarantine,
+                                onClearCache = onClearCache,
+                                onWipeAllData = onWipeAllData,
+                                onShowMessage = onShowMessage,
+                                modifier = contentModifier,
+                            )
+                            AppDestination.ABOUT -> AboutScreen(
+                                tipJarState = state.tipJarState,
+                                onRefreshStoreProducts = onRefreshTipProducts,
+                                onSelectTipProduct = onSelectTipProduct,
+                                onDismissThankYou = onDismissTipThankYou,
+                                onOpenExternalUrl = onOpenExternalUrl,
+                                onReportAiOutput = {
+                                    reportTargetOutput = null
+                                    reportTargetModel = ""
+                                    showReportSheet = true
+                                },
+                                modifier = contentModifier,
+                            )
+                        }
+                    }
                 }
             }
+        }
 
-            if (state.browserSessionState.isSheetVisible && browserController != null) {
+        if (isExpanded) {
+            PermanentNavigationDrawer(
+                drawerContent = {
+                    Row(modifier = Modifier.fillMaxHeight()) {
+                        drawerContent()
+                        VerticalDivider(
+                            thickness = AgentMeshRadius.HairlineWidth,
+                            color = MaterialTheme.colorScheme.outlineVariant,
+                        )
+                    }
+                },
+                content = mainScaffold,
+            )
+        } else {
+            ModalNavigationDrawer(
+                drawerState = drawerState,
+                scrimColor = AgentMeshTheme.extendedColors.scrim,
+                drawerContent = drawerContent,
+                content = mainScaffold,
+            )
+        }
+
+        if (state.browserSessionState.isSheetVisible && browserController != null) {
                 DeviceBrowserSheet(
                     state = state.browserSessionState,
                     browserController = browserController,
@@ -824,8 +1031,40 @@ fun AgentMeshShell(
                     onDismiss = onCloseFolderInspector,
                 )
             }
-        }
+
+            if (showReportSheet) {
+                ReportAiOutputSheet(
+                    hasReplyExcerpt = !reportTargetOutput.isNullOrBlank(),
+                    onSubmit = { _, reasonLabel, note, includeOutput ->
+                        val excerpt = if (includeOutput) reportTargetOutput else null
+                        showReportSheet = false
+                        reportTargetOutput = null
+                        onSubmitAiOutputReport(reasonLabel, note, excerpt, reportTargetModel)
+                    },
+                    onDismiss = {
+                        showReportSheet = false
+                        reportTargetOutput = null
+                    },
+                )
+            }
     }
+}
+
+private fun copyToClipboard(context: Context, text: String, isSensitive: Boolean) {
+    val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager ?: return
+    val clip = ClipData.newPlainText(AppText.get(R.string.app_name), text)
+    if (isSensitive) {
+        val extras = PersistableBundle().apply {
+            val key = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                ClipDescription.EXTRA_IS_SENSITIVE
+            } else {
+                "android.content.extra.IS_SENSITIVE"
+            }
+            putBoolean(key, true)
+        }
+        clip.description.extras = extras
+    }
+    cm.setPrimaryClip(clip)
 }
 
 @Preview(name = "Active Chat — Light", showSystemUi = true)

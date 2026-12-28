@@ -38,7 +38,11 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        handleIncomingIntent(intent)
+        // Only process the launch intent on initial creation so configuration changes (e.g. rotation)
+        // never replay consumed OAuth redirect codes or notification deep links.
+        if (savedInstanceState == null) {
+            handleIncomingIntent(intent)
+        }
         enableEdgeToEdge()
         setContent {
             AgentMeshApp(
@@ -56,10 +60,13 @@ class MainActivity : ComponentActivity() {
 
     private fun handleIncomingIntent(intent: Intent?) {
         if (intent == null) return
-        openRouterOAuthManager.handleRedirectUri(intent.data)
+        if (openRouterOAuthManager.handleRedirectUri(intent.data)) {
+            intent.data = null
+        }
         val openConvId = intent.getStringExtra(TaskNotificationManager.EXTRA_OPEN_CONVERSATION_ID)
         if (!openConvId.isNullOrBlank()) {
             deepLinkConversationId = openConvId
+            intent.removeExtra(TaskNotificationManager.EXTRA_OPEN_CONVERSATION_ID)
         }
     }
 }

@@ -309,26 +309,27 @@ class TipJarBillingManager(
         const val PRODUCT_TIP_COFFEE = "tip_coffee"
         const val PRODUCT_TIP_LUNCH = "tip_lunch"
         const val PRODUCT_TIP_SUPPORTER = "tip_supporter"
+        const val PRICE_UNAVAILABLE_PLACEHOLDER = "—"
 
         val DEFAULT_TIERS: List<TipTierSpec> = listOf(
             TipTierSpec(
                 productId = PRODUCT_TIP_COFFEE,
                 titleRes = R.string.tip_coffee_title,
                 subtitleRes = R.string.tip_coffee_sub,
-                fallbackPrice = "$2.99",
+                fallbackPrice = PRICE_UNAVAILABLE_PLACEHOLDER,
             ),
             TipTierSpec(
                 productId = PRODUCT_TIP_LUNCH,
                 titleRes = R.string.tip_lunch_title,
                 subtitleRes = R.string.tip_lunch_sub,
-                fallbackPrice = "$5.99",
+                fallbackPrice = PRICE_UNAVAILABLE_PLACEHOLDER,
                 isPopular = true,
             ),
             TipTierSpec(
                 productId = PRODUCT_TIP_SUPPORTER,
                 titleRes = R.string.tip_supporter_title,
                 subtitleRes = R.string.tip_supporter_sub,
-                fallbackPrice = "$14.99",
+                fallbackPrice = PRICE_UNAVAILABLE_PLACEHOLDER,
             ),
         )
 

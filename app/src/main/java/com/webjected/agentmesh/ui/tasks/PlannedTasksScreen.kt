@@ -14,6 +14,8 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -31,6 +33,7 @@ import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.Hub
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -46,6 +49,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -56,6 +60,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -68,6 +75,7 @@ import com.webjected.agentmesh.ui.components.AgentMeshOutlinedTextField
 import com.webjected.agentmesh.ui.components.ModelSelectorSheet
 import com.webjected.agentmesh.ui.components.markdown.MarkdownRenderer
 import com.webjected.agentmesh.ui.model.ChatThreadUi
+import com.webjected.agentmesh.ui.model.McpPermissionMode
 import com.webjected.agentmesh.ui.model.McpServerUi
 import com.webjected.agentmesh.ui.model.ModelOptionUi
 import com.webjected.agentmesh.ui.model.ModelRuntime
@@ -125,7 +133,7 @@ fun PlannedTasksScreen(
                         .padding(horizontal = 4.dp, vertical = 2.dp),
                 ) {
                     Text(
-                        text = stringResource(R.string.drawer_active_tasks, activeTaskCount),
+                        text = pluralStringResource(R.plurals.drawer_active_tasks, activeTaskCount, activeTaskCount),
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -159,7 +167,11 @@ fun PlannedTasksScreen(
                 }
             }
 
-            items(tasks, key = { it.id }) { task ->
+            items(
+                items = tasks,
+                key = { it.id },
+                contentType = { "task_card" },
+            ) { task ->
                 PlannedTaskCard(
                     task = task,
                     mcpNameById = mcpNameById,
@@ -180,10 +192,12 @@ fun PlannedTasksScreen(
             text = { Text(stringResource(R.string.tasks_new_task), style = MaterialTheme.typography.labelLarge) },
             modifier = Modifier
                 .align(Alignment.BottomEnd)
-                .navigationBarsPadding()
                 .padding(end = 16.dp, bottom = 20.dp),
         )
     }
+
+    var pendingDeleteTask by remember { mutableStateOf<ScheduledTaskUi?>(null) }
+    val haptics = LocalHapticFeedback.current
 
     val selectedLogTask = tasks.firstOrNull { it.id == selectedLogTaskId }
     if (selectedLogTask != null) {
@@ -196,13 +210,41 @@ fun PlannedTasksScreen(
             },
             onDelete = {
                 selectedLogTaskId = null
-                onDeleteTask(selectedLogTask.id)
+                pendingDeleteTask = selectedLogTask
             },
             onOpenThread = { convId ->
                 selectedLogTaskId = null
                 onOpenThread(convId)
             },
             onDismiss = { selectedLogTaskId = null },
+        )
+    }
+
+    val deleteTarget = pendingDeleteTask
+    if (deleteTarget != null) {
+        AlertDialog(
+            onDismissRequest = { pendingDeleteTask = null },
+            title = { Text(stringResource(R.string.tasks_delete_dialog_title)) },
+            text = { Text(stringResource(R.string.tasks_delete_dialog_body, deleteTarget.title)) },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                        onDeleteTask(deleteTarget.id)
+                        pendingDeleteTask = null
+                    },
+                ) {
+                    Text(
+                        text = stringResource(R.string.action_delete),
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { pendingDeleteTask = null }) {
+                    Text(stringResource(R.string.action_cancel))
+                }
+            },
         )
     }
 
@@ -593,7 +635,7 @@ private fun TaskRunLogSheet(
                     shape = AgentMeshRadius.PillShape,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(46.dp),
+                        .heightIn(min = 48.dp),
                 ) {
                     Text(stringResource(R.string.tasks_open_full_thread), style = MaterialTheme.typography.labelLarge)
                 }
@@ -701,6 +743,7 @@ private fun TaskEditorSheet(
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp)
                 .navigationBarsPadding()
+                .imePadding()
                 .padding(bottom = 24.dp),
         ) {
             Text(
@@ -872,6 +915,17 @@ private fun TaskEditorSheet(
                             },
                         )
                     }
+                }
+                val webFetch = mcpOptions.firstOrNull { it.id == LocalMcpToolProvider.SERVER_WEB_FETCH }
+                if (
+                    webFetch != null && webFetch.id in selectedMcp &&
+                    webFetch.permissionMode != McpPermissionMode.ALWAYS_ASK
+                ) {
+                    Text(
+                        text = stringResource(R.string.tasks_web_fetch_hint),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
                 }
             }
 

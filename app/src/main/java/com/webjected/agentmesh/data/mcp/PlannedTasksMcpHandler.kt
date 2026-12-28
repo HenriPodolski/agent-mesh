@@ -121,7 +121,11 @@ class PlannedTasksMcpHandler(
         val allServers = mcpServerDao.getAllSync()
         val resolvedMcpIds = resolveMcpServerIds(args["mcpServerIds"], allServers)
             ?: allServers
-                .filter { it.enabled && it.id != LocalMcpToolProvider.SERVER_PLANNED_TASKS }
+                // Web Fetch runs unattended once selected, so it must be named and thus visible in the approval card.
+                .filter {
+                    it.enabled && it.id != LocalMcpToolProvider.SERVER_PLANNED_TASKS &&
+                        it.id != LocalMcpToolProvider.SERVER_WEB_FETCH
+                }
                 .map { it.id }
 
         val activeModelId = settingsDataStore.settingsFlow.first().activeModelId

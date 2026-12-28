@@ -38,7 +38,7 @@ import com.webjected.agentmesh.ui.model.ThreadGroup
 import com.webjected.agentmesh.ui.model.ToolCallStatus
 import com.webjected.agentmesh.ui.model.ToolCallUi
 import com.webjected.agentmesh.ui.theme.AgentMeshTheme
-import com.webjected.agentmesh.ui.theme.ThemeMode
+import com.webjected.agentmesh.data.model.ThemeMode
 import kotlinx.serialization.json.Json
 import org.junit.Assume
 import org.junit.Rule
@@ -220,7 +220,7 @@ class StoreScreenshotCaptureTest {
                 frameKey = "${copy.folder}_03",
                 localeTag = copy.localeTag,
                 state = baseState.copy(
-                    activeModelId = "gemma-3n-e4b",
+                    activeModelId = "qwen-2.5-1.5b-litert",
                     proseFontScale = 0.9f,
                     offlineMode = true,
                     simulateOfflineMode = true,
@@ -283,7 +283,7 @@ class StoreScreenshotCaptureTest {
                 frameKey = "${copy.folder}_05",
                 localeTag = copy.localeTag,
                 state = baseState.copy(
-                    activeModelId = "gemini-3.6-flash",
+                    activeModelId = "gemini-2.5-flash",
                     isStreaming = true,
                     activeMessages = f5Messages,
                     pendingApproval = PendingToolApproval(
@@ -426,14 +426,16 @@ class StoreScreenshotCaptureTest {
             isConfigured = true,
         ),
         ModelOptionUi(
-            id = "gemini-3.6-flash",
-            name = "gemini-3.6-flash",
-            shortName = "gemini-3.6-flash",
+            id = "gemini-2.5-flash",
+            name = "gemini-2.5-flash",
+            shortName = "gemini-2.5-flash",
             runtime = ModelRuntime.BYOK,
             provider = "Google Gemini",
             speedOrLatency = "1M ctx",
             installed = true,
             isConfigured = true,
+            supportsImageGeneration = true,
+            canToggleImageOutput = true,
         ),
         ModelOptionUi(
             id = "gpt-5",
@@ -444,6 +446,8 @@ class StoreScreenshotCaptureTest {
             speedOrLatency = "400k ctx",
             installed = true,
             isConfigured = true,
+            supportsImageGeneration = true,
+            canToggleImageOutput = true,
         ),
         ModelOptionUi(
             id = "llama-3.3-70b",
@@ -456,15 +460,15 @@ class StoreScreenshotCaptureTest {
             isConfigured = true,
         ),
         ModelOptionUi(
-            id = "gemma-3n-e4b",
-            name = "gemma-3n-E4B",
-            shortName = "gemma-3n-E4B",
+            id = "qwen-2.5-1.5b-litert",
+            name = "Qwen 2.5 1.5B",
+            shortName = "Qwen 2.5 1.5B",
             runtime = ModelRuntime.LOCAL,
             provider = "LiteRT-LM",
-            quantization = "INT4",
-            ramLabel = "4.4 GB",
+            quantization = "Q8",
+            ramLabel = "2.0 GB RAM",
             speedOrLatency = "18.4 tok/s",
-            sizeLabel = "4.4 GB",
+            sizeLabel = "1.1 GB",
             installed = true,
             isConfigured = true,
         ),
@@ -557,7 +561,7 @@ class StoreScreenshotCaptureTest {
             title = copy.t1Title,
             prompt = copy.t1Summary,
             scheduleLabel = copy.t1Schedule,
-            modelLabel = "gemini-3.6-flash",
+            modelLabel = "gemini-2.5-flash",
             mcpServerIds = listOf("calendar", "web-fetch"),
             requireWifi = true,
             requireCharging = false,
@@ -619,7 +623,7 @@ class StoreScreenshotCaptureTest {
             title = copy.t4Title,
             prompt = copy.t4Title,
             scheduleLabel = copy.t4Schedule,
-            modelLabel = "gemma-3n-E4B",
+            modelLabel = "Qwen 2.5 1.5B",
             mcpServerIds = listOf("files"),
             requireWifi = false,
             requireCharging = true,

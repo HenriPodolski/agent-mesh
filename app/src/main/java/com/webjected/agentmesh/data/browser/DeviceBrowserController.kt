@@ -12,6 +12,7 @@ import android.view.ViewGroup
 import android.webkit.CookieManager
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
 import android.webkit.WebSettings
 import android.webkit.WebStorage
 import android.webkit.WebView
@@ -23,13 +24,17 @@ import androidx.core.graphics.toColorInt
 import com.webjected.agentmesh.R
 import com.webjected.agentmesh.data.local.prefs.SettingsDataStore
 import com.webjected.agentmesh.data.text.AppText
+import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.util.Collections
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.coroutines.resume
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -127,17 +132,25 @@ class DeviceBrowserController(
     @Volatile
     private var needsUserActionThisTurn: Boolean = false
 
+    @Volatile
+    private var isIncognitoTurn: Boolean = false
+
+    /** An Incognito turn used the browser and its cookies are not wiped yet. */
+    @Volatile
+    private var hasIncognitoData: Boolean = false
+
     private val _state = MutableStateFlow(BrowserSessionState())
     val state: StateFlow<BrowserSessionState> = _state.asStateFlow()
 
     /**
      * Resets the per-turn browser tool step counter at the beginning of each interactive user turn.
      */
-    suspend fun resetTurnStepCounter() {
+    suspend fun resetTurnStepCounter(isIncognito: Boolean = false) {
         val maxSteps = settingsDataStore.settingsFlow.first().browserMaxSteps
             .coerceIn(1, 30)
         isStoppedByUser = false
         needsUserActionThisTurn = false
+        isIncognitoTurn = isIncognito
         _state.update {
             it.copy(
                 stepCountThisTurn = 0,
@@ -221,6 +234,12 @@ class DeviceBrowserController(
             }
             WebStorage.getInstance().deleteAllData()
         }
+        hasIncognitoData = false
+    }
+
+    /** Leaves saved logins of normal chats alone unless an Incognito turn really used the browser. */
+    suspend fun wipeIncognitoBrowsingData() {
+        if (hasIncognitoData) wipeBrowsingData()
     }
 
     private suspend fun closeSessionInternal(stoppedByUser: Boolean) {
@@ -235,9 +254,17 @@ class DeviceBrowserController(
         pageFinishedDeferred?.complete(Unit)
         pageFinishedDeferred = null
 
-        val keepCookies = runCatching {
-            settingsDataStore.settingsFlow.first().browserPersistSessionCookies
-        }.getOrDefault(false)
+        val keepCookies = if (hasIncognitoData) {
+            false
+        } else {
+            try {
+                settingsDataStore.settingsFlow.first().browserPersistSessionCookies
+            } catch (ce: CancellationException) {
+                throw ce
+            } catch (_: Exception) {
+                false
+            }
+        }
 
         sessionAllowedOrigins.clear()
         activeOnceOrigin = null
@@ -267,6 +294,7 @@ class DeviceBrowserController(
                 runCatching {
                     WebStorage.getInstance().deleteAllData()
                 }
+                hasIncognitoData = false
             }
         }
 
@@ -356,7 +384,10 @@ class DeviceBrowserController(
         }
 
         return@withLock when (toolName) {
-            "browser_open" -> handleOpen(args)
+            "browser_open" -> {
+                if (isIncognitoTurn) hasIncognitoData = true
+                handleOpen(args)
+            }
             "browser_read_dom" -> handleReadDom(args)
             "browser_click" -> handleClick(args)
             "browser_type" -> handleType(args)
@@ -368,7 +399,13 @@ class DeviceBrowserController(
     private suspend fun awaitIfUserTakeover() {
         val gate = resumeAgentDeferred
         if (gate != null && !gate.isCompleted) {
-            runCatching { gate.await() }
+            try {
+                gate.await()
+            } catch (_: CancellationException) {
+                // Only swallow cancellation if it came from closing the browser session;
+                // propagate if the calling turn coroutine itself was cancelled.
+                currentCoroutineContext().ensureActive()
+            }
         }
     }
 
@@ -734,6 +771,24 @@ class DeviceBrowserController(
             applyDarkModeStyling(this, isDarkTheme)
 
             webViewClient = object : WebViewClient() {
+                override fun shouldInterceptRequest(
+                    view: WebView?,
+                    request: WebResourceRequest?,
+                ): WebResourceResponse? {
+                    val target = request?.url?.toString()
+                    if (!BrowserGuardrails.isAllowedWebViewSubresource(target)) {
+                        return WebResourceResponse(
+                            "text/plain",
+                            "utf-8",
+                            403,
+                            "Blocked",
+                            emptyMap(),
+                            ByteArrayInputStream(ByteArray(0)),
+                        )
+                    }
+                    return null
+                }
+
                 override fun shouldOverrideUrlLoading(
                     view: WebView?,
                     request: WebResourceRequest?,

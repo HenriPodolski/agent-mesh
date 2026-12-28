@@ -86,4 +86,5 @@ data class PendingToolApproval(
     val argumentsJson: String,
     val isReadOnly: Boolean,
     val isDestructive: Boolean,
+    val isIncognito: Boolean = false,
 )

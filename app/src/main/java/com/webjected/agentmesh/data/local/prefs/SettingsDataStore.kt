@@ -12,7 +12,7 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.webjected.agentmesh.R
 import com.webjected.agentmesh.data.text.AppText
-import com.webjected.agentmesh.ui.theme.ThemeMode
+import com.webjected.agentmesh.data.model.ThemeMode
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 

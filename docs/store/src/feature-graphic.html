@@ -17,31 +17,41 @@ body{font-family:"IBM Plex Sans","Noto Sans JP","Noto Sans SC","Noto Sans KR","N
 :lang(zh) h1{font-family:"IBM Plex Sans","Noto Sans SC",sans-serif}
 h1{margin-top:30px;font-size:46px;line-height:1.12;font-weight:600;letter-spacing:-.02em;white-space:nowrap}
 h1 em{font-style:normal;color:#9BD5FF}
-.tags{margin-top:26px;font-family:JBM;font-size:14px;color:#98A4B0;letter-spacing:.04em}
+.tags{margin-top:26px;font-family:JBM,"IBM Plex Sans","Noto Sans JP","Noto Sans SC","Noto Sans KR","Noto Sans Devanagari",sans-serif;font-size:13.5px;color:#98A4B0;letter-spacing:.04em;white-space:nowrap}
+:lang(ja) .tags,:lang(zh) .tags,:lang(ko) .tags,:lang(hi) .tags{font-family:"IBM Plex Sans","Noto Sans JP","Noto Sans SC","Noto Sans KR","Noto Sans Devanagari",sans-serif;letter-spacing:.02em}
 .ui{position:absolute;right:56px;top:70px;width:390px}
 .c{background:#151A1F;border:1px solid #2A333D;border-radius:16px;padding:12px 16px;display:flex;align-items:center;gap:10px;margin-bottom:14px;box-shadow:0 16px 40px rgba(0,0,0,.45);font-size:15px;white-space:nowrap}
 .d{width:9px;height:9px;border-radius:50%;flex:none}
-.m{font-family:JBM;font-size:13px;color:#C9D3DC;overflow:hidden;text-overflow:ellipsis}
-.t{font-family:JBM;font-size:11.5px;font-weight:600;padding:3px 8px;border-radius:6px;background:#123A5C;color:#D4ECFF;margin-left:auto}
+.m{font-family:JBM,"IBM Plex Sans","Noto Sans JP","Noto Sans SC","Noto Sans KR","Noto Sans Devanagari",sans-serif;font-size:13px;color:#C9D3DC;overflow:hidden;text-overflow:ellipsis}
+.t{font-family:JBM,"IBM Plex Sans","Noto Sans JP","Noto Sans SC","Noto Sans KR","Noto Sans Devanagari",sans-serif;font-size:11.5px;font-weight:600;padding:3px 8px;border-radius:6px;background:#123A5C;color:#D4ECFF;margin-left:auto;flex:none}
 .ok{background:#123022;color:#6DD58C}
 </style></head><body><div class="mesh"></div>
 <div class="left">
   <div class="brand"><img src="icon.svg" alt=""><b>Agent Mesh</b></div>
   <h1 id="h"></h1>
-  <div class="tags">BYOK · ON-DEVICE · MCP · BROWSER · SCHEDULES</div>
+  <div class="tags" id="tags"></div>
 </div>
 <div class="ui">
   <div class="c" style="margin-left:40px"><span class="d" style="background:#7CC4FA"></span><b style="font-weight:500">claude-sonnet-4-5</b><span class="t">BYOK</span></div>
   <div class="c"><span class="d" style="background:#6DD58C"></span><span class="m">mcp://android.builtin/web-fetch</span><span class="t ok">244ms</span></div>
-  <div class="c" style="margin-left:24px"><span class="d" style="background:#6DD58C"></span><span class="m">calendar.create_event</span><span class="t" style="background:#3A2A12;color:#F6AD55">APPROVE?</span></div>
-  <div class="c" style="margin-left:60px"><span class="d" style="background:#6DD58C"></span><b style="font-weight:500">gemma-3n-E4B</b><span class="t ok">18 tok/s</span></div>
-  <div class="c" style="margin-left:16px"><span class="d" style="background:#9BD5FF"></span><span class="m">Morning briefing · daily 07:00</span><span class="t ok">✓</span></div>
+  <div class="c" style="margin-left:24px"><span class="d" style="background:#6DD58C"></span><span class="m">calendar.create_event</span><span class="t" id="approveBadge" style="background:#3A2A12;color:#F6AD55"></span></div>
+  <div class="c" style="margin-left:60px"><span class="d" style="background:#6DD58C"></span><b style="font-weight:500">qwen-2.5-1.5b</b><span class="t ok">18 tok/s</span></div>
+  <div class="c" style="margin-left:16px"><span class="d" style="background:#9BD5FF"></span><span class="m" id="taskLabel"></span><span class="t ok">✓</span></div>
 </div>
 <script src="copy.js"></script>
 <script>
-const lang = location.hash.slice(1) || 'en', [a, b] = COPY[lang].feature, h = document.getElementById('h');
+const lang = location.hash.slice(1) || 'en', entry = COPY[lang], [a, b] = entry.feature;
+const h = document.getElementById('h'), tags = document.getElementById('tags');
 document.documentElement.lang = lang;
 h.innerHTML = `${a}<br><em>${b}</em>`;
-document.fonts.ready.then(() => { let px = 46; while (h.scrollWidth > 480 && px > 28) h.style.fontSize = (px -= 2) + 'px'; });
+tags.textContent = entry.featureTags;
+document.getElementById('approveBadge').textContent = entry.featureApprove;
+document.getElementById('taskLabel').textContent = entry.featureTask;
+document.fonts.ready.then(() => {
+  let px = 46;
+  while (h.scrollWidth > 480 && px > 28) h.style.fontSize = (px -= 2) + 'px';
+  let tpx = 13.5;
+  while (tags.scrollWidth > 480 && tpx > 10) tags.style.fontSize = (tpx -= 0.5) + 'px';
+});
 </script>
 </body></html>

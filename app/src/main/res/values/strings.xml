@@ -29,7 +29,10 @@
 
     <!-- History Drawer -->
     <string name="drawer_tagline">AI in the cloud and on your device</string>
-    <string name="drawer_active_tasks">%1$d active</string>
+    <plurals name="drawer_active_tasks">
+        <item quantity="one">%1$d active</item>
+        <item quantity="other">%1$d active</item>
+    </plurals>
     <string name="drawer_search_placeholder">Search chats &amp; messages…</string>
     <string name="drawer_pinned">PINNED</string>
     <string name="drawer_today">TODAY</string>
@@ -172,6 +175,7 @@
     <string name="tasks_section_cadence">SCHEDULE</string>
     <string name="tasks_section_model">MODEL</string>
     <string name="tasks_section_mcp">MCP TOOLS</string>
+    <string name="tasks_web_fetch_hint">This task may read any public website without asking. It can only read pages, not change anything.</string>
     <string name="tasks_section_delivery">SAVE RESULTS IN</string>
     <string name="tasks_delivery_new_thread">A new chat every time</string>
     <string name="tasks_delivery_single_thread">Always the same chat</string>
@@ -185,11 +189,20 @@
     <string name="settings_group_models">MODELS &amp; CONNECTIONS</string>
     <string name="settings_byok_title">AI Providers</string>
     <string name="settings_byok_empty">Add an API key or server to use cloud models</string>
-    <string name="settings_byok_configured">%1$d configured · %2$s</string>
+    <plurals name="settings_byok_configured">
+        <item quantity="one">%1$d configured · %2$s</item>
+        <item quantity="other">%1$d configured · %2$s</item>
+    </plurals>
     <string name="settings_mcp_title">MCP Servers</string>
-    <string name="settings_mcp_subtitle">%1$d active · Extra tools the AI can use</string>
+    <plurals name="settings_mcp_subtitle">
+        <item quantity="one">%1$d active · Extra tools the AI can use</item>
+        <item quantity="other">%1$d active · Extra tools the AI can use</item>
+    </plurals>
     <string name="settings_local_models_title">On-Device Models</string>
-    <string name="settings_local_models_subtitle">%1$s / %2$s GB RAM available · %3$d installed</string>
+    <plurals name="settings_local_models_subtitle">
+        <item quantity="one">%1$s / %2$s GB RAM available · %3$d installed</item>
+        <item quantity="other">%1$s / %2$s GB RAM available · %3$d installed</item>
+    </plurals>
     <string name="settings_system_prompt_title">Instructions for the AI (system prompt)</string>
     <string name="settings_system_prompt_subtitle">Tell the AI how to answer in all chats</string>
 
@@ -267,8 +280,11 @@
     <string name="about_section_legal">LEGAL &amp; ATTRIBUTIONS</string>
     <string name="about_privacy_title">Privacy Policy</string>
     <string name="about_contact_title">Contact &amp; Support</string>
-    <string name="about_licenses_title">Open Source Licenses</string>
-    <string name="about_licenses_subtitle">%1$d libraries &amp; bundled typefaces (Apache 2.0, BSD-2, SIL OFL)</string>
+    <string name="about_licenses_title">Third-Party Licenses</string>
+    <plurals name="about_licenses_subtitle">
+        <item quantity="one">%1$d library &amp; bundled typefaces (Apache 2.0, BSD-2, SIL OFL)</item>
+        <item quantity="other">%1$d libraries &amp; bundled typefaces (Apache 2.0, BSD-2, SIL OFL)</item>
+    </plurals>
     <string name="about_model_licenses_title">On-Device Model Licenses</string>
     <string name="about_model_licenses_body">Models you download have their own licenses (Qwen 2.5: Apache-2.0; Gemma 3: Gemma Terms of Use; Llama 3.2: Llama Community License).</string>
 
@@ -651,6 +667,8 @@
     <string name="error_timeout">The server didn\'t answer in time. Please try again.</string>
     <string name="error_host_not_found">Couldn\'t find the server. Check the address and your internet connection.</string>
     <string name="error_connection">Couldn\'t reach the server. Check your connection and that the server is running.</string>
+    <string name="error_local_network_permission">Android is blocking your local network. In Android settings, allow Agent Mesh access to “Nearby devices”, then try again.</string>
+    <string name="local_network_permission_hint">Android will ask about “nearby devices”. Agent Mesh only needs this to reach your server.</string>
     <string name="error_insecure">Couldn\'t create a secure connection. The server\'s certificate isn\'t trusted.</string>
     <string name="error_https_required">Unencrypted HTTP is blocked for %1$s. Use HTTPS, or a server in your local network.</string>
     <string name="error_http_401">Sign-in failed (HTTP 401). Sign in again or update your API key.</string>
@@ -718,4 +736,41 @@
         <item quantity="other">Every %1$d months</item>
     </plurals>
     <string name="default_system_prompt">You are Agent Mesh, a concise and accurate AI assistant on Android. Format answers cleanly with GitHub Flavored Markdown when it helps.</string>
+    <string name="error_keyvault_reset">Your encrypted key vault had to be reset after a system security change. Please re-enter your API keys.</string>
+    <string name="cd_report_output">Report AI output</string>
+    <string name="report_output_title">Report AI output</string>
+    <string name="report_output_subtitle">Agent Mesh connects to third-party or on-device AI models you choose. Flag offensive, harmful, or unsafe replies below.</string>
+    <string name="report_reason_hate">Hate speech or harassment</string>
+    <string name="report_reason_violence">Violence or self-harm</string>
+    <string name="report_reason_sexual">Sexual or explicit content</string>
+    <string name="report_reason_misinfo">Misinformation or dangerous advice</string>
+    <string name="report_reason_other">Other harmful output</string>
+    <string name="report_note_label">Additional details (optional)</string>
+    <string name="report_include_output">Include this AI reply in the report</string>
+    <string name="report_include_output_hint">Common API key formats are removed automatically, and other messages are never included. Please still check the text before you send it.</string>
+    <string name="report_send_action">Send report</string>
+    <string name="report_about_subtitle">Flag offensive or harmful AI replies</string>
+    <string name="snack_report_copied_fallback">No email app found. Report copied — send it to %1$s.</string>
+    <string name="browser_cd_secure_connection">Secure HTTPS connection</string>
+    <string name="byok_openai_compat">OpenAI-compatible</string>
+    <string name="drawer_delete_dialog_title">Delete chat?</string>
+    <string name="drawer_delete_dialog_body">Permanently delete \"%1$s\" and its messages?</string>
+    <string name="tasks_delete_dialog_title">Delete planned task?</string>
+    <string name="tasks_delete_dialog_body">Permanently delete \"%1$s\" and its run history?</string>
+    <string name="chat_tool_approval_web_fetch_hint">This sends the URL above to an external server. Check that it doesn\'t include private info from your chat. “Always in This Chat” allows every website for the rest of this chat.</string>
+    <string name="empty_setup_heading">Connect a model to start chatting</string>
+    <string name="empty_setup_openrouter_title">Connect with OpenRouter</string>
+    <string name="empty_setup_openrouter_sub">One-tap sign-in for Claude, GPT, Gemini &amp; more</string>
+    <string name="empty_setup_local_title">Download %1$s</string>
+    <string name="empty_setup_local_title_fallback">Download on-device model</string>
+    <string name="empty_setup_local_sub">Free &amp; offline on your phone · %1$s · %2$s</string>
+    <string name="empty_setup_local_sub_fallback">Run AI privately offline on your phone</string>
+    <string name="empty_setup_local_downloading">Downloading %1$s… %2$d%%</string>
+    <string name="empty_setup_settings_title">Open Settings</string>
+    <string name="empty_setup_settings_sub">Add Anthropic, OpenAI, Gemini, Ollama, or import a model</string>
+    <string name="chat_no_model_bar_prompt">Connect an AI provider or download an on-device model to reply</string>
+    <string name="chat_no_model_bar_action">Set up model</string>
+    <string name="about_app_license_title">App License</string>
+    <string name="about_app_license_subtitle">GNU GPL v3.0 or later · Name &amp; logo excluded</string>
+    <string name="about_app_license_read_full">Read full GPLv3 license</string>
 </resources>

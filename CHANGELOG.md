@@ -7,6 +7,38 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-28
+
+### Added
+- Added an in-app **Report AI output** action on every completed AI reply and in **About**, letting you choose a reason, optionally include the reported reply text (common API key formats are removed automatically), and send a report by email (or copy it if no email app is installed).
+- Added adaptive tablet, foldable, and landscape layouts with a permanent navigation drawer on expanded displays (`≥ 840dp`) and comfortable max-width editorial framing for chats, settings, tasks, and composer.
+- Added confirmation dialogs before deleting a chat from the drawer or deleting a Planned Task, plus subtle tactile haptic feedback on send/stop, copy, tool approvals, and destructive confirmations.
+- Licensed Agent Mesh under **GNU GPL v3.0 or later (`GPL-3.0-or-later`)** with an explicit trademark exclusion for the Agent Mesh name and logo, irrevocability notice for published releases, and an in-app **App License** viewer in **About**.
+
+### Changed
+- When no AI provider or on-device model is available yet, the empty chat screen now guides you with three direct setup options instead of sample prompts (**Connect with OpenRouter** one-tap sign-in, direct download of an ungated on-device model with live progress, or **Open Settings**), and hides the chat prompt input until a model is ready.
+- Improved scrolling, typing, and streaming smoothness by offloading UI state mapping and long Markdown/code rendering off the main thread, coalescing rapid token updates, caching device memory checks, and optimizing list item recycling.
+- Upgraded accessibility, contrast, and ergonomics across all screens: ≥ 48 dp touch targets on every action, stepper, and dismissal button; WCAG AA color contrast for success badges, critical context pills, and syntax highlighting; full-row TalkBack switch/checkbox semantics, section headings, and live-region announcements; proper pluralization across all 12 languages; smooth destination crossfades; and native Android Predictive Back support.
+
+### Fixed
+- Fixed AI and MCP servers in your local network (such as Ollama or LiteLLM) being unreachable on Android 17. The app now asks for the "Nearby devices" permission Android requires when you connect to or chat with such a server, and explains what to do if access is missing.
+- Fixed the Offline banner falsely claiming offline availability when a cloud model is selected; it now clearly warns that the selected cloud model is unreachable offline and offers a one-tap **Switch model** button, while keeping a calm status banner for local/LAN models.
+- Fixed a brief white flash when cold-starting the app in Dark Mode, removed duplicate bottom navigation-bar padding on Settings, Planned Tasks, and About, added keyboard (`IME`) padding to form bottom sheets and system-bar padding to fullscreen Markdown/code dialogs, and prevented fixed-height chips and pills from clipping at 200% font scale.
+- Fixed a potential startup freeze when reading a corrupted database JSON field, high-resolution camera/gallery photo attachments risking out-of-memory crashes, and native local-model memory cleanup running on the main thread.
+- Fixed OpenRouter sign-in, camera photo capture, folder reconnecting, and active screen/thread state being lost if Android restarts the app in the background or rotates the screen.
+- Fixed an active background chat reply occasionally being marked interrupted when returning to the app after an Activity recreation.
+- Fixed encrypted key vault corruption after a system security reset causing a startup crash loop; the vault now resets cleanly and prompts you to re-enter API keys, while a temporary Android Keystore error no longer affects saved keys.
+- Corrected the **Third-Party Licenses** list in **About** so Google Play Billing Library is accurately listed as **Proprietary (Android SDK License)** rather than Apache-2.0.
+- Replaced hardcoded USD fallback prices in the **Tip the Developer** section with a neutral placeholder (`—`) until live localized prices load from Google Play.
+
+### Security
+- The built-in **Web Fetch** tool now asks before it contacts a website: allow it once or for the whole chat. Planned Tasks may use it when **Web pages** is selected in the task (unless the tool is set to **Always** ask). It stays read-only, the approval card warns that the URL goes to an external server, and background notifications send you to the app to review it.
+- Blocked legacy MCP SSE servers from redirecting authenticated tool calls to different origins or downgrading HTTPS connections.
+- Hardened notifications with private lock-screen visibility, removed raw tool arguments from notification text and Notification History, required device unlock before approving tools from notifications, and required opening the app to approve destructive or Incognito tool calls.
+- Restricted the built-in Web Fetch tool and Local Browser subresources to public HTTPS hosts (blocking local/LAN SSRF and DNS rebinding), capped Web Fetch and Sandbox file sizes, and prevented deleting the sandbox root folder.
+- Blocked all HTTPS-to-HTTP redirects, cross-host `POST` redirects, and public-to-LAN redirects across network requests.
+- Disabled automatic Android cloud backup of unencrypted chats, files, and local models (relying on explicit user-controlled backups), and strengthened Incognito isolation with screen-capture protection (`FLAG_SECURE`), sensitive clipboard marking, immediate temporary camera photo cleanup, and forced browser cookie/storage clearing.
+
 ## [1.1.0] - 2026-12-24
 
 ### Added

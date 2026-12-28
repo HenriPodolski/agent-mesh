@@ -15,6 +15,8 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -293,20 +295,20 @@ fun DeviceBrowserSheet(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .navigationBarsPadding(),
+                .navigationBarsPadding()
+                .imePadding(),
         ) {
             // Top Chrome Bar: Back, Reload, Read-only URL pill, Collapse
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                horizontalArrangement = Arrangement.spacedBy(2.dp),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 8.dp, vertical = 8.dp),
+                    .padding(horizontal = 4.dp, vertical = 4.dp),
             ) {
                 IconButton(
                     onClick = { browserController.navigateBackInSheet() },
                     enabled = state.canGoBack,
-                    modifier = Modifier.size(38.dp),
                 ) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
@@ -317,7 +319,6 @@ fun DeviceBrowserSheet(
 
                 IconButton(
                     onClick = { browserController.reloadInSheet() },
-                    modifier = Modifier.size(38.dp),
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.Refresh,
@@ -342,12 +343,14 @@ fun DeviceBrowserSheet(
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.Lock,
-                            contentDescription = "HTTPS",
+                            contentDescription = stringResource(R.string.browser_cd_secure_connection),
                             tint = AgentMeshTheme.extendedColors.success,
                             modifier = Modifier.size(14.dp),
                         )
                         Text(
-                            text = state.currentUrl.removePrefix("https://").ifBlank { "Local Browser" },
+                            text = state.currentUrl.removePrefix("https://").ifBlank {
+                                stringResource(R.string.mcp_builtin_browser)
+                            },
                             style = AgentMeshMonoStyles.toolUri,
                             color = MaterialTheme.colorScheme.onSurface,
                             maxLines = 1,
@@ -364,7 +367,6 @@ fun DeviceBrowserSheet(
 
                 IconButton(
                     onClick = onHideSheet,
-                    modifier = Modifier.size(38.dp),
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.KeyboardArrowDown,
@@ -477,7 +479,7 @@ fun DeviceBrowserSheet(
                         shape = AgentMeshRadius.PillShape,
                         modifier = Modifier
                             .weight(1f)
-                            .height(46.dp),
+                            .heightIn(min = 48.dp),
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.PlayArrow,
@@ -504,7 +506,7 @@ fun DeviceBrowserSheet(
                         },
                         modifier = Modifier
                             .weight(1f)
-                            .height(46.dp),
+                            .heightIn(min = 48.dp),
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.PanTool,
@@ -523,7 +525,7 @@ fun DeviceBrowserSheet(
                         AgentMeshRadius.HairlineWidth,
                         MaterialTheme.colorScheme.error.copy(alpha = 0.5f),
                     ),
-                    modifier = Modifier.height(46.dp),
+                    modifier = Modifier.heightIn(min = 48.dp),
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.Stop,

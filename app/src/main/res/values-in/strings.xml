@@ -29,7 +29,9 @@
 
     <!-- Panel Riwayat -->
     <string name="drawer_tagline">AI di cloud dan di perangkat Anda</string>
-    <string name="drawer_active_tasks">%1$d aktif</string>
+    <plurals name="drawer_active_tasks">
+        <item quantity="other">%1$d aktif</item>
+    </plurals>
     <string name="drawer_search_placeholder">Cari obrolan &amp; pesan…</string>
     <string name="drawer_pinned">DISEMATKAN</string>
     <string name="drawer_today">HARI INI</string>
@@ -171,6 +173,7 @@
     <string name="tasks_section_cadence">JADWAL</string>
     <string name="tasks_section_model">MODEL</string>
     <string name="tasks_section_mcp">ALAT MCP</string>
+    <string name="tasks_web_fetch_hint">Tugas ini boleh membaca situs web publik mana pun tanpa bertanya. Tugas ini hanya bisa membaca halaman, tidak mengubah apa pun.</string>
     <string name="tasks_section_delivery">SIMPAN HASIL DI</string>
     <string name="tasks_delivery_new_thread">Obrolan baru setiap kali</string>
     <string name="tasks_delivery_single_thread">Selalu obrolan yang sama</string>
@@ -184,11 +187,17 @@
     <string name="settings_group_models">MODEL &amp; KONEKSI</string>
     <string name="settings_byok_title">Penyedia AI</string>
     <string name="settings_byok_empty">Tambahkan kunci API atau server untuk memakai model cloud</string>
-    <string name="settings_byok_configured">%1$d terpasang · %2$s</string>
+    <plurals name="settings_byok_configured">
+        <item quantity="other">%1$d terpasang · %2$s</item>
+    </plurals>
     <string name="settings_mcp_title">Server MCP</string>
-    <string name="settings_mcp_subtitle">%1$d aktif · Alat tambahan untuk AI</string>
+    <plurals name="settings_mcp_subtitle">
+        <item quantity="other">%1$d aktif · Alat tambahan untuk AI</item>
+    </plurals>
     <string name="settings_local_models_title">Model di Perangkat</string>
-    <string name="settings_local_models_subtitle">RAM tersedia %1$s / %2$s GB · %3$d terpasang</string>
+    <plurals name="settings_local_models_subtitle">
+        <item quantity="other">RAM tersedia %1$s / %2$s GB · %3$d terpasang</item>
+    </plurals>
     <string name="settings_system_prompt_title">Instruksi untuk AI (prompt sistem)</string>
     <string name="settings_system_prompt_subtitle">Beri tahu AI cara menjawab di semua obrolan</string>
 
@@ -265,8 +274,10 @@
     <string name="about_section_legal">HUKUM &amp; LISENSI</string>
     <string name="about_privacy_title">Kebijakan Privasi</string>
     <string name="about_contact_title">Kontak &amp; Dukungan</string>
-    <string name="about_licenses_title">Lisensi Sumber Terbuka</string>
-    <string name="about_licenses_subtitle">%1$d pustaka &amp; font bawaan (Apache 2.0, BSD-2, SIL OFL)</string>
+    <string name="about_licenses_title">Lisensi Pihak Ketiga</string>
+    <plurals name="about_licenses_subtitle">
+        <item quantity="other">%1$d pustaka &amp; font bawaan (Apache 2.0, BSD-2, SIL OFL)</item>
+    </plurals>
     <string name="about_model_licenses_title">Lisensi Model Lokal</string>
     <string name="about_model_licenses_body">Model yang Anda unduh memiliki lisensi sendiri (Qwen 2.5: Apache-2.0; Gemma 3: Ketentuan Penggunaan Gemma; Llama 3.2: Llama Community License).</string>
 
@@ -647,6 +658,8 @@
     <string name="error_timeout">Server tidak merespons tepat waktu. Silakan coba lagi.</string>
     <string name="error_host_not_found">Server tidak ditemukan. Periksa alamat dan koneksi internet Anda.</string>
     <string name="error_connection">Tidak dapat menjangkau server. Periksa koneksi Anda dan pastikan server berjalan.</string>
+    <string name="error_local_network_permission">Android memblokir jaringan lokal Anda. Di setelan Android, izinkan Agent Mesh mengakses “Perangkat di sekitar”, lalu coba lagi.</string>
+    <string name="local_network_permission_hint">Android akan meminta izin “perangkat di sekitar”. Agent Mesh hanya memerlukannya untuk terhubung ke server Anda.</string>
     <string name="error_insecure">Tidak dapat membuat koneksi aman. Sertifikat server tidak tepercaya.</string>
     <string name="error_https_required">HTTP tanpa enkripsi diblokir untuk %1$s. Gunakan HTTPS atau server di jaringan lokal Anda.</string>
     <string name="error_http_401">Autentikasi gagal (HTTP 401). Masuk lagi atau perbarui kunci API Anda.</string>
@@ -710,4 +723,41 @@
         <item quantity="other">Setiap %1$d bulan</item>
     </plurals>
     <string name="default_system_prompt">Anda adalah Agent Mesh, asisten AI di Android yang ringkas dan akurat. Format jawaban dengan rapi menggunakan GitHub Flavored Markdown bila membantu.</string>
+    <string name="error_keyvault_reset">Brankas kunci terenkripsi perlu diatur ulang setelah perubahan keamanan sistem. Masukkan kembali kunci API Anda.</string>
+    <string name="cd_report_output">Laporkan jawaban AI</string>
+    <string name="report_output_title">Laporkan jawaban AI</string>
+    <string name="report_output_subtitle">Agent Mesh terhubung ke model AI pihak ketiga atau lokal pilihan Anda. Laporkan jawaban yang menyinggung, berbahaya, atau tidak aman di bawah ini.</string>
+    <string name="report_reason_hate">Ujaran kebencian atau pelecehan</string>
+    <string name="report_reason_violence">Kekerasan atau menyakiti diri sendiri</string>
+    <string name="report_reason_sexual">Konten seksual atau eksplisit</string>
+    <string name="report_reason_misinfo">Misinformasi atau saran berbahaya</string>
+    <string name="report_reason_other">Konten berbahaya lainnya</string>
+    <string name="report_note_label">Detail tambahan (opsional)</string>
+    <string name="report_include_output">Sertakan jawaban AI ini dalam laporan</string>
+    <string name="report_include_output_hint">Format kunci API yang umum dihapus otomatis dan pesan lain tidak pernah disertakan. Tetap periksa teksnya sebelum mengirim.</string>
+    <string name="report_send_action">Kirim laporan</string>
+    <string name="report_about_subtitle">Laporkan jawaban AI yang menyinggung atau berbahaya</string>
+    <string name="snack_report_copied_fallback">Aplikasi email tidak ditemukan. Laporan disalin — kirim ke %1$s.</string>
+    <string name="browser_cd_secure_connection">Koneksi HTTPS aman</string>
+    <string name="byok_openai_compat">Kompatibel OpenAI</string>
+    <string name="drawer_delete_dialog_title">Hapus chat?</string>
+    <string name="drawer_delete_dialog_body">Hapus permanen \"%1$s\" beserta semua pesannya?</string>
+    <string name="tasks_delete_dialog_title">Hapus tugas terjadwal?</string>
+    <string name="tasks_delete_dialog_body">Hapus permanen \"%1$s\" beserta riwayat jalannya?</string>
+    <string name="chat_tool_approval_web_fetch_hint">Ini mengirim URL di atas ke server eksternal. Pastikan tidak memuat data pribadi dari chat-mu. “Selalu di obrolan ini” mengizinkan semua situs web selama sisa obrolan ini.</string>
+    <string name="empty_setup_heading">Hubungkan model untuk mulai mengobrol</string>
+    <string name="empty_setup_openrouter_title">Hubungkan dengan OpenRouter</string>
+    <string name="empty_setup_openrouter_sub">Masuk sekali ketuk untuk Claude, GPT, Gemini &amp; lainnya</string>
+    <string name="empty_setup_local_title">Unduh %1$s</string>
+    <string name="empty_setup_local_title_fallback">Unduh model di perangkat</string>
+    <string name="empty_setup_local_sub">Gratis &amp; offline di ponselmu · %1$s · %2$s</string>
+    <string name="empty_setup_local_sub_fallback">Jalankan AI secara privat dan offline di ponselmu</string>
+    <string name="empty_setup_local_downloading">Mengunduh %1$s… %2$d%%</string>
+    <string name="empty_setup_settings_title">Buka Setelan</string>
+    <string name="empty_setup_settings_sub">Tambahkan Anthropic, OpenAI, Gemini, Ollama, atau impor model</string>
+    <string name="chat_no_model_bar_prompt">Hubungkan penyedia AI atau unduh model lokal untuk membalas</string>
+    <string name="chat_no_model_bar_action">Atur model</string>
+    <string name="about_app_license_title">Lisensi Aplikasi</string>
+    <string name="about_app_license_subtitle">GNU GPL v3.0 atau lebih baru · Nama &amp; logo dikecualikan</string>
+    <string name="about_app_license_read_full">Baca lisensi GPLv3 lengkap</string>
 </resources>

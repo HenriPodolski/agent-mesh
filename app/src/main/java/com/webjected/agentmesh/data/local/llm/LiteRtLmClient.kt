@@ -16,10 +16,12 @@ import com.webjected.agentmesh.R
 import com.webjected.agentmesh.data.remote.llm.LlmRequest
 import com.webjected.agentmesh.data.remote.llm.LlmStreamEvent
 import com.webjected.agentmesh.data.text.AppText
-import com.webjected.agentmesh.ui.model.ErrorActionType
+import com.webjected.agentmesh.data.model.ErrorActionType
 import java.io.File
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.channels.ProducerScope
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.ensureActive
@@ -30,6 +32,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 
 enum class LocalBackendStatus {
@@ -148,6 +151,8 @@ class LiteRtLmClient(
             )
             close()
             return
+        } catch (ce: CancellationException) {
+            throw ce
         } catch (t: Throwable) {
             trySend(
                 LlmStreamEvent.Error(
@@ -197,6 +202,8 @@ class LiteRtLmClient(
                 initialMessages = priorMessages,
             )
             engine.createConversation(config)
+        } catch (ce: CancellationException) {
+            throw ce
         } catch (t: Throwable) {
             trySend(
                 LlmStreamEvent.Error(
@@ -270,6 +277,9 @@ class LiteRtLmClient(
             )
             close()
             return
+        } catch (ce: CancellationException) {
+            runCatching { conversation.close() }
+            throw ce
         } catch (t: Throwable) {
             runCatching { conversation.close() }
             trySend(
@@ -349,6 +359,19 @@ class LiteRtLmClient(
 
     fun isModelLoaded(modelPath: String?): Boolean =
         modelPath != null && loadedModelPath == modelPath && activeEngine != null
+
+    private val teardownScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
+    /**
+     * Requests asynchronous release of native LiteRT-LM resources on `Dispatchers.IO` so UI
+     * callbacks like `Application.onTrimMemory` never block the Main thread.
+     */
+    fun releaseEngineAsync() {
+        releaseRequested = true
+        teardownScope.launch {
+            releaseEngine()
+        }
+    }
 
     /**
      * Releases the native LiteRT-LM weights: right away when idle, otherwise as soon as the running

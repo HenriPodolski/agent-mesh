@@ -6,6 +6,7 @@ import android.net.Uri
 import android.text.format.DateUtils
 import android.util.Log
 import androidx.core.net.toUri
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.work.WorkInfo
@@ -60,6 +61,7 @@ import com.webjected.agentmesh.data.mcp.PendingToolApproval
 import com.webjected.agentmesh.data.mcp.StreamableHttpMcpTransport
 import com.webjected.agentmesh.data.mcp.ToolApprovalDecision
 import com.webjected.agentmesh.data.network.HttpsEnforcementInterceptor
+import com.webjected.agentmesh.data.network.LocalNetworkAccess
 import com.webjected.agentmesh.data.network.NetworkMonitor
 import com.webjected.agentmesh.data.remote.auth.OpenRouterAuthResult
 import com.webjected.agentmesh.data.remote.auth.OpenRouterOAuthManager
@@ -86,7 +88,7 @@ import com.webjected.agentmesh.ui.model.ByokProviderUi
 import com.webjected.agentmesh.ui.model.ChatMessageUi
 import com.webjected.agentmesh.ui.model.ChatThreadUi
 import com.webjected.agentmesh.ui.model.ErrorAction
-import com.webjected.agentmesh.ui.model.ErrorActionType
+import com.webjected.agentmesh.data.model.ErrorActionType
 import com.webjected.agentmesh.ui.model.GeneratedImageUi
 import com.webjected.agentmesh.ui.model.HfAuthFeedback
 import com.webjected.agentmesh.ui.model.McpFormFeedback
@@ -104,7 +106,7 @@ import com.webjected.agentmesh.ui.model.TaskToolTraceUi
 import com.webjected.agentmesh.ui.model.ThreadGroup
 import com.webjected.agentmesh.ui.model.ToolCallStatus
 import com.webjected.agentmesh.ui.model.ToolCallUi
-import com.webjected.agentmesh.ui.theme.ThemeMode
+import com.webjected.agentmesh.data.model.ThemeMode
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.text.SimpleDateFormat
@@ -113,19 +115,24 @@ import java.util.Date
 import java.util.Locale
 import java.util.UUID
 import javax.inject.Inject
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.channels.BufferOverflow
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -171,6 +178,7 @@ private data class LocalUiOverrides(
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
 class AppViewModel @Inject constructor(
+    private val savedStateHandle: SavedStateHandle,
     @param:ApplicationContext private val appContext: Context,
     private val database: AgentMeshDatabase,
     private val keyVault: KeyVault,
@@ -197,15 +205,42 @@ class AppViewModel @Inject constructor(
     private val json: Json,
 ) : ViewModel() {
 
-    private val localState = MutableStateFlow(LocalUiOverrides())
+    private val initialThreadId: String = savedStateHandle.get<String>(STATE_KEY_THREAD_ID)
+        ?.takeIf { it != ChatSessionManager.INCOGNITO_THREAD_ID }
+        .orEmpty()
+
+    private val initialDestination: AppDestination = savedStateHandle.get<String>(STATE_KEY_DESTINATION)
+        ?.let { stored -> runCatching { AppDestination.valueOf(stored) }.getOrNull() }
+        ?.let { dest ->
+            if (dest == AppDestination.ACTIVE_CHAT && initialThreadId.isBlank()) {
+                AppDestination.EMPTY_CHAT
+            } else {
+                dest
+            }
+        }
+        ?: if (initialThreadId.isNotBlank()) AppDestination.ACTIVE_CHAT else AppDestination.EMPTY_CHAT
+
+    private val initialComposerText: String = savedStateHandle.get<String>(STATE_KEY_COMPOSER_TEXT).orEmpty()
+
+    private val localState = MutableStateFlow(
+        LocalUiOverrides(
+            destination = initialDestination,
+            activeThreadId = initialThreadId,
+            composerText = initialComposerText,
+        ),
+    )
     private val hfTokenSaveMutex = Mutex()
     private val reportedFailedDownloadWorkIds = mutableSetOf<UUID>()
 
-    private val _events = MutableSharedFlow<AppUiEvent>(extraBufferCapacity = 8)
-    val events: SharedFlow<AppUiEvent> = _events.asSharedFlow()
+    // A channel holds events raised before the UI collects them, e.g. a sign-in result right after a cold start.
+    private val _events = Channel<AppUiEvent>(capacity = 8, onBufferOverflow = BufferOverflow.DROP_OLDEST)
+    val events: Flow<AppUiEvent> = _events.receiveAsFlow()
+
+    /** Kept out of [uiState], which is computed on a background thread: a text field needs its own text back at once. */
+    val composerText: Flow<String> = localState.map { it.composerText }.distinctUntilChanged()
 
     private val searchQueryFlow = MutableStateFlow("")
-    private val activeThreadIdFlow = MutableStateFlow("")
+    private val activeThreadIdFlow = MutableStateFlow(initialThreadId)
 
     private val conversationsFlow = searchQueryFlow.flatMapLatest { raw ->
         val q = raw.trim()
@@ -223,7 +258,8 @@ class AppViewModel @Inject constructor(
                 database.conversationDao().search(likeQuery = q, ftsQuery = ftsToken)
                     .catch { err ->
                         // A search the index cannot parse must not take the whole UI state down.
-                        Log.w(TAG, "Chat search failed", err)
+                        // Log only exception class name so user search queries never leak into logcat.
+                        Log.w(TAG, "Chat search failed (${err::class.simpleName})")
                         emit(emptyList())
                     }
             }
@@ -296,9 +332,17 @@ class AppViewModel @Inject constructor(
             hasKey || entity.isVerified || entity.id.startsWith("custom_")
         }
 
-        val memSnapshot = deviceMemoryMonitor.snapshot()
+        val memSnapshot = deviceMemoryMonitor.cachedSnapshot()
+        val decodedProviderModels = configuredProviders.associate { entity ->
+            entity.id to tolerantJson.decodeOrQuarantine<List<String>>(
+                raw = entity.availableModelsJson,
+                sourceTag = "provider_configs.availableModelsJson(${entity.id})",
+                fallback = emptyList(),
+            )
+        }
         val models = buildModelOptions(
             providers = configuredProviders,
+            decodedProviderModels = decodedProviderModels,
             configuredKeys = configs.configuredKeys,
             localModels = configs.localModels,
             downloadingProgress = local.downloadingProgress,
@@ -316,11 +360,7 @@ class AppViewModel @Inject constructor(
 
         val byokProviders = configuredProviders.map { entity ->
             val hasKey = configs.configuredKeys.contains(KeyVaultKeys.providerApiKey(entity.id))
-            val modelCount = tolerantJson.decodeOrQuarantine<List<String>>(
-                raw = entity.availableModelsJson,
-                sourceTag = "provider_configs.availableModelsJson(${entity.id})",
-                fallback = emptyList(),
-            ).size
+            val modelCount = decodedProviderModels[entity.id]?.size ?: 0
             ByokProviderUi(
                 id = entity.id,
                 name = entity.name,
@@ -421,6 +461,7 @@ class AppViewModel @Inject constructor(
                 name = att.displayName,
                 mimeLabel = attachmentTypeLabel(att.shortBadge),
                 previewUri = att.previewUri,
+                previewBase64 = if (att.previewUri == null) att.base64Image else null,
             )
         }
 
@@ -493,10 +534,11 @@ class AppViewModel @Inject constructor(
             pendingFolderTrustPrompt = workspaceState.pendingTrustPrompt,
             showFolderInspectorSheet = workspaceState.showInspectorSheet && activeAttachedFolder != null,
         )
-    }.stateIn(
+    }.flowOn(Dispatchers.Default).stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5_000),
         initialValue = AppUiState(
+            isLoading = true,
             destination = AppDestination.EMPTY_CHAT,
             themeMode = ThemeMode.SYSTEM,
             models = emptyList(),
@@ -508,6 +550,16 @@ class AppViewModel @Inject constructor(
 
     init {
         viewModelScope.launch {
+            localState
+                .map { Triple(it.destination, if (it.isIncognito) "" else it.activeThreadId, if (it.isIncognito) "" else it.composerText) }
+                .distinctUntilChanged()
+                .collect { (dest, threadId, draft) ->
+                    savedStateHandle[STATE_KEY_DESTINATION] = dest.name
+                    savedStateHandle[STATE_KEY_THREAD_ID] = threadId
+                    savedStateHandle[STATE_KEY_COMPOSER_TEXT] = draft.take(MAX_SAVED_DRAFT_CHARS)
+                }
+        }
+        viewModelScope.launch {
             DatabaseSeeder.ensureSeeded(database, json)
             recoverInterruptedStreams()
             backfillCatalogDownloadUrls()
@@ -515,6 +567,9 @@ class AppViewModel @Inject constructor(
             val savedHf = keyVault.getSecret(KeyVaultKeys.HF_ACCESS_TOKEN).orEmpty()
             if (savedHf.isNotBlank()) {
                 localState.update { it.copy(huggingFaceTokenDraft = savedHf) }
+            }
+            if (keyVault.consumeResetNotice()) {
+                emitSnackbar(appContext.getString(R.string.error_keyvault_reset))
             }
         }
         viewModelScope.launch {
@@ -536,7 +591,9 @@ class AppViewModel @Inject constructor(
     }
 
     private suspend fun recoverInterruptedStreams() {
+        val liveMessageId = chatSessionManager.activeStream.value?.assistantMessageId
         val interrupted = database.messageDao().getInterruptedStreamingMessages()
+            .filterNot { it.id == liveMessageId }
         if (interrupted.isEmpty()) return
         val wasLowMemoryOrAnr = deviceMemoryMonitor.wasPreviousExitLowMemoryOrAnr()
         interrupted.forEach { msg ->
@@ -894,8 +951,10 @@ class AppViewModel @Inject constructor(
 
     // One-Tap OpenRouter OAuth PKCE Sign-In
     fun startOpenRouterSignIn() {
-        val url = openRouterOAuthManager.createAuthorizationUrl()
-        _events.tryEmit(AppUiEvent.OpenUrl(url))
+        viewModelScope.launch {
+            val url = openRouterOAuthManager.createAuthorizationUrlPersisted()
+            _events.trySend(AppUiEvent.OpenUrl(url))
+        }
     }
 
     private fun completeOpenRouterOAuth(code: String) {
@@ -968,7 +1027,7 @@ class AppViewModel @Inject constructor(
     }
 
     fun openExternalUrl(url: String) {
-        _events.tryEmit(AppUiEvent.OpenUrl(url))
+        _events.trySend(AppUiEvent.OpenUrl(url))
     }
 
     fun navigateTo(destination: AppDestination) {
@@ -981,6 +1040,7 @@ class AppViewModel @Inject constructor(
             if (localState.value.isIncognito) {
                 chatSessionManager.clearIncognito()
                 workspaceController.clearIncognitoFolder()
+                launch(Dispatchers.IO) { attachmentManager.clearTempCameraCache() }
             } else {
                 workspaceController.clearDraftFolder()
             }
@@ -1090,6 +1150,12 @@ class AppViewModel @Inject constructor(
     }
 
     fun createTempCameraUri(): Uri = attachmentManager.createTempCameraUri()
+
+    fun cleanupTempCameraUri(uri: Uri) {
+        viewModelScope.launch(Dispatchers.IO) {
+            attachmentManager.deleteTempCameraUri(uri)
+        }
+    }
 
     fun addImageAttachment(uri: Uri) {
         viewModelScope.launch {
@@ -1270,6 +1336,7 @@ class AppViewModel @Inject constructor(
         val next = !localState.value.isIncognito
         chatSessionManager.clearIncognito()
         viewModelScope.launch { workspaceController.clearIncognitoFolder() }
+        viewModelScope.launch(Dispatchers.IO) { attachmentManager.clearTempCameraCache() }
         activeThreadIdFlow.value = if (next) ChatSessionManager.INCOGNITO_THREAD_ID else ""
         localState.update {
             it.copy(
@@ -1336,6 +1403,36 @@ class AppViewModel @Inject constructor(
             }
             state.copy(expandedThinkingIds = next)
         }
+    }
+
+    /** Held here so that rotating the screen while Android's permission dialog is open does not lose the action. */
+    private var afterLocalNetworkPrompt: (() -> Unit)? = null
+
+    /**
+     * Runs [action], first calling [askPermission] if it [contactsLocalNetwork] without permission.
+     * The action also runs after a denial: the server may be reachable by VPN, and otherwise the error explains why.
+     */
+    fun runWithLocalNetwork(contactsLocalNetwork: Boolean, askPermission: () -> Unit, action: () -> Unit) {
+        if (!contactsLocalNetwork || LocalNetworkAccess.isGranted(appContext)) {
+            action()
+        } else {
+            afterLocalNetworkPrompt = action
+            askPermission()
+        }
+    }
+
+    fun onLocalNetworkPromptAnswered() {
+        afterLocalNetworkPrompt?.invoke()
+        afterLocalNetworkPrompt = null
+    }
+
+    /** Whether the next reply contacts a server at home or work: the active model's or an enabled MCP server. */
+    fun chatUsesLocalNetwork(): Boolean {
+        val state = uiState.value
+        if (state.isStreaming) return false
+        val providerId = ChatSessionManager.parseModelKey(state.activeModel.id).providerId
+        return state.byokProviders.any { it.id == providerId && LocalNetworkAccess.isLocalNetworkUrl(it.baseUrl) } ||
+            (state.mcpToolsEnabled && state.mcpServers.any { it.enabled && !it.isBuiltIn && LocalNetworkAccess.isLocalNetworkUrl(it.url) })
     }
 
     fun handleSendOrStop() {
@@ -1411,7 +1508,7 @@ class AppViewModel @Inject constructor(
         viewModelScope.launch {
             generatedImageStore.prepareShareUri(image).fold(
                 onSuccess = { (uri, mime) ->
-                    _events.tryEmit(
+                    _events.trySend(
                         AppUiEvent.ShareFile(
                             uri = uri,
                             mimeType = mime,
@@ -1786,7 +1883,7 @@ class AppViewModel @Inject constructor(
     }
 
     fun shareText(text: String) {
-        _events.tryEmit(AppUiEvent.ShareText(text))
+        _events.trySend(AppUiEvent.ShareText(text))
     }
 
     fun exportCurrentThreadMarkdown() {
@@ -1798,7 +1895,7 @@ class AppViewModel @Inject constructor(
         viewModelScope.launch {
             val uri = dataExportManager.exportThreadAsMarkdown(threadId)
             if (uri != null) {
-                _events.tryEmit(AppUiEvent.ShareFile(uri, "text/markdown", AppText.get(R.string.export_thread_title)))
+                _events.trySend(AppUiEvent.ShareFile(uri, "text/markdown", AppText.get(R.string.export_thread_title)))
             } else {
                 emitSnackbar(AppText.get(R.string.export_thread_failed))
             }
@@ -1848,7 +1945,7 @@ class AppViewModel @Inject constructor(
 
     private suspend fun performExportAllData(includeImages: Boolean) {
         val (uri, mime) = dataExportManager.exportAllData(includeImages = includeImages)
-        _events.tryEmit(AppUiEvent.ShareFile(uri, mime, AppText.get(R.string.export_backup_title)))
+        _events.trySend(AppUiEvent.ShareFile(uri, mime, AppText.get(R.string.export_backup_title)))
     }
 
     fun setAutoBackupEnabled(enabled: Boolean) {
@@ -2002,7 +2099,7 @@ class AppViewModel @Inject constructor(
     }
 
     fun emitSnackbar(message: String) {
-        _events.tryEmit(AppUiEvent.Snackbar(message))
+        _events.trySend(AppUiEvent.Snackbar(message))
     }
 
     fun refreshTipProducts() {
@@ -2034,6 +2131,7 @@ class AppViewModel @Inject constructor(
 
     private fun buildModelOptions(
         providers: List<ProviderConfigEntity>,
+        decodedProviderModels: Map<String, List<String>>,
         configuredKeys: Set<String>,
         localModels: List<LocalModelEntity>,
         downloadingProgress: Map<String, Float>,
@@ -2079,11 +2177,12 @@ class AppViewModel @Inject constructor(
             val isProviderReady = provider.isVerified || hasKey
             val isReachableOffline = !simulateOffline &&
                 HttpsEnforcementInterceptor.isAllowedCleartextUrl(provider.baseUrl)
-            val modelIds = tolerantJson.decodeOrQuarantine<List<String>>(
-                raw = provider.availableModelsJson,
-                sourceTag = "provider_configs.availableModelsJson(${provider.id})",
-                fallback = emptyList(),
-            )
+            val modelIds = decodedProviderModels[provider.id]
+                ?: tolerantJson.decodeOrQuarantine<List<String>>(
+                    raw = provider.availableModelsJson,
+                    sourceTag = "provider_configs.availableModelsJson(${provider.id})",
+                    fallback = emptyList(),
+                )
             val discoveredImageModels = tolerantJson.decodeOrQuarantine<List<DiscoveredImageModel>>(
                 raw = provider.imageCapableModelsJson,
                 sourceTag = "provider_configs.imageCapableModelsJson(${provider.id})",
@@ -2460,5 +2559,13 @@ class AppViewModel @Inject constructor(
                 ?: models.firstOrNull(isUsableLocal)?.id
                 ?: ""
         }
+
+        private const val STATE_KEY_DESTINATION = "vm_destination"
+        private const val STATE_KEY_THREAD_ID = "vm_active_thread_id"
+        private const val STATE_KEY_COMPOSER_TEXT = "vm_composer_text"
+
+        // ponytail: saved state must stay well below the ~1 MB Binder limit, so only the start of a longer
+        // draft survives process death. Store drafts in a file if that ever matters.
+        private const val MAX_SAVED_DRAFT_CHARS = 100_000
     }
 }

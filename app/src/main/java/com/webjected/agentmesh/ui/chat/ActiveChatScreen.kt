@@ -31,6 +31,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
+import androidx.compose.material.icons.outlined.Flag
 import androidx.compose.material.icons.rounded.ArrowDownward
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Check
@@ -74,14 +75,20 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.webjected.agentmesh.R
 import com.webjected.agentmesh.data.images.PersistedGeneratedImage
+import com.webjected.agentmesh.data.mcp.LocalMcpToolProvider
 import com.webjected.agentmesh.data.mcp.PendingToolApproval
 import com.webjected.agentmesh.data.mcp.ToolApprovalDecision
 import com.webjected.agentmesh.ui.components.GeneratedImageGallery
@@ -116,6 +123,7 @@ fun ActiveChatScreen(
     onErrorAction: (ErrorAction) -> Unit = {},
     onSaveGeneratedImage: (PersistedGeneratedImage) -> Unit = {},
     onShareGeneratedImage: (PersistedGeneratedImage) -> Unit = {},
+    onReportMessage: (ChatMessageUi) -> Unit = {},
 ) {
     val listState = rememberLazyListState()
     val scope = rememberCoroutineScope()
@@ -216,7 +224,11 @@ fun ActiveChatScreen(
                 .fillMaxSize()
                 .nestedScroll(userScrollConnection),
         ) {
-            itemsIndexed(messages, key = { _, msg -> msg.id }) { index, message ->
+            itemsIndexed(
+                items = messages,
+                key = { _, msg -> msg.id },
+                contentType = { _, msg -> msg.role },
+            ) { index, message ->
                 val isLastStreaming = isStreaming && index == messages.lastIndex && message.role == MessageRole.ASSISTANT
                 if (message.role == MessageRole.USER) {
                     UserMessageBubble(
@@ -246,6 +258,7 @@ fun ActiveChatScreen(
                         onErrorAction = onErrorAction,
                         onSaveGeneratedImage = onSaveGeneratedImage,
                         onShareGeneratedImage = onShareGeneratedImage,
+                        onReport = { onReportMessage(message) },
                         onEditPrompt = precedingUserMessage?.let { target ->
                             { editingMessage = target }
                         },
@@ -253,7 +266,7 @@ fun ActiveChatScreen(
                 }
             }
             if (messages.isNotEmpty()) {
-                item(key = ChatScrollPolicy.BOTTOM_ANCHOR_KEY) {
+                item(key = ChatScrollPolicy.BOTTOM_ANCHOR_KEY, contentType = "bottom_anchor") {
                     Spacer(modifier = Modifier.height(1.dp))
                 }
             }
@@ -302,7 +315,7 @@ fun ActiveChatScreen(
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.ArrowDownward,
-                        contentDescription = stringResource(R.string.chat_jump_to_bottom),
+                        contentDescription = null,
                         tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(16.dp),
                     )
@@ -364,7 +377,7 @@ private fun UserMessageBubble(
         contentAlignment = Alignment.CenterEnd,
         modifier = Modifier.fillMaxWidth(),
     ) {
-        val maxBubbleWidth = maxWidth * 0.82f
+        val maxBubbleWidth = minOf(maxWidth * 0.82f, 560.dp)
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.End,
@@ -373,16 +386,14 @@ private fun UserMessageBubble(
             if (canEdit) {
                 IconButton(
                     onClick = onEditClick,
-                    modifier = Modifier.size(28.dp),
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.Edit,
                         contentDescription = stringResource(R.string.cd_edit_branch),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.65f),
-                        modifier = Modifier.size(14.dp),
+                        modifier = Modifier.size(16.dp),
                     )
                 }
-                Spacer(modifier = Modifier.width(4.dp))
             }
             Surface(
                 shape = AgentMeshRadius.UserBubbleShape,
@@ -439,6 +450,7 @@ private fun AssistantEditorialMessage(
     onErrorAction: (ErrorAction) -> Unit,
     onSaveGeneratedImage: (PersistedGeneratedImage) -> Unit,
     onShareGeneratedImage: (PersistedGeneratedImage) -> Unit,
+    onReport: () -> Unit = {},
     onEditPrompt: (() -> Unit)? = null,
 ) {
     val isDark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
@@ -501,6 +513,7 @@ private fun AssistantEditorialMessage(
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
             ) {
                 LinearProgressIndicator(
                     color = AgentMeshTheme.extendedColors.glacierAccent,
@@ -596,7 +609,8 @@ private fun AssistantEditorialMessage(
         }
 
         if (!isStreaming) {
-            Spacer(modifier = Modifier.height(10.dp))
+            val haptics = LocalHapticFeedback.current
+            Spacer(modifier = Modifier.height(6.dp))
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -604,40 +618,52 @@ private fun AssistantEditorialMessage(
             ) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(2.dp),
                 ) {
-                    IconButton(onClick = onCopy, modifier = Modifier.size(32.dp)) {
+                    IconButton(
+                        onClick = {
+                            haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                            onCopy()
+                        },
+                    ) {
                         Icon(
                             imageVector = Icons.Rounded.ContentCopy,
                             contentDescription = stringResource(R.string.action_copy),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.size(16.dp),
+                            modifier = Modifier.size(18.dp),
                         )
                     }
                     if (onRegenerate != null) {
-                        IconButton(onClick = onRegenerate, modifier = Modifier.size(32.dp)) {
+                        IconButton(onClick = onRegenerate) {
                             Icon(
                                 imageVector = Icons.Rounded.Refresh,
                                 contentDescription = stringResource(R.string.cd_regenerate),
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.size(16.dp),
+                                modifier = Modifier.size(18.dp),
                             )
                         }
                     }
-                    IconButton(onClick = onShare, modifier = Modifier.size(32.dp)) {
+                    IconButton(onClick = onShare) {
                         Icon(
                             imageVector = Icons.Rounded.Share,
                             contentDescription = stringResource(R.string.share_response_title),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.size(16.dp),
+                            modifier = Modifier.size(18.dp),
                         )
                     }
-                    IconButton(onClick = onExportMarkdown, modifier = Modifier.size(32.dp)) {
+                    IconButton(onClick = onExportMarkdown) {
                         Icon(
                             imageVector = Icons.Rounded.Description,
                             contentDescription = stringResource(R.string.cd_export_markdown),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.size(16.dp),
+                            modifier = Modifier.size(18.dp),
+                        )
+                    }
+                    IconButton(onClick = onReport) {
+                        Icon(
+                            imageVector = Icons.Outlined.Flag,
+                            contentDescription = stringResource(R.string.cd_report_output),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(18.dp),
                         )
                     }
                 }
@@ -689,6 +715,7 @@ private fun ToolApprovalCard(
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
             ) {
                 Icon(
                     imageVector = if (approval.isDestructive) Icons.Rounded.WarningAmber else Icons.Rounded.Shield,
@@ -742,12 +769,26 @@ private fun ToolApprovalCard(
                 }
             }
 
+            if (approval.serverId == LocalMcpToolProvider.SERVER_WEB_FETCH) {
+                Text(
+                    text = stringResource(R.string.chat_tool_approval_web_fetch_hint),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+
+            val approvalHaptics = LocalHapticFeedback.current
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .semantics { liveRegion = LiveRegionMode.Assertive },
             ) {
                 Button(
-                    onClick = { onDecision(ToolApprovalDecision.APPROVE_ONCE) },
+                    onClick = {
+                        approvalHaptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                        onDecision(ToolApprovalDecision.APPROVE_ONCE)
+                    },
                     shape = AgentMeshRadius.PillShape,
                     contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
                 ) {
@@ -758,7 +799,10 @@ private fun ToolApprovalCard(
 
                 if (!approval.isDestructive) {
                     FilledTonalButton(
-                        onClick = { onDecision(ToolApprovalDecision.ALWAYS_ALLOW_THREAD) },
+                        onClick = {
+                            approvalHaptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                            onDecision(ToolApprovalDecision.ALWAYS_ALLOW_THREAD)
+                        },
                         shape = AgentMeshRadius.PillShape,
                         contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
                     ) {
@@ -767,7 +811,10 @@ private fun ToolApprovalCard(
                 }
 
                 OutlinedButton(
-                    onClick = { onDecision(ToolApprovalDecision.DENY) },
+                    onClick = {
+                        approvalHaptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                        onDecision(ToolApprovalDecision.DENY)
+                    },
                     shape = AgentMeshRadius.PillShape,
                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
                 ) {
@@ -796,7 +843,9 @@ private fun ActionableErrorCard(
         shape = AgentMeshRadius.ToolCardShape,
         color = MaterialTheme.colorScheme.errorContainer,
         border = BorderStroke(AgentMeshRadius.HairlineWidth, MaterialTheme.colorScheme.error.copy(alpha = 0.5f)),
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .semantics { liveRegion = LiveRegionMode.Polite },
     ) {
         Column(
             verticalArrangement = Arrangement.spacedBy(10.dp),

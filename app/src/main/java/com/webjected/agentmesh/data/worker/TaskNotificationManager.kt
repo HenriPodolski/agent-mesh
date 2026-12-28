@@ -15,6 +15,7 @@ import androidx.core.content.ContextCompat
 import com.webjected.agentmesh.MainActivity
 import com.webjected.agentmesh.R
 import com.webjected.agentmesh.data.chat.ChatStreamingService
+import com.webjected.agentmesh.data.mcp.LocalMcpToolProvider
 import com.webjected.agentmesh.data.mcp.McpApprovalActionReceiver
 import com.webjected.agentmesh.data.mcp.PendingToolApproval
 import com.webjected.agentmesh.data.text.AppText
@@ -100,13 +101,23 @@ class TaskNotificationManager(
         )
 
         val shortChip = AppText.get(if (isAwaitingApproval) R.string.action_approve else R.string.notif_chip_writing)
+        val publicVersion = NotificationCompat.Builder(context, CHANNEL_CHAT_STREAMING)
+            .setSmallIcon(R.mipmap.ic_launcher)
+            .setContentTitle(AppText.get(R.string.app_name))
+            .setContentText(shortChip)
+            .setCategory(NotificationCompat.CATEGORY_PROGRESS)
+            .setOngoing(true)
+            .setSilent(true)
+            .build()
+
         val builder = NotificationCompat.Builder(context, CHANNEL_CHAT_STREAMING)
             .setSmallIcon(R.mipmap.ic_launcher)
             .setContentTitle(if (isAwaitingApproval) AppText.get(R.string.notif_approval_title, modelName) else modelName)
             .setContentText(statusText)
             .setOngoing(true)
             .setCategory(NotificationCompat.CATEGORY_PROGRESS)
-            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+            .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
+            .setPublicVersion(publicVersion)
             .setSilent(!isAwaitingApproval)
             .setOnlyAlertOnce(true)
             .setRequestPromotedOngoing(true)
@@ -161,26 +172,55 @@ class TaskNotificationManager(
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
 
-        val title = if (approval.isDestructive) {
-            AppText.get(R.string.notif_approve_destructive)
-        } else {
-            AppText.get(R.string.notif_approve_tool, approval.toolName)
+        // Never include raw argumentsJson in notification text (persists in Notification History
+        // and leaks private prompts/file writes/Incognito data).
+        val title = when {
+            approval.isIncognito -> AppText.get(R.string.notif_approval_title, AppText.get(R.string.app_name))
+            approval.isDestructive -> AppText.get(R.string.notif_approve_destructive)
+            else -> AppText.get(R.string.notif_approve_tool, approval.toolName)
         }
-        val body = "${approval.serverName} · ${approval.argumentsJson.take(180)}"
+        val body = when {
+            approval.isIncognito -> AppText.get(R.string.empty_incognito_badge)
+            approval.isDestructive -> "${approval.serverName} · ${approval.toolName}"
+            else -> approval.serverName
+        }
 
-        val notification = NotificationCompat.Builder(context, CHANNEL_MCP_APPROVALS)
+        val publicVersion = NotificationCompat.Builder(context, CHANNEL_MCP_APPROVALS)
+            .setSmallIcon(R.mipmap.ic_launcher)
+            .setContentTitle(AppText.get(R.string.app_name))
+            .setContentText(AppText.get(R.string.notif_approval_title, AppText.get(R.string.app_name)))
+            .setCategory(NotificationCompat.CATEGORY_STATUS)
+            .build()
+
+        val builder = NotificationCompat.Builder(context, CHANNEL_MCP_APPROVALS)
             .setSmallIcon(R.mipmap.ic_launcher)
             .setContentTitle(title)
             .setContentText(body)
             .setStyle(NotificationCompat.BigTextStyle().bigText(body))
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setCategory(NotificationCompat.CATEGORY_STATUS)
+            .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
+            .setPublicVersion(publicVersion)
             .setAutoCancel(false)
             .setOngoing(true)
             .setContentIntent(openPending)
-            .addAction(0, AppText.get(R.string.action_approve), approvePending)
-            .addAction(0, AppText.get(R.string.action_deny), denyPending)
-            .build()
+
+        // Require device unlock for inline approval, and require opening the app to review
+        // destructive, Incognito, or Web Fetch (external URL) tool calls before approving.
+        val requiresInAppReview = approval.isDestructive ||
+            approval.isIncognito ||
+            approval.serverId == LocalMcpToolProvider.SERVER_WEB_FETCH
+        if (!requiresInAppReview) {
+            val approveAction = NotificationCompat.Action.Builder(
+                0,
+                AppText.get(R.string.action_approve),
+                approvePending,
+            ).setAuthenticationRequired(true).build()
+            builder.addAction(approveAction)
+        }
+        builder.addAction(0, AppText.get(R.string.action_deny), denyPending)
+
+        val notification = builder.build()
 
         runCatching {
             NotificationManagerCompat.from(context).notify(NOTIFICATION_ID_MCP_APPROVAL, notification)
@@ -199,6 +239,7 @@ class TaskNotificationManager(
             .setSmallIcon(R.mipmap.ic_launcher)
             .setContentTitle(AppText.get(R.string.notif_task_running))
             .setContentText(taskName)
+            .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
             .setOngoing(true)
             .setSilent(true)
             .setProgress(0, 0, true)
@@ -256,11 +297,19 @@ class TaskNotificationManager(
         )
 
         val title = if (isError) AppText.get(R.string.notif_task_failed, taskName) else taskName
+        val publicVersion = NotificationCompat.Builder(context, CHANNEL_TASK_RESULTS)
+            .setSmallIcon(R.mipmap.ic_launcher)
+            .setContentTitle(AppText.get(R.string.app_name))
+            .setContentText(AppText.get(R.string.channel_task_results))
+            .build()
+
         val notification = NotificationCompat.Builder(context, CHANNEL_TASK_RESULTS)
             .setSmallIcon(R.mipmap.ic_launcher)
             .setContentTitle(title)
             .setContentText(summary.take(160))
             .setStyle(NotificationCompat.BigTextStyle().bigText(summary.take(600)))
+            .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
+            .setPublicVersion(publicVersion)
             .setAutoCancel(true)
             .setContentIntent(pendingIntent)
             .build()
@@ -297,11 +346,19 @@ class TaskNotificationManager(
         )
 
         val body = AppText.get(R.string.notif_browser_body, taskName)
+        val publicVersion = NotificationCompat.Builder(context, CHANNEL_TASK_RESULTS)
+            .setSmallIcon(R.mipmap.ic_launcher)
+            .setContentTitle(AppText.get(R.string.app_name))
+            .setContentText(AppText.get(R.string.notif_browser_title))
+            .build()
+
         val notification = NotificationCompat.Builder(context, CHANNEL_TASK_RESULTS)
             .setSmallIcon(R.mipmap.ic_launcher)
             .setContentTitle(AppText.get(R.string.notif_browser_title))
             .setContentText(body)
             .setStyle(NotificationCompat.BigTextStyle().bigText(body))
+            .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
+            .setPublicVersion(publicVersion)
             .setAutoCancel(true)
             .setContentIntent(pendingIntent)
             .build()

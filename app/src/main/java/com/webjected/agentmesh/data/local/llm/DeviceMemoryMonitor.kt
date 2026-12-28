@@ -22,6 +22,31 @@ data class DeviceMemorySnapshot(
 class DeviceMemoryMonitor(
     private val context: Context,
 ) {
+    private data class CachedSnapshot(
+        val capturedAtMs: Long,
+        val snapshot: DeviceMemorySnapshot,
+    )
+
+    @Volatile
+    private var cached: CachedSnapshot? = null
+
+    /**
+     * Returns a recently cached memory snapshot to avoid repeated `ActivityManager` IPC
+     * and `StatFs` syscalls during high-frequency UI state emissions (typing/streaming).
+     */
+    fun cachedSnapshot(maxAgeMs: Long = DEFAULT_CACHE_TTL_MS): DeviceMemorySnapshot {
+        val now = System.currentTimeMillis()
+        val existing = cached
+        if (existing != null && (now - existing.capturedAtMs) in 0L..maxAgeMs) {
+            return existing.snapshot
+        }
+        return snapshot()
+    }
+
+    fun invalidateCache() {
+        cached = null
+    }
+
     fun snapshot(): DeviceMemorySnapshot {
         val am = context.getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager
         val info = ActivityManager.MemoryInfo()
@@ -40,7 +65,9 @@ class DeviceMemoryMonitor(
             totalRamGb = totalRam,
             freeStorageGb = freeStorage,
             isLowMemory = info.lowMemory,
-        )
+        ).also { fresh ->
+            cached = CachedSnapshot(System.currentTimeMillis(), fresh)
+        }
     }
 
     fun freeStorageBytes(): Long = runCatching {
@@ -62,6 +89,7 @@ class DeviceMemoryMonitor(
 
     companion object {
         private const val BYTES_PER_GB = 1024f * 1024f * 1024f
+        private const val DEFAULT_CACHE_TTL_MS = 10_000L
         private const val MIN_OS_HEADROOM_GB = 1.0f
         const val RECOMMENDED_MAX_TOKENS = 4096
         const val TIGHT_RAM_MAX_TOKENS = 2048

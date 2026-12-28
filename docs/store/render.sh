@@ -3,6 +3,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 ./check-ui.py
+./sync-listings.py --check
 src="file://$PWD/src"
 shot() { google-chrome --headless=new --disable-gpu --hide-scrollbars --force-device-scale-factor=1 \
   --virtual-time-budget=6000 --window-size="$1" --screenshot="$2" "$3" 2>/dev/null; }

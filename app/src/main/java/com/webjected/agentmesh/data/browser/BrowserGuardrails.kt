@@ -1,8 +1,10 @@
 package com.webjected.agentmesh.data.browser
 
+import com.webjected.agentmesh.data.network.HttpsEnforcementInterceptor
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
-import java.net.URI
+import okhttp3.HttpUrl
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import java.util.Locale
 
 sealed interface UrlValidationResult {
@@ -91,10 +93,7 @@ object BrowserGuardrails {
             trimmed
         }
 
-        val uri = runCatching { URI(withScheme) }.getOrNull()
-            ?: return UrlValidationResult.Invalid("Malformed URL: '$rawUrl'.")
-
-        val scheme = uri.scheme?.lowercase(Locale.US).orEmpty()
+        val scheme = withScheme.substringBefore(':').lowercase(Locale.US)
         if (scheme in BLOCKED_SCHEMES) {
             return UrlValidationResult.Invalid("Blocked unsafe or external URI scheme '$scheme://'.")
         }
@@ -104,45 +103,53 @@ object BrowserGuardrails {
             )
         }
 
-        val host = uri.host?.lowercase(Locale.US).orEmpty()
-        if (host.isBlank()) {
-            return UrlValidationResult.Invalid("URL is missing a valid hostname.")
+        val url = withScheme.toHttpUrlOrNull()
+            ?: return UrlValidationResult.Invalid("Malformed URL: '$rawUrl'.")
+        if (HttpsEnforcementInterceptor.isAllowedCleartextHost(url.host)) {
+            return UrlValidationResult.Invalid(
+                "Blocked navigation to private or local host '${url.host}'.",
+            )
         }
 
-        val portPart = if (uri.port != -1 && uri.port != 443) ":${uri.port}" else ""
-        val origin = "https://$host$portPart"
         return UrlValidationResult.Valid(
-            normalizedUrl = uri.toASCIIString(),
-            origin = origin,
-            domain = host,
+            normalizedUrl = url.toString(),
+            origin = originOf(url),
+            domain = url.host,
         )
     }
 
     /**
      * Checks whether a navigation inside `WebViewClient.shouldOverrideUrlLoading` is permitted.
-     * Strictly intercepts non-HTTP(S) schemes (`intent://`, `tel://`, `mailto://`, etc.) and cleartext HTTP.
+     * Strictly intercepts non-HTTP(S) schemes (`intent://`, `tel://`, `mailto://`, etc.),
+     * cleartext HTTP, and private/local network hosts.
      */
     fun isAllowedWebViewNavigation(rawUrl: String?): Boolean {
-        if (rawUrl.isNullOrBlank()) return false
-        val uri = runCatching { URI(rawUrl.trim()) }.getOrNull() ?: return false
-        val scheme = uri.scheme?.lowercase(Locale.US).orEmpty()
-        if (scheme in BLOCKED_SCHEMES) return false
-        return scheme == "https" && !uri.host.isNullOrBlank()
+        val url = parseWebUrl(rawUrl) ?: return false
+        return url.isHttps && !HttpsEnforcementInterceptor.isAllowedCleartextHost(url.host)
     }
 
-    fun extractOrigin(rawUrl: String?): String? {
-        if (rawUrl.isNullOrBlank()) return null
-        val uri = runCatching { URI(rawUrl.trim()) }.getOrNull() ?: return null
-        val scheme = uri.scheme?.lowercase(Locale.US) ?: return null
-        val host = uri.host?.lowercase(Locale.US) ?: return null
-        val portPart = if (uri.port != -1 && uri.port != 443 && uri.port != 80) ":${uri.port}" else ""
-        return "$scheme://$host$portPart"
+    /**
+     * Checks whether a WebView subresource request (`shouldInterceptRequest`) is permitted.
+     * Allows only public `https://` hosts plus renderer-local `data:`/`blob:` resources,
+     * blocking `http://` (including `http://localhost` which Chromium treats as trustworthy)
+     * and any private/LAN/loopback hosts.
+     */
+    fun isAllowedWebViewSubresource(rawUrl: String?): Boolean {
+        val scheme = rawUrl?.trim()?.substringBefore(':')?.lowercase(Locale.US)
+        return scheme == "data" || scheme == "blob" || isAllowedWebViewNavigation(rawUrl)
     }
 
-    fun extractDomain(rawUrl: String?): String {
-        if (rawUrl.isNullOrBlank()) return ""
-        return runCatching { URI(rawUrl.trim()).host.orEmpty().lowercase(Locale.US) }
-            .getOrDefault("")
+    fun extractOrigin(rawUrl: String?): String? = parseWebUrl(rawUrl)?.let(::originOf)
+
+    fun extractDomain(rawUrl: String?): String = parseWebUrl(rawUrl)?.host.orEmpty()
+
+    /** Parses like a browser: `java.net.URI` rejects URLs that pages really use, e.g. with a raw `|`. */
+    private fun parseWebUrl(rawUrl: String?): HttpUrl? = rawUrl?.trim()?.toHttpUrlOrNull()
+
+    private fun originOf(url: HttpUrl): String {
+        val host = if (':' in url.host) "[${url.host}]" else url.host
+        val portPart = if (url.port == HttpUrl.defaultPort(url.scheme)) "" else ":${url.port}"
+        return "${url.scheme}://$host$portPart"
     }
 
     /**

@@ -50,9 +50,10 @@ import com.webjected.agentmesh.data.workspace.AttachedFolderMcpHandler
 import com.webjected.agentmesh.data.workspace.ChatWorkspaceController
 import com.webjected.agentmesh.data.workspace.FolderAccessMode
 import com.webjected.agentmesh.data.workspace.WorkspacePathPolicy
-import com.webjected.agentmesh.ui.model.ErrorActionType
+import com.webjected.agentmesh.data.model.ErrorActionType
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.atomic.AtomicReference
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
@@ -149,8 +150,8 @@ class ChatSessionManager(
     @Volatile
     private var isAppInForeground: Boolean = true
 
-    private var activeJob: Job? = null
-    private var activeApprovalDeferred: CompletableDeferred<ToolApprovalDecision>? = null
+    private val activeJob = AtomicReference<Job?>(null)
+    private val activeApprovalDeferred = AtomicReference<CompletableDeferred<ToolApprovalDecision>?>(null)
     private val threadAllowedServers = ConcurrentHashMap<String, MutableSet<String>>()
 
     private val _activeStream = MutableStateFlow<ActiveStreamState?>(null)
@@ -182,12 +183,16 @@ class ChatSessionManager(
         threadAllowedServers.remove(INCOGNITO_THREAD_ID)
         _incognitoMessages.value = emptyList()
         generatedImageStore.clearIncognitoImages()
+        appScope.launch { browserController.wipeIncognitoBrowsingData() }
     }
 
     /** Stops any running reply and waits until its last database write is done. */
     suspend fun stopAndClearIncognito() {
         stopStreamingAndJoin()
-        clearIncognito()
+        threadAllowedServers.remove(INCOGNITO_THREAD_ID)
+        _incognitoMessages.value = emptyList()
+        generatedImageStore.clearIncognitoImages()
+        browserController.wipeIncognitoBrowsingData()
     }
 
     fun clearThreadServerApproval(conversationId: String, serverId: String) {
@@ -195,20 +200,18 @@ class ChatSessionManager(
     }
 
     fun stopStreaming() {
-        activeApprovalDeferred?.cancel()
-        activeApprovalDeferred = null
+        activeApprovalDeferred.getAndSet(null)?.cancel()
         _pendingApproval.value = null
         browserController.state.value.pendingDomainApproval?.let { pending ->
             browserController.resolveDomainApproval(pending.requestId, DomainApprovalDecision.DENY)
         }
         notificationManager.cancelToolApprovalNotification()
         _activeStream.update(StreamLifecyclePolicy::markStopping)
-        activeJob?.cancel()
-        activeJob = null
+        activeJob.getAndSet(null)?.cancel()
     }
 
     private suspend fun stopStreamingAndJoin() {
-        val previousJob = activeJob
+        val previousJob = activeJob.get()
         stopStreaming()
         previousJob?.join()
     }
@@ -216,8 +219,7 @@ class ChatSessionManager(
     fun resolveToolApproval(callId: String, decision: ToolApprovalDecision) {
         val current = _pendingApproval.value
         if (current != null && current.callId == callId) {
-            activeApprovalDeferred?.complete(decision)
-            activeApprovalDeferred = null
+            activeApprovalDeferred.getAndSet(null)?.complete(decision)
             _pendingApproval.value = null
             notificationManager.cancelToolApprovalNotification()
         }
@@ -566,7 +568,7 @@ class ChatSessionManager(
         imageOptions: ImageGenerationOptions = ImageGenerationOptions(),
         followupGeneratedImages: List<PersistedGeneratedImage> = emptyList(),
     ) {
-        activeJob = appScope.launch {
+        val newJob = appScope.launch {
             val startMs = System.currentTimeMillis()
             var thinkingStartMs: Long? = null
             var thinkingDurationSec: Int? = null
@@ -604,7 +606,7 @@ class ChatSessionManager(
             }
 
             val currentSettings = settingsDataStore.settingsFlow.first()
-            browserController.resetTurnStepCounter()
+            browserController.resetTurnStepCounter(isIncognito = isIncognito)
             val trimmedInputMessages = ContextBudgetEstimator.trimHistoryToTokenCap(
                 messages = llmMessages,
                 systemPrompt = systemPrompt,
@@ -658,33 +660,32 @@ class ChatSessionManager(
                     )
                     val requiredRamGb = com.webjected.agentmesh.data.local.llm.DeviceMemoryMonitor
                         .parseRamGbFromLabel(localModel.ramLabel)
+                    var lastLocalEmitMs = 0L
+                    fun emitLocalStream(force: Boolean = false) {
+                        val now = System.currentTimeMillis()
+                        if (!force && (now - lastLocalEmitMs) < STREAM_UI_THROTTLE_MS) return
+                        lastLocalEmitMs = now
+                        _activeStream.value = ActiveStreamState(
+                            conversationId = conversationId,
+                            assistantMessageId = assistantMessageId,
+                            modelDisplayName = modelDisplayName,
+                            content = contentBuilder.toString(),
+                            thinkingContent = thinkingBuilder.toString(),
+                            thinkingSeconds = thinkingDurationSec,
+                            isStreaming = true,
+                        )
+                    }
                     liteRtLmClient.streamChat(localReq, filePath, requiredRamGb).collect { event ->
                         when (event) {
                             is LlmStreamEvent.ThinkingDelta -> {
                                 val tStart = thinkingStartMs ?: System.currentTimeMillis().also { thinkingStartMs = it }
                                 thinkingBuilder.append(event.text)
                                 thinkingDurationSec = ((System.currentTimeMillis() - tStart) / 1000L).toInt().coerceAtLeast(1)
-                                _activeStream.value = ActiveStreamState(
-                                    conversationId = conversationId,
-                                    assistantMessageId = assistantMessageId,
-                                    modelDisplayName = modelDisplayName,
-                                    content = contentBuilder.toString(),
-                                    thinkingContent = thinkingBuilder.toString(),
-                                    thinkingSeconds = thinkingDurationSec,
-                                    isStreaming = true,
-                                )
+                                emitLocalStream()
                             }
                             is LlmStreamEvent.ContentDelta -> {
                                 contentBuilder.append(event.text)
-                                _activeStream.value = ActiveStreamState(
-                                    conversationId = conversationId,
-                                    assistantMessageId = assistantMessageId,
-                                    modelDisplayName = modelDisplayName,
-                                    content = contentBuilder.toString(),
-                                    thinkingContent = thinkingBuilder.toString(),
-                                    thinkingSeconds = thinkingDurationSec,
-                                    isStreaming = true,
-                                )
+                                emitLocalStream()
                             }
                             is LlmStreamEvent.Error -> {
                                 localError = event.message
@@ -692,6 +693,9 @@ class ChatSessionManager(
                             }
                             else -> Unit
                         }
+                    }
+                    if (contentBuilder.isNotEmpty() || thinkingBuilder.isNotEmpty()) {
+                        emitLocalStream(force = true)
                     }
                     if (localError == null && contentBuilder.isBlank() && thinkingBuilder.isBlank()) {
                         localError = appContext.getString(R.string.local_model_error_empty_response)
@@ -840,7 +844,11 @@ class ChatSessionManager(
             var streamErrorActionTarget: String? = null
             var wasStopped = false
 
-            fun pushLiveStreamUpdate() {
+            var lastUiEmitMs = 0L
+            fun pushLiveStreamUpdate(force: Boolean = true) {
+                val now = System.currentTimeMillis()
+                if (!force && (now - lastUiEmitMs) < STREAM_UI_THROTTLE_MS) return
+                lastUiEmitMs = now
                 _activeStream.value = ActiveStreamState(
                     conversationId = conversationId,
                     assistantMessageId = assistantMessageId,
@@ -1026,7 +1034,7 @@ class ChatSessionManager(
                                 val tStart = thinkingStartMs ?: System.currentTimeMillis().also { thinkingStartMs = it }
                                 thinkingBuilder.append(event.text)
                                 thinkingDurationSec = ((System.currentTimeMillis() - tStart) / 1000L).toInt().coerceAtLeast(1)
-                                pushLiveStreamUpdate()
+                                pushLiveStreamUpdate(force = false)
                             }
 
                             is LlmStreamEvent.ContentDelta -> {
@@ -1039,7 +1047,7 @@ class ChatSessionManager(
                                 }
                                 stepContent.append(event.text)
                                 contentBuilder.append(event.text)
-                                pushLiveStreamUpdate()
+                                pushLiveStreamUpdate(force = false)
 
                                 val nowMs = System.currentTimeMillis()
                                 if (!isIncognito && nowMs - lastPersistMs > 450L) {
@@ -1133,7 +1141,7 @@ class ChatSessionManager(
 
                     // Execute requested MCP tools for this step
                     val stepResults = mutableListOf<LlmToolResult>()
-                    val threadAllowed = threadAllowedServers.getOrPut(conversationId) { mutableSetOf() }
+                    val threadAllowed = threadAllowedServers.getOrPut(conversationId) { ConcurrentHashMap.newKeySet() }
 
                     for (call in stepToolCalls) {
                         val resolved = toolByQualifiedName[call.name] ?: toolByRawName[call.name]
@@ -1179,7 +1187,7 @@ class ChatSessionManager(
 
                         if (needsApproval) {
                             val deferred = CompletableDeferred<ToolApprovalDecision>()
-                            activeApprovalDeferred = deferred
+                            activeApprovalDeferred.getAndSet(deferred)?.cancel()
                             val pending = PendingToolApproval(
                                 callId = call.id,
                                 conversationId = conversationId,
@@ -1190,6 +1198,7 @@ class ChatSessionManager(
                                 argumentsJson = call.argumentsJson,
                                 isReadOnly = resolved.definition.annotations.readOnlyHint,
                                 isDestructive = resolved.definition.annotations.destructiveHint,
+                                isIncognito = isIncognito,
                             )
                             _pendingApproval.value = pending
                             if (!isAppInForeground) {
@@ -1198,7 +1207,7 @@ class ChatSessionManager(
                             val decision = try {
                                 deferred.await()
                             } finally {
-                                activeApprovalDeferred = null
+                                activeApprovalDeferred.compareAndSet(deferred, null)
                                 _pendingApproval.value = null
                                 notificationManager.cancelToolApprovalNotification()
                             }
@@ -1294,7 +1303,7 @@ class ChatSessionManager(
                 streamError = AppText.forError(e)
             } finally {
                 _pendingApproval.value = null
-                activeApprovalDeferred = null
+                activeApprovalDeferred.getAndSet(null)?.cancel()
                 val inlineExtracted = ImageGenerationPolicy.extractInlineDataUriImages(contentBuilder.toString())
                 if (inlineExtracted.images.isNotEmpty()) {
                     inlineExtracted.images.forEach { payload ->
@@ -1365,6 +1374,7 @@ class ChatSessionManager(
                 }
             }
         }
+        activeJob.getAndSet(newJob)?.cancel()
     }
 
     private suspend fun finalizeAssistantMessage(
@@ -1458,6 +1468,7 @@ class ChatSessionManager(
 
     companion object {
         const val INCOGNITO_THREAD_ID = "__incognito__"
+        private const val STREAM_UI_THROTTLE_MS = 32L
 
         fun parseModelKey(modelKey: String): ParsedModelKey {
             val idx = modelKey.indexOf("::")

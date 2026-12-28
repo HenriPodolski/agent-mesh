@@ -29,7 +29,10 @@
 
     <!-- हिस्ट्री ड्रॉअर -->
     <string name="drawer_tagline">AI क्लाउड में और आपके डिवाइस पर</string>
-    <string name="drawer_active_tasks">%1$d सक्रिय</string>
+    <plurals name="drawer_active_tasks">
+        <item quantity="one">%1$d सक्रिय</item>
+        <item quantity="other">%1$d सक्रिय</item>
+    </plurals>
     <string name="drawer_search_placeholder">चैट और संदेश खोजें…</string>
     <string name="drawer_pinned">पिन किए गए</string>
     <string name="drawer_today">आज</string>
@@ -173,6 +176,7 @@
     <string name="tasks_section_cadence">शेड्यूल</string>
     <string name="tasks_section_model">मॉडल</string>
     <string name="tasks_section_mcp">MCP टूल्स</string>
+    <string name="tasks_web_fetch_hint">यह टास्क बिना पूछे कोई भी सार्वजनिक वेबसाइट पढ़ सकता है। यह सिर्फ़ पेज पढ़ सकता है, कुछ बदल नहीं सकता।</string>
     <string name="tasks_section_delivery">परिणाम यहाँ सहेजें</string>
     <string name="tasks_delivery_new_thread">हर बार नई चैट</string>
     <string name="tasks_delivery_single_thread">हमेशा एक ही चैट</string>
@@ -186,11 +190,20 @@
     <string name="settings_group_models">मॉडल और कनेक्शन</string>
     <string name="settings_byok_title">AI प्रदाता</string>
     <string name="settings_byok_empty">क्लाउड मॉडल इस्तेमाल करने के लिए API कुंजी या सर्वर जोड़ें</string>
-    <string name="settings_byok_configured">%1$d कॉन्फ़िगर किए गए · %2$s</string>
+    <plurals name="settings_byok_configured">
+        <item quantity="one">%1$d कॉन्फ़िगर · %2$s</item>
+        <item quantity="other">%1$d कॉन्फ़िगर किए गए · %2$s</item>
+    </plurals>
     <string name="settings_mcp_title">MCP सर्वर</string>
-    <string name="settings_mcp_subtitle">%1$d सक्रिय · AI के लिए अतिरिक्त टूल</string>
+    <plurals name="settings_mcp_subtitle">
+        <item quantity="one">%1$d सक्रिय · AI के लिए अतिरिक्त टूल</item>
+        <item quantity="other">%1$d सक्रिय · AI के लिए अतिरिक्त टूल</item>
+    </plurals>
     <string name="settings_local_models_title">डिवाइस पर चलने वाले मॉडल</string>
-    <string name="settings_local_models_subtitle">%1$s / %2$s GB RAM उपलब्ध · %3$d इंस्टॉल</string>
+    <plurals name="settings_local_models_subtitle">
+        <item quantity="one">%1$s / %2$s GB RAM उपलब्ध · %3$d इंस्टॉल</item>
+        <item quantity="other">%1$s / %2$s GB RAM उपलब्ध · %3$d इंस्टॉल</item>
+    </plurals>
     <string name="settings_system_prompt_title">AI के लिए निर्देश (सिस्टम प्रॉम्प्ट)</string>
     <string name="settings_system_prompt_subtitle">AI को बताएँ कि सभी चैट में कैसे जवाब दे</string>
 
@@ -268,8 +281,11 @@
     <string name="about_section_legal">कानूनी जानकारी और लाइसेंस</string>
     <string name="about_privacy_title">गोपनीयता नीति</string>
     <string name="about_contact_title">संपर्क और सहायता</string>
-    <string name="about_licenses_title">ओपन सोर्स लाइसेंस</string>
-    <string name="about_licenses_subtitle">%1$d लाइब्रेरी और शामिल फ़ॉन्ट (Apache 2.0, BSD-2, SIL OFL)</string>
+    <string name="about_licenses_title">थर्ड-पार्टी लाइसेंस</string>
+    <plurals name="about_licenses_subtitle">
+        <item quantity="one">%1$d लाइब्रेरी और शामिल फ़ॉन्ट (Apache 2.0, BSD-2, SIL OFL)</item>
+        <item quantity="other">%1$d लाइब्रेरी और शामिल फ़ॉन्ट (Apache 2.0, BSD-2, SIL OFL)</item>
+    </plurals>
     <string name="about_model_licenses_title">ऑन-डिवाइस मॉडल लाइसेंस</string>
     <string name="about_model_licenses_body">डाउनलोड किए गए मॉडल के अपने लाइसेंस होते हैं (Qwen 2.5: Apache-2.0; Gemma 3: Gemma की उपयोग की शर्तें; Llama 3.2: Llama Community License)।</string>
 
@@ -651,6 +667,8 @@
     <string name="error_timeout">सर्वर ने समय पर जवाब नहीं दिया। कृपया फिर कोशिश करें।</string>
     <string name="error_host_not_found">सर्वर नहीं मिला। पता और इंटरनेट कनेक्शन जाँचें।</string>
     <string name="error_connection">सर्वर से संपर्क नहीं हो सका। कनेक्शन जाँचें और देखें कि सर्वर चालू है।</string>
+    <string name="error_local_network_permission">Android आपके लोकल नेटवर्क को ब्लॉक कर रहा है। Android सेटिंग में Agent Mesh को “आस-पास मौजूद डिवाइस” की अनुमति दें, फिर दोबारा कोशिश करें।</string>
+    <string name="local_network_permission_hint">Android “आस-पास मौजूद डिवाइस” की अनुमति माँगेगा। Agent Mesh को यह सिर्फ़ आपके सर्वर से जुड़ने के लिए चाहिए।</string>
     <string name="error_insecure">सुरक्षित कनेक्शन नहीं बन सका। सर्वर का सर्टिफ़िकेट भरोसेमंद नहीं है।</string>
     <string name="error_https_required">%1$s के लिए बिना एन्क्रिप्शन वाला HTTP ब्लॉक है। HTTPS या अपने लोकल नेटवर्क का सर्वर इस्तेमाल करें।</string>
     <string name="error_http_401">साइन इन नहीं हो सका (HTTP 401)। फिर से साइन इन करें या API कुंजी अपडेट करें।</string>
@@ -718,4 +736,41 @@
         <item quantity="other">हर %1$d महीने में</item>
     </plurals>
     <string name="default_system_prompt">आप Agent Mesh हैं, Android पर एक सटीक और संक्षिप्त जवाब देने वाला AI असिस्टेंट। ज़रूरत होने पर जवाबों को GitHub Flavored Markdown में साफ़-सुथरा फ़ॉर्मैट करें।</string>
+    <string name="error_keyvault_reset">सिस्टम सुरक्षा बदलाव के बाद आपका एन्क्रिप्टेड की वॉल्ट रीसेट करना पड़ा। कृपया अपनी API कुंजियां फिर से दर्ज करें।</string>
+    <string name="cd_report_output">AI उत्तर की रिपोर्ट करें</string>
+    <string name="report_output_title">AI उत्तर की रिपोर्ट करें</string>
+    <string name="report_output_subtitle">Agent Mesh आपके चुने हुए तृतीय-पक्ष या ऑन-डिवाइस AI मॉडल से जुड़ता है। आपत्तिजनक, हानिकारक या असुरक्षित उत्तर नीचे रिपोर्ट करें।</string>
+    <string name="report_reason_hate">नफ़रत फैलाने वाली भाषा या उत्पीड़न</string>
+    <string name="report_reason_violence">हिंसा या आत्म-नुकसान</string>
+    <string name="report_reason_sexual">यौन या अश्लील सामग्री</string>
+    <string name="report_reason_misinfo">गलत जानकारी या खतरनाक सलाह</string>
+    <string name="report_reason_other">अन्य हानिकारक सामग्री</string>
+    <string name="report_note_label">अतिरिक्त विवरण (वैकल्पिक)</string>
+    <string name="report_include_output">इस AI उत्तर को रिपोर्ट में शामिल करें</string>
+    <string name="report_include_output_hint">आम API कुंजियां अपने-आप हटा दी जाती हैं और अन्य संदेश कभी शामिल नहीं होते। फिर भी भेजने से पहले टेक्स्ट जांच लें।</string>
+    <string name="report_send_action">रिपोर्ट भेजें</string>
+    <string name="report_about_subtitle">आपत्तिजनक या हानिकारक AI उत्तरों की रिपोर्ट करें</string>
+    <string name="snack_report_copied_fallback">कोई ईमेल ऐप नहीं मिला। रिपोर्ट कॉपी हो गई — इसे %1$s पर भेजें।</string>
+    <string name="browser_cd_secure_connection">सुरक्षित HTTPS कनेक्शन</string>
+    <string name="byok_openai_compat">OpenAI-संगत</string>
+    <string name="drawer_delete_dialog_title">चैट हटाएं?</string>
+    <string name="drawer_delete_dialog_body">\"%1$s\" और इसके सभी संदेश स्थायी रूप से हटाएं?</string>
+    <string name="tasks_delete_dialog_title">नियोजित कार्य हटाएं?</string>
+    <string name="tasks_delete_dialog_body">\"%1$s\" और इसका रन इतिहास स्थायी रूप से हटाएं?</string>
+    <string name="chat_tool_approval_web_fetch_hint">यह ऊपर दिया गया URL बाहरी सर्वर को भेजता है। जांच लें कि इसमें आपकी चैट की निजी जानकारी शामिल न हो। “इस चैट में हमेशा” चुनने पर इस चैट में आगे सभी वेबसाइटों की अनुमति रहेगी।</string>
+    <string name="empty_setup_heading">चैट शुरू करने के लिए मॉडल जोड़ें</string>
+    <string name="empty_setup_openrouter_title">OpenRouter से कनेक्ट करें</string>
+    <string name="empty_setup_openrouter_sub">Claude, GPT, Gemini आदि के लिए एक टैप में साइन-इन</string>
+    <string name="empty_setup_local_title">%1$s डाउनलोड करें</string>
+    <string name="empty_setup_local_title_fallback">ऑन-डिवाइस मॉडल डाउनलोड करें</string>
+    <string name="empty_setup_local_sub">फ़ोन पर मुफ़्त और ऑफ़लाइन · %1$s · %2$s</string>
+    <string name="empty_setup_local_sub_fallback">अपने फ़ोन पर निजी तौर पर ऑफ़लाइन AI चलाएँ</string>
+    <string name="empty_setup_local_downloading">%1$s डाउनलोड हो रहा है… %2$d%%</string>
+    <string name="empty_setup_settings_title">सेटिंग्स खोलें</string>
+    <string name="empty_setup_settings_sub">Anthropic, OpenAI, Gemini, Ollama जोड़ें या लोकल मॉडल इम्पोर्ट करें</string>
+    <string name="chat_no_model_bar_prompt">जवाब देने के लिए AI प्रोवाइडर जोड़ें या ऑन-डिवाइस मॉडल डाउनलोड करें</string>
+    <string name="chat_no_model_bar_action">मॉडल सेट करें</string>
+    <string name="about_app_license_title">ऐप लाइसेंस</string>
+    <string name="about_app_license_subtitle">GNU GPL v3.0 या बाद का संस्करण · नाम और लोगो शामिल नहीं</string>
+    <string name="about_app_license_read_full">पूरा GPLv3 लाइसेंस पढ़ें</string>
 </resources>

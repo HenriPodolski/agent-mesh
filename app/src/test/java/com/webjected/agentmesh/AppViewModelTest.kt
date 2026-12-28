@@ -7,7 +7,7 @@ import com.webjected.agentmesh.data.network.HttpsEnforcementInterceptor
 import com.webjected.agentmesh.data.remote.auth.OpenRouterOAuthManager
 import com.webjected.agentmesh.ui.model.AppUiState
 import com.webjected.agentmesh.ui.model.ErrorAction
-import com.webjected.agentmesh.ui.model.ErrorActionType
+import com.webjected.agentmesh.data.model.ErrorActionType
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

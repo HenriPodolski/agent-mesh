@@ -1,0 +1,46 @@
+Agent Mesh
+Copyright (C) 2026 Henri Podolski
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version (SPDX: GPL-3.0-or-later).
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+GNU General Public License in LICENSE for more details.
+
+------------------------------------------------------------------------
+IRREVOCABILITY OF PUBLISHED GPL RELEASES
+------------------------------------------------------------------------
+In accordance with Sections 2 and 10 of the GNU General Public License v3,
+the license granted for any published version of Agent Mesh is perpetual
+and irrevocable. Any version released under the GNU GPL v3.0 or later
+remains permanently licensed under the GPL for all recipients, even if
+future versions are ever released under different terms by the copyright
+holder.
+
+------------------------------------------------------------------------
+TRADEMARK & BRAND EXCLUSION (GNU GPL v3 SECTION 7(e))
+------------------------------------------------------------------------
+The name "Agent Mesh", the Agent Mesh tetrahedron logo and app icon, and
+related Webjected brand identifiers are expressly excluded from the GPL
+license grant. Redistribution of modified versions must use a distinct
+name, icon, and Android application ID. See TRADEMARKS.md for details.
+
+------------------------------------------------------------------------
+ADDITIONAL PERMISSION UNDER GNU GPL v3 SECTION 7 (GOOGLE PLAY BILLING)
+------------------------------------------------------------------------
+As a special exception under Section 7 of the GNU General Public License
+version 3, the copyright holder grants permission to link and distribute
+Agent Mesh with the Google Play Billing Library
+(com.android.billingclient:billing and billing-ktx), which is distributed
+by Google LLC under the proprietary Android Software Development Kit
+License Agreement (https://developer.android.com/studio/terms.html),
+provided that you comply with the GNU GPL v3 for all other parts of the
+combined work.
+
+In accordance with Section 7 of the GNU GPL v3, downstream recipients who
+remove the Google Play Billing Library dependency may remove this
+additional permission from their modified versions.

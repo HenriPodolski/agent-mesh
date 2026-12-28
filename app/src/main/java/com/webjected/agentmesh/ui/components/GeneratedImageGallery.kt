@@ -48,7 +48,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
@@ -261,23 +260,27 @@ private fun ImageOverlayActionPill(
     contentDescription: String,
     onClick: () -> Unit,
 ) {
-    Surface(
+    IconButton(
         onClick = onClick,
-        shape = CircleShape,
-        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.86f),
-        border = BorderStroke(
-            AgentMeshRadius.HairlineWidth,
-            MaterialTheme.colorScheme.outlineVariant,
-        ),
-        modifier = Modifier.size(34.dp),
+        modifier = Modifier.size(48.dp),
     ) {
-        Box(contentAlignment = Alignment.Center) {
-            Icon(
-                imageVector = icon,
-                contentDescription = contentDescription,
-                tint = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.size(17.dp),
-            )
+        Surface(
+            shape = CircleShape,
+            color = MaterialTheme.colorScheme.surface.copy(alpha = 0.88f),
+            border = BorderStroke(
+                AgentMeshRadius.HairlineWidth,
+                MaterialTheme.colorScheme.outlineVariant,
+            ),
+            modifier = Modifier.size(34.dp),
+        ) {
+            Box(contentAlignment = Alignment.Center) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = contentDescription,
+                    tint = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.size(17.dp),
+                )
+            }
         }
     }
 }
@@ -292,6 +295,8 @@ private fun GeneratedImageLightboxDialog(
     var scale by remember(image.id) { mutableFloatStateOf(1f) }
     var offset by remember(image.id) { mutableStateOf(Offset.Zero) }
 
+    val extended = com.webjected.agentmesh.ui.theme.AgentMeshTheme.extendedColors
+
     Dialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(
@@ -302,7 +307,7 @@ private fun GeneratedImageLightboxDialog(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(Color.Black.copy(alpha = 0.94f)),
+                .background(extended.lightboxBackground),
         ) {
             Box(
                 contentAlignment = Alignment.Center,
@@ -367,7 +372,7 @@ private fun GeneratedImageLightboxDialog(
                         Icon(
                             imageVector = Icons.Rounded.Close,
                             contentDescription = stringResource(R.string.image_action_close),
-                            tint = Color.White,
+                            tint = extended.onLightbox,
                             modifier = Modifier.size(20.dp),
                         )
                     }
@@ -387,7 +392,7 @@ private fun GeneratedImageLightboxDialog(
                     Text(
                         text = revised,
                         style = MaterialTheme.typography.bodySmall,
-                        color = Color.White.copy(alpha = 0.85f),
+                        color = extended.onLightbox.copy(alpha = 0.85f),
                         maxLines = 3,
                         overflow = TextOverflow.Ellipsis,
                     )

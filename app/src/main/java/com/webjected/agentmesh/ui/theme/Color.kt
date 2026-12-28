@@ -37,9 +37,14 @@ val LightOnError = Color(0xFFFFFFFF)
 val LightErrorContainer = Color(0xFFFCE8E8)
 val LightOnErrorContainer = Color(0xFF691212)
 
-val LightSuccess = Color(0xFF1B8755)
+// Deepened for >= 5.0:1 WCAG AA contrast on LightSurfaceLow and LightSuccessContainer
+val LightSuccess = Color(0xFF137347)
 val LightSuccessContainer = Color(0xFFE3F5EC)
+val LightOnSuccessContainer = Color(0xFF0A4A2C)
 val LightScrim = Color(0x5C12161A) // rgba(18, 22, 26, 0.36)
+
+private val LightCodeNumber = Color(0xFF9A4406)
+private val LightCodeTypeOrKey = Color(0xFF6B3FA0)
 
 // Dark Palette ("Obsidian & Luminous Glacier")
 val DarkCanvas = Color(0xFF0E1114)
@@ -72,38 +77,57 @@ val DarkOnErrorContainer = Color(0xFFFCDAD7)
 
 val DarkSuccess = Color(0xFF6DD58C)
 val DarkSuccessContainer = Color(0xFF123022)
+val DarkOnSuccessContainer = Color(0xFFBDF2CE)
 val DarkScrim = Color(0x9E000000) // rgba(0, 0, 0, 0.62)
+
+private val DarkCodeNumber = Color(0xFFF6AD55)
+private val DarkCodeTypeOrKey = Color(0xFFD6BCFA)
+
+private val LightboxBackdrop = Color(0xF0090B0D)
+private val LightboxForeground = Color(0xFFEDF2F7)
 
 @Immutable
 data class AgentMeshExtendedColors(
     val glacierAccent: Color,
     val success: Color,
     val successContainer: Color,
+    val onSuccessContainer: Color,
     val scrim: Color,
     val codeKeyword: Color,
     val codeString: Color,
     val codeNumber: Color,
     val codeComment: Color,
+    val codeTypeOrKey: Color,
+    val lightboxBackground: Color,
+    val onLightbox: Color,
 )
 
 val LightExtendedColors = AgentMeshExtendedColors(
     glacierAccent = LightGlacierAccent,
     success = LightSuccess,
     successContainer = LightSuccessContainer,
+    onSuccessContainer = LightOnSuccessContainer,
     scrim = LightScrim,
     codeKeyword = LightPrimary,
     codeString = LightSuccess,
-    codeNumber = LightGlacierAccent,
+    codeNumber = LightCodeNumber,
     codeComment = LightOnSurfaceVariant,
+    codeTypeOrKey = LightCodeTypeOrKey,
+    lightboxBackground = LightboxBackdrop,
+    onLightbox = LightboxForeground,
 )
 
 val DarkExtendedColors = AgentMeshExtendedColors(
     glacierAccent = DarkGlacierAccent,
     success = DarkSuccess,
     successContainer = DarkSuccessContainer,
+    onSuccessContainer = DarkOnSuccessContainer,
     scrim = DarkScrim,
     codeKeyword = DarkPrimary,
     codeString = DarkSuccess,
-    codeNumber = DarkGlacierAccent,
+    codeNumber = DarkCodeNumber,
     codeComment = DarkOnSurfaceVariant,
+    codeTypeOrKey = DarkCodeTypeOrKey,
+    lightboxBackground = LightboxBackdrop,
+    onLightbox = LightboxForeground,
 )

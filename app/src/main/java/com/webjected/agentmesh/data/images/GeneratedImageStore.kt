@@ -15,8 +15,10 @@ import com.webjected.agentmesh.data.text.AppText
 import java.io.File
 import java.io.FileOutputStream
 import java.util.UUID
-import java.util.concurrent.ConcurrentHashMap
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /**
@@ -24,19 +26,64 @@ import kotlinx.coroutines.withContext
  * AI-generated images.
  *
  * - Normal threads: stored as individual files in `filesDir/generated_images/<conversationId>/`.
- * - Incognito threads: bytes stay strictly in RAM (`inMemoryImages`) — zero disk writes unless
- *   the user explicitly taps Save to Gallery or Share.
+ * - Incognito threads: bytes stay strictly in a byte-bounded in-memory LRU cache — zero disk
+ *   writes unless the user explicitly taps Save to Gallery or Share.
  */
 class GeneratedImageStore(
     private val context: Context,
 ) {
+    private val ioScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
+    private val rootDirReadOnly: File
+        get() = File(context.filesDir, GENERATED_IMAGES_DIR)
+
     private val rootDir: File
-        get() = File(context.filesDir, GENERATED_IMAGES_DIR).apply { mkdirs() }
+        get() = rootDirReadOnly.apply { mkdirs() }
+
+    private val shareCacheDirReadOnly: File
+        get() = File(context.cacheDir, SHARE_CACHE_DIR)
 
     private val shareCacheDir: File
-        get() = File(context.cacheDir, SHARE_CACHE_DIR).apply { mkdirs() }
+        get() = shareCacheDirReadOnly.apply { mkdirs() }
 
-    private val inMemoryImages = ConcurrentHashMap<String, ByteArray>()
+    private val memoryLock = Any()
+    private val inMemoryImages = LinkedHashMap<String, ByteArray>(16, 0.75f, true)
+    private var inMemoryBytes: Long = 0L
+
+    private fun putInMemory(id: String, bytes: ByteArray) {
+        val copy = bytes.copyOf()
+        synchronized(memoryLock) {
+            inMemoryImages.remove(id)?.let { inMemoryBytes -= it.size.toLong() }
+            inMemoryImages[id] = copy
+            inMemoryBytes += copy.size.toLong()
+            val iter = inMemoryImages.entries.iterator()
+            while (iter.hasNext() &&
+                (inMemoryImages.size > MAX_IN_MEMORY_COUNT || inMemoryBytes > MAX_IN_MEMORY_BYTES)
+            ) {
+                val oldest = iter.next()
+                if (oldest.key == id && inMemoryImages.size == 1) break
+                inMemoryBytes -= oldest.value.size.toLong()
+                iter.remove()
+            }
+        }
+    }
+
+    private fun getInMemory(id: String): ByteArray? = synchronized(memoryLock) {
+        inMemoryImages[id]
+    }
+
+    private fun removeInMemory(id: String) {
+        synchronized(memoryLock) {
+            inMemoryImages.remove(id)?.let { inMemoryBytes -= it.size.toLong() }
+        }
+    }
+
+    private fun clearInMemory() {
+        synchronized(memoryLock) {
+            inMemoryImages.clear()
+            inMemoryBytes = 0L
+        }
+    }
 
     suspend fun saveGeneratedImage(
         conversationId: String,
@@ -56,7 +103,7 @@ class GeneratedImageStore(
         val now = System.currentTimeMillis()
 
         if (isIncognito) {
-            inMemoryImages[id] = bytes.copyOf()
+            putInMemory(id, bytes)
             return@withContext PersistedGeneratedImage(
                 id = id,
                 relativePath = "",
@@ -107,7 +154,7 @@ class GeneratedImageStore(
      */
     fun resolveDisplayModel(image: PersistedGeneratedImage): Any? {
         if (image.isInMemory) {
-            return inMemoryImages[image.id]
+            return getInMemory(image.id)
         }
         val file = resolveStoredFile(image) ?: return null
         return file.takeIf { it.isFile }
@@ -118,7 +165,7 @@ class GeneratedImageStore(
      */
     suspend fun readBytes(image: PersistedGeneratedImage): ByteArray? = withContext(Dispatchers.IO) {
         if (image.isInMemory) {
-            return@withContext inMemoryImages[image.id]?.copyOf()
+            return@withContext getInMemory(image.id)?.copyOf()
         }
         val file = resolveStoredFile(image) ?: return@withContext null
         if (!file.isFile) return@withContext null
@@ -138,8 +185,9 @@ class GeneratedImageStore(
 
     fun resolveStoredFile(image: PersistedGeneratedImage): File? {
         if (image.isInMemory || image.relativePath.isBlank()) return null
-        val candidate = File(rootDir, image.relativePath).canonicalFile
-        val canonicalRoot = rootDir.canonicalFile
+        val base = rootDirReadOnly
+        val candidate = File(base, image.relativePath).canonicalFile
+        val canonicalRoot = base.canonicalFile
         if (!candidate.path.startsWith(canonicalRoot.path + File.separator)) return null
         return candidate
     }
@@ -198,7 +246,7 @@ class GeneratedImageStore(
         runCatching {
             val normalizedMime = ImageGenerationPolicy.normalizeMimeType(image.mimeType)
             val file = if (image.isInMemory) {
-                val bytes = inMemoryImages[image.id] ?: error(AppText.get(R.string.image_missing_placeholder))
+                val bytes = getInMemory(image.id) ?: error(AppText.get(R.string.image_missing_placeholder))
                 val ext = ImageGenerationPolicy.extensionForMimeType(normalizedMime)
                 val temp = File(shareCacheDir, "share_${image.id.take(8)}.$ext")
                 temp.writeBytes(bytes)
@@ -219,12 +267,12 @@ class GeneratedImageStore(
     suspend fun deleteImages(images: List<PersistedGeneratedImage>) = withContext(Dispatchers.IO) {
         images.forEach { image ->
             if (image.isInMemory) {
-                inMemoryImages.remove(image.id)
+                removeInMemory(image.id)
             } else {
                 resolveStoredFile(image)?.let { file ->
                     runCatching { file.delete() }
                     file.parentFile?.let { parent ->
-                        if (parent != rootDir && parent.listFiles().isNullOrEmpty()) {
+                        if (parent != rootDirReadOnly && parent.listFiles().isNullOrEmpty()) {
                             runCatching { parent.delete() }
                         }
                     }
@@ -234,28 +282,42 @@ class GeneratedImageStore(
     }
 
     suspend fun deleteConversationImages(conversationId: String) = withContext(Dispatchers.IO) {
-        val convDir = File(rootDir, sanitizeSegment(conversationId))
+        val convDir = File(rootDirReadOnly, sanitizeSegment(conversationId))
         if (convDir.exists()) {
             runCatching { convDir.deleteRecursively() }
         }
     }
 
     fun clearIncognitoImages() {
-        inMemoryImages.clear()
-        runCatching { shareCacheDir.listFiles()?.forEach { it.delete() } }
+        clearInMemory()
+        ioScope.launch {
+            runCatching {
+                if (shareCacheDirReadOnly.exists()) {
+                    shareCacheDirReadOnly.listFiles()?.forEach { it.delete() }
+                }
+            }
+        }
     }
 
     suspend fun clearAllPersistedImages() = withContext(Dispatchers.IO) {
-        inMemoryImages.clear()
-        runCatching { rootDir.listFiles()?.forEach { it.deleteRecursively() } }
-        runCatching { shareCacheDir.listFiles()?.forEach { it.deleteRecursively() } }
+        clearInMemory()
+        runCatching {
+            if (rootDirReadOnly.exists()) {
+                rootDirReadOnly.listFiles()?.forEach { it.deleteRecursively() }
+            }
+        }
+        runCatching {
+            if (shareCacheDirReadOnly.exists()) {
+                shareCacheDirReadOnly.listFiles()?.forEach { it.deleteRecursively() }
+            }
+        }
     }
 
     suspend fun inspectStorageSummary(): GeneratedImagesStorageSummary = withContext(Dispatchers.IO) {
-        if (!rootDir.exists()) return@withContext GeneratedImagesStorageSummary()
+        if (!rootDirReadOnly.exists()) return@withContext GeneratedImagesStorageSummary()
         var count = 0
         var totalBytes = 0L
-        rootDir.walkTopDown()
+        rootDirReadOnly.walkTopDown()
             .filter { it.isFile && !it.name.endsWith(".tmp") }
             .forEach { file ->
                 count++
@@ -276,5 +338,7 @@ class GeneratedImageStore(
     companion object {
         const val GENERATED_IMAGES_DIR = "generated_images"
         const val SHARE_CACHE_DIR = "shared_images"
+        private const val MAX_IN_MEMORY_BYTES = 48L * 1024L * 1024L
+        private const val MAX_IN_MEMORY_COUNT = 24
     }
 }

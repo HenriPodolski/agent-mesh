@@ -30,14 +30,18 @@ import androidx.compose.material.icons.rounded.Description
 import androidx.compose.material.icons.rounded.Stop
 import androidx.compose.material.icons.rounded.WarningAmber
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
@@ -183,6 +187,7 @@ fun ChatComposer(
 
                     Spacer(modifier = Modifier.height(8.dp))
 
+                    val haptics = LocalHapticFeedback.current
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.SpaceBetween,
@@ -190,25 +195,29 @@ fun ChatComposer(
                     ) {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            horizontalArrangement = Arrangement.spacedBy(4.dp),
                         ) {
-                            Surface(
+                            IconButton(
                                 onClick = onAttachClick,
-                                shape = CircleShape,
-                                color = MaterialTheme.colorScheme.surfaceContainerLow,
-                                border = BorderStroke(
-                                    AgentMeshRadius.HairlineWidth,
-                                    MaterialTheme.colorScheme.outlineVariant,
-                                ),
-                                modifier = Modifier.size(34.dp),
+                                modifier = Modifier.size(48.dp),
                             ) {
-                                Box(contentAlignment = Alignment.Center) {
-                                    Icon(
-                                        imageVector = Icons.Rounded.Add,
-                                        contentDescription = stringResource(R.string.cd_attach),
-                                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        modifier = Modifier.size(18.dp),
-                                    )
+                                Surface(
+                                    shape = CircleShape,
+                                    color = MaterialTheme.colorScheme.surfaceContainerLow,
+                                    border = BorderStroke(
+                                        AgentMeshRadius.HairlineWidth,
+                                        MaterialTheme.colorScheme.outlineVariant,
+                                    ),
+                                    modifier = Modifier.size(36.dp),
+                                ) {
+                                    Box(contentAlignment = Alignment.Center) {
+                                        Icon(
+                                            imageVector = Icons.Rounded.Add,
+                                            contentDescription = stringResource(R.string.cd_attach),
+                                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            modifier = Modifier.size(18.dp),
+                                        )
+                                    }
                                 }
                             }
 
@@ -228,12 +237,12 @@ fun ChatComposer(
                                         MaterialTheme.colorScheme.outlineVariant
                                     },
                                 ),
-                                modifier = Modifier.height(34.dp),
+                                modifier = Modifier.heightIn(min = 36.dp),
                             ) {
                                 Row(
                                     verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.spacedBy(5.dp),
-                                    modifier = Modifier.padding(horizontal = 11.dp),
+                                    modifier = Modifier.padding(horizontal = 11.dp, vertical = 6.dp),
                                 ) {
                                     Icon(
                                         imageVector = Icons.Rounded.Build,
@@ -271,34 +280,41 @@ fun ChatComposer(
                         }
 
                         val canSend = isStreaming || text.isNotBlank() || attachments.isNotEmpty()
-                        Surface(
-                            onClick = onSendOrStop,
-                            enabled = canSend,
-                            shape = CircleShape,
-                            color = if (canSend) {
-                                MaterialTheme.colorScheme.primary
-                            } else {
-                                MaterialTheme.colorScheme.surfaceContainerHigh
+                        IconButton(
+                            onClick = {
+                                haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                onSendOrStop()
                             },
-                            modifier = Modifier.size(36.dp),
+                            enabled = canSend,
+                            modifier = Modifier.size(48.dp),
                         ) {
-                            Box(contentAlignment = Alignment.Center) {
-                                Icon(
-                                    imageVector = if (isStreaming) {
-                                        Icons.Rounded.Stop
-                                    } else {
-                                        Icons.Rounded.ArrowUpward
-                                    },
-                                    contentDescription = stringResource(
-                                        if (isStreaming) R.string.cd_stop_generation else R.string.cd_send,
-                                    ),
-                                    tint = if (canSend) {
-                                        MaterialTheme.colorScheme.onPrimary
-                                    } else {
-                                        MaterialTheme.colorScheme.onSurfaceVariant
-                                    },
-                                    modifier = Modifier.size(18.dp),
-                                )
+                            Surface(
+                                shape = CircleShape,
+                                color = if (canSend) {
+                                    MaterialTheme.colorScheme.primary
+                                } else {
+                                    MaterialTheme.colorScheme.surfaceContainerHigh
+                                },
+                                modifier = Modifier.size(38.dp),
+                            ) {
+                                Box(contentAlignment = Alignment.Center) {
+                                    Icon(
+                                        imageVector = if (isStreaming) {
+                                            Icons.Rounded.Stop
+                                        } else {
+                                            Icons.Rounded.ArrowUpward
+                                        },
+                                        contentDescription = stringResource(
+                                            if (isStreaming) R.string.cd_stop_generation else R.string.cd_send,
+                                        ),
+                                        tint = if (canSend) {
+                                            MaterialTheme.colorScheme.onPrimary
+                                        } else {
+                                            MaterialTheme.colorScheme.onSurfaceVariant
+                                        },
+                                        modifier = Modifier.size(18.dp),
+                                    )
+                                }
                             }
                         }
                     }
@@ -318,7 +334,7 @@ private fun ContextBudgetWarningPill(
         MaterialTheme.colorScheme.surfaceContainerHigh
     }
     val contentColor = if (budget.isCritical) {
-        MaterialTheme.colorScheme.error
+        MaterialTheme.colorScheme.onErrorContainer
     } else {
         MaterialTheme.colorScheme.onSurfaceVariant
     }
@@ -360,7 +376,16 @@ private fun AttachmentPreviewItem(
     attachment: AttachmentChipUi,
     onRemove: () -> Unit,
 ) {
-    if (!attachment.previewUri.isNullOrBlank()) {
+    val previewModel: Any? = remember(attachment.id, attachment.previewUri, attachment.previewBase64) {
+        when {
+            !attachment.previewUri.isNullOrBlank() -> attachment.previewUri
+            !attachment.previewBase64.isNullOrBlank() -> runCatching {
+                android.util.Base64.decode(attachment.previewBase64, android.util.Base64.DEFAULT)
+            }.getOrNull()
+            else -> null
+        }
+    }
+    if (previewModel != null) {
         Box(modifier = Modifier.size(56.dp)) {
             Surface(
                 shape = AgentMeshRadius.CodeBlockShape,
@@ -369,7 +394,7 @@ private fun AttachmentPreviewItem(
                 modifier = Modifier.fillMaxSize(),
             ) {
                 AsyncImage(
-                    model = attachment.previewUri,
+                    model = previewModel,
                     contentDescription = attachment.name,
                     contentScale = ContentScale.Crop,
                     modifier = Modifier
@@ -404,13 +429,13 @@ private fun AttachmentPreviewItem(
         shape = AgentMeshRadius.CodeBlockShape,
         color = MaterialTheme.colorScheme.surfaceContainerLow,
         border = BorderStroke(AgentMeshRadius.HairlineWidth, MaterialTheme.colorScheme.outlineVariant),
-        modifier = Modifier.height(56.dp),
+        modifier = Modifier.heightIn(min = 56.dp),
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier
-                .padding(horizontal = 10.dp, vertical = 6.dp)
-                .widthIn(max = 180.dp),
+                .padding(start = 10.dp, top = 6.dp, bottom = 6.dp, end = 2.dp)
+                .widthIn(max = 210.dp),
         ) {
             Icon(
                 imageVector = Icons.Rounded.Description,
@@ -434,20 +459,23 @@ private fun AttachmentPreviewItem(
                     maxLines = 1,
                 )
             }
-            Spacer(modifier = Modifier.width(6.dp))
-            Surface(
+            IconButton(
                 onClick = onRemove,
-                shape = CircleShape,
-                color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                modifier = Modifier.size(18.dp),
+                modifier = Modifier.size(48.dp),
             ) {
-                Box(contentAlignment = Alignment.Center) {
-                    Icon(
-                        imageVector = Icons.Rounded.Close,
-                        contentDescription = stringResource(R.string.cd_remove_named, attachment.name),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(12.dp),
-                    )
+                Surface(
+                    shape = CircleShape,
+                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    modifier = Modifier.size(20.dp),
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(
+                            imageVector = Icons.Rounded.Close,
+                            contentDescription = stringResource(R.string.cd_remove_named, attachment.name),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(12.dp),
+                        )
+                    }
                 }
             }
         }

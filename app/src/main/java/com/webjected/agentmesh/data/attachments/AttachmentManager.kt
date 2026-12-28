@@ -3,7 +3,9 @@ package com.webjected.agentmesh.data.attachments
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.graphics.ImageDecoder
 import android.net.Uri
+import android.os.Build
 import android.provider.OpenableColumns
 import android.util.Base64
 import androidx.core.content.FileProvider
@@ -17,6 +19,7 @@ import java.io.ByteArrayOutputStream
 import java.io.File
 import java.util.UUID
 import java.util.concurrent.atomic.AtomicBoolean
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -30,8 +33,8 @@ class AttachmentManager(
     private val pdfBoxInitialized = AtomicBoolean(false)
 
     fun createTempCameraUri(): Uri {
-        val dir = File(context.cacheDir, "camera").apply { mkdirs() }
-        val photoFile = File(dir, "capture_${System.currentTimeMillis()}.jpg")
+        val dir = File(context.cacheDir, CAMERA_CACHE_DIR).apply { mkdirs() }
+        val photoFile = File(dir, "capture_${System.currentTimeMillis()}_${UUID.randomUUID().toString().take(8)}.jpg")
         return FileProvider.getUriForFile(
             context,
             "${context.packageName}.fileprovider",
@@ -39,16 +42,32 @@ class AttachmentManager(
         )
     }
 
-    suspend fun processImageUri(uri: Uri): Result<PendingAttachment> = withContext(Dispatchers.IO) {
+    fun deleteTempCameraUri(uri: Uri?) {
+        if (uri == null || !isTempCameraUri(uri)) return
+        val fileName = uri.lastPathSegment?.takeIf { it.isNotBlank() && !it.contains('/') && !it.contains("..") }
+            ?: return
         runCatching {
-            val (name, size) = queryDisplayMeta(uri, fallbackName = "photo.jpg")
-            val bytes = context.contentResolver.openInputStream(uri)?.use { it.readBytes() }
-                ?: error(AppText.get(R.string.error_attach_image))
+            File(File(context.cacheDir, CAMERA_CACHE_DIR), fileName).delete()
+        }
+    }
 
-            val decoded = BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+    fun clearTempCameraCache() {
+        runCatching {
+            File(context.cacheDir, CAMERA_CACHE_DIR).deleteRecursively()
+        }
+    }
+
+    private fun isTempCameraUri(uri: Uri): Boolean =
+        uri.authority == "${context.packageName}.fileprovider" &&
+            uri.path?.contains("/$CAMERA_CACHE_DIR/") == true
+
+    suspend fun processImageUri(uri: Uri): Result<PendingAttachment> = withContext(Dispatchers.IO) {
+        val isTempCamera = isTempCameraUri(uri)
+        try {
+            val (name, size) = queryDisplayMeta(uri, fallbackName = "photo.jpg")
+
+            val scaled = decodeAndDownscaleImage(uri, MAX_IMAGE_DIMENSION)
                 ?: error(AppText.get(R.string.error_attach_image))
-            val scaled = downscaleBitmap(decoded, maxDimension = MAX_IMAGE_DIMENSION)
-            if (scaled !== decoded) decoded.recycle()
 
             val out = ByteArrayOutputStream()
             scaled.compress(Bitmap.CompressFormat.JPEG, JPEG_QUALITY, out)
@@ -56,31 +75,45 @@ class AttachmentManager(
             val jpegBytes = out.toByteArray()
             val base64 = Base64.encodeToString(jpegBytes, Base64.NO_WRAP)
 
-            PendingAttachment(
-                id = UUID.randomUUID().toString(),
-                displayName = name,
-                mimeType = "image/jpeg",
-                kind = AttachmentKind.IMAGE,
-                sizeBytes = size.takeIf { it > 0 } ?: jpegBytes.size.toLong(),
-                previewUri = uri.toString(),
-                base64Image = base64,
+            Result.success(
+                PendingAttachment(
+                    id = UUID.randomUUID().toString(),
+                    displayName = name,
+                    mimeType = "image/jpeg",
+                    kind = AttachmentKind.IMAGE,
+                    sizeBytes = size.takeIf { it > 0 } ?: jpegBytes.size.toLong(),
+                    // Never leave temp camera captures on disk; ChatComposer renders from base64Image.
+                    previewUri = if (isTempCamera) null else uri.toString(),
+                    base64Image = base64,
+                ),
             )
+        } catch (ce: CancellationException) {
+            throw ce
+        } catch (e: Exception) {
+            Result.failure(e)
+        } catch (e: VirtualMachineError) {
+            // Out of memory or stack on a huge or malformed file: the file is the problem, not the app.
+            Result.failure(e)
+        } finally {
+            if (isTempCamera) {
+                deleteTempCameraUri(uri)
+            }
         }
     }
 
     suspend fun processDocumentUri(uri: Uri): Result<PendingAttachment> = withContext(Dispatchers.IO) {
-        runCatching {
+        try {
             val mime = context.contentResolver.getType(uri).orEmpty()
             val (name, size) = queryDisplayMeta(uri, fallbackName = "document.txt")
 
             if (mime.startsWith("image/")) {
-                return@runCatching processImageUri(uri).getOrThrow()
+                return@withContext processImageUri(uri)
             }
 
             val isPdf = mime.equals("application/pdf", ignoreCase = true) ||
                 name.endsWith(".pdf", ignoreCase = true)
 
-            if (isPdf) {
+            val attachment = if (isPdf) {
                 ensurePdfBoxReady()
                 val (extracted, pageCount) = context.contentResolver.openInputStream(uri)?.use { stream ->
                     PDDocument.load(stream).use { doc ->
@@ -120,6 +153,14 @@ class AttachmentManager(
                     extractedText = clipText(rawText, MAX_EXTRACTED_CHARS, name),
                 )
             }
+            Result.success(attachment)
+        } catch (ce: CancellationException) {
+            throw ce
+        } catch (e: Exception) {
+            Result.failure(e)
+        } catch (e: VirtualMachineError) {
+            // Out of memory or stack on a huge or malformed file: the file is the problem, not the app.
+            Result.failure(e)
         }
     }
 
@@ -155,6 +196,43 @@ class AttachmentManager(
         return name to size
     }
 
+    private fun decodeAndDownscaleImage(uri: Uri, maxDimension: Int): Bitmap? {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            // ImageDecoder handles native subsampling and EXIF orientation in a single pass.
+            val source = ImageDecoder.createSource(context.contentResolver, uri)
+            return ImageDecoder.decodeBitmap(source) { decoder, info, _ ->
+                decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
+                val w = info.size.width
+                val h = info.size.height
+                val longest = maxOf(w, h)
+                if (longest > maxDimension) {
+                    val scale = maxDimension.toFloat() / longest.toFloat()
+                    decoder.setTargetSize(
+                        (w * scale).toInt().coerceAtLeast(1),
+                        (h * scale).toInt().coerceAtLeast(1),
+                    )
+                }
+            }
+        }
+        // API 26-27 fallback: two-pass subsampled BitmapFactory decode (prevents 50MP OOM).
+        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        context.contentResolver.openInputStream(uri)?.use { stream ->
+            BitmapFactory.decodeStream(stream, null, bounds)
+        } ?: return null
+
+        val decodeOpts = BitmapFactory.Options().apply {
+            inSampleSize = computeInSampleSize(bounds.outWidth, bounds.outHeight, maxDimension)
+            inPreferredConfig = Bitmap.Config.ARGB_8888
+        }
+        val decoded = context.contentResolver.openInputStream(uri)?.use { stream ->
+            BitmapFactory.decodeStream(stream, null, decodeOpts)
+        } ?: return null
+
+        val scaled = downscaleBitmap(decoded, maxDimension)
+        if (scaled !== decoded) decoded.recycle()
+        return scaled
+    }
+
     private fun downscaleBitmap(source: Bitmap, maxDimension: Int): Bitmap {
         val w = source.width
         val h = source.height
@@ -167,10 +245,25 @@ class AttachmentManager(
     }
 
     companion object {
+        private const val CAMERA_CACHE_DIR = "camera"
         private const val MAX_IMAGE_DIMENSION = 1568
         private const val JPEG_QUALITY = 85
         private const val MAX_PDF_PAGES = 30
         private const val MAX_EXTRACTED_CHARS = 32_000
+
+        /**
+         * Computes the largest power-of-2 `inSampleSize` keeping the longest dimension at or above
+         * [maxDimension] so `BitmapFactory` avoids allocating full 48–50 MP pixel buffers.
+         */
+        internal fun computeInSampleSize(rawWidth: Int, rawHeight: Int, maxDimension: Int): Int {
+            if (rawWidth <= 0 || rawHeight <= 0 || maxDimension <= 0) return 1
+            var inSampleSize = 1
+            val longest = maxOf(rawWidth, rawHeight)
+            while ((longest / (inSampleSize * 2)) >= maxDimension) {
+                inSampleSize *= 2
+            }
+            return inSampleSize
+        }
 
         fun clipText(raw: String, maxChars: Int, label: String): String {
             return if (raw.length > maxChars) {

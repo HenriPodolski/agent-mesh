@@ -1,11 +1,18 @@
 package com.webjected.agentmesh.data.local.resilience
 
+import java.io.File
+import java.util.concurrent.ConcurrentHashMap
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
-import java.io.File
 
 @Serializable
 data class QuarantineRecord(
@@ -17,20 +24,34 @@ data class QuarantineRecord(
 
 /**
  * Resilient JSON deserializer that prevents malformed/corrupt Room JSON columns or backup
- * payloads from crashing app startup. Any corrupt payload is quarantined into an append-only
- * JSONL file under app-private storage so the rest of the database continues loading normally.
+ * payloads from crashing app startup.
+ *
+ * - Zero Main-thread disk I/O during construction or decoding (initial count and file appends
+ *   run asynchronously on [ioDispatcher]).
+ * - Deduplicates repeated corrupt payloads in memory by `(sourceTag, payloadHash, length)` so
+ *   re-evaluating a reactive Flow never causes an infinite quarantine/re-emission feedback loop.
  */
 class TolerantJson(
     quarantineDir: File,
     val json: Json,
+    ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
 ) {
-    private val quarantineFile: File = File(quarantineDir, "corrupt_records.jsonl").apply {
-        parentFile?.mkdirs()
-    }
-    private val lock = Any()
+    private val quarantineFile: File = File(quarantineDir, "corrupt_records.jsonl")
+    private val ioScope = CoroutineScope(SupervisorJob() + ioDispatcher)
+    private val fileLock = Any()
+    private val seenFingerprints: MutableSet<String> = ConcurrentHashMap.newKeySet()
 
-    private val _quarantinedCount = MutableStateFlow(countLines())
+    private val _quarantinedCount = MutableStateFlow(0)
     val quarantinedCountFlow: StateFlow<Int> = _quarantinedCount.asStateFlow()
+
+    init {
+        ioScope.launch {
+            val initial = synchronized(fileLock) { countLines() }
+            if (initial > 0) {
+                _quarantinedCount.update { current -> maxOf(current, initial) }
+            }
+        }
+    }
 
     fun quarantinedCount(): Int = _quarantinedCount.value
 
@@ -57,31 +78,46 @@ class TolerantJson(
         errorMessage: String,
         rawPayload: String,
     ) {
-        synchronized(lock) {
-            runCatching {
-                // Prevent unbounded growth if the same corrupt row is read repeatedly
-                if (quarantineFile.exists() && quarantineFile.length() > MAX_QUARANTINE_BYTES) {
-                    val kept = quarantineFile.readLines().takeLast(MAX_QUARANTINE_LINES / 2)
-                    quarantineFile.writeText(kept.joinToString("\n") + "\n")
+        val fingerprint = "$sourceTag:${rawPayload.hashCode()}:${rawPayload.length}"
+        if (!seenFingerprints.add(fingerprint)) {
+            return
+        }
+        if (seenFingerprints.size > MAX_SEEN_FINGERPRINTS) {
+            seenFingerprints.clear()
+            seenFingerprints.add(fingerprint)
+        }
+
+        _quarantinedCount.update { it + 1 }
+
+        val entry = QuarantineRecord(
+            timestampMs = System.currentTimeMillis(),
+            sourceTag = sourceTag,
+            errorMessage = errorMessage.take(240),
+            payloadPreview = rawPayload.take(300),
+        )
+        ioScope.launch {
+            synchronized(fileLock) {
+                runCatching {
+                    quarantineFile.parentFile?.mkdirs()
+                    if (quarantineFile.exists() && quarantineFile.length() > MAX_QUARANTINE_BYTES) {
+                        val kept = quarantineFile.readLines().takeLast(MAX_QUARANTINE_LINES / 2)
+                        quarantineFile.writeText(kept.joinToString("\n") + "\n")
+                    }
+                    quarantineFile.appendText(json.encodeToString(entry) + "\n")
                 }
-                val entry = QuarantineRecord(
-                    timestampMs = System.currentTimeMillis(),
-                    sourceTag = sourceTag,
-                    errorMessage = errorMessage.take(240),
-                    payloadPreview = rawPayload.take(300),
-                )
-                quarantineFile.appendText(json.encodeToString(entry) + "\n")
-                _quarantinedCount.value = countLines()
             }
         }
     }
 
     fun clearQuarantine() {
-        synchronized(lock) {
-            runCatching {
-                if (quarantineFile.exists()) quarantineFile.delete()
+        seenFingerprints.clear()
+        _quarantinedCount.value = 0
+        ioScope.launch {
+            synchronized(fileLock) {
+                runCatching {
+                    if (quarantineFile.exists()) quarantineFile.delete()
+                }
             }
-            _quarantinedCount.value = 0
         }
     }
 
@@ -93,5 +129,6 @@ class TolerantJson(
     private companion object {
         const val MAX_QUARANTINE_BYTES = 256L * 1024L
         const val MAX_QUARANTINE_LINES = 200
+        const val MAX_SEEN_FINGERPRINTS = 512
     }
 }

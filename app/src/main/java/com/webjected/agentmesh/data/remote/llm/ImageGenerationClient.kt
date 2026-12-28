@@ -60,7 +60,7 @@ class ImageGenerationClient(
             send(
                 LlmStreamEvent.Error(
                     message = AppText.get(R.string.error_provider_url_missing),
-                    actionType = com.webjected.agentmesh.ui.model.ErrorActionType.OPEN_BYOK_PROVIDERS,
+                    actionType = com.webjected.agentmesh.data.model.ErrorActionType.OPEN_BYOK_PROVIDERS,
                 ),
             )
             return@channelFlow
@@ -268,14 +268,16 @@ class ImageGenerationClient(
         payload: GeneratedImagePayload,
         networkOptions: ProviderNetworkOptions = ProviderNetworkOptions(),
     ): Result<Pair<String, ByteArray>> = withContext(Dispatchers.IO) {
-        runCatching {
+        try {
             val inlineBytes = payload.bytes
             if (inlineBytes != null) {
                 require(inlineBytes.isNotEmpty()) { AppText.get(R.string.error_image_empty) }
                 require(inlineBytes.size <= ImageGenerationPolicy.MAX_IMAGE_BYTES) {
                     AppText.get(R.string.error_image_too_large)
                 }
-                return@runCatching ImageGenerationPolicy.normalizeMimeType(payload.mimeType) to inlineBytes
+                return@withContext Result.success(
+                    ImageGenerationPolicy.normalizeMimeType(payload.mimeType) to inlineBytes,
+                )
             }
 
             val remoteUrl = payload.remoteUrl?.takeIf { it.isNotBlank() }
@@ -318,8 +320,12 @@ class ImageGenerationClient(
                 }
                 val bytes = out.toByteArray()
                 require(bytes.isNotEmpty()) { AppText.get(R.string.error_image_empty) }
-                mime to bytes
+                Result.success(mime to bytes)
             }
+        } catch (ce: CancellationException) {
+            throw ce
+        } catch (e: Exception) {
+            Result.failure(e)
         }
     }
 

@@ -8,9 +8,12 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Image
@@ -28,6 +31,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.dp
 import com.webjected.agentmesh.R
 import com.webjected.agentmesh.data.images.ImageAspectRatio
@@ -64,12 +69,12 @@ fun ComposerImageOptionsPill(
                 MaterialTheme.colorScheme.outlineVariant
             },
         ),
-        modifier = modifier.height(34.dp),
+        modifier = modifier.heightIn(min = 36.dp),
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(5.dp),
-            modifier = Modifier.padding(horizontal = 11.dp),
+            modifier = Modifier.padding(horizontal = 11.dp, vertical = 6.dp),
         ) {
             Icon(
                 imageVector = Icons.Rounded.Image,
@@ -117,6 +122,7 @@ fun ImageOptionsBottomSheet(
                 .fillMaxWidth()
                 .padding(horizontal = 20.dp)
                 .navigationBarsPadding()
+                .imePadding()
                 .padding(bottom = 24.dp),
         ) {
             Text(
@@ -130,7 +136,14 @@ fun ImageOptionsBottomSheet(
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween,
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 48.dp)
+                        .toggleable(
+                            value = options.enabled,
+                            onValueChange = onToggleEnabled,
+                            role = Role.Switch,
+                        ),
                 ) {
                     Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
                         Text(
@@ -146,7 +159,8 @@ fun ImageOptionsBottomSheet(
                     }
                     Switch(
                         checked = options.enabled,
-                        onCheckedChange = onToggleEnabled,
+                        onCheckedChange = null,
+                        modifier = Modifier.clearAndSetSemantics {},
                     )
                 }
             }

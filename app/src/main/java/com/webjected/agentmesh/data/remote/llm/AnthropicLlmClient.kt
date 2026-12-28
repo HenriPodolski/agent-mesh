@@ -177,7 +177,7 @@ class AnthropicLlmClient(
             send(
                 LlmStreamEvent.Error(
                     message = AppText.get(R.string.error_anthropic_key),
-                    actionType = com.webjected.agentmesh.ui.model.ErrorActionType.OPEN_BYOK_PROVIDERS,
+                    actionType = com.webjected.agentmesh.data.model.ErrorActionType.OPEN_BYOK_PROVIDERS,
                 ),
             )
             return@channelFlow
@@ -536,6 +536,8 @@ class AnthropicLlmClient(
                         }
                     }
                 }
+            } catch (ce: CancellationException) {
+                throw ce
             } catch (e: Exception) {
                 return@withContext ProviderTestResult(
                     success = false,
