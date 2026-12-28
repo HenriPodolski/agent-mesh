@@ -1,7 +1,7 @@
 # Agent Mesh — Manual Regression Plan
 
 > **Living Document:** Update this plan whenever a feature, setting, schema migration, or UI surface is added, modified, or removed.
-> **Last Updated:** MVP + `MVP_DELTAS1.md` (Rows 1–9) + `MVP_DELTAS2.md` (`mcp://device.browser`) + About/Privacy Policy/Play Billing + Flexible Planned Tasks & Built-in Planned Tasks MCP + Chat Scroll/Stop/Composer & HF Auth Fixes + Attached Device Folder Workspace (`+ → Add Folder` & `AGENTS.md`) + Inline Chat Image Generation & Optional Backup Bundling + Code Review Fixes (REG-73 to REG-84) + Full Translation & Plain Wording (REG-85 to REG-88).
+> **Specification Index:** [`docs/FEATURE_SPEC.md`](FEATURE_SPEC.md) (modular epic specs in [`docs/specs/`](specs/)).
 > **Target Package:** `com.webjected.agentmesh` (Room DB v6, `minSdk 26`, `targetSdk 37`).
 
 ---
