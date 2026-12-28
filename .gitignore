@@ -20,5 +20,9 @@ keystore.properties
 *.keystore
 *.p12
 release-keys/
+play-service-account.json
+*service-account*.json
+/agent-mesh-*.json
 .kotlin/
 /docs/store/videos
+/docs/store/.venv/
