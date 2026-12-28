@@ -1,12 +1,19 @@
 package com.webjected.agentmesh
 
+import android.content.res.Configuration
 import android.graphics.Bitmap
+import android.os.LocaleList
 import android.os.SystemClock
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.performTouchInput
@@ -20,6 +27,7 @@ import com.webjected.agentmesh.data.browser.PendingDomainApproval
 import com.webjected.agentmesh.data.local.prefs.SettingsDataStore
 import com.webjected.agentmesh.data.mcp.LocalMcpToolProvider
 import com.webjected.agentmesh.data.mcp.PendingToolApproval
+import com.webjected.agentmesh.data.text.AppText
 import com.webjected.agentmesh.ui.AgentMeshShell
 import com.webjected.agentmesh.ui.model.AppDestination
 import com.webjected.agentmesh.ui.model.AppUiState
@@ -96,17 +104,36 @@ class StoreScreenshotCaptureTest {
 
         composeRule.setContent {
             val frameKey = activeFrameKey.value
+            val localeTag = activeLocaleTag.value
             val uiState = activeState.value
+            val baseContext = LocalContext.current
+            val baseConfig = LocalConfiguration.current
+            val localizedConfig = remember(localeTag, baseConfig) {
+                Configuration(baseConfig).apply {
+                    val locale = Locale.forLanguageTag(localeTag)
+                    setLocale(locale)
+                    setLocales(LocaleList(locale))
+                }
+            }
+            val localizedContext = remember(localeTag, localizedConfig) {
+                baseContext.createConfigurationContext(localizedConfig)
+            }
 
-            key(frameKey) {
-                AgentMeshTheme(
-                    themeMode = ThemeMode.DARK,
-                    dynamicColor = false,
-                ) {
-                    AgentMeshShell(
-                        state = uiState,
-                        browserController = browserController,
-                    )
+            CompositionLocalProvider(
+                LocalContext provides localizedContext,
+                LocalConfiguration provides localizedConfig,
+                LocalResources provides localizedContext.resources,
+            ) {
+                key(frameKey) {
+                    AgentMeshTheme(
+                        themeMode = ThemeMode.DARK,
+                        dynamicColor = false,
+                    ) {
+                        AgentMeshShell(
+                            state = uiState,
+                            browserController = browserController,
+                        )
+                    }
                 }
             }
         }
@@ -116,7 +143,22 @@ class StoreScreenshotCaptureTest {
         }
 
         for (copy in localesToRun) {
-            Locale.setDefault(Locale.forLanguageTag(copy.localeTag))
+            val targetLocale = Locale.forLanguageTag(copy.localeTag)
+            Locale.setDefault(targetLocale)
+            val appLocaleConfig = Configuration(appContext.resources.configuration).apply {
+                setLocale(targetLocale)
+                setLocales(LocaleList(targetLocale))
+            }
+            val localizedAppRes = appContext.createConfigurationContext(appLocaleConfig).resources
+            AppText.install(
+                object : AppText.Source {
+                    override fun string(id: Int, args: Array<out Any>): String =
+                        if (args.isEmpty()) localizedAppRes.getString(id) else localizedAppRes.getString(id, *args)
+
+                    override fun plural(id: Int, count: Int, args: Array<out Any>): String =
+                        localizedAppRes.getQuantityString(id, count, *args)
+                },
+            )
             val localeDir = File(rootOutDir, copy.folder).apply { mkdirs() }
             val models = buildModels()
             val providers = buildProviders()
@@ -194,7 +236,10 @@ class StoreScreenshotCaptureTest {
             renderAndSave(
                 frameKey = "${copy.folder}_02",
                 localeTag = copy.localeTag,
-                state = baseState.copy(showModelSelectorSheet = true),
+                state = baseState.copy(
+                    showModelSelectorSheet = true,
+                    activeMessages = emptyList(),
+                ),
                 activeFrameKey = activeFrameKey,
                 activeLocaleTag = activeLocaleTag,
                 activeState = activeState,
@@ -458,6 +503,7 @@ class StoreScreenshotCaptureTest {
             speedOrLatency = "LAN",
             installed = true,
             isConfigured = true,
+            isReachableOffline = true,
         ),
         ModelOptionUi(
             id = "qwen-2.5-1.5b-litert",
@@ -471,6 +517,7 @@ class StoreScreenshotCaptureTest {
             sizeLabel = "1.1 GB",
             installed = true,
             isConfigured = true,
+            isReachableOffline = true,
         ),
     )
 
